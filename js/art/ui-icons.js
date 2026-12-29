@@ -5,21 +5,28 @@
   const AVATARS = {
     lydia:
       '<svg viewBox="0 0 72 72">' +
-      '<circle cx="17" cy="22" r="9" fill="#3a2a2e" stroke="#3b2e35" stroke-width="2"/>' +
-      '<circle cx="55" cy="22" r="9" fill="#3a2a2e" stroke="#3b2e35" stroke-width="2"/>' +
-      '<circle cx="22" cy="28" r="3.4" fill="#f2b84b"/>' +
-      '<circle cx="50" cy="28" r="3.4" fill="#f2b84b"/>' +
-      '<circle cx="36" cy="35" r="22" fill="#3a2a2e" stroke="#3b2e35" stroke-width="2"/>' +
-      '<rect x="31" y="52" width="10" height="9" rx="3" fill="#ffe0c7" stroke="#3b2e35" stroke-width="1.6"/>' +
-      '<path d="M20 69 Q22 57 36 57 Q50 57 52 69 Z" fill="#e06d53" stroke="#3b2e35" stroke-width="2"/>' +
-      '<circle cx="36" cy="40" r="18.5" fill="#ffe0c7" stroke="#3b2e35" stroke-width="2"/>' +
-      '<path d="M15 38 A21 21 0 0 1 57 36 Q46 39 36 33 Q26 39 15 38 Z" fill="#3a2a2e"/>' +
-      '<rect x="44" y="28" width="9" height="4" rx="2" fill="#f2b84b" stroke="#3b2e35" stroke-width="1"/>' +
-      '<ellipse cx="26" cy="46" rx="4" ry="2.5" fill="#eb867c" opacity="0.45"/>' +
-      '<ellipse cx="46" cy="46" rx="4" ry="2.5" fill="#eb867c" opacity="0.45"/>' +
-      '<circle cx="29" cy="40" r="2.7" fill="#3b2e35"/>' +
-      '<circle cx="43" cy="40" r="2.7" fill="#3b2e35"/>' +
-      '<path d="M31 48 Q36 52.5 41 48" fill="none" stroke="#c45e53" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<ellipse cx="36" cy="43" rx="23" ry="25" fill="#281f24" stroke="#3b2e35" stroke-width="2"/>' +
+      '<ellipse cx="34" cy="18" rx="16.5" ry="7.8" transform="rotate(-5 34 18)" fill="#281f24" stroke="#3b2e35" stroke-width="1.9"/>' +
+      '<rect x="31" y="52" width="10" height="9" rx="3" fill="#ffe2cb" stroke="#3b2e35" stroke-width="1.6"/>' +
+      '<path d="M18 69 Q20 56 36 56 Q52 56 54 69 Z" fill="#edd8ee" stroke="#3b2e35" stroke-width="2"/>' +
+      '<ellipse cx="36" cy="57.8" rx="9.5" ry="4" fill="#e0c2e5" stroke="#3b2e35" stroke-width="1.4"/>' +
+      '<ellipse cx="36" cy="57.4" rx="6.2" ry="2.2" fill="#faf3fa"/>' +
+      '<ellipse cx="33.8" cy="65.2" rx="2.3" ry="4.4" transform="rotate(-12 33.8 65.2)" fill="#b798c4"/>' +
+      '<ellipse cx="38.8" cy="65.6" rx="2.2" ry="4.1" transform="rotate(14 38.8 65.6)" fill="#b798c4"/>' +
+      '<ellipse cx="38.5" cy="65.2" rx="2.7" ry="1.6" fill="#7ab8df"/>' +
+      '<ellipse cx="36" cy="40.5" rx="19.5" ry="17.8" fill="#ffe2cb" stroke="#3b2e35" stroke-width="2"/>' +
+      '<path d="M14.5 36.2 A21.8 21.8 0 0 1 57.5 36.2 Q48 36.8 43 36.4 Q42.2 34.0 41.4 36.4 Q35 36.8 31.2 36.4 Q30.4 34.0 29.6 36.4 Q22 36.8 14.5 36.2 Z" fill="#281f24"/>' +
+      '<path d="M25 27.5 Q36 25.0 47.5 27.8" fill="none" stroke="#554652" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M25.5 38.2 Q28.8 36.9 32.0 38.1" fill="none" stroke="#3b2b2f" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<path d="M40.0 38.1 Q43.2 36.9 46.5 38.2" fill="none" stroke="#3b2b2f" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<ellipse cx="26.5" cy="46.2" rx="3.1" ry="1.8" fill="#ecac9a" opacity="0.28"/>' +
+      '<ellipse cx="45.5" cy="46.2" rx="3.1" ry="1.8" fill="#ecac9a" opacity="0.28"/>' +
+      '<ellipse cx="29.5" cy="41.8" rx="2.8" ry="2.1" fill="#241b20"/>' +
+      '<ellipse cx="42.5" cy="41.8" rx="2.8" ry="2.1" fill="#241b20"/>' +
+      '<circle cx="30.2" cy="41.1" r="0.95" fill="#ffffff"/>' +
+      '<circle cx="43.2" cy="41.1" r="0.95" fill="#ffffff"/>' +
+      '<path d="M34.8 44.8 Q36 45.9 37.2 44.8" fill="none" stroke="#d39a82" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<path d="M32.2 48.2 Q36 50.4 39.8 48.2" fill="none" stroke="#b86b64" stroke-width="1.75" stroke-linecap="round"/>' +
       '</svg>',
     mom:
       '<svg viewBox="0 0 72 72">' +

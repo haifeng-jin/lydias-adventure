@@ -385,60 +385,110 @@
     const INK = window.LydiaGame.Constants.INK;
     ctx.save();
     ctx.translate(x, y);
-    // Coral cardigan shoulders
-    ctx.fillStyle = '#e06d53';
+    // Flowing dark back hair (behind shoulders & head, soft half-up crown — NO twin buns)
+    ctx.fillStyle = '#281f24';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 21, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-2, -21, 16, 7.5, -0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Pastel lavender-pink crewneck sweatshirt shoulders
+    ctx.fillStyle = '#edd8ee';
     ctx.beginPath();
     ctx.ellipse(0, 26, 22, 14, 0, Math.PI, 0);
     ctx.fill();
     ctx.stroke();
-    // Collar
-    ctx.fillStyle = '#fffdf8';
+    // Ribbed collar & inner rim
+    ctx.fillStyle = '#e0c2e5';
     ctx.beginPath();
-    ctx.ellipse(0, 14, 8, 4, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Back hair + twin buns (sits ABOVE chin!)
-    ctx.fillStyle = '#3a2a2e';
-    ctx.beginPath();
-    ctx.arc(-19, -22, 9, 0, Math.PI * 2);
-    ctx.arc(19, -22, 9, 0, Math.PI * 2);
-    ctx.arc(0, -10, 21, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#f2b84b';
-    ctx.beginPath();
-    ctx.arc(-13, -16, 3.2, 0, Math.PI * 2);
-    ctx.arc(13, -16, 3.2, 0, Math.PI * 2);
-    ctx.fill();
-    // Face
-    ctx.fillStyle = '#ffe0c7';
-    ctx.beginPath();
-    ctx.arc(0, -4, 17, 0, Math.PI * 2);
+    ctx.ellipse(0, 14, 9.5, 4.4, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Unified top hair cap + bangs (zero gap!)
-    ctx.fillStyle = '#3a2a2e';
+    ctx.fillStyle = '#faf3fa';
     ctx.beginPath();
-    ctx.arc(0, -10, 20.6, Math.PI - 0.14, 0.14, false);
-    ctx.quadraticCurveTo(6, -11, 0, -7);
-    ctx.quadraticCurveTo(-7, -11, -20.4, -7);
-    ctx.closePath();
+    ctx.ellipse(0, 13.6, 6.4, 2.5, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Blush + eyes + smile
-    ctx.fillStyle = 'rgba(235, 134, 124, 0.45)';
+    // Tiny hint of fuzzy lavender bunny ears + sky-blue bow peeking near chest
+    ctx.fillStyle = '#b798c4';
     ctx.beginPath();
-    ctx.ellipse(-9, 1, 3.5, 2.2, 0, 0, Math.PI * 2);
-    ctx.ellipse(9, 1, 3.5, 2.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(-2.5, 22.5, 2.2, 4.2, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(3.0, 23.0, 2.1, 4.0, 0.25, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = INK;
+    ctx.fillStyle = '#7ab8df';
     ctx.beginPath();
-    ctx.arc(-5.5, -4, 2.3, 0, Math.PI * 2);
-    ctx.arc(5.5, -4, 2.3, 0, Math.PI * 2);
+    ctx.ellipse(2.6, 22.4, 2.6, 1.5, 0.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#c45e53';
+    // Face
+    ctx.fillStyle = '#ffe2cb';
+    ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(0, 1, 5.5, 0.15, Math.PI - 0.15);
+    ctx.ellipse(0, -3.5, 17.8, 16.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Unified top hair cap + silky straight blunt dark bangs (zero gap!)
+    ctx.fillStyle = '#281f24';
+    ctx.beginPath();
+    ctx.arc(0, -10.2, 20.6, Math.PI - 0.12, 0.12, false);
+    ctx.quadraticCurveTo(13, -7.8, 7, -8.2);
+    ctx.quadraticCurveTo(6.2, -10.4, 5.4, -8.2);
+    ctx.quadraticCurveTo(0, -7.9, -4.2, -8.2);
+    ctx.quadraticCurveTo(-5.0, -10.4, -5.8, -8.2);
+    ctx.quadraticCurveTo(-13, -7.8, -20.5, -7.8);
+    ctx.closePath();
+    ctx.fill();
+    // Glossy highlight arc across bangs
+    ctx.strokeStyle = '#554652';
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-9, -15.2);
+    ctx.quadraticCurveTo(0, -17.0, 9.5, -15.0);
+    ctx.stroke();
+    // Delicate eyebrows
+    ctx.strokeStyle = '#3b2b2f';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-8.8, -6.5);
+    ctx.quadraticCurveTo(-5.8, -7.6, -3.2, -6.6);
+    ctx.moveTo(3.2, -6.6);
+    ctx.quadraticCurveTo(5.8, -7.6, 8.8, -6.5);
+    ctx.stroke();
+    // Subtle low-contrast peach cheek blush
+    ctx.fillStyle = 'rgba(236, 172, 154, 0.27)';
+    ctx.beginPath();
+    ctx.ellipse(-8.6, 1.5, 2.8, 1.7, 0, 0, Math.PI * 2);
+    ctx.ellipse(8.6, 1.5, 2.8, 1.7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Warm almond-soft dark eyes with catchlights
+    ctx.fillStyle = '#241b20';
+    ctx.beginPath();
+    ctx.ellipse(-5.6, -2.5, 2.5, 1.9, -0.05, 0, Math.PI * 2);
+    ctx.ellipse(5.6, -2.5, 2.5, 1.9, 0.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-4.9, -3.1, 0.85, 0, Math.PI * 2);
+    ctx.arc(6.3, -3.1, 0.85, 0, Math.PI * 2);
+    ctx.fill();
+    // Tiny nose hint
+    ctx.strokeStyle = '#d39a82';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.arc(0, 0.2, 1.3, 0.25, Math.PI - 0.35);
+    ctx.stroke();
+    // Smaller, gentler smile
+    ctx.strokeStyle = '#b86b64';
+    ctx.lineWidth = 1.55;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-3.2, 3.6);
+    ctx.quadraticCurveTo(0, 5.2, 3.2, 3.6);
     ctx.stroke();
     ctx.restore();
   }
