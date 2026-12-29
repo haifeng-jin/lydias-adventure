@@ -629,7 +629,8 @@
 
     ctx.fillStyle = 'rgba(232, 136, 128, 0.36)';
     ctx.beginPath();
-    ctx.ellipse(15, -239, 5.5, 3.4, 0, 0, Math.PI * 2);
+    ctx.ellipse(-4.5, -239, 5.0, 3.1, 0, 0, Math.PI * 2);
+    ctx.ellipse(19.5, -239, 5.0, 3.1, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = INK;
@@ -812,7 +813,8 @@
 
     ctx.fillStyle = 'rgba(232, 136, 128, 0.34)';
     ctx.beginPath();
-    ctx.ellipse(16, -238, 5, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(-5.0, -237, 4.8, 2.9, 0, 0, Math.PI * 2);
+    ctx.ellipse(20.5, -237, 4.8, 2.9, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Round glasses
@@ -983,6 +985,12 @@
     ctx.fillStyle = '#c94c4c';
     ctx.beginPath();
     ctx.arc(8, -257, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(218, 108, 102, 0.34)';
+    ctx.beginPath();
+    ctx.ellipse(-5.0, -237.5, 4.8, 2.9, 0, 0, Math.PI * 2);
+    ctx.ellipse(20.5, -237.5, 4.8, 2.9, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = INK;
