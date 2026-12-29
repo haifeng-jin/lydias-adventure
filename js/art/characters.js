@@ -1919,8 +1919,8 @@
           bendDir: 1
         }
       : (speech.talking
-          ? { x: 34 + talk.elbowFlex * 5, y: -96 - talk.gestureWave * 0.55, bendDir: -1 }
-          : { x: 27 + breath.armDrift * 10, y: -80, bendDir: -1 });
+          ? { x: 16 - talk.elbowFlex * 2, y: -92 - talk.gestureWave * 0.45, bendDir: 1 }
+          : { x: 22 + breath.armDrift * 6, y: -80, bendDir: 1 });
 
     const poseKey = (holdingBlock ? 'block_' : 'free_') + (speech.talking ? 'talk' : 'idle');
     const resolved = Skel.resolvePose(
@@ -2021,7 +2021,7 @@
     drawHand(ctx, leftArmIK.endX, leftArmIK.endY, 6.0, '#ffe0c7', INK);
 
     // Right arm (+20): cradles wooden block in classroom, completely free on playground!
-    const rightArmIK = Skel.solveLimbTarget(20, shY, resolved.rightHand, holdingBlock ? 18 : 19, holdingBlock ? 17 : 18, holdingBlock ? 1 : -1);
+    const rightArmIK = Skel.solveLimbTarget(20, shY, resolved.rightHand, holdingBlock ? 18 : 19, holdingBlock ? 17 : 18, 1);
     Rig2D.drawJointedLimb(ctx, 20, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.4, 5.5, 4.9, sweatMain, sweatShade, INK, 2.0);
     drawRibbedCuff(ctx, rightArmIK.endX, rightArmIK.endY, rightArmIK.ang2, sweatRib, INK);
     if (holdingBlock) {
@@ -2140,17 +2140,17 @@
     const blink = (t % 4.1) > 3.96;
 
     const bookLiftTarget = breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 5 : 0);
-    const shY = -112 + breath.shoulderLift * 0.6;
+    const shY = -114 + breath.shoulderLift * 0.6;
     const leftHandTarget = holdingBook
-      ? { x: -19, y: -84 + bookLiftTarget, bendDir: 1 }
+      ? { x: -18, y: -82 + bookLiftTarget, bendDir: -1 }
       : (speech.talking
-          ? { x: -34 - talk.elbowFlex * 5, y: -96 - talk.gestureWave * 0.55, bendDir: 1 }
-          : { x: -27 - breath.armDrift * 10, y: -80, bendDir: 1 });
+          ? { x: -15 - talk.elbowFlex * 2, y: -92 - talk.gestureWave * 0.45, bendDir: -1 }
+          : { x: -24 - breath.armDrift * 6, y: -81, bendDir: -1 });
     const rightHandTarget = holdingBook
-      ? { x: 19, y: -84 + bookLiftTarget, bendDir: -1 }
+      ? { x: 18, y: -82 + bookLiftTarget, bendDir: 1 }
       : (speech.talking
-          ? { x: 34 + talk.elbowFlex * 5, y: -96 + talk.gestureWave * 0.55, bendDir: -1 }
-          : { x: 27 + breath.armDrift * 10, y: -80, bendDir: -1 });
+          ? { x: 20 - talk.elbowFlex * 3, y: -88 + talk.gestureWave * 0.4, bendDir: 1 }
+          : { x: 24 + breath.armDrift * 6, y: -81, bendDir: 1 });
 
     const poseKey = (holdingBook ? 'book_' : 'free_') + (speech.talking ? 'talk' : 'idle');
     const resolved = Skel.resolvePose(
@@ -2232,12 +2232,12 @@
 
     // Bent 2-bone IK arms with crisp cream blouse cuffs!
     const bookLift = resolved.bookLift;
-    const armL1 = holdingBook ? 17 : 18;
-    const armL2 = holdingBook ? 16 : 17;
-    const leftArmIK = Skel.solveLimbTarget(-22, shY, resolved.leftHand, armL1, armL2, 1);
-    const rightArmIK = Skel.solveLimbTarget(22, shY, resolved.rightHand, armL1, armL2, -1);
-    Rig2D.drawJointedLimb(ctx, -22, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 6.0, 5.1, 4.6, dressMain, dressShade, INK, 2.0);
-    Rig2D.drawJointedLimb(ctx, 22, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.0, 5.1, 4.6, dressMain, dressShade, INK, 2.0);
+    const armL1 = holdingBook ? 17.5 : 18;
+    const armL2 = holdingBook ? 16.5 : 17;
+    const leftArmIK = Skel.solveLimbTarget(-21, shY, resolved.leftHand, armL1, armL2, -1);
+    const rightArmIK = Skel.solveLimbTarget(21, shY, resolved.rightHand, armL1, armL2, 1);
+    Rig2D.drawJointedLimb(ctx, -21, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 6.0, 5.1, 4.6, dressMain, dressShade, INK, 2.0);
+    Rig2D.drawJointedLimb(ctx, 21, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.0, 5.1, 4.6, dressMain, dressShade, INK, 2.0);
     drawRibbedCuff(ctx, leftArmIK.endX, leftArmIK.endY, leftArmIK.ang2, '#fffdf8', INK);
     drawRibbedCuff(ctx, rightArmIK.endX, rightArmIK.endY, rightArmIK.ang2, '#fffdf8', INK);
     if (holdingBook) {
@@ -2349,15 +2349,15 @@
     const talk = Skel.getTalkingMotion(speech, t, 5.7);
 
     const shY = -112 + breath.shoulderLift * 0.6;
-    let farHandTarget = { x: -38, y: -88 + Math.sin(t * 3) * 4, bendDir: 1 };
+    let farHandTarget = { x: -25, y: -78 + Math.sin(t * 2.4) * 2, bendDir: 1 };
     if (helped) {
       farHandTarget = { x: -46 + Math.sin(t * 7) * 6, y: -144, bendDir: 1 };
     } else if (speech.talking) {
-      farHandTarget = { x: -44, y: -116 - talk.elbowFlex * 10 + talk.gestureWave * 0.7, bendDir: 1 };
+      farHandTarget = { x: -40, y: -112 - talk.elbowFlex * 8 + talk.gestureWave * 0.65, bendDir: 1 };
     }
-    let nearHandTarget = { x: 24 + breath.armDrift * 10, y: -78, bendDir: -1 };
+    let nearHandTarget = { x: 19 + breath.armDrift * 6, y: -77, bendDir: 1 };
     if (speech.talking) {
-      nearHandTarget = { x: 28, y: -96 - talk.gestureWave * 0.5, bendDir: -1 };
+      nearHandTarget = { x: 2 - talk.elbowFlex * 5, y: -96 - talk.gestureWave * 0.5, bendDir: 1 };
     }
 
     const poseKey = (helped ? 'helped' : 'worried') + (speech.talking ? '_talk' : '');
@@ -2437,7 +2437,7 @@
     ctx.restore();
 
     // Near/viewer-side arm (+18) with ribbed cuff
-    const nearArmIK = Skel.solveLimbTarget(18, shY, resolved.nearHand, 19, 18, -1);
+    const nearArmIK = Skel.solveLimbTarget(18, shY, resolved.nearHand, 19, 18, 1);
     Rig2D.drawJointedLimb(ctx, 18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.4, 5.5, 4.9, teeGold, teeShade, INK, 2.0);
     drawRibbedCuff(ctx, nearArmIK.endX, nearArmIK.endY, nearArmIK.ang2, teeShade, INK);
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 6.0, '#ffe0c7', INK);
