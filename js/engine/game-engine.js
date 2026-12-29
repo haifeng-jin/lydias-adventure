@@ -132,7 +132,6 @@
       btnReplay: document.getElementById('btn-replay'),
       btnBackLevels: document.getElementById('btn-back-levels'),
       dialogueBox: document.getElementById('dialogue-box'),
-      dialogueAvatar: document.getElementById('dialogue-avatar'),
       dialogueSpeaker: document.getElementById('dialogue-speaker'),
       dialogueText: document.getElementById('dialogue-text'),
       dialogueNext: document.getElementById('dialogue-next')
@@ -745,13 +744,11 @@
     window.LydiaGame.Dialogue.configure({
       dom: {
         box: dom.dialogueBox,
-        avatar: dom.dialogueAvatar,
         speaker: dom.dialogueSpeaker,
         text: dom.dialogueText,
         next: dom.dialogueNext
       },
-      speakers: cfg.speakers || {},
-      avatars: cfg.avatars || {}
+      speakers: cfg.speakers || {}
     });
     state = createStateForLevel(levelOrder[0] || 1);
     resizeCanvas();

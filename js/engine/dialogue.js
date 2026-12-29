@@ -3,21 +3,17 @@
 
   let dialogueSeq = 0;
   let speakerMetaRegistry = {};
-  let avatarRegistry = {};
   let allSpeakerClasses = [];
-  let lastRenderedAvatarSpeaker = '';
   let domRefs = {};
 
   function configure(options) {
     domRefs = options.dom || {};
     speakerMetaRegistry = options.speakers || {};
-    avatarRegistry = options.avatars || {};
     allSpeakerClasses = Object.keys(speakerMetaRegistry)
       .map(function (k) {
         return speakerMetaRegistry[k] && speakerMetaRegistry[k].cssClass;
       })
       .filter(Boolean);
-    lastRenderedAvatarSpeaker = '';
   }
 
   function createEmptyDialogue(initialText) {
@@ -38,7 +34,7 @@
   }
 
   function resetAvatarCache() {
-    lastRenderedAvatarSpeaker = '';
+    // No-op kept for backwards compatibility (dialogue avatars removed).
   }
 
   function syncDom(state) {
@@ -56,10 +52,6 @@
       if (meta.cssClass) {
         domRefs.box.classList.add(meta.cssClass);
       }
-    }
-    if (domRefs.avatar && lastRenderedAvatarSpeaker !== d.speaker) {
-      domRefs.avatar.innerHTML = avatarRegistry[d.speaker] || avatarRegistry.lydia || '';
-      lastRenderedAvatarSpeaker = d.speaker;
     }
     if (domRefs.text) {
       domRefs.text.textContent = d.fullText.slice(0, Math.floor(d.shownChars));
