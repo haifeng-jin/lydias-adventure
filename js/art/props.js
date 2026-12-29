@@ -416,13 +416,12 @@
     ctx.arc(0, -4, 17, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Bangs
+    // Unified top hair cap + bangs (zero gap!)
     ctx.fillStyle = '#3a2a2e';
     ctx.beginPath();
-    ctx.moveTo(-17, -7);
-    ctx.quadraticCurveTo(0, -28, 17, -7);
+    ctx.arc(0, -10, 20.6, Math.PI - 0.14, 0.14, false);
     ctx.quadraticCurveTo(6, -11, 0, -7);
-    ctx.quadraticCurveTo(-7, -11, -17, -7);
+    ctx.quadraticCurveTo(-7, -11, -20.4, -7);
     ctx.closePath();
     ctx.fill();
     // Blush + eyes + smile
@@ -492,13 +491,12 @@
     ctx.fill();
     ctx.stroke();
 
-    // Soft side bangs
+    // Unified top hair cap + soft side bangs (zero gap!)
     ctx.fillStyle = '#3d2c31';
     ctx.beginPath();
-    ctx.moveTo(-14, -10);
-    ctx.quadraticCurveTo(0, -30, 20, -14);
+    ctx.arc(-2, -13, 20.6, Math.PI - 0.18, -0.05, false);
     ctx.quadraticCurveTo(8, -11, -3, -13);
-    ctx.quadraticCurveTo(-10, -4, -13, 4);
+    ctx.quadraticCurveTo(-10, -4, -14, 4);
     ctx.closePath();
     ctx.fill();
 

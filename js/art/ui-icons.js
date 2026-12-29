@@ -13,7 +13,7 @@
       '<rect x="31" y="52" width="10" height="9" rx="3" fill="#ffe0c7" stroke="#3b2e35" stroke-width="1.6"/>' +
       '<path d="M20 69 Q22 57 36 57 Q50 57 52 69 Z" fill="#e06d53" stroke="#3b2e35" stroke-width="2"/>' +
       '<circle cx="36" cy="40" r="18.5" fill="#ffe0c7" stroke="#3b2e35" stroke-width="2"/>' +
-      '<path d="M16 37 Q30 14 56 32 Q46 39 36 34 Q26 39 16 37 Z" fill="#3a2a2e"/>' +
+      '<path d="M15 38 A21 21 0 0 1 57 36 Q46 39 36 33 Q26 39 15 38 Z" fill="#3a2a2e"/>' +
       '<rect x="44" y="28" width="9" height="4" rx="2" fill="#f2b84b" stroke="#3b2e35" stroke-width="1"/>' +
       '<ellipse cx="26" cy="46" rx="4" ry="2.5" fill="#eb867c" opacity="0.45"/>' +
       '<ellipse cx="46" cy="46" rx="4" ry="2.5" fill="#eb867c" opacity="0.45"/>' +
@@ -28,7 +28,7 @@
       '<path d="M18 69 Q20 56 36 56 Q52 56 54 69 Z" fill="#6f9e85" stroke="#3b2e35" stroke-width="2"/>' +
       '<path d="M30 57 L36 68 L42 57 Z" fill="#fbf5e8"/>' +
       '<circle cx="36" cy="39" r="18.5" fill="#fde0c8" stroke="#3b2e35" stroke-width="2"/>' +
-      '<path d="M16 35 Q34 12 56 33 Q44 37 32 32 Q23 36 16 35 Z" fill="#3d2c31"/>' +
+      '<path d="M15 37 A21 21 0 0 1 57 36 Q44 37 32 32 Q23 36 15 37 Z" fill="#3d2c31"/>' +
       '<ellipse cx="26" cy="45" rx="4" ry="2.4" fill="#e88880" opacity="0.38"/>' +
       '<ellipse cx="46" cy="45" rx="4" ry="2.4" fill="#e88880" opacity="0.38"/>' +
       '<circle cx="29" cy="39" r="2.6" fill="#3b2e35"/>' +
@@ -43,7 +43,7 @@
       '<path d="M18 69 Q20 56 36 56 Q52 56 54 69 Z" fill="#5a789c" stroke="#3b2e35" stroke-width="2"/>' +
       '<path d="M27 56 L36 68 L45 56" fill="none" stroke="#fbf1dc" stroke-width="4"/>' +
       '<circle cx="36" cy="39" r="18.5" fill="#fde0c8" stroke="#3b2e35" stroke-width="2"/>' +
-      '<path d="M16 35 Q35 14 55 34 Q44 37 32 33 Q22 36 16 35 Z" fill="#33252a"/>' +
+      '<path d="M15 36 A21 21 0 0 1 57 36 Q44 37 32 33 Q22 36 15 36 Z" fill="#33252a"/>' +
       '<circle cx="29" cy="40" r="6" fill="none" stroke="#6c523e" stroke-width="1.9"/>' +
       '<circle cx="43" cy="40" r="6" fill="none" stroke="#6c523e" stroke-width="1.9"/>' +
       '<circle cx="29" cy="40" r="2.3" fill="#3b2e35"/>' +
@@ -69,7 +69,7 @@
       '<path d="M18 69 Q20 56 36 56 Q52 56 54 69 Z" fill="#9b5b82" stroke="#3b2e35" stroke-width="2"/>' +
       '<path d="M25 56 Q36 64 47 56" fill="none" stroke="#f2b84b" stroke-width="5"/>' +
       '<circle cx="36" cy="39" r="18.5" fill="#c6895f" stroke="#3b2e35" stroke-width="2"/>' +
-      '<path d="M16 35 Q35 12 55 34 Q44 37 32 33 Q22 36 16 35 Z" fill="#241a1d"/>' +
+      '<path d="M15 37 A21 21 0 0 1 57 36 Q44 37 32 33 Q22 36 15 37 Z" fill="#241a1d"/>' +
       '<circle cx="36" cy="31" r="2" fill="#c94c4c"/>' +
       '<circle cx="29" cy="40" r="2.5" fill="#3b2e35"/>' +
       '<circle cx="43" cy="40" r="2.5" fill="#3b2e35"/>' +
@@ -85,7 +85,7 @@
       '<rect x="31" y="52" width="10" height="9" rx="3" fill="#ffe0c7" stroke="#3b2e35" stroke-width="1.6"/>' +
       '<path d="M21 69 Q22 57 36 57 Q50 57 51 69 Z" fill="#5fb3a9" stroke="#3b2e35" stroke-width="2"/>' +
       '<circle cx="36" cy="40" r="18.5" fill="#ffe0c7" stroke="#3b2e35" stroke-width="2"/>' +
-      '<path d="M16 36 Q36 14 56 36 Q44 39 36 34 Q26 39 16 36 Z" fill="#332429"/>' +
+      '<path d="M15 37 A21 21 0 0 1 57 37 Q44 39 36 34 Q26 39 15 37 Z" fill="#332429"/>' +
       '<circle cx="29" cy="41" r="2.7" fill="#3b2e35"/>' +
       '<circle cx="43" cy="41" r="2.7" fill="#3b2e35"/>' +
       '<path d="M31 48 Q36 52.5 41 48" fill="none" stroke="#c45e53" stroke-width="2.2" stroke-linecap="round"/>' +
@@ -98,7 +98,7 @@
       '<rect x="31" y="52" width="10" height="9" rx="3" fill="#ffe0c7" stroke="#3b2e35" stroke-width="1.6"/>' +
       '<path d="M21 69 Q22 57 36 57 Q50 57 51 69 Z" fill="#9e8ac7" stroke="#3b2e35" stroke-width="2"/>' +
       '<circle cx="36" cy="40" r="18.5" fill="#ffe0c7" stroke="#3b2e35" stroke-width="2"/>' +
-      '<path d="M16 36 Q36 14 56 36 Q44 39 36 34 Q26 39 16 36 Z" fill="#3b292e"/>' +
+      '<path d="M15 37 A21 21 0 0 1 57 37 Q44 39 36 34 Q26 39 15 37 Z" fill="#3b292e"/>' +
       '<path d="M18 28 Q36 15 54 28" fill="none" stroke="#f2b84b" stroke-width="4.5"/>' +
       '<circle cx="29" cy="41" r="2.7" fill="#3b2e35"/>' +
       '<circle cx="43" cy="41" r="2.7" fill="#3b2e35"/>' +

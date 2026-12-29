@@ -263,6 +263,39 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
       drawCardLabel(1078, 646, 'D8 教室门牌 · 灌木丛与小皮球');
     }
 
+    function renderLydiaPosesGallery() {
+      drawStudioHeader('Lydia 左右朝向与层次检验 · Lydia Facing & Layering Check', '上排：向右（faceDir = +1）｜下排：向左（faceDir = -1）——近侧手臂与近侧腿始终在前景层');
+
+      const drawRow = function (faceDir, floorY) {
+        ctx.strokeStyle = 'rgba(130, 108, 90, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(60, floorY + 8);
+        ctx.lineTo(1220, floorY + 8);
+        ctx.stroke();
+
+        const poses = [
+          { x: 155, label: '待机 Idle', anim: 'idle', phase: 0, items: {} },
+          { x: 365, label: '迈步 A', anim: 'walk', phase: 1.35, items: { backpack: true } },
+          { x: 575, label: '迈步 B', anim: 'walk', phase: -1.35, items: { backpack: true } },
+          { x: 785, label: '书包 + 午饭', anim: 'idle', phase: 0, items: { backpack: true, lunch: true } },
+          { x: 995, label: '举太阳花', anim: 'idle', phase: 0, items: { backpack: true, artwork: true } },
+          { x: 1165, label: '开心', anim: 'happy', phase: 0, items: {} }
+        ];
+        poses.forEach(function (p) {
+          const st = baseState(1, 'bedroom', p.x, faceDir, {}, { animState: p.anim, walkPhase: p.phase });
+          ctx.save();
+          ctx.translate(0, floorY - C.WALK_Y);
+          Chars.drawLydia(ctx, st, t, p.items);
+          ctx.restore();
+          drawCardLabel(p.x, floorY + 30, (faceDir > 0 ? '→ ' : '← ') + p.label);
+        });
+      };
+
+      drawRow(1, 345);
+      drawRow(-1, 635);
+    }
+
     const SCENES = {
       l1_bedroom: function () {
         const st = baseState(1, 'bedroom', 350, 1);
@@ -351,6 +384,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
         G.StageRenderer.render(ctx, G.Content.Level2, st, t);
       },
       gallery_characters: renderCharacterGallery,
+      gallery_lydia_poses: renderLydiaPosesGallery,
       gallery_props: renderPropsGallery
     };
 
@@ -453,6 +487,7 @@ def main():
         "l2_playground_sunset",
         "l2_dropoff_sunset",
         "gallery_characters",
+        "gallery_lydia_poses",
         "gallery_props",
     ]
     ui_shots = ["ui_start"]

@@ -54,19 +54,23 @@
     }
     ctx.scale(lydia.faceDir >= 0 ? 1 : -1, 1);
 
-    // Legs, white socks & Mary Jane shoes
+    // Far-side & near-side legs, white socks & Mary Jane shoes
+    // (Far leading leg +6 drawn FIRST behind; near viewer-side leg -6 drawn SECOND in front!)
     const legSwing = walking ? stride * 18 : 0;
-    [-6, 6].forEach(function (lx, idx) {
+    [
+      { lx: 6, swingSign: -1, shoeColor: '#d25641' },
+      { lx: -6, swingSign: 1, shoeColor: '#e06d53' }
+    ].forEach(function (leg) {
       ctx.save();
-      ctx.translate(lx, -64);
-      ctx.rotate((idx === 0 ? -legSwing : legSwing) * 0.025);
+      ctx.translate(leg.lx, -64);
+      ctx.rotate(leg.swingSign * legSwing * 0.025);
       P.fillStrokeRounded(ctx, -7, 0, 14, 48, 6, '#ffe0c7', INK, 2.1);
       P.fillStrokeRounded(ctx, -8, 28, 16, 20, 4, '#fffdf8', INK, 1.8);
-      P.fillStrokeRounded(ctx, -8, 46, 24, 15, 7, idx === 0 ? '#d25641' : '#e06d53', INK, 2.1);
+      P.fillStrokeRounded(ctx, -8, 46, 24, 15, 7, leg.shoeColor, INK, 2.1);
       ctx.restore();
     });
 
-    // Backpack worn on her back once carried!
+    // Backpack worn on her back once carried (behind torso & near arm)
     if (items.backpack && !sliding && !swinging) {
       ctx.save();
       ctx.translate(-26, -112);
@@ -75,10 +79,14 @@
       ctx.restore();
     }
 
-    // Back arm
+    // Far/leading arm (+14) — drawn BEHIND the torso!
     ctx.save();
-    ctx.translate(-14, -128);
-    ctx.rotate(walking ? stride * 0.45 : happy ? -1.9 : 0.12);
+    ctx.translate(14, -126);
+    if (happy && !items.artwork) {
+      ctx.rotate(-2.05 + Math.sin(t * 9) * 0.22);
+    } else {
+      ctx.rotate(walking ? stride * 0.45 : -0.14);
+    }
     P.fillStrokeRounded(ctx, -7, -2, 13, 40, 6, '#d96249', INK, 2.1);
     ctx.fillStyle = '#ffe0c7';
     ctx.strokeStyle = INK;
@@ -139,19 +147,23 @@
       ctx.stroke();
     }
 
-    // Front arm + carried item
+    // Near/viewer-side arm (-14) — drawn IN FRONT OF the torso (+ carried item)!
     ctx.save();
-    ctx.translate(14, -126);
+    ctx.translate(-14, -126);
     if (picking) {
-      ctx.rotate(-1.15);
+      ctx.rotate(-1.1);
     } else if (eating) {
-      ctx.rotate(-1.05);
+      ctx.rotate(-1.18);
+    } else if (happy && items.artwork) {
+      ctx.rotate(-1.32 + Math.sin(t * 9) * 0.14);
     } else if (happy) {
-      ctx.rotate(-2.0 + Math.sin(t * 9) * 0.22);
-    } else if (items.lunch || items.artwork || items.ball || items.paper || items.crayons) {
-      ctx.rotate(-0.32 + (walking ? Math.sin(lydia.walkPhase) * 0.14 : 0));
+      ctx.rotate(1.95 - Math.sin(t * 9) * 0.2);
+    } else if (items.artwork) {
+      ctx.rotate(-0.98 + (walking ? Math.sin(lydia.walkPhase) * 0.1 : 0));
+    } else if (items.lunch || items.ball || items.paper || items.crayons) {
+      ctx.rotate(-0.56 + (walking ? Math.sin(lydia.walkPhase) * 0.14 : 0));
     } else {
-      ctx.rotate(walking ? -stride * 0.48 : -0.1);
+      ctx.rotate(walking ? -stride * 0.48 : 0.08);
     }
     P.fillStrokeRounded(ctx, -7, -2, 13, 40, 6, '#e06d53', INK, 2.1);
     ctx.fillStyle = '#ffe0c7';
@@ -167,13 +179,17 @@
       ctx.fillStyle = '#e06d53';
       ctx.fillRect(0, 41, 20, 4);
     } else if (items.artwork) {
-      Props.drawSunflowerPainting(ctx, 14, 34, 0.48);
+      ctx.save();
+      ctx.translate(10, 46);
+      ctx.rotate(1.0);
+      Props.drawSunflowerPainting(ctx, 0, 0, 0.48);
+      ctx.restore();
     } else if (items.ball) {
-      Props.drawBall(ctx, 10, 46, 15);
+      Props.drawBall(ctx, 8, 48, 15);
     } else if (items.lunch) {
       ctx.save();
       ctx.translate(6, 54);
-      ctx.rotate(walking ? Math.sin(lydia.walkPhase) * -0.14 : 0.22);
+      ctx.rotate(0.56 + (walking ? Math.sin(lydia.walkPhase) * -0.14 : 0));
       Props.drawLunchBox(ctx, 0, 0, 0.42);
       ctx.restore();
     } else if (items.crayons) {
@@ -233,24 +249,15 @@
     ctx.fill();
     ctx.stroke();
 
-    // Soft fringe bangs
+    // Unified top hair cap + soft fringe bangs (completely seamless!)
     ctx.fillStyle = '#3a2a2e';
     ctx.beginPath();
-    ctx.moveTo(-23, -173);
-    ctx.quadraticCurveTo(-7, -206, 27, -182);
+    ctx.arc(-2, -177, 29.2, Math.PI - 0.14, -0.05, false);
     ctx.quadraticCurveTo(18, -173, 8, -178);
     ctx.quadraticCurveTo(0, -171, -9, -178);
-    ctx.quadraticCurveTo(-17, -172, -23, -173);
+    ctx.quadraticCurveTo(-18, -172, -30, -173);
     ctx.closePath();
     ctx.fill();
-
-    // Subtle hair shine highlight
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(-1, -184, 15, Math.PI + 0.5, Math.PI * 2 - 0.7);
-    ctx.stroke();
 
     // Golden hair clip
     P.fillStrokeRounded(ctx, 13, -183, 12, 5, 2.5, '#f2b84b', INK, 1.2);
@@ -308,11 +315,11 @@
     ctx.translate(x, y);
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
-    // Legs (jeans) & flats
+    // Legs (far leg +2 first, near leg -18 second) & flats
+    P.fillStrokeRounded(ctx, 2, -108, 16, 98, 7, '#47627d', INK, 2.3);
+    P.fillStrokeRounded(ctx, 0, -14, 26, 14, 7, '#7c4839', INK, 2.1);
     P.fillStrokeRounded(ctx, -18, -108, 16, 98, 7, '#4f6c89', INK, 2.3);
-    P.fillStrokeRounded(ctx, 2, -108, 16, 98, 7, '#4f6c89', INK, 2.3);
     P.fillStrokeRounded(ctx, -20, -14, 26, 14, 7, '#8c5342', INK, 2.1);
-    P.fillStrokeRounded(ctx, 0, -14, 26, 14, 7, '#8c5342', INK, 2.1);
 
     ctx.translate(0, breath);
 
@@ -325,16 +332,7 @@
     ctx.fill();
     ctx.stroke();
 
-    // Torso: sage cardigan + cream tee
-    P.fillStrokeRounded(ctx, -28, -210, 56, 114, 18, '#6f9e85', INK, 2.5);
-    P.fillStrokeRounded(ctx, -12, -208, 24, 104, 6, '#fbf5e8', INK, 1.8);
-    ctx.fillStyle = '#c98c24';
-    ctx.beginPath();
-    ctx.arc(-16, -168, 3, 0, Math.PI * 2);
-    ctx.arc(-16, -146, 3, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Back arm (gesture)
+    // Far/leading arm (+18, gesture) — drawn BEHIND torso!
     ctx.save();
     ctx.translate(18, -192);
     if (pose === 'remind') {
@@ -344,7 +342,7 @@
     } else {
       ctx.rotate(-0.18 + Math.sin(t * 2) * 0.05);
     }
-    P.fillStrokeRounded(ctx, -8, -4, 16, 58, 8, '#6f9e85', INK, 2.2);
+    P.fillStrokeRounded(ctx, -8, -4, 16, 58, 8, '#628e77', INK, 2.2);
     ctx.fillStyle = '#fde0c8';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
@@ -360,7 +358,16 @@
     }
     ctx.restore();
 
-    // Front arm
+    // Torso: sage cardigan + cream tee
+    P.fillStrokeRounded(ctx, -28, -210, 56, 114, 18, '#6f9e85', INK, 2.5);
+    P.fillStrokeRounded(ctx, -12, -208, 24, 104, 6, '#fbf5e8', INK, 1.8);
+    ctx.fillStyle = '#c98c24';
+    ctx.beginPath();
+    ctx.arc(-16, -168, 3, 0, Math.PI * 2);
+    ctx.arc(-16, -146, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Near/viewer-side arm (-18) — drawn IN FRONT OF torso!
     ctx.save();
     ctx.translate(-18, -190);
     ctx.rotate(pose === 'happy' ? 0.55 : 0.14);
@@ -391,20 +398,14 @@
     ctx.fill();
     ctx.stroke();
 
-    // Side sweeping bangs & soft ear
+    // Unified top hair cap + side-sweeping bangs (completely seamless!)
     ctx.fillStyle = '#3d2c31';
     ctx.beginPath();
-    ctx.moveTo(-22, -252);
-    ctx.quadraticCurveTo(-4, -284, 26, -260);
+    ctx.arc(-1, -254, 28.2, Math.PI - 0.18, -0.08, false);
     ctx.quadraticCurveTo(10, -251, -6, -254);
-    ctx.quadraticCurveTo(-16, -242, -21, -228);
+    ctx.quadraticCurveTo(-16, -242, -22, -228);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-    ctx.lineWidth = 2.8;
-    ctx.beginPath();
-    ctx.arc(0, -262, 16, Math.PI + 0.4, Math.PI * 2 - 0.6);
-    ctx.stroke();
 
     // Cheeks
     ctx.fillStyle = 'rgba(232, 136, 128, 0.36)';
@@ -451,13 +452,27 @@
     ctx.translate(x, y);
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
-    // Legs & flats
+    // Legs (far leg +2 first, near leg -17 second) & flats
+    P.fillStrokeRounded(ctx, 2, -104, 15, 92, 7, '#eac9b0', INK, 2.1);
+    P.fillStrokeRounded(ctx, 0, -14, 24, 14, 7, '#4f6285', INK, 2.1);
     P.fillStrokeRounded(ctx, -17, -104, 15, 92, 7, '#f5d7c1', INK, 2.1);
-    P.fillStrokeRounded(ctx, 2, -104, 15, 92, 7, '#f5d7c1', INK, 2.1);
     P.fillStrokeRounded(ctx, -18, -14, 24, 14, 7, '#5a6e94', INK, 2.1);
-    P.fillStrokeRounded(ctx, 0, -14, 24, 14, 7, '#5a6e94', INK, 2.1);
 
     ctx.translate(0, breath);
+
+    // Far/leading arm (+22, gentle wave) — drawn BEHIND torso!
+    ctx.save();
+    ctx.translate(22, -188);
+    ctx.rotate(pose === 'wave' || pose === 'happy' ? -1.8 + Math.sin(t * 6) * 0.2 : -0.2);
+    P.fillStrokeRounded(ctx, -8, -4, 16, 56, 8, '#efe3cb', INK, 2.2);
+    ctx.fillStyle = '#fde0c8';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 54, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
 
     // Dusty-blue dress + warm cream cardigan
     ctx.fillStyle = '#5a789c';
@@ -486,21 +501,7 @@
     ctx.fillStyle = '#f2b84b';
     ctx.fillRect(-5, -158, 10, 6);
 
-    // Back arm (gentle wave)
-    ctx.save();
-    ctx.translate(22, -188);
-    ctx.rotate(pose === 'wave' || pose === 'happy' ? -1.8 + Math.sin(t * 6) * 0.2 : -0.2);
-    P.fillStrokeRounded(ctx, -8, -4, 16, 56, 8, '#fbf1dc', INK, 2.2);
-    ctx.fillStyle = '#fde0c8';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 54, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // Front arm
+    // Near/viewer-side arm (-22) — drawn IN FRONT OF torso!
     ctx.save();
     ctx.translate(-22, -188);
     ctx.rotate(0.18);
@@ -535,12 +536,12 @@
     ctx.fill();
     ctx.stroke();
 
-    // Soft side bangs
+    // Unified top hair cap + soft side bangs (zero gap!)
     ctx.fillStyle = '#33252a';
     ctx.beginPath();
-    ctx.moveTo(-22, -251);
-    ctx.quadraticCurveTo(-4, -282, 26, -259);
+    ctx.arc(-1, -254, 27.2, Math.PI - 0.16, -0.06, false);
     ctx.quadraticCurveTo(10, -249, -8, -253);
+    ctx.quadraticCurveTo(-18, -248, -26, -248);
     ctx.closePath();
     ctx.fill();
 
@@ -602,11 +603,11 @@
     ctx.translate(x, y);
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
-    // Legs & flats
+    // Legs (far leg +2 first, near leg -17 second) & flats
+    P.fillStrokeRounded(ctx, 2, -104, 15, 92, 7, '#b97e55', INK, 2.1);
+    P.fillStrokeRounded(ctx, 0, -14, 24, 14, 7, '#5c344e', INK, 2.1);
     P.fillStrokeRounded(ctx, -17, -104, 15, 92, 7, '#c6895f', INK, 2.1);
-    P.fillStrokeRounded(ctx, 2, -104, 15, 92, 7, '#c6895f', INK, 2.1);
     P.fillStrokeRounded(ctx, -18, -14, 24, 14, 7, '#6b3e5b', INK, 2.1);
-    P.fillStrokeRounded(ctx, 0, -14, 24, 14, 7, '#6b3e5b', INK, 2.1);
 
     ctx.translate(0, breath);
 
@@ -618,6 +619,20 @@
     ctx.ellipse(-12, -220, 22, 42, 0.12, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    // Far/leading waving arm (+22) — drawn BEHIND torso!
+    ctx.save();
+    ctx.translate(22, -188);
+    ctx.rotate(-1.8 + Math.sin(t * 5.2) * 0.18);
+    P.fillStrokeRounded(ctx, -8, -4, 16, 56, 8, '#8a4f73', INK, 2.2);
+    ctx.fillStyle = '#c6895f';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 54, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
 
     // Warm plum tunic + golden draped scarf
     ctx.fillStyle = '#9b5b82';
@@ -642,21 +657,7 @@
     ctx.stroke();
     P.fillStrokeRounded(ctx, -11, -164, 18, 22, 3, '#fffdf8', INK, 1.5);
 
-    // Waving back arm
-    ctx.save();
-    ctx.translate(22, -188);
-    ctx.rotate(-1.8 + Math.sin(t * 5.2) * 0.18);
-    P.fillStrokeRounded(ctx, -8, -4, 16, 56, 8, '#9b5b82', INK, 2.2);
-    ctx.fillStyle = '#c6895f';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 54, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // Front arm
+    // Near/viewer-side arm (-22) — drawn IN FRONT OF torso!
     ctx.save();
     ctx.translate(-22, -188);
     ctx.rotate(0.18);
@@ -685,13 +686,12 @@
     ctx.fill();
     ctx.stroke();
 
-    // Sweeping dark hair top
+    // Unified top hair cap + sweeping dark bangs (zero gap!)
     ctx.fillStyle = '#241a1d';
     ctx.beginPath();
-    ctx.moveTo(-22, -251);
-    ctx.quadraticCurveTo(-4, -284, 27, -259);
+    ctx.arc(-1, -254, 27.2, Math.PI - 0.18, -0.06, false);
     ctx.quadraticCurveTo(10, -251, -7, -253);
-    ctx.quadraticCurveTo(-16, -240, -22, -225);
+    ctx.quadraticCurveTo(-16, -240, -23, -226);
     ctx.closePath();
     ctx.fill();
 
@@ -808,13 +808,12 @@
     ctx.fill();
     ctx.stroke();
 
-    // Bangs
+    // Unified top hair cap + bangs (zero gap!)
     ctx.fillStyle = '#332429';
     ctx.beginPath();
-    ctx.moveTo(-24, -162);
-    ctx.quadraticCurveTo(0, -193, 24, -162);
-    ctx.quadraticCurveTo(10, -159, 0, -164);
-    ctx.quadraticCurveTo(-12, -159, -24, -162);
+    ctx.arc(0, -166, 26.2, Math.PI - 0.14, 0.14, false);
+    ctx.quadraticCurveTo(11, -159, 0, -164);
+    ctx.quadraticCurveTo(-12, -159, -26, -162);
     ctx.closePath();
     ctx.fill();
 
@@ -916,19 +915,18 @@
     ctx.fill();
     ctx.stroke();
 
-    // Bangs + golden hairband
+    // Unified top hair cap + bangs + golden hairband (zero gap!)
     ctx.fillStyle = '#3b292e';
     ctx.beginPath();
-    ctx.moveTo(-24, -162);
-    ctx.quadraticCurveTo(0, -194, 24, -162);
-    ctx.quadraticCurveTo(10, -159, 0, -165);
-    ctx.quadraticCurveTo(-12, -159, -24, -162);
+    ctx.arc(0, -166, 26.2, Math.PI - 0.14, 0.14, false);
+    ctx.quadraticCurveTo(11, -159, 0, -165);
+    ctx.quadraticCurveTo(-12, -159, -26, -162);
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = '#f2b84b';
     ctx.lineWidth = 5.5;
     ctx.beginPath();
-    ctx.arc(0, -162, 24.5, Math.PI + 0.35, Math.PI * 2 - 0.35);
+    ctx.arc(0, -164, 24.5, Math.PI + 0.3, Math.PI * 2 - 0.3);
     ctx.stroke();
 
     // Cheeks + eyes + smile
@@ -981,11 +979,11 @@
     P.fillStrokeRounded(ctx, -16, -14, 20, 14, 6, '#f2b84b', INK, 2);
     P.fillStrokeRounded(ctx, 2, -14, 20, 14, 6, '#f2b84b', INK, 2);
 
-    // Right arm behind/side
+    // Far/leading waving arm (-20) — drawn BEHIND torso!
     ctx.save();
-    ctx.translate(18, -112);
-    ctx.rotate(-0.18);
-    P.fillStrokeRounded(ctx, -6, -2, 12, 36, 6, '#f6d27a', INK, 2);
+    ctx.translate(-20, -112);
+    ctx.rotate(helped ? 2.1 + Math.sin(t * 7) * 0.2 : 0.55 + Math.sin(t * 3) * 0.1);
+    P.fillStrokeRounded(ctx, -6, -2, 12, 36, 6, '#e8c266', INK, 2);
     ctx.fillStyle = '#ffe0c7';
     ctx.beginPath();
     ctx.arc(0, 35, 6.2, 0, Math.PI * 2);
@@ -999,10 +997,10 @@
     ctx.fillRect(-20, -104, 40, 10);
     ctx.fillRect(-20, -84, 40, 10);
 
-    // Waving arm
+    // Near/viewer-side arm (+18) — drawn IN FRONT OF torso!
     ctx.save();
-    ctx.translate(-20, -112);
-    ctx.rotate(helped ? 2.1 + Math.sin(t * 7) * 0.2 : 0.55 + Math.sin(t * 3) * 0.1);
+    ctx.translate(18, -112);
+    ctx.rotate(-0.18);
     P.fillStrokeRounded(ctx, -6, -2, 12, 36, 6, '#f6d27a', INK, 2);
     ctx.fillStyle = '#ffe0c7';
     ctx.beginPath();
