@@ -1,6 +1,6 @@
 # Lydia 的上学大冒险 🎒🏫
 
-这是一个灵感来自 *Midnight Girl* 的 2D 横版点击解谜网页游戏，支持电脑鼠标和手机/平板触屏游玩，零构建工具（纯 HTML / CSS / 原生 JS），并配备全部 **86 句** Gemini TTS 中文配音（支持连续对话自动无缝播放）。
+这是一个灵感来自 *Midnight Girl* 的 2D 横版点击解谜网页游戏，支持电脑鼠标和手机/平板触屏游玩，零构建工具（纯 HTML / CSS / 原生 JS），并配备全部 **90 句** Gemini TTS 中文配音（支持连续对话自动无缝播放）。
 
 ## 关卡内容
 
@@ -42,7 +42,7 @@ js/
 │   ├── level1-scenes.js     # 第一关：卧室、厨房、车库
 │   └── level2-scenes.js     # 第二关：校道、中庭、C/D 走廊、D7、D8、操场
 ├── content/                 # 剧本、台词、房间热点与关卡流程
-│   ├── characters-meta.js   # 说话人元数据、合成提示音与 86 条语音清单
+│   ├── characters-meta.js   # 说话人元数据、合成提示音与 90 条语音清单
 │   ├── level1/              # 第一关 dialogues.js / rooms.js / plot.js
 │   └── level2/              # 第二关 dialogues.js / rooms.js / plot.js
 └── main.js                  # 启动入口：注册语音、角色、关卡并启动引擎

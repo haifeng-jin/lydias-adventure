@@ -340,7 +340,7 @@
       }
 
       if (hs.id === 'teacher_playground') {
-        plotCtx.startDialogue(D.missingDismissalItems);
+        plotCtx.startDialogue(D.playgroundDismissal);
         return;
       }
 
@@ -483,7 +483,7 @@
         } else if (plot.stage === 'playground') {
           plotCtx.startDialogue([D.lunchComplete[1]]);
         } else if (plot.holding.backpack && plot.holding.lunch && plot.holding.artwork) {
-          return 'remind';
+          plotCtx.startDialogue(D.teacherAllPackedGoCar);
         } else {
           plotCtx.startDialogue(D.missingDismissalItems);
         }
@@ -792,7 +792,7 @@
           if (state.characters && state.characters.teacher) {
             state.characters.teacher.x = 215;
           }
-          plotCtx.startDialogue(D.missingDismissalItems, function () {
+          plotCtx.startDialogue(D.playgroundDismissal, function () {
             if (state.currentRoom === 'playground' && plotCtx.isCharacterInRoom('teacher', 'playground')) {
               plot.teacherWalkingBackToD8 = true;
             }

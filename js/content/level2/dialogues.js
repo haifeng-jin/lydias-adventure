@@ -212,6 +212,30 @@
         voiceId: 'l2LydiaGoBackPack'
       }
     ],
+    playgroundDismissal: [
+      {
+        speaker: 'teacher',
+        text: '放学啦 Lydia，可以回家咯！记得先回 D8 教室，把你的书包、午饭盒和太阳花画作都拿齐哦。',
+        voiceId: 'l2TeacherPlaygroundDismissal'
+      },
+      {
+        speaker: 'lydia',
+        text: '太好啦，放学咯！我这就回 D8 教室把书包、午饭盒和太阳花画作都拿齐！',
+        voiceId: 'l2LydiaPlaygroundDismissal'
+      }
+    ],
+    teacherAllPackedGoCar: [
+      {
+        speaker: 'teacher',
+        text: '书包、午饭盒和太阳花画作都拿齐啦，真棒 Lydia！妈妈的车已经在校道接送点等你了，快去找妈妈上车回家吧！',
+        voiceId: 'l2TeacherAllPackedGoCar'
+      },
+      {
+        speaker: 'lydia',
+        text: '好呀 Ms. Meng，我现在就去校道找妈妈！',
+        voiceId: 'l2LydiaAllPackedGoCar'
+      }
+    ],
     readyToGoHome: [
       {
         speaker: 'teacher',

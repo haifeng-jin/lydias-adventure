@@ -76,7 +76,7 @@
     momMissingLunch: 'audio/mom-missing-lunch.wav',
     momReady: 'audio/mom-ready.wav',
 
-    // Level 2 (48 clips)
+    // Level 2 (69 clips; total 90 clips)
     l2MomDropoff: 'audio/l2-mom-dropoff.wav',
     l2TeacherGreet: 'audio/l2-teacher-greet.wav',
     l2LydiaDropoff: 'audio/l2-lydia-dropoff.wav',
@@ -124,6 +124,10 @@
     l2TeacherStillSchool: 'audio/l2-teacher-still-school.wav',
     l2TeacherMissingItems: 'audio/l2-teacher-missing-items.wav',
     l2LydiaGoBackPack: 'audio/l2-lydia-go-back-pack.wav',
+    l2TeacherPlaygroundDismissal: 'audio/l2-teacher-playground-dismissal.wav',
+    l2LydiaPlaygroundDismissal: 'audio/l2-lydia-playground-dismissal.wav',
+    l2TeacherAllPackedGoCar: 'audio/l2-teacher-all-packed-go-car.wav',
+    l2LydiaAllPackedGoCar: 'audio/l2-lydia-all-packed-go-car.wav',
     l2TeacherGoodbye: 'audio/l2-teacher-goodbye.wav',
     l2MomPickup: 'audio/l2-mom-pickup.wav',
     l2LydiaGoHome: 'audio/l2-lydia-go-home.wav',

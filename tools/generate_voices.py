@@ -219,6 +219,10 @@ LINES = [
     ("l2TaskPlayground", "l2-task-playground.wav", "lydia", "现在是操场自由活动时间，快去操场玩设施、帮帮小伙伴吧！"),
     ("l2TaskPackUp", "l2-task-pack-up.wav", "lydia", "已经放学啦，我得赶紧回 D8 教室把书包、午饭盒和太阳花画作拿齐！"),
     ("l2TaskGoHome", "l2-task-go-home.wav", "lydia", "东西都拿齐啦！妈妈已经在校道接送点等我了，快去坐车回家吧！"),
+    ("l2TeacherPlaygroundDismissal", "l2-teacher-playground-dismissal.wav", "teacher", "放学啦 Lydia，可以回家咯！记得先回 D8 教室，把你的书包、午饭盒和太阳花画作都拿齐哦。"),
+    ("l2LydiaPlaygroundDismissal", "l2-lydia-playground-dismissal.wav", "lydia", "太好啦，放学咯！我这就回 D8 教室把书包、午饭盒和太阳花画作都拿齐！"),
+    ("l2TeacherAllPackedGoCar", "l2-teacher-all-packed-go-car.wav", "teacher", "书包、午饭盒和太阳花画作都拿齐啦，真棒 Lydia！妈妈的车已经在校道接送点等你了，快去找妈妈上车回家吧！"),
+    ("l2LydiaAllPackedGoCar", "l2-lydia-all-packed-go-car.wav", "lydia", "好呀 Ms. Meng，我现在就去校道找妈妈！"),
 ]
 
 BACKOFF_SECONDS = [5, 12, 25, 45, 65]
