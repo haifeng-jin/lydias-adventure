@@ -3,12 +3,21 @@
   window.LydiaGame.Content = window.LydiaGame.Content || {};
 
   function maybeFinishPutAway(plotCtx) {
-    const plot = plotCtx.state.plot;
+    const state = plotCtx.state;
+    const plot = state.plot;
     const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
-    if (plot.stage === 'put_away' && plot.cubbyHasBackpack && plot.shelfHasLunch) {
-      plot.stage = 'art_class';
-      plotCtx.syncHud();
-      plotCtx.startDialogue(D.teacherStartArt);
+    if (plot.stage === 'put_away' && plot.cubbyHasBackpack && plot.shelfHasLunch && !plot.d8SwapStage) {
+      plotCtx.startDialogue(D.mengHandoffArt, function () {
+        plot.d8SwapStage = 'meng_exit_for_art';
+        plot.teacherClassX = 985;
+        plot.teacherWalkPhase = 0;
+        plot.teacherStepTimer = 0;
+        state.lydia.targetX = state.lydia.x;
+        state.lydia.pendingAction = null;
+        state.lydia.animState = 'idle';
+        state.lydia.faceDir = 1;
+        plotCtx.syncHud();
+      });
     }
   }
 
@@ -114,6 +123,7 @@
       return {
         mom: { room: 'dropoff' },
         teacher: { room: 'dropoff', x: 585, faceDir: -1, pose: 'wave' },
+        sarah: { room: null, x: 985, faceDir: -1, pose: 'idle' },
         sonali: { room: 'classroom_d7', x: 985, faceDir: -1 },
         sherry: { room: 'classroom_d7', x: 415 },
         joyce: { room: 'classroom_d7', x: 705 },
@@ -155,12 +165,18 @@
         enteredD8: false,
         teacherPlaygroundX: 115,
         teacherDropoffX: 585,
+        teacherClassX: 985,
         teacherWalkingToPlayground: false,
         teacherWalkingBackToD8: false,
         teacherWalkingToCar: false,
         teacherWalkPhase: 0,
         teacherStepTimer: 0,
         teacherPose: 'wave',
+        d8SwapStage: null,
+        sarahClassX: 985,
+        sarahWalkPhase: 0,
+        sarahStepTimer: 0,
+        sarahPose: 'idle',
         dropoffCarVisible: true,
         dropoffCarDeparting: false,
         dropoffCheckedThisVisit: false,
@@ -226,7 +242,7 @@
     },
     isInputBlocked: function (state) {
       const a = state.lydia.animState;
-      return a === 'eat' || a === 'slide' || a === 'swing' || state.plot.teacherWalkingToPlayground || state.plot.teacherWalkingToCar;
+      return a === 'eat' || a === 'slide' || a === 'swing' || state.plot.teacherWalkingToPlayground || state.plot.teacherWalkingToCar || Boolean(state.plot.d8SwapStage);
     },
     onStart: function (plotCtx) {
       const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
@@ -251,11 +267,13 @@
           plot.dropoffCheckedThisVisit = false;
         }
         if (roomId === 'classroom' && !plot.enteredD8) {
+          plot.teacherClassX = 985;
           plotCtx.moveCharacter('teacher', 'classroom', { x: 985, faceDir: -1, pose: 'idle' });
         }
         if (roomId === 'classroom' && plot.stage === 'pack_up' && plotCtx.isCharacterInRoom('teacher', 'playground')) {
           plot.teacherWalkingToPlayground = false;
           plot.teacherWalkingBackToD8 = false;
+          plot.teacherClassX = 985;
           plotCtx.moveCharacter('teacher', 'classroom', { x: 985, faceDir: -1, pose: 'idle' });
         }
       } else if (stage === 'ready') {
@@ -430,19 +448,36 @@
         return;
       }
 
+      if (hs.id === 'sarah_class') {
+        if (plot.stage === 'art_class' && plot.holding.artwork) {
+          plot.holding.artwork = false;
+          plot.wallHasArtwork = true;
+          plotCtx.audio.playPickup();
+          plotCtx.spawnPickupParticles(578, 220, ['#f2b84b', '#fff7cf', '#e06d53']);
+          plot.sarahPose = 'happy';
+          plotCtx.syncHud();
+          plotCtx.startDialogue(D.sarahPraiseArt, function () {
+            plot.d8SwapStage = 'sarah_exit_for_lunch';
+            plot.sarahClassX = 985;
+            plot.sarahWalkPhase = 0;
+            plot.sarahStepTimer = 0;
+            plot.sarahPose = 'idle';
+            state.lydia.targetX = state.lydia.x;
+            state.lydia.pendingAction = null;
+            state.lydia.animState = 'idle';
+            plotCtx.syncHud();
+          });
+        } else if (plot.stage === 'art_class') {
+          plotCtx.startDialogue(D.sarahStartArt);
+        } else {
+          return 'remind';
+        }
+        return;
+      }
+
       if (hs.id === 'teacher_class') {
         if (plot.stage === 'put_away') {
           plotCtx.startDialogue(D.needPutAway);
-        } else if (plot.stage === 'art_class' && plot.holding.artwork) {
-          plot.holding.artwork = false;
-          plot.wallHasArtwork = true;
-          plot.stage = 'lunch_time';
-          plotCtx.audio.playSchoolBell();
-          plotCtx.spawnPickupParticles(578, 220, ['#f2b84b', '#fff7cf', '#e06d53']);
-          plotCtx.syncHud();
-          plotCtx.startDialogue(D.teacherPraiseArtLunch);
-        } else if (plot.stage === 'art_class') {
-          plotCtx.startDialogue(D.teacherStartArt);
         } else if (plot.stage === 'lunch_time') {
           plotCtx.startDialogue(D.needLunchFirst);
         } else if (plot.stage === 'playground') {
@@ -641,7 +676,105 @@
         }
       }
 
-      // 孟老师 walks onto Playground at dismissal, speaks, then walks back to D8
+      // D8 teacher swap choreography: Ms. Meng <-> Ms. Sarah for art class
+      if (plot.d8SwapStage === 'meng_exit_for_art') {
+        plot.teacherClassX -= 330 * dt;
+        plot.teacherWalkPhase += dt * 11;
+        plot.teacherStepTimer -= dt;
+        if (state.characters && state.characters.teacher) {
+          state.characters.teacher.x = plot.teacherClassX;
+        }
+        if (plot.teacherStepTimer <= 0) {
+          plotCtx.audio.playFootstep('wood');
+          plot.teacherStepTimer = 0.26;
+        }
+        if (plot.teacherClassX <= 120) {
+          plot.teacherClassX = 120;
+          plotCtx.audio.playDoor();
+          plotCtx.moveCharacter('teacher', null);
+          plot.sarahClassX = 120;
+          plot.sarahWalkPhase = 0;
+          plot.sarahStepTimer = 0;
+          plot.sarahPose = 'idle';
+          plotCtx.moveCharacter('sarah', 'classroom', { x: 120, faceDir: 1, pose: 'idle' });
+          plot.d8SwapStage = 'sarah_enter_for_art';
+          plotCtx.syncHud();
+        }
+      } else if (plot.d8SwapStage === 'sarah_enter_for_art') {
+        plot.sarahClassX += 330 * dt;
+        plot.sarahWalkPhase += dt * 11;
+        plot.sarahStepTimer -= dt;
+        if (state.characters && state.characters.sarah) {
+          state.characters.sarah.x = plot.sarahClassX;
+        }
+        if (plot.sarahStepTimer <= 0) {
+          plotCtx.audio.playFootstep('wood');
+          plot.sarahStepTimer = 0.26;
+        }
+        if (plot.sarahClassX >= 985) {
+          plot.sarahClassX = 985;
+          plot.d8SwapStage = null;
+          plot.sarahPose = 'wave';
+          if (state.characters && state.characters.sarah) {
+            state.characters.sarah.x = 985;
+            state.characters.sarah.faceDir = -1;
+            state.characters.sarah.pose = 'wave';
+          }
+          plot.stage = 'art_class';
+          plotCtx.syncHud();
+          plotCtx.startDialogue(D.sarahStartArt, function () {
+            plot.sarahPose = 'idle';
+          });
+        }
+      } else if (plot.d8SwapStage === 'sarah_exit_for_lunch') {
+        plot.sarahClassX -= 330 * dt;
+        plot.sarahWalkPhase += dt * 11;
+        plot.sarahStepTimer -= dt;
+        if (state.characters && state.characters.sarah) {
+          state.characters.sarah.x = plot.sarahClassX;
+        }
+        if (plot.sarahStepTimer <= 0) {
+          plotCtx.audio.playFootstep('wood');
+          plot.sarahStepTimer = 0.26;
+        }
+        if (plot.sarahClassX <= 120) {
+          plot.sarahClassX = 120;
+          plotCtx.audio.playDoor();
+          plotCtx.moveCharacter('sarah', null);
+          plot.teacherClassX = 120;
+          plot.teacherWalkPhase = 0;
+          plot.teacherStepTimer = 0;
+          plotCtx.moveCharacter('teacher', 'classroom', { x: 120, faceDir: 1, pose: 'idle' });
+          plot.d8SwapStage = 'meng_return_for_lunch';
+          plotCtx.syncHud();
+        }
+      } else if (plot.d8SwapStage === 'meng_return_for_lunch') {
+        plot.teacherClassX += 330 * dt;
+        plot.teacherWalkPhase += dt * 11;
+        plot.teacherStepTimer -= dt;
+        if (state.characters && state.characters.teacher) {
+          state.characters.teacher.x = plot.teacherClassX;
+        }
+        if (plot.teacherStepTimer <= 0) {
+          plotCtx.audio.playFootstep('wood');
+          plot.teacherStepTimer = 0.26;
+        }
+        if (plot.teacherClassX >= 985) {
+          plot.teacherClassX = 985;
+          plot.d8SwapStage = null;
+          if (state.characters && state.characters.teacher) {
+            state.characters.teacher.x = 985;
+            state.characters.teacher.faceDir = -1;
+            state.characters.teacher.pose = 'idle';
+          }
+          plot.stage = 'lunch_time';
+          plotCtx.audio.playSchoolBell();
+          plotCtx.syncHud();
+          plotCtx.startDialogue(D.mengStartLunch);
+        }
+      }
+
+      // Ms. Meng walks onto Playground at dismissal, speaks, then walks back to D8
       if (plot.teacherWalkingToPlayground) {
         plot.teacherPlaygroundX += 210 * dt;
         plot.teacherWalkPhase += dt * 10;
@@ -679,12 +812,13 @@
         if (plot.teacherPlaygroundX <= 115) {
           plot.teacherPlaygroundX = 115;
           plot.teacherWalkingBackToD8 = false;
+          plot.teacherClassX = 985;
           plotCtx.moveCharacter('teacher', 'classroom', { x: 985, faceDir: -1, pose: 'idle' });
           plotCtx.audio.playDoor();
         }
       }
 
-      // 孟老师 walks from school gate to Mom's car once Lydia has all dismissal items
+      // Ms. Meng walks from school gate to Mom's car once Lydia has all dismissal items
       if (plot.teacherWalkingToCar && state.currentRoom === 'dropoff') {
         plot.teacherDropoffX -= 250 * dt;
         plot.teacherWalkPhase += dt * 10;

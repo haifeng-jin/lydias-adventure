@@ -28,7 +28,7 @@
         {
           id: 'teacher_dropoff',
           type: 'npc',
-          label: '孟老师',
+          label: 'Ms. Meng',
           actionVerb: '说话',
           rect: { x: 525, y: 270, w: 120, h: 325 },
           walkTargetX: 465,
@@ -421,13 +421,25 @@
         {
           id: 'teacher_class',
           type: 'npc',
-          label: '孟老师',
+          label: 'Ms. Meng',
           actionVerb: '说话',
           rect: { x: 925, y: 265, w: 120, h: 320 },
           walkTargetX: 865,
           faceDir: 1,
           visible: function (state) {
-            return window.LydiaGame.World.isCharacterInRoom(state, 'teacher', 'classroom');
+            return window.LydiaGame.World.isCharacterInRoom(state, 'teacher', 'classroom') && !state.plot.d8SwapStage;
+          }
+        },
+        {
+          id: 'sarah_class',
+          type: 'npc',
+          label: 'Ms. Sarah',
+          actionVerb: '说话',
+          rect: { x: 925, y: 265, w: 120, h: 320 },
+          walkTargetX: 865,
+          faceDir: 1,
+          visible: function (state) {
+            return window.LydiaGame.World.isCharacterInRoom(state, 'sarah', 'classroom') && !state.plot.d8SwapStage;
           }
         },
         {
@@ -471,7 +483,7 @@
         {
           id: 'teacher_playground',
           type: 'npc',
-          label: '孟老师',
+          label: 'Ms. Meng',
           actionVerb: '说话',
           rect: { x: 165, y: 270, w: 100, h: 325 },
           walkTargetX: 285,

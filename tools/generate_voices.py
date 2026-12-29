@@ -53,7 +53,8 @@ VOICE_PROFILES = {
         "voice_name": "Leda",
         "style": (
             "Read the following Mandarin Chinese line aloud as a cheerful, sweet "
-            "5-year-old girl named Lydia. Speak naturally with clear Putonghua "
+            "5-year-old girl named Lydia. Pronounce 'Ms. Meng', 'Ms. Sarah', 'Ms. Sonali', "
+            "'Sherry', and 'Joyce' clearly and naturally alongside clear Putonghua "
             "pronunciation and lively emotion. Output ONLY the spoken line itself:\n"
         ),
     },
@@ -61,17 +62,27 @@ VOICE_PROFILES = {
         "voice_name": "Sulafat",
         "style": (
             "Read the following Mandarin Chinese line aloud as a warm, gentle, loving "
-            "mother talking to her 5-year-old daughter Lydia. Speak naturally with clear "
-            "Putonghua pronunciation and caring emotion. Output ONLY the spoken line itself:\n"
+            "mother talking to her 5-year-old daughter Lydia. Pronounce 'Ms. Meng' and "
+            "'Lydia' clearly alongside clear Putonghua pronunciation and caring emotion. "
+            "Output ONLY the spoken line itself:\n"
         ),
     },
     "teacher": {
         "voice_name": "Aoede",
         "style": (
             "Read the following Mandarin Chinese line aloud as a kind, warm, smiling "
-            "kindergarten teacher named Ms. Meng (孟老师) talking gently to a 5-year-old girl "
-            "named Lydia. Speak naturally with clear Putonghua pronunciation. "
-            "Output ONLY the spoken line itself:\n"
+            "kindergarten teacher named Ms. Meng talking gently to a 5-year-old girl "
+            "named Lydia. Pronounce 'Ms. Sarah', 'Ms. Meng', and 'Lydia' clearly alongside "
+            "clear Putonghua pronunciation. Output ONLY the spoken line itself:\n"
+        ),
+    },
+    "sarah": {
+        "voice_name": "Kore",
+        "style": (
+            "Read the following Mandarin Chinese line aloud as a warm, cheerful, creative "
+            "kindergarten art teacher named Ms. Sarah talking gently to a 5-year-old girl "
+            "named Lydia. Pronounce 'Ms. Sarah', 'Ms. Meng', and 'Lydia' clearly and naturally "
+            "alongside clear Putonghua pronunciation. Output ONLY the spoken line itself:\n"
         ),
     },
     "friend": {
@@ -88,7 +99,7 @@ VOICE_PROFILES = {
         "style": (
             "Read the following Mandarin Chinese line aloud as a warm, kind, gentle "
             "preschool teacher named Ms. Sonali talking to a 5-year-old girl named Lydia. "
-            "Pronounce 'Lydia' and 'Ms. Sonali' naturally and clearly alongside clear Putonghua. "
+            "Pronounce 'Lydia', 'Ms. Sonali', and 'Ms. Meng' naturally and clearly alongside clear Putonghua. "
             "Output ONLY the spoken line itself:\n"
         ),
     },
@@ -137,9 +148,9 @@ LINES = [
     ("momMissingLunch", "mom-missing-lunch.wav", "mom", "小书包背上啦，真精神！不过你还需要带上午饭，我们才能出发哦。"),
     ("momReady", "mom-ready.wav", "mom", "书包和午饭都带齐啦，Lydia 真棒！快上车吧，我们出发去上学咯！"),
     # Level 2 (39 clips)
-    ("l2MomDropoff", "l2-mom-dropoff.wav", "mom", "Lydia，学校到啦！在学校要听孟老师的话，放学妈妈再来接你哦！"),
+    ("l2MomDropoff", "l2-mom-dropoff.wav", "mom", "Lydia，学校到啦！在学校要听 Ms. Meng 的话，放学妈妈再来接你哦！"),
     ("l2TeacherGreet", "l2-teacher-greet.wav", "teacher", "Lydia 早安！妈妈路上小心呀。Lydia，顺着校园路牌往里走，找到我们的 D8 教室吧！"),
-    ("l2LydiaDropoff", "l2-lydia-dropoff.wav", "lydia", "好的孟老师！妈妈再见，我去找 D8 教室啦！"),
+    ("l2LydiaDropoff", "l2-lydia-dropoff.wav", "lydia", "好的 Ms. Meng！妈妈再见，我去找 D8 教室啦！"),
     ("l2SignHint", "l2-sign-hint.wav", "lydia", "路牌写着左边是 C 区，右边是 D 区走廊！我的 D8 教室一定在右边！"),
     ("l2DoorC4", "l2-door-c4.wav", "lydia", "这是 C4 图书角，里面有好多绘本呀！不过我的教室是 D8，得回中庭往右找。"),
     ("l2DoorC5", "l2-door-c5.wav", "lydia", "这是 C5 音乐室，听到小钢琴的声音啦！我的教室是 D8 哦。"),
@@ -150,12 +161,14 @@ LINES = [
     ("l2PutBackpack", "l2-put-backpack.wav", "lydia", "把小书包整齐放进写着我名字的储物格里啦！"),
     ("l2PutLunch", "l2-put-lunch.wav", "lydia", "把午饭便当放到午饭架上啦，中午再吃！"),
     ("l2NeedPutAway", "l2-need-put-away.wav", "lydia", "得先把书包和午饭放好，再开始上课哦！"),
-    ("l2TeacherStartArt", "l2-teacher-start-art.wav", "teacher", "书包和午饭都放好啦，真乖！现在上美术课，请你拿一张画纸和彩色蜡笔，在课桌上画一朵太阳花交给我吧！"),
+    ("l2MengHandoffArt", "l2-meng-handoff-art.wav", "teacher", "书包和午饭都放好啦，真乖！接下来是美术课，我请 Ms. Sarah 过来带你画画哦！"),
+    ("l2SarahStartArt", "l2-sarah-start-art.wav", "sarah", "嗨 Lydia！我是 Ms. Sarah！现在上美术课啦，请你拿一张画纸和彩色蜡笔，在课桌上画一朵太阳花交给我吧！"),
     ("l2GetPaper", "l2-get-paper.wav", "lydia", "拿到白白的画纸啦！再去拿彩色蜡笔就能画画了。"),
     ("l2GetCrayons", "l2-get-crayons.wav", "lydia", "拿到彩色蜡笔啦！回课桌画出最漂亮的太阳花吧！"),
     ("l2NeedArtSupplies", "l2-need-art-supplies.wav", "lydia", "画画还需要画纸和彩色蜡笔，先在教室里拿齐吧！"),
-    ("l2FinishDrawing", "l2-finish-drawing.wav", "lydia", "哇，大太阳花画好啦！快拿给孟老师看看吧！"),
-    ("l2TeacherPraiseArtLunch", "l2-teacher-praise-art-lunch.wav", "teacher", "画得太漂亮啦！我帮你贴到展示墙上。叮铃铃——中午到啦，快去午饭架拿上妈妈做的午饭，到餐桌吃午饭吧！"),
+    ("l2FinishDrawing", "l2-finish-drawing.wav", "lydia", "哇，大太阳花画好啦！快拿给 Ms. Sarah 看看吧！"),
+    ("l2SarahPraiseArt", "l2-sarah-praise-art.wav", "sarah", "哇，Lydia，这朵太阳花画得太漂亮啦！我帮你贴到展示墙上。美术课结束咯，我先回去啦，Ms. Meng 马上回来陪你吃午饭哦！"),
+    ("l2MengStartLunch", "l2-meng-start-lunch.wav", "teacher", "叮铃铃——中午到啦 Lydia！Ms. Sarah 把你的太阳花贴得真好看！快去午饭架拿上妈妈做的午饭，到餐桌吃午饭吧！"),
     ("l2TakeLunchToEat", "l2-take-lunch-to-eat.wav", "lydia", "拿到午饭啦！闻起来好香，快去餐桌开动吧！"),
     ("l2NeedLunchFirst", "l2-need-lunch-first.wav", "lydia", "先去午饭架把我的午饭拿过来，才能坐下吃午饭哦！"),
     ("l2EatingLunch", "l2-eating-lunch.wav", "lydia", "嗯，妈妈做的三明治和草莓太好吃啦！吃饱饱的，有力气去玩咯！"),
@@ -175,9 +188,9 @@ LINES = [
     ("l2LydiaGoBackPack", "l2-lydia-go-back-pack.wav", "lydia", "哎呀，我这就回 D8 教室把落下的东西拿齐！"),
     ("l2TeacherGoodbye", "l2-teacher-goodbye.wav", "teacher", "东西都带齐啦！Lydia 今天找教室、画太阳花、乖乖吃午饭还帮了小伙伴，真棒！明天见哦！"),
     ("l2MomPickup", "l2-mom-pickup.wav", "mom", "哇，这朵太阳花画得真好看！快上车吧 Lydia，我们回家咯！"),
-    ("l2LydiaGoHome", "l2-lydia-go-home.wav", "lydia", "孟老师再见！妈妈，我今天在学校玩得超级开心！"),
+    ("l2LydiaGoHome", "l2-lydia-go-home.wav", "lydia", "Ms. Meng 再见！妈妈，我今天在学校玩得超级开心！"),
     # Level 2 - D7 Classroom (Ms. Sonali, Sherry, Joyce)
-    ("l2SonaliNotYourClass", "l2-sonali-not-your-class.wav", "sonali", "早安 Lydia！我是 Ms. Sonali。欢迎来 D7 教室，不过这里不是你的班级哦，你应该去旁边的 D8 教室找孟老师！"),
+    ("l2SonaliNotYourClass", "l2-sonali-not-your-class.wav", "sonali", "早安 Lydia！我是 Ms. Sonali。欢迎来 D7 教室，不过这里不是你的班级哦，你应该去旁边的 D8 教室找 Ms. Meng！"),
     ("l2LydiaReplySonali", "l2-lydia-reply-sonali.wav", "lydia", "谢谢 Ms. Sonali！那我和好朋友 Sherry 还有 Joyce 打个招呼，马上就去 D8 教室啦！"),
     ("l2LydiaToSherry", "l2-lydia-to-sherry.wav", "lydia", "嗨 Sherry！原来你在 D7 教室玩积木呀，我差点走错班啦！"),
     ("l2SherryReply", "l2-sherry-reply.wav", "sherry", "嗨 Lydia！我是 Sherry，好开心见到你！快去旁边的 D8 教室吧，下课一起玩哦！"),
@@ -199,9 +212,9 @@ LINES = [
     ("l2LydiaForgotLu", "l2-lydia-forgot-lu.wav", "lydia", "哎呀，我忘了拿午饭盒啦！它还在 D8 教室的午饭架上，我马上去拿！"),
     ("l2LydiaForgotArt", "l2-lydia-forgot-art.wav", "lydia", "哎呀，我忘了拿太阳花画作啦！它还贴在 D8 教室的展示墙上，我马上去拿！"),
     # Level 2 - Main-task off-task reminders (Lydia)
-    ("l2TaskFindD8", "l2-task-find-d8.wav", "lydia", "我现在得先找到我的 D8 教室，孟老师还在等我呢！"),
+    ("l2TaskFindD8", "l2-task-find-d8.wav", "lydia", "我现在得先找到我的 D8 教室，Ms. Meng 还在等我呢！"),
     ("l2TaskPutAway", "l2-task-put-away.wav", "lydia", "我现在要先回 D8 教室，把书包和午饭放好才行！"),
-    ("l2TaskArtClass", "l2-task-art-class.wav", "lydia", "现在是美术课时间，我要回 D8 教室画太阳花交给孟老师！"),
+    ("l2TaskArtClass", "l2-task-art-class.wav", "lydia", "现在是美术课时间，我要回 D8 教室画太阳花交给 Ms. Sarah！"),
     ("l2TaskLunchTime", "l2-task-lunch-time.wav", "lydia", "中午到啦，我得回 D8 教室吃妈妈做的午饭呢！"),
     ("l2TaskPlayground", "l2-task-playground.wav", "lydia", "现在是操场自由活动时间，快去操场玩设施、帮帮小伙伴吧！"),
     ("l2TaskPackUp", "l2-task-pack-up.wav", "lydia", "已经放学啦，我得赶紧回 D8 教室把书包、午饭盒和太阳花画作拿齐！"),

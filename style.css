@@ -12,6 +12,7 @@
   --accent-sage: #6f9e85;
   --accent-sage-dark: #4c7861;
   --accent-teacher: #5a6e94;
+  --accent-sarah: #5f8760;
   --accent-friend: #d48935;
   --accent-sonali: #9b5b82;
   --accent-sherry: #3d8c84;
@@ -613,6 +614,10 @@ body {
   border-color: rgba(90, 110, 148, 0.75);
 }
 
+.dialogue-dock.speaker-sarah {
+  border-color: rgba(95, 135, 96, 0.78);
+}
+
 .dialogue-dock.speaker-friend {
   border-color: rgba(212, 137, 53, 0.72);
 }
@@ -663,6 +668,10 @@ body {
 
 .dialogue-dock.speaker-teacher .dialogue-speaker {
   background: var(--accent-teacher);
+}
+
+.dialogue-dock.speaker-sarah .dialogue-speaker {
+  background: var(--accent-sarah);
 }
 
 .dialogue-dock.speaker-friend .dialogue-speaker {

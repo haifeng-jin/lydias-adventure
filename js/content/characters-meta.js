@@ -15,9 +15,14 @@
       cue: { freq: 392.0, dur: 0.09, vol: 0.035, type: 'sine', slideTo: 440.0 }
     },
     teacher: {
-      name: '孟老师',
+      name: 'Ms. Meng',
       cssClass: 'speaker-teacher',
       cue: { freq: 440.0, dur: 0.09, vol: 0.035, type: 'sine', slideTo: 493.88 }
+    },
+    sarah: {
+      name: 'Ms. Sarah',
+      cssClass: 'speaker-sarah',
+      cue: { freq: 415.3, dur: 0.09, vol: 0.035, type: 'sine', slideTo: 466.16 }
     },
     friend: {
       name: '小伙伴',
@@ -46,7 +51,7 @@
     }
   };
 
-  // All 84 active Gemini TTS voice clips (21 Level 1 + 63 Level 2)
+  // All 86 active Gemini TTS voice clips (21 Level 1 + 65 Level 2)
   const VOICE_MANIFEST = {
     // Level 1 (21 clips)
     lydiaOpening: 'audio/lydia-opening.wav',
@@ -95,12 +100,14 @@
     l2PutBackpack: 'audio/l2-put-backpack.wav',
     l2PutLunch: 'audio/l2-put-lunch.wav',
     l2NeedPutAway: 'audio/l2-need-put-away.wav',
-    l2TeacherStartArt: 'audio/l2-teacher-start-art.wav',
+    l2MengHandoffArt: 'audio/l2-meng-handoff-art.wav',
+    l2SarahStartArt: 'audio/l2-sarah-start-art.wav',
     l2GetPaper: 'audio/l2-get-paper.wav',
     l2GetCrayons: 'audio/l2-get-crayons.wav',
     l2NeedArtSupplies: 'audio/l2-need-art-supplies.wav',
     l2FinishDrawing: 'audio/l2-finish-drawing.wav',
-    l2TeacherPraiseArtLunch: 'audio/l2-teacher-praise-art-lunch.wav',
+    l2SarahPraiseArt: 'audio/l2-sarah-praise-art.wav',
+    l2MengStartLunch: 'audio/l2-meng-start-lunch.wav',
     l2TakeLunchToEat: 'audio/l2-take-lunch-to-eat.wav',
     l2NeedLunchFirst: 'audio/l2-need-lunch-first.wav',
     l2EatingLunch: 'audio/l2-eating-lunch.wav',

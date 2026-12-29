@@ -73,7 +73,7 @@
   }
 
   /* -------------------------------------------------------------
-   * ROOM 1: Dropoff (School curb + gate + Mom's car + 孟老师)
+   * ROOM 1: Dropoff (School curb + gate + Mom's car + Ms. Meng)
    * ----------------------------------------------------------- */
   function drawDropoff(ctx, state, t) {
     const C = window.LydiaGame.Constants;
@@ -283,7 +283,7 @@
       });
     }
 
-    // 孟老师 only drawn at dropoff when her global location is 'dropoff'!
+    // Ms. Meng only drawn at dropoff when her global location is 'dropoff'!
     const teacherHere = !World || !state.characters ? true : World.isCharacterInRoom(state, 'teacher', 'dropoff');
     if (teacherHere) {
       const tx = plot.teacherDropoffX != null ? plot.teacherDropoffX : 585;
@@ -777,7 +777,9 @@
     ctx.font = '800 22px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('D8 班 · 孟老师', 803, 174);
+    const World = window.LydiaGame.World;
+    const sarahInD8 = Boolean(World && state.characters && World.isCharacterInRoom(state, 'sarah', 'classroom'));
+    ctx.fillText(sarahInD8 ? 'D8 班 · Ms. Sarah' : 'D8 班 · Ms. Meng', 803, 174);
     ctx.font = '700 15px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillStyle = '#e06d53';
     const boardSub =
@@ -911,13 +913,29 @@
       ctx.fill();
     }
 
-    // 孟老师 standing inside D8 (single-location check via World registry)
-    const World = window.LydiaGame.World;
+    // D8 Teachers (Ms. Meng & Ms. Sarah, single-location check via World registry)
+    const Skel = window.LydiaGame.Skeleton;
     if (!World || !state.characters ? true : World.isCharacterInRoom(state, 'teacher', 'classroom')) {
-      const Skel = window.LydiaGame.Skeleton;
-      Chars.drawTeacherMeng(ctx, 985, C.WALK_Y, -1, plot.stage === 'art_class' && plot.holding.artwork ? 'wave' : 'idle', t, {
+      const tx = plot.teacherClassX != null ? plot.teacherClassX : 985;
+      const tWalk = plot.d8SwapStage === 'meng_exit_for_art' || plot.d8SwapStage === 'meng_return_for_lunch';
+      const tFace = plot.d8SwapStage === 'meng_return_for_lunch' ? 1 : -1;
+      Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, tFace, 'idle', t, {
         state: state,
+        walking: tWalk,
+        walkPhase: plot.teacherWalkPhase || 0,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'teacher') : null
+      });
+    }
+    if (sarahInD8) {
+      const sx = plot.sarahClassX != null ? plot.sarahClassX : 985;
+      const sWalk = plot.d8SwapStage === 'sarah_enter_for_art' || plot.d8SwapStage === 'sarah_exit_for_lunch';
+      const sFace = plot.d8SwapStage === 'sarah_enter_for_art' ? 1 : -1;
+      const sPose = sWalk ? 'idle' : (plot.stage === 'art_class' && plot.holding.artwork ? 'wave' : (plot.sarahPose || 'idle'));
+      Chars.drawMsSarah(ctx, sx, C.WALK_Y, sFace, sPose, t, {
+        state: state,
+        walking: sWalk,
+        walkPhase: plot.sarahWalkPhase || 0,
+        speech: Skel ? Skel.getSpeakerSpeech(state, 'sarah') : null
       });
     }
 
@@ -1003,7 +1021,7 @@
     // Upgraded Sandbox with sandcastle & pennant flag (hitbox {655,465,140,105})
     Props.drawSandbox(ctx, 656, 488, 138);
 
-    // Friends from D7 & Classmate & 孟老师 (single-location check via World registry)
+    // Friends from D7 & Classmate & Ms. Meng (single-location check via World registry)
     const Skel = window.LydiaGame.Skeleton;
     const World = window.LydiaGame.World;
     if (!World || !state.characters ? (plot.stage === 'playground' || plot.stage === 'pack_up') : World.isCharacterInRoom(state, 'sherry', 'playground')) {
@@ -1032,7 +1050,7 @@
       });
     }
 
-    // 孟老师 walks out onto Playground at sunset dismissal, then walks back into D8!
+    // Ms. Meng walks out onto Playground at sunset dismissal, then walks back into D8!
     if (World && state.characters && World.isCharacterInRoom(state, 'teacher', 'playground')) {
       const walking = plot.teacherWalkingToPlayground || plot.teacherWalkingBackToD8;
       const faceDir = plot.teacherWalkingBackToD8 ? -1 : 1;

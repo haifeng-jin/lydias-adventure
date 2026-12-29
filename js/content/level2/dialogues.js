@@ -6,7 +6,7 @@
     opening: [
       {
         speaker: 'mom',
-        text: 'Lydia，学校到啦！在学校要听孟老师的话，放学妈妈再来接你哦！',
+        text: 'Lydia，学校到啦！在学校要听 Ms. Meng 的话，放学妈妈再来接你哦！',
         voiceId: 'l2MomDropoff'
       },
       {
@@ -16,7 +16,7 @@
       },
       {
         speaker: 'lydia',
-        text: '好的孟老师！妈妈再见，我去找 D8 教室啦！',
+        text: '好的 Ms. Meng！妈妈再见，我去找 D8 教室啦！',
         voiceId: 'l2LydiaDropoff'
       }
     ],
@@ -48,11 +48,18 @@
         voiceId: 'l2NeedPutAway'
       }
     ],
-    teacherStartArt: [
+    mengHandoffArt: [
       {
         speaker: 'teacher',
-        text: '书包和午饭都放好啦，真乖！现在上美术课，请你拿一张画纸和彩色蜡笔，在课桌上画一朵太阳花交给我吧！',
-        voiceId: 'l2TeacherStartArt'
+        text: '书包和午饭都放好啦，真乖！接下来是美术课，我请 Ms. Sarah 过来带你画画哦！',
+        voiceId: 'l2MengHandoffArt'
+      }
+    ],
+    sarahStartArt: [
+      {
+        speaker: 'sarah',
+        text: '嗨 Lydia！我是 Ms. Sarah！现在上美术课啦，请你拿一张画纸和彩色蜡笔，在课桌上画一朵太阳花交给我吧！',
+        voiceId: 'l2SarahStartArt'
       }
     ],
     getPaper: [
@@ -79,15 +86,22 @@
     finishDrawing: [
       {
         speaker: 'lydia',
-        text: '哇，大太阳花画好啦！快拿给孟老师看看吧！',
+        text: '哇，大太阳花画好啦！快拿给 Ms. Sarah 看看吧！',
         voiceId: 'l2FinishDrawing'
       }
     ],
-    teacherPraiseArtLunch: [
+    sarahPraiseArt: [
+      {
+        speaker: 'sarah',
+        text: '哇，Lydia，这朵太阳花画得太漂亮啦！我帮你贴到展示墙上。美术课结束咯，我先回去啦，Ms. Meng 马上回来陪你吃午饭哦！',
+        voiceId: 'l2SarahPraiseArt'
+      }
+    ],
+    mengStartLunch: [
       {
         speaker: 'teacher',
-        text: '画得太漂亮啦！我帮你贴到展示墙上。叮铃铃——中午到啦，快去午饭架拿上妈妈做的午饭，到餐桌吃午饭吧！',
-        voiceId: 'l2TeacherPraiseArtLunch'
+        text: '叮铃铃——中午到啦 Lydia！Ms. Sarah 把你的太阳花贴得真好看！快去午饭架拿上妈妈做的午饭，到餐桌吃午饭吧！',
+        voiceId: 'l2MengStartLunch'
       }
     ],
     takeLunchToEat: [
@@ -211,14 +225,14 @@
       },
       {
         speaker: 'lydia',
-        text: '孟老师再见！妈妈，我今天在学校玩得超级开心！',
+        text: 'Ms. Meng 再见！妈妈，我今天在学校玩得超级开心！',
         voiceId: 'l2LydiaGoHome'
       }
     ],
     sonaliWelcomeD7: [
       {
         speaker: 'sonali',
-        text: '早安 Lydia！我是 Ms. Sonali。欢迎来 D7 教室，不过这里不是你的班级哦，你应该去旁边的 D8 教室找孟老师！',
+        text: '早安 Lydia！我是 Ms. Sonali。欢迎来 D7 教室，不过这里不是你的班级哦，你应该去旁边的 D8 教室找 Ms. Meng！',
         voiceId: 'l2SonaliNotYourClass'
       },
       {
@@ -315,7 +329,7 @@
   const taskReminders = {
     l2_find_d8: {
       speaker: 'lydia',
-      text: '我现在得先找到我的 D8 教室，孟老师还在等我呢！',
+      text: '我现在得先找到我的 D8 教室，Ms. Meng 还在等我呢！',
       voiceId: 'l2TaskFindD8'
     },
     l2_put_away: {
@@ -325,7 +339,7 @@
     },
     l2_art_class: {
       speaker: 'lydia',
-      text: '现在是美术课时间，我要回 D8 教室画太阳花交给孟老师！',
+      text: '现在是美术课时间，我要回 D8 教室画太阳花交给 Ms. Sarah！',
       voiceId: 'l2TaskArtClass'
     },
     l2_lunch_time: {

@@ -194,7 +194,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
       Chars.drawClassmate(ctx, 1115, floorY1, true, t);
       drawCardLabel(1115, floorY1 + 32, '小伙伴（开心）');
 
-      // Row 2: Tall Adults (Mom idle, Mom remind, 孟老师, Ms. Sonali) + Worried Classmate (scaled 0.85 so plenty of headroom!)
+      // Row 2: Tall Adults (Mom, Ms. Meng, Ms. Sarah, Ms. Sonali) + Worried Classmate (scaled 0.84 for clean headroom)
       const floorY2 = 648;
       ctx.beginPath();
       ctx.moveTo(60, floorY2 + 8);
@@ -209,20 +209,23 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
         ctx.restore();
       };
 
-      drawScaled(180, function () { Chars.drawMom(ctx, 0, 0, -1, 'idle', t); });
-      drawCardLabel(180, floorY2 + 30, '妈妈（待机）');
+      drawScaled(150, function () { Chars.drawMom(ctx, 0, 0, -1, 'idle', t); });
+      drawCardLabel(150, floorY2 + 30, '妈妈（待机）');
 
-      drawScaled(400, function () { Chars.drawMom(ctx, 0, 0, -1, 'remind', t); });
-      drawCardLabel(400, floorY2 + 30, '妈妈（提醒）');
+      drawScaled(340, function () { Chars.drawMom(ctx, 0, 0, -1, 'remind', t); });
+      drawCardLabel(340, floorY2 + 30, '妈妈（提醒）');
 
-      drawScaled(640, function () { Chars.drawTeacherMeng(ctx, 0, 0, -1, 'wave', t); });
-      drawCardLabel(640, floorY2 + 30, '孟老师（D8 老师）');
+      drawScaled(545, function () { Chars.drawTeacherMeng(ctx, 0, 0, -1, 'wave', t); });
+      drawCardLabel(545, floorY2 + 30, 'Ms. Meng（D8）');
 
-      drawScaled(880, function () { Chars.drawMsSonali(ctx, 0, 0, -1, t); });
-      drawCardLabel(880, floorY2 + 30, 'Ms. Sonali（D7 老师）');
+      drawScaled(750, function () { Chars.drawMsSarah(ctx, 0, 0, -1, 'wave', t); });
+      drawCardLabel(750, floorY2 + 30, 'Ms. Sarah（美术）');
 
-      drawScaled(1105, function () { Chars.drawClassmate(ctx, 0, 0, false, t); });
-      drawCardLabel(1105, floorY2 + 30, '小伙伴（找皮球）');
+      drawScaled(955, function () { Chars.drawMsSonali(ctx, 0, 0, -1, t); });
+      drawCardLabel(955, floorY2 + 30, 'Ms. Sonali（D7）');
+
+      drawScaled(1135, function () { Chars.drawClassmate(ctx, 0, 0, false, t); });
+      drawCardLabel(1135, floorY2 + 30, '小伙伴（找皮球）');
     }
 
     function renderPropsGallery() {
@@ -382,7 +385,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
       ctx.scale(0.84, 0.84);
       Chars.drawTeacherMeng(ctx, 0, 0, 1, 'idle', t, { walking: true, walkPhase: 1.2 });
       ctx.restore();
-      drawCardLabel(1070, floorY2 + 32, '孟老师 IK 行走');
+      drawCardLabel(1070, floorY2 + 32, 'Ms. Meng IK 行走');
     }
 
     function renderTalkingGallery() {
@@ -439,25 +442,28 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
         ctx.restore();
       };
 
-      drawAdult(210, function () { Chars.drawMom(ctx, 0, 0, -1, 'idle', t, { speech: fakeSpeech('mom') }); });
-      drawCardLabel(210, floorY2 + 30, '妈妈（说话中）');
+      drawAdult(160, function () { Chars.drawMom(ctx, 0, 0, -1, 'idle', t, { speech: fakeSpeech('mom') }); });
+      drawCardLabel(160, floorY2 + 30, '妈妈（说话中）');
 
-      drawAdult(480, function () { Chars.drawTeacherMeng(ctx, 0, 0, -1, 'idle', t, { speech: fakeSpeech('teacher') }); });
-      drawCardLabel(480, floorY2 + 30, '孟老师（说话中）');
+      drawAdult(370, function () { Chars.drawTeacherMeng(ctx, 0, 0, -1, 'idle', t, { speech: fakeSpeech('teacher') }); });
+      drawCardLabel(370, floorY2 + 30, 'Ms. Meng（说话中）');
 
-      drawAdult(750, function () { Chars.drawMsSonali(ctx, 0, 0, -1, t, { speech: fakeSpeech('sonali') }); });
-      drawCardLabel(750, floorY2 + 30, 'Ms. Sonali（说话中）');
+      drawAdult(580, function () { Chars.drawMsSarah(ctx, 0, 0, -1, 'idle', t, { speech: fakeSpeech('sarah') }); });
+      drawCardLabel(580, floorY2 + 30, 'Ms. Sarah（说话中）');
+
+      drawAdult(790, function () { Chars.drawMsSonali(ctx, 0, 0, -1, t, { speech: fakeSpeech('sonali') }); });
+      drawCardLabel(790, floorY2 + 30, 'Ms. Sonali（说话中）');
 
       // Car window Mom speaking
       ctx.save();
-      ctx.translate(875, 598);
-      ctx.scale(0.76, 0.76);
+      ctx.translate(920, 598);
+      ctx.scale(0.68, 0.68);
       Props.drawFamilyCar(ctx, {
         x: 0, y: 0, scale: 1, offsetX: 0, doorOpen: 0, headlightsOn: false,
         showMom: true, momSpeech: fakeSpeech('mom'), lydiaInCar: false, t: t, bouncing: false
       });
       ctx.restore();
-      drawCardLabel(1050, floorY2 + 30, '车内妈妈（说话中）');
+      drawCardLabel(1080, floorY2 + 30, '车内妈妈（说话中）');
     }
 
     function renderPoseTransitionsGallery() {
@@ -593,7 +599,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
           holding: { backpack: false, lunch: false, paper: false, crayons: false, artwork: false, ball: false },
           cubbyHasBackpack: true,
           shelfHasLunch: true
-        }, null, { teacher: 'classroom', mom: null });
+        }, null, { teacher: null, sarah: 'classroom', mom: null });
         G.StageRenderer.render(ctx, G.Content.Level2, st, t);
       },
       l2_classroom_d8_lunch: function () {
