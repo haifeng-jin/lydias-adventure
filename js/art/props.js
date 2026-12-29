@@ -524,15 +524,15 @@
 
     ctx.translate(0, breath.chestRise * 0.55);
 
-    // Heather-sage zipped hoodie shoulders + cream tee peek + black Lululemon crossbody strap
-    ctx.fillStyle = '#7f9888';
+    // Crisp white zipped hoodie shoulders + very pale lavender crossbody strap
+    ctx.fillStyle = '#f8f6f2';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.ellipse(-2, 28, 25, 16, 0, Math.PI, 0);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#fbf5e8';
+    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.moveTo(-6, 13);
     ctx.lineTo(7, 13);
@@ -540,19 +540,25 @@
     ctx.closePath();
     ctx.fill();
     // Silver zipper peek
-    ctx.strokeStyle = '#d7dad8';
+    ctx.strokeStyle = '#c8ccca';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(2, 23);
     ctx.lineTo(2, 31);
     ctx.stroke();
-    // Crossbody black nylon strap across shoulder
-    ctx.strokeStyle = '#2a282e';
-    ctx.lineWidth = 5.5;
+    // Very pale lavender crossbody strap across shoulder
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 7.4;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-14, 15);
-    ctx.lineTo(9, 30);
+    ctx.moveTo(9, 15);
+    ctx.lineTo(-14, 29);
+    ctx.stroke();
+    ctx.strokeStyle = '#efe6f4';
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    ctx.moveTo(9, 15);
+    ctx.lineTo(-14, 29);
     ctx.stroke();
 
     // Head group with subtle breathing & talking nod
