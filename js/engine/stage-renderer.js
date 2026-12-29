@@ -19,21 +19,25 @@
     if (state.phase !== 'playing' || !levelDef) return;
     const C = window.LydiaGame.Constants;
     const P = window.LydiaGame.Art.Primitives;
-    const hotspots = levelDef.getVisibleHotspots(state.currentRoom, state);
+    const World = window.LydiaGame.World;
+    const hotspots = typeof levelDef.getVisibleHotspots === 'function'
+      ? levelDef.getVisibleHotspots(state.currentRoom, state)
+      : (World ? World.getVisibleHotspots(levelDef.rooms, state.currentRoom, state) : []);
     const showAll = state.hintTimer > 0;
 
     for (let i = 0; i < hotspots.length; i++) {
       const hs = hotspots[i];
       const isHovered = state.hoveredHotspotId === hs.id;
       if (!showAll && !isHovered) continue;
-      if (showAll && !isHovered && window.LydiaGame.World && window.LydiaGame.World.isHotspotOffTask(state, hs)) {
+      if (showAll && !isHovered && World && World.isHotspotOffTask(state, hs)) {
         continue;
       }
 
       const r = hs.rect;
       const pulse = 0.5 + 0.5 * Math.sin(t * 6);
       const isItem = hs.type === 'item' || hs.type === 'action';
-      const color = isItem ? '#f2b84b' : hs.type === 'npc' ? '#7ab093' : hs.type === 'portal' ? '#82b6d9' : '#fbf5e8';
+      const typeInfo = C.HOTSPOT_TYPES && C.HOTSPOT_TYPES[hs.type];
+      const color = typeInfo ? typeInfo.color : '#fbf5e8';
 
       ctx.save();
       ctx.strokeStyle = color;
@@ -50,7 +54,7 @@
       ctx.fill();
 
       const labelText = (hs.actionVerb ? hs.actionVerb + ' · ' : '') + hs.label;
-      ctx.font = '700 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.font = '700 15px ' + C.FONT_FAMILY;
       const tw = ctx.measureText(labelText).width;
       const pw = tw + 24;
       const ph = 30;

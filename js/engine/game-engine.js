@@ -4,15 +4,95 @@
   const levels = {};
   let levelOrder = [];
   let hudIcons = {};
+  let welcomeText = '选择第一关或第二关，陪 Lydia 一起开始今天的上学冒险吧！';
 
   let canvas = null;
   let ctx = null;
   let dom = {};
   let state = null;
+  let cachedPlotCtx = null;
   let lastTimestamp = 0;
   let elapsedTime = 0;
   let rafId = null;
   let lastHudSignature = '';
+
+  function createMotionState(x) {
+    return {
+      prevX: x,
+      vx: 0,
+      speedNorm: 0,
+      lean: 0,
+      hairLag: 0,
+      hairVel: 0,
+      skirtSway: 0,
+      skirtVel: 0
+    };
+  }
+
+  function createSpeechState() {
+    return { speaker: null, talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+  }
+
+  function createTransitionState(overrides) {
+    return Object.assign({
+      active: false,
+      alpha: 0,
+      dir: 1,
+      targetRoom: null,
+      targetSpawnX: 0,
+      targetFaceDir: 1
+    }, overrides || {});
+  }
+
+  function createEndingState(overrides) {
+    return Object.assign({
+      stage: null,
+      timer: 0,
+      carOffsetX: 0,
+      doorOpen: 0,
+      headlightsOn: false,
+      puffTimer: 0
+    }, overrides || {});
+  }
+
+  function resolveRoomMapId(lvDef, roomId) {
+    return lvDef && typeof lvDef.getRoomMapId === 'function' ? lvDef.getRoomMapId(roomId) : roomId;
+  }
+
+  function stepSpring(pos, vel, target, stiffness, damping, limit, dt) {
+    const nextVel = Math.max(-80, Math.min(80, vel + ((target - pos) * stiffness - vel * damping) * dt));
+    const nextPos = Math.max(-limit, Math.min(limit, pos + nextVel * dt));
+    return [nextPos, nextVel];
+  }
+
+  function stepWalkTowards(actor, targetX, opts, dt) {
+    const C = window.LydiaGame.Constants;
+    const AudioFX = window.LydiaGame.Audio;
+    const o = opts || {};
+    const speed = o.speed != null ? o.speed : C.WALK_SPEED;
+    const threshold = o.threshold != null ? o.threshold : 5;
+    const phaseRate = o.phaseRate != null ? o.phaseRate : 11.5;
+    const stepInterval = o.stepInterval != null ? o.stepInterval : 0.27;
+    const surface = o.surface || 'wood';
+    const dx = targetX - actor.x;
+
+    if (Math.abs(dx) > threshold) {
+      const dir = dx > 0 ? 1 : -1;
+      actor.faceDir = dir;
+      actor.x += dir * Math.min(Math.abs(dx), speed * dt);
+      actor.walkPhase = (actor.walkPhase || 0) + dt * phaseRate;
+      actor.stepTimer = (actor.stepTimer || 0) - dt;
+      if (actor.stepTimer <= 0) {
+        if (AudioFX && typeof AudioFX.playFootstep === 'function') {
+          AudioFX.playFootstep(surface);
+        }
+        actor.stepTimer = stepInterval;
+      }
+      return false;
+    }
+    actor.x = targetX;
+    return true;
+  }
 
   function registerLevel(levelDef) {
     if (!levelDef || levelDef.id == null) return;
@@ -30,22 +110,26 @@
     return getLevel(state.level);
   }
 
+  function getVisibleHotspotsForLevel(lvDef, roomId, st) {
+    if (!lvDef) return [];
+    if (typeof lvDef.getVisibleHotspots === 'function') {
+      return lvDef.getVisibleHotspots(roomId, st);
+    }
+    return window.LydiaGame.World ? window.LydiaGame.World.getVisibleHotspots(lvDef.rooms, roomId, st) : [];
+  }
+
   function createStateForLevel(levelId) {
     const C = window.LydiaGame.Constants;
     const Dialogue = window.LydiaGame.Dialogue;
+    const World = window.LydiaGame.World;
     const lvDef = getLevel(levelId);
     const startRoom = lvDef.initialRoom;
     const spawnX = lvDef.initialSpawnX != null ? lvDef.initialSpawnX : 350;
     const plotState = typeof lvDef.createPlotState === 'function' ? lvDef.createPlotState() : {};
     const visited = {};
-    const mapId = typeof lvDef.getRoomMapId === 'function' ? lvDef.getRoomMapId(startRoom) : startRoom;
-    visited[mapId] = true;
-    const World = window.LydiaGame.World;
+    visited[resolveRoomMapId(lvDef, startRoom)] = true;
     const initialChars = typeof lvDef.createInitialCharacters === 'function' ? lvDef.createInitialCharacters() : {};
     const charStore = World ? World.createCharacterStore(initialChars) : {};
-    if (World) {
-      charStore.lydia = World.createCharacterStore({ lydia: { room: startRoom, x: spawnX, faceDir: 1 } }).lydia;
-    }
 
     const newState = {
       level: lvDef.id,
@@ -65,51 +149,22 @@
         walkPhase: 0,
         stepTimer: 0,
         pendingAction: null,
-        motion: {
-          prevX: spawnX,
-          vx: 0,
-          speedNorm: 0,
-          lean: 0,
-          hairLag: 0,
-          hairVel: 0,
-          skirtSway: 0,
-          skirtVel: 0
-        }
+        motion: createMotionState(spawnX)
       },
-      speech: {
-        speaker: null,
-        talking: false,
-        mouthOpen: 0,
-        energy: 0,
-        phase: 0
-      },
+      speech: createSpeechState(),
       skeleton: window.LydiaGame.Skeleton ? window.LydiaGame.Skeleton.createPoseStore() : { entries: {} },
       pointer: {
         x: C.WIDTH / 2,
         y: C.HEIGHT * 0.55,
         active: false
       },
-      dialogue: Dialogue.createEmptyDialogue('选择第一关或第二关，陪 Lydia 一起开始今天的上学冒险吧！'),
+      dialogue: Dialogue.createEmptyDialogue(welcomeText),
       hoveredHotspotId: null,
       hintTimer: 0,
       tapRipple: null,
       particles: [],
-      transition: {
-        active: false,
-        alpha: 0,
-        dir: 1,
-        targetRoom: null,
-        targetSpawnX: 0,
-        targetFaceDir: 1
-      },
-      ending: {
-        stage: null,
-        timer: 0,
-        carOffsetX: 0,
-        doorOpen: 0,
-        headlightsOn: false,
-        puffTimer: 0
-      },
+      transition: createTransitionState(),
+      ending: createEndingState(),
       stats: {
         startTime: Date.now(),
         roomChanges: 0,
@@ -133,8 +188,7 @@
       btnRestart: document.getElementById('btn-restart'),
       canvas: document.getElementById('game-canvas'),
       overlayStart: document.getElementById('overlay-start'),
-      btnStartL1: document.getElementById('btn-start-l1'),
-      btnStartL2: document.getElementById('btn-start-l2'),
+      levelGrid: document.querySelector('.level-grid'),
       overlayComplete: document.getElementById('overlay-complete'),
       completeTitle: document.getElementById('complete-title'),
       completeDesc: document.getElementById('complete-desc'),
@@ -150,6 +204,30 @@
     };
     canvas = dom.canvas;
     ctx = canvas ? canvas.getContext('2d') : null;
+  }
+
+  function renderLevelCards() {
+    if (!dom.levelGrid || levelOrder.length === 0) return;
+    const allHaveMeta = levelOrder.every(function (id) {
+      return levels[id] && levels[id].meta;
+    });
+    if (!allHaveMeta) return;
+    dom.levelGrid.innerHTML = levelOrder
+      .map(function (id) {
+        const m = levels[id].meta;
+        const cls = 'level-card' + (m.cardClass ? ' ' + m.cardClass : '');
+        return (
+          '<button class="' + cls + '" type="button" data-level-id="' + id + '">' +
+          '<span class="level-card-head">' +
+          '<span class="level-card-num">' + m.numLabel + '</span>' +
+          '<span class="level-card-cta">开始出发 →</span>' +
+          '</span>' +
+          '<span class="level-card-title">' + m.title + '</span>' +
+          '<span class="level-card-desc">' + m.desc + '</span>' +
+          '</button>'
+        );
+      })
+      .join('');
   }
 
   function resizeCanvas() {
@@ -174,7 +252,7 @@
     }
 
     if (dom.roomMap && lv.roomMapOrder) {
-      const mappedCurrent = typeof lv.getRoomMapId === 'function' ? lv.getRoomMapId(state.currentRoom) : state.currentRoom;
+      const mappedCurrent = resolveRoomMapId(lv, state.currentRoom);
       dom.roomMap.innerHTML = lv.roomMapOrder
         .map(function (item, idx) {
           const isCurrent = item.id === mappedCurrent;
@@ -261,6 +339,11 @@
     });
   }
 
+  function setFadeAlpha(alpha) {
+    if (!state || !state.transition) return;
+    state.transition.alpha = Math.max(0, Math.min(1, alpha));
+  }
+
   function triggerRoomTransition(targetRoom, spawnX, faceDir) {
     const AudioFX = window.LydiaGame.Audio;
     const Dialogue = window.LydiaGame.Dialogue;
@@ -270,14 +353,12 @@
     state.phase = 'transition';
     state.hoveredHotspotId = null;
     state.hintTimer = 0;
-    state.transition = {
+    state.transition = createTransitionState({
       active: true,
-      alpha: 0,
-      dir: 1,
       targetRoom: targetRoom,
       targetSpawnX: spawnX,
       targetFaceDir: faceDir
-    };
+    });
     syncHud();
   }
 
@@ -311,7 +392,7 @@
     syncHud();
   }
 
-  function remindMainTask(plotCtx) {
+  function remindMainTask() {
     const World = window.LydiaGame.World;
     const Dialogue = window.LydiaGame.Dialogue;
     if (!World) return false;
@@ -324,52 +405,43 @@
     return false;
   }
 
-  function makePlotContext() {
+  function getPlotContext() {
     const Dialogue = window.LydiaGame.Dialogue;
     const AudioFX = window.LydiaGame.Audio;
     const World = window.LydiaGame.World;
-    const ctxObj = {
-      state: state,
-      audio: AudioFX,
-      startDialogue: function (lines, onComplete) {
-        Dialogue.start(state, lines, onComplete);
-      },
-      setPassiveDialogue: function (speaker, text) {
-        Dialogue.setPassive(state, speaker, text);
-      },
-      moveCharacter: function (charId, roomId, opts) {
-        return World ? World.setCharacterLocation(state, charId, roomId, opts) : null;
-      },
-      getCharacter: function (charId) {
-        return World ? World.getCharacter(state, charId) : null;
-      },
-      getCharacterRoom: function (charId) {
-        return World ? World.getCharacterRoom(state, charId) : null;
-      },
-      isCharacterInRoom: function (charId, roomId) {
-        return World ? World.isCharacterInRoom(state, charId, roomId) : false;
-      },
-      setMainTask: function (taskDef) {
-        return World ? World.setMainTask(state, taskDef) : null;
-      },
-      getMainTask: function () {
-        return World ? World.syncMainTask(state, activeLevel()) : null;
-      },
-      remindMainTask: function () {
-        return remindMainTask(ctxObj);
-      },
-      syncHud: syncHud,
-      spawnPickupParticles: spawnPickupParticles,
-      spawnCarPuff: spawnCarPuff,
-      transitionToRoom: triggerRoomTransition,
-      finishLevel: finishLevel
-    };
-    return ctxObj;
+    if (!cachedPlotCtx) {
+      cachedPlotCtx = {
+        state: state,
+        audio: AudioFX,
+        startDialogue: function (lines, onComplete) {
+          Dialogue.start(state, lines, onComplete);
+        },
+        setPassiveDialogue: function (speaker, text) {
+          Dialogue.setPassive(state, speaker, text);
+        },
+        moveCharacter: function (charId, roomId, opts) {
+          return World ? World.setCharacterLocation(state, charId, roomId, opts) : null;
+        },
+        isCharacterInRoom: function (charId, roomId) {
+          return World ? World.isCharacterInRoom(state, charId, roomId) : false;
+        },
+        remindMainTask: remindMainTask,
+        syncHud: syncHud,
+        spawnPickupParticles: spawnPickupParticles,
+        spawnCarPuff: spawnCarPuff,
+        setFadeAlpha: setFadeAlpha,
+        stepWalkTowards: stepWalkTowards,
+        finishLevel: finishLevel
+      };
+    } else {
+      cachedPlotCtx.state = state;
+      cachedPlotCtx.audio = AudioFX;
+    }
+    return cachedPlotCtx;
   }
 
   function startLevel(levelId) {
     const AudioFX = window.LydiaGame.Audio;
-    const Dialogue = window.LydiaGame.Dialogue;
     AudioFX.unlock();
     AudioFX.stopVoice();
     AudioFX.playHint();
@@ -382,27 +454,24 @@
     syncHud();
     const lv = activeLevel();
     if (typeof lv.onStart === 'function') {
-      lv.onStart(makePlotContext());
+      lv.onStart(getPlotContext());
     }
   }
 
   function showLevelSelect() {
     const AudioFX = window.LydiaGame.Audio;
     const Dialogue = window.LydiaGame.Dialogue;
+    const defaultSpeaker = (window.LydiaGame.Constants && window.LydiaGame.Constants.DEFAULT_SPEAKER) || 'lydia';
     AudioFX.unlock();
     Dialogue.cancel(state);
     state.phase = 'title';
     if (dom.overlayComplete) dom.overlayComplete.classList.add('is-hidden');
     if (dom.overlayStart) dom.overlayStart.classList.remove('is-hidden');
-    Dialogue.setPassive(state, 'lydia', '选择第一关或第二关，陪 Lydia 一起开始今天的上学冒险吧！');
+    Dialogue.setPassive(state, defaultSpeaker, welcomeText);
   }
 
-  function resetLevel(autoStart) {
-    if (autoStart) {
-      startLevel(state.level);
-    } else {
-      showLevelSelect();
-    }
+  function resetLevel() {
+    startLevel(state.level);
   }
 
   function triggerHint() {
@@ -417,7 +486,7 @@
   function executeHotspotAction(hs) {
     const World = window.LydiaGame.World;
     const lv = activeLevel();
-    const plotCtx = makePlotContext();
+    const plotCtx = getPlotContext();
     state.lydia.faceDir = hs.faceDir || state.lydia.faceDir;
     state.lydia.pendingAction = null;
 
@@ -425,7 +494,7 @@
       World.syncMainTask(state, lv);
       if (World.isHotspotOffTask(state, hs)) {
         state.stats.inspections += 1;
-        remindMainTask(plotCtx);
+        remindMainTask();
         return;
       }
     }
@@ -438,7 +507,7 @@
     if (typeof lv.onHotspotAction === 'function') {
       const res = lv.onHotspotAction(plotCtx, hs);
       if (res === 'remind' || res === false) {
-        remindMainTask(plotCtx);
+        remindMainTask();
       }
     }
   }
@@ -454,16 +523,17 @@
   }
 
   function findHotspotAt(x, y, pad) {
+    const C = window.LydiaGame.Constants;
     const lv = activeLevel();
-    const hotspots = lv.getVisibleHotspots(state.currentRoom, state);
-    const priority = { item: 4, action: 4, npc: 3, portal: 2, inspect: 1 };
+    const hotspots = getVisibleHotspotsForLevel(lv, state.currentRoom, state);
     let best = null;
     let bestScore = -1;
     for (let i = 0; i < hotspots.length; i++) {
       const hs = hotspots[i];
       const r = hs.rect;
       if (x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad) {
-        const score = priority[hs.type] || 0;
+        const info = C.HOTSPOT_TYPES && C.HOTSPOT_TYPES[hs.type];
+        const score = info ? info.priority : 0;
         if (score > bestScore) {
           best = hs;
           bestScore = score;
@@ -518,19 +588,19 @@
   }
 
   function handleCanvasPointerMove(ev) {
-    if (ev.pointerType !== 'touch') {
-      const pt = clientToLogical(ev.clientX, ev.clientY);
+    const isTouch = ev.pointerType === 'touch';
+    let pt = null;
+    if (!isTouch) {
+      pt = clientToLogical(ev.clientX, ev.clientY);
       state.pointer = { x: pt.x, y: pt.y, active: true };
-      if (state.phase !== 'playing' || state.dialogue.blocking) {
-        state.hoveredHotspotId = null;
-        return;
-      }
-      const hs = findHotspotAt(pt.x, pt.y, 6);
-      state.hoveredHotspotId = hs ? hs.id : null;
-      return;
     }
     if (state.phase !== 'playing' || state.dialogue.blocking) {
       state.hoveredHotspotId = null;
+      return;
+    }
+    if (!isTouch && pt) {
+      const hs = findHotspotAt(pt.x, pt.y, 6);
+      state.hoveredHotspotId = hs ? hs.id : null;
     }
   }
 
@@ -553,10 +623,7 @@
     const AudioFX = window.LydiaGame.Audio;
     if (!state) return;
 
-    // 1. Active speech & real-time lip-sync envelope
-    if (!state.speech) {
-      state.speech = { speaker: null, talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    }
+    if (!state.speech) state.speech = createSpeechState();
     const sp = state.speech;
     const d = state.dialogue;
     const voiceActive = typeof AudioFX.isVoiceActive === 'function' ? AudioFX.isVoiceActive() : false;
@@ -565,7 +632,7 @@
     const isTalking = dialogueSpeaking || passiveVoiceSpeaking;
 
     if (isTalking) {
-      sp.speaker = d.speaker || 'lydia';
+      sp.speaker = d.speaker || C.DEFAULT_SPEAKER;
       sp.talking = true;
       sp.phase += dt;
       const lvl = typeof AudioFX.getVoiceLevel === 'function' ? AudioFX.getVoiceLevel() : -1;
@@ -589,20 +656,8 @@
       if (sp.energy < 0.01) sp.energy = 0;
     }
 
-    // 2. Lydia velocity & damped spring secondary motion (lean, hair buns, skirt hem)
     if (state.lydia) {
-      if (!state.lydia.motion) {
-        state.lydia.motion = {
-          prevX: state.lydia.x,
-          vx: 0,
-          speedNorm: 0,
-          lean: 0,
-          hairLag: 0,
-          hairVel: 0,
-          skirtSway: 0,
-          skirtVel: 0
-        };
-      }
+      if (!state.lydia.motion) state.lydia.motion = createMotionState(state.lydia.x);
       const m = state.lydia.motion;
       const rawVx = (state.lydia.x - m.prevX) / Math.max(dt, 0.004);
       m.prevX = state.lydia.x;
@@ -618,22 +673,21 @@
         : 0;
       m.lean += (targetLean - m.lean) * Math.min(1, dt * 10);
 
-      const targetHair = -localVx * 0.015;
-      m.hairVel = Math.max(-80, Math.min(80, m.hairVel + ((targetHair - m.hairLag) * 140 - m.hairVel * 14) * dt));
-      m.hairLag = Math.max(-9, Math.min(9, m.hairLag + m.hairVel * dt));
+      const hair = stepSpring(m.hairLag, m.hairVel, -localVx * 0.015, 140, 14, 9, dt);
+      m.hairLag = hair[0];
+      m.hairVel = hair[1];
 
-      const targetSkirt = -localVx * 0.024;
-      m.skirtVel = Math.max(-80, Math.min(80, m.skirtVel + ((targetSkirt - m.skirtSway) * 110 - m.skirtVel * 12) * dt));
-      m.skirtSway = Math.max(-10, Math.min(10, m.skirtSway + m.skirtVel * dt));
+      const skirt = stepSpring(m.skirtSway, m.skirtVel, -localVx * 0.024, 110, 12, 10, dt);
+      m.skirtSway = skirt[0];
+      m.skirtVel = skirt[1];
     }
   }
 
   function update(dt) {
     const C = window.LydiaGame.Constants;
-    const AudioFX = window.LydiaGame.Audio;
     const Dialogue = window.LydiaGame.Dialogue;
     const lv = activeLevel();
-    const plotCtx = makePlotContext();
+    const plotCtx = getPlotContext();
 
     elapsedTime += dt;
     if (state.hintTimer > 0) {
@@ -647,26 +701,18 @@
     updateParticles(dt);
     Dialogue.update(state, dt);
 
-    // Room fade transition
     if (state.transition.active) {
       const tr = state.transition;
       tr.alpha += tr.dir * dt * 3.1;
       if (tr.dir > 0 && tr.alpha >= 1) {
         tr.alpha = 1;
         state.currentRoom = tr.targetRoom;
-        const mapId = typeof lv.getRoomMapId === 'function' ? lv.getRoomMapId(tr.targetRoom) : tr.targetRoom;
-        state.visitedRooms[mapId] = true;
+        state.visitedRooms[resolveRoomMapId(lv, tr.targetRoom)] = true;
         state.lydia.x = tr.targetSpawnX;
         state.lydia.targetX = tr.targetSpawnX;
         state.lydia.faceDir = tr.targetFaceDir;
         state.lydia.animState = 'idle';
         state.lydia.pendingAction = null;
-        if (window.LydiaGame.World) {
-          window.LydiaGame.World.setCharacterLocation(state, 'lydia', tr.targetRoom, {
-            x: tr.targetSpawnX,
-            faceDir: tr.targetFaceDir
-          });
-        }
         if (window.LydiaGame.Skeleton) {
           window.LydiaGame.Skeleton.resetPoseStore(state);
         }
@@ -684,21 +730,9 @@
           lv.onEnterRoom(plotCtx, state.currentRoom, 'ready');
         }
       }
-      updateCharacterDynamics(dt);
-      return;
-    }
-
-    // Level-specific update (endings, custom animations, proximity events)
-    if (typeof lv.onUpdate === 'function') {
-      const handled = lv.onUpdate(plotCtx, dt);
-      if (handled === true) {
-        updateCharacterDynamics(dt);
-        return;
-      }
-    }
-
-    // Standard walking & pending action execution
-    if (state.phase === 'playing') {
+    } else if (typeof lv.onUpdate === 'function' && lv.onUpdate(plotCtx, dt) === true) {
+      // Handled exclusively by level-specific update (ending choreography, etc.)
+    } else if (state.phase === 'playing') {
       if (state.lydia.animState === 'pickup') {
         state.lydia.animTimer -= dt;
         if (state.lydia.animTimer <= 0) state.lydia.animState = 'idle';
@@ -709,22 +743,17 @@
         (typeof lv.isInputBlocked === 'function' && lv.isInputBlocked(state));
 
       if (!state.dialogue.blocking && !busy) {
-        const dx = state.lydia.targetX - state.lydia.x;
-        if (Math.abs(dx) > 5) {
-          const dir = dx > 0 ? 1 : -1;
-          state.lydia.faceDir = dir;
+        const room = lv.rooms[state.currentRoom];
+        const arrived = stepWalkTowards(state.lydia, state.lydia.targetX, {
+          speed: C.WALK_SPEED,
+          surface: room ? room.surface : 'wood',
+          phaseRate: 11.5,
+          stepInterval: 0.27,
+          threshold: 5
+        }, dt);
+        if (!arrived) {
           state.lydia.animState = 'walk';
-          const move = Math.min(Math.abs(dx), C.WALK_SPEED * dt);
-          state.lydia.x += dir * move;
-          state.lydia.walkPhase += dt * 11.5;
-          state.lydia.stepTimer -= dt;
-          if (state.lydia.stepTimer <= 0) {
-            const room = lv.rooms[state.currentRoom];
-            AudioFX.playFootstep(room ? room.surface : 'wood');
-            state.lydia.stepTimer = 0.27;
-          }
         } else {
-          state.lydia.x = state.lydia.targetX;
           if (state.lydia.animState === 'walk') state.lydia.animState = 'idle';
           if (state.lydia.pendingAction) {
             executeHotspotAction(state.lydia.pendingAction);
@@ -779,20 +808,26 @@
         if (state.phase === 'playing' && state.dialogue.blocking) Dialogue.advance(state);
       });
     }
-    if (dom.btnStartL1) dom.btnStartL1.addEventListener('click', function () { startLevel(1); });
-    if (dom.btnStartL2) dom.btnStartL2.addEventListener('click', function () { startLevel(2); });
+    if (dom.levelGrid) {
+      dom.levelGrid.addEventListener('click', function (ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-level-id]') : null;
+        if (!btn) return;
+        const lvId = Number(btn.dataset.levelId);
+        if (lvId && levels[lvId]) startLevel(lvId);
+      });
+    }
     if (dom.btnLevels) dom.btnLevels.addEventListener('click', showLevelSelect);
     if (dom.btnBackLevels) dom.btnBackLevels.addEventListener('click', showLevelSelect);
     if (dom.btnNextLevel) {
       dom.btnNextLevel.addEventListener('click', function () {
-        const nextId = Number(dom.btnNextLevel.dataset.nextLevel) || 2;
-        startLevel(nextId);
+        const nextId = Number(dom.btnNextLevel.dataset.nextLevel);
+        if (nextId && levels[nextId]) startLevel(nextId);
       });
     }
-    if (dom.btnReplay) dom.btnReplay.addEventListener('click', function () { resetLevel(true); });
+    if (dom.btnReplay) dom.btnReplay.addEventListener('click', resetLevel);
+    if (dom.btnRestart) dom.btnRestart.addEventListener('click', resetLevel);
     if (dom.btnHint) dom.btnHint.addEventListener('click', triggerHint);
     if (dom.btnAudio) dom.btnAudio.addEventListener('click', handleMuteToggle);
-    if (dom.btnRestart) dom.btnRestart.addEventListener('click', function () { resetLevel(true); });
 
     window.addEventListener('keydown', function (ev) {
       if (ev.code === 'Space' && state.phase === 'playing') {
@@ -812,6 +847,7 @@
     if (!canvas || !ctx) return;
     const cfg = config || {};
     hudIcons = cfg.hudIcons || {};
+    if (cfg.welcomeText) welcomeText = cfg.welcomeText;
     window.LydiaGame.Dialogue.configure({
       dom: {
         box: dom.dialogueBox,
@@ -819,8 +855,10 @@
         text: dom.dialogueText,
         next: dom.dialogueNext
       },
-      speakers: cfg.speakers || {}
+      speakers: cfg.speakers || {},
+      defaultSpeaker: (window.LydiaGame.Constants && window.LydiaGame.Constants.DEFAULT_SPEAKER) || 'lydia'
     });
+    renderLevelCards();
     state = createStateForLevel(levelOrder[0] || 1);
     resizeCanvas();
     syncHud();
@@ -834,6 +872,8 @@
     registerLevel: registerLevel,
     getLevel: getLevel,
     createStateForLevel: createStateForLevel,
+    createEndingState: createEndingState,
+    stepWalkTowards: stepWalkTowards,
     init: init,
     startLevel: startLevel,
     resetLevel: resetLevel,

@@ -93,6 +93,33 @@
     return manifest;
   }
 
+  // Story-specific synthesized SFX registered into the plot-agnostic audio engine
+  const STORY_SFX = {
+    carStart: [
+      [92, 0.0, 0.42, 0.05, 'triangle', 128],
+      [110, 0.18, 0.45, 0.04, 'sine', 146],
+      [523.25, 0.38, 0.38, 0.065, 'triangle'],
+      [659.25, 0.48, 0.38, 0.065, 'triangle'],
+      [783.99, 0.58, 0.42, 0.07, 'sine'],
+      [1046.5, 0.72, 0.58, 0.075, 'sine']
+    ],
+    schoolBell: [
+      [659.25, 0.0, 0.42, 0.08, 'sine'],
+      [1318.5, 0.0, 0.34, 0.035, 'triangle'],
+      [523.25, 0.36, 0.52, 0.085, 'sine'],
+      [1046.5, 0.36, 0.42, 0.035, 'triangle']
+    ],
+    yum: [
+      [440.0, 0.0, 0.11, 0.06, 'triangle', 554.37],
+      [554.37, 0.12, 0.11, 0.06, 'triangle', 659.25],
+      [659.25, 0.24, 0.22, 0.07, 'sine', 783.99]
+    ],
+    slide: [
+      [880.0, 0.0, 0.58, 0.06, 'sine', 293.66],
+      [659.25, 0.05, 0.5, 0.035, 'triangle', 220.0]
+    ]
+  };
+
   function getSpeakerCues() {
     const cues = {};
     Object.keys(SPEAKERS).forEach(function (k) {
@@ -103,6 +130,7 @@
 
   window.LydiaGame.Content.CharactersMeta = {
     SPEAKERS: SPEAKERS,
+    STORY_SFX: STORY_SFX,
     VOICE_MANIFEST: {},
     voiceIdToPath: voiceIdToPath,
     buildVoiceManifest: buildVoiceManifest,

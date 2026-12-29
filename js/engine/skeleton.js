@@ -40,6 +40,14 @@
    * bendDir >= 0: knee bends FORWARD (+x)
    * bendDir <  0: elbow bends BACKWARD (-x)
    */
+  function evalTwoBoneFK(rootX, rootY, ang1, ang2, L1, L2) {
+    const midX = rootX + Math.cos(ang1) * L1;
+    const midY = rootY + Math.sin(ang1) * L1;
+    const endX = midX + Math.cos(ang2) * L2;
+    const endY = midY + Math.sin(ang2) * L2;
+    return { midX: midX, midY: midY, endX: endX, endY: endY, ang1: ang1, ang2: ang2 };
+  }
+
   function solveTwoBoneIK(rootX, rootY, targetX, targetY, L1, L2, bendDir) {
     const dx = targetX - rootX;
     const dy = targetY - rootY;
@@ -54,9 +62,7 @@
     const midX = rootX + Math.cos(ang1) * L1;
     const midY = rootY + Math.sin(ang1) * L1;
     const ang2 = Math.atan2(targetY - midY, targetX - midX);
-    const endX = midX + Math.cos(ang2) * L2;
-    const endY = midY + Math.sin(ang2) * L2;
-    return { midX: midX, midY: midY, endX: endX, endY: endY, ang1: ang1, ang2: ang2 };
+    return evalTwoBoneFK(rootX, rootY, ang1, ang2, L1, L2);
   }
 
   /**
@@ -70,13 +76,12 @@
       const toBend = b.to.bendDir != null ? b.to.bendDir : defaultBendDir;
       const ikFrom = solveTwoBoneIK(rootX, rootY, b.from.x, b.from.y, L1, L2, fromBend);
       const ikTo = solveTwoBoneIK(rootX, rootY, b.to.x, b.to.y, L1, L2, toBend);
-      const ang1 = lerpAngle(ikFrom.ang1, ikTo.ang1, b.alpha);
-      const ang2 = lerpAngle(ikFrom.ang2, ikTo.ang2, b.alpha);
-      const midX = rootX + Math.cos(ang1) * L1;
-      const midY = rootY + Math.sin(ang1) * L1;
-      const endX = midX + Math.cos(ang2) * L2;
-      const endY = midY + Math.sin(ang2) * L2;
-      return { midX: midX, midY: midY, endX: endX, endY: endY, ang1: ang1, ang2: ang2 };
+      return evalTwoBoneFK(
+        rootX, rootY,
+        lerpAngle(ikFrom.ang1, ikTo.ang1, b.alpha),
+        lerpAngle(ikFrom.ang2, ikTo.ang2, b.alpha),
+        L1, L2
+      );
     }
     const bendDir = target && target.bendDir != null ? target.bendDir : defaultBendDir;
     return solveTwoBoneIK(rootX, rootY, target.x, target.y, L1, L2, bendDir);
@@ -266,7 +271,8 @@
       state.skeleton.entries = {};
     }
 
-    if (snap) {
+    let entry = state.skeleton.entries[charId];
+    if (snap || !entry || t < entry.lastTime - 0.001 || (t - entry.lastTime) > 0.6) {
       state.skeleton.entries[charId] = {
         poseKey: poseKey,
         fromPose: clonePose(targetPose),
@@ -277,22 +283,6 @@
         lastTime: t,
         progress: 1
       };
-      return targetPose;
-    }
-
-    let entry = state.skeleton.entries[charId];
-    if (!entry || t < entry.lastTime - 0.001 || (t - entry.lastTime) > 0.6) {
-      entry = {
-        poseKey: poseKey,
-        fromPose: clonePose(targetPose),
-        currentPose: clonePose(targetPose),
-        startTime: t,
-        duration: 0,
-        ease: easeName,
-        lastTime: t,
-        progress: 1
-      };
-      state.skeleton.entries[charId] = entry;
       return targetPose;
     }
 

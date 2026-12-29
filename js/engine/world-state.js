@@ -46,14 +46,8 @@
   function setCharacterLocation(state, charId, roomId, opts) {
     const store = ensureCharacterStore(state);
     if (!store || !charId) return null;
-    const prev = store[charId] || { room: null, x: null, faceDir: 1, pose: null, meta: {} };
-    const next = {
-      room: roomId || null,
-      x: prev.x,
-      faceDir: prev.faceDir,
-      pose: prev.pose,
-      meta: prev.meta ? Object.assign({}, prev.meta) : {}
-    };
+    const next = normalizeCharacterEntry(store[charId]);
+    next.room = roomId || null;
     if (opts && typeof opts === 'object') {
       if (opts.x !== undefined) next.x = opts.x;
       if (opts.faceDir !== undefined) next.faceDir = opts.faceDir;
@@ -81,11 +75,9 @@
     return Boolean(entry && entry.room === roomId);
   }
 
-  function getCharactersInRoom(state, roomId) {
-    if (!state || !state.characters || !roomId) return [];
-    return Object.keys(state.characters).filter(function (charId) {
-      return state.characters[charId] && state.characters[charId].room === roomId;
-    });
+  function isDrawableInRoom(state, charId, roomId, fallback) {
+    if (!state || !state.characters) return Boolean(fallback);
+    return isCharacterInRoom(state, charId, roomId);
   }
 
   /**
@@ -126,6 +118,7 @@
       raw = raw(state);
     }
     if (!raw) return [];
+    const defaultSpeaker = (window.LydiaGame.Constants && window.LydiaGame.Constants.DEFAULT_SPEAKER) || 'lydia';
     const list = Array.isArray(raw) ? raw : [raw];
     return list
       .filter(function (item) {
@@ -133,7 +126,7 @@
       })
       .map(function (item) {
         return {
-          speaker: item.speaker || 'lydia',
+          speaker: item.speaker || defaultSpeaker,
           text: item.text,
           voiceId: item.voiceId
         };
@@ -152,17 +145,40 @@
     return false;
   }
 
+  /**
+   * Shared room hotspot visibility filter supporting declarative
+   * `charInRoom: [charId, roomId]`, `charNotInRoom: [charId, roomId]`,
+   * and optional `visible(state)` predicate.
+   */
+  function getVisibleHotspots(rooms, roomId, state) {
+    const room = rooms && rooms[roomId];
+    if (!room || !Array.isArray(room.hotspots)) return [];
+    return room.hotspots.filter(function (hs) {
+      if (hs.charInRoom && state && state.characters && !isCharacterInRoom(state, hs.charInRoom[0], hs.charInRoom[1])) {
+        return false;
+      }
+      if (hs.charNotInRoom && state && state.characters && isCharacterInRoom(state, hs.charNotInRoom[0], hs.charNotInRoom[1])) {
+        return false;
+      }
+      if (typeof hs.visible === 'function') {
+        return hs.visible(state);
+      }
+      return true;
+    });
+  }
+
   window.LydiaGame.World = {
     createCharacterStore: createCharacterStore,
     setCharacterLocation: setCharacterLocation,
     getCharacter: getCharacter,
     getCharacterRoom: getCharacterRoom,
     isCharacterInRoom: isCharacterInRoom,
-    getCharactersInRoom: getCharactersInRoom,
+    isDrawableInRoom: isDrawableInRoom,
     createTaskState: createTaskState,
     setMainTask: setMainTask,
     syncMainTask: syncMainTask,
     getTaskReminderLines: getTaskReminderLines,
-    isHotspotOffTask: isHotspotOffTask
+    isHotspotOffTask: isHotspotOffTask,
+    getVisibleHotspots: getVisibleHotspots
   };
 })();

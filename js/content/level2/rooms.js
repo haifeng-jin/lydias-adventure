@@ -33,9 +33,9 @@
           rect: { x: 525, y: 270, w: 120, h: 325 },
           walkTargetX: 465,
           faceDir: 1,
+          charInRoom: ['teacher', 'dropoff'],
           visible: function (state) {
-            const World = window.LydiaGame.World;
-            return World.isCharacterInRoom(state, 'teacher', 'dropoff') && !state.plot.teacherWalkingToCar;
+            return !(state.plot.npcWalk && state.plot.npcWalk.tag === 'teacher_to_car');
           }
         },
         {
@@ -46,9 +46,9 @@
           rect: { x: 110, y: 345, w: 390, h: 245 },
           walkTargetX: 460,
           faceDir: -1,
+          charInRoom: ['mom', 'dropoff'],
           visible: function (state) {
-            const World = window.LydiaGame.World;
-            return World.isCharacterInRoom(state, 'mom', 'dropoff') && state.plot.stage === 'pack_up';
+            return state.plot.stage === 'pack_up';
           }
         },
         {
@@ -217,10 +217,7 @@
           targetRoom: 'classroom_d7',
           targetSpawnX: 185,
           targetFaceDir: 1,
-          visible: function (state) {
-            const World = window.LydiaGame.World;
-            return World.isCharacterInRoom(state, 'sherry', 'classroom_d7');
-          }
+          charInRoom: ['sherry', 'classroom_d7']
         },
         {
           id: 'door_d7_closed',
@@ -231,10 +228,7 @@
           rect: { x: 585, y: 235, w: 165, h: 300 },
           walkTargetX: 667,
           faceDir: 1,
-          visible: function (state) {
-            const World = window.LydiaGame.World;
-            return !World.isCharacterInRoom(state, 'sherry', 'classroom_d7');
-          }
+          charNotInRoom: ['sherry', 'classroom_d7']
         },
         {
           id: 'door_d8',
@@ -279,9 +273,7 @@
           rect: { x: 355, y: 365, w: 120, h: 225 },
           walkTargetX: 330,
           faceDir: 1,
-          visible: function (state) {
-            return window.LydiaGame.World.isCharacterInRoom(state, 'sherry', 'classroom_d7');
-          }
+          charInRoom: ['sherry', 'classroom_d7']
         },
         {
           id: 'joyce',
@@ -291,9 +283,7 @@
           rect: { x: 645, y: 365, w: 120, h: 225 },
           walkTargetX: 615,
           faceDir: 1,
-          visible: function (state) {
-            return window.LydiaGame.World.isCharacterInRoom(state, 'joyce', 'classroom_d7');
-          }
+          charInRoom: ['joyce', 'classroom_d7']
         },
         {
           id: 'ms_sonali',
@@ -303,9 +293,7 @@
           rect: { x: 920, y: 265, w: 135, h: 325 },
           walkTargetX: 855,
           faceDir: 1,
-          visible: function (state) {
-            return window.LydiaGame.World.isCharacterInRoom(state, 'sonali', 'classroom_d7');
-          }
+          charInRoom: ['sonali', 'classroom_d7']
         }
       ]
     },
@@ -426,8 +414,9 @@
           rect: { x: 925, y: 265, w: 120, h: 320 },
           walkTargetX: 865,
           faceDir: 1,
+          charInRoom: ['teacher', 'classroom'],
           visible: function (state) {
-            return window.LydiaGame.World.isCharacterInRoom(state, 'teacher', 'classroom') && !state.plot.d8SwapStage;
+            return !state.plot.npcWalk || state.plot.npcWalk.charId !== 'teacher';
           }
         },
         {
@@ -438,8 +427,9 @@
           rect: { x: 925, y: 265, w: 120, h: 320 },
           walkTargetX: 865,
           faceDir: 1,
+          charInRoom: ['sarah', 'classroom'],
           visible: function (state) {
-            return window.LydiaGame.World.isCharacterInRoom(state, 'sarah', 'classroom') && !state.plot.d8SwapStage;
+            return !state.plot.npcWalk || state.plot.npcWalk.charId !== 'sarah';
           }
         },
         {
@@ -488,8 +478,9 @@
           rect: { x: 165, y: 270, w: 100, h: 325 },
           walkTargetX: 285,
           faceDir: -1,
+          charInRoom: ['teacher', 'playground'],
           visible: function (state) {
-            return window.LydiaGame.World.isCharacterInRoom(state, 'teacher', 'playground') && !state.plot.teacherWalkingBackToD8;
+            return !(state.plot.npcWalk && state.plot.npcWalk.tag === 'teacher_to_d8');
           }
         },
         {
@@ -509,9 +500,7 @@
           rect: { x: 375, y: 375, w: 90, h: 215 },
           walkTargetX: 390,
           faceDir: 1,
-          visible: function (state) {
-            return window.LydiaGame.World.isCharacterInRoom(state, 'sherry', 'playground');
-          }
+          charInRoom: ['sherry', 'playground']
         },
         {
           id: 'swing',
@@ -539,9 +528,7 @@
           rect: { x: 810, y: 375, w: 85, h: 215 },
           walkTargetX: 825,
           faceDir: 1,
-          visible: function (state) {
-            return window.LydiaGame.World.isCharacterInRoom(state, 'joyce', 'playground');
-          }
+          charInRoom: ['joyce', 'playground']
         },
         {
           id: 'classmate',
@@ -551,9 +538,7 @@
           rect: { x: 915, y: 360, w: 90, h: 225 },
           walkTargetX: 905,
           faceDir: 1,
-          visible: function (state) {
-            return window.LydiaGame.World.isCharacterInRoom(state, 'friend', 'playground');
-          }
+          charInRoom: ['friend', 'playground']
         },
         {
           id: 'lost_ball',
@@ -572,14 +557,7 @@
   };
 
   function getVisibleHotspots(roomId, state) {
-    const room = rooms[roomId];
-    if (!room) return [];
-    return room.hotspots.filter(function (hs) {
-      if (typeof hs.visible === 'function') {
-        return hs.visible(state);
-      }
-      return true;
-    });
+    return window.LydiaGame.World.getVisibleHotspots(rooms, roomId, state);
   }
 
   window.LydiaGame.Content.Level2Rooms = {

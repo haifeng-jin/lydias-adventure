@@ -286,12 +286,15 @@
     // Ms. Meng only drawn at dropoff when her global location is 'dropoff'!
     const teacherHere = !World || !state.characters ? true : World.isCharacterInRoom(state, 'teacher', 'dropoff');
     if (teacherHere) {
-      const tx = plot.teacherDropoffX != null ? plot.teacherDropoffX : 585;
-      const walking = Boolean(plot.teacherWalkingToCar);
-      Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, -1, walking ? 'idle' : (plot.teacherPose || 'wave'), t, {
+      const tc = state.characters && state.characters.teacher;
+      const w = plot.npcWalk;
+      const walking = Boolean(w && w.charId === 'teacher' && w.tag === 'teacher_to_car');
+      const tx = tc && tc.x != null ? tc.x : 585;
+      const tPose = walking ? 'idle' : ((tc && tc.pose) || 'wave');
+      Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, -1, tPose, t, {
         state: state,
         walking: walking,
-        walkPhase: plot.teacherWalkPhase || 0,
+        walkPhase: walking ? w.walkPhase : 0,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'teacher') : null
       });
     }
@@ -915,26 +918,29 @@
 
     // D8 Teachers (Ms. Meng & Ms. Sarah, single-location check via World registry)
     const Skel = window.LydiaGame.Skeleton;
+    const nw = plot.npcWalk;
     if (!World || !state.characters ? true : World.isCharacterInRoom(state, 'teacher', 'classroom')) {
-      const tx = plot.teacherClassX != null ? plot.teacherClassX : 985;
-      const tWalk = plot.d8SwapStage === 'meng_exit_for_art' || plot.d8SwapStage === 'meng_return_for_lunch';
-      const tFace = plot.d8SwapStage === 'meng_return_for_lunch' ? 1 : -1;
+      const tc = state.characters && state.characters.teacher;
+      const tWalk = Boolean(nw && nw.charId === 'teacher' && (nw.tag === 'meng_exit_for_art' || nw.tag === 'meng_return_for_lunch'));
+      const tx = tc && tc.x != null ? tc.x : 985;
+      const tFace = tWalk ? tc.faceDir : -1;
       Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, tFace, 'idle', t, {
         state: state,
         walking: tWalk,
-        walkPhase: plot.teacherWalkPhase || 0,
+        walkPhase: tWalk ? nw.walkPhase : 0,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'teacher') : null
       });
     }
     if (sarahInD8) {
-      const sx = plot.sarahClassX != null ? plot.sarahClassX : 985;
-      const sWalk = plot.d8SwapStage === 'sarah_enter_for_art' || plot.d8SwapStage === 'sarah_exit_for_lunch';
-      const sFace = plot.d8SwapStage === 'sarah_enter_for_art' ? 1 : -1;
-      const sPose = sWalk ? 'idle' : (plot.stage === 'art_class' && plot.holding.artwork ? 'wave' : (plot.sarahPose || 'idle'));
+      const sc = state.characters && state.characters.sarah;
+      const sWalk = Boolean(nw && nw.charId === 'sarah' && (nw.tag === 'sarah_enter_for_art' || nw.tag === 'sarah_exit_for_lunch'));
+      const sx = sc && sc.x != null ? sc.x : 985;
+      const sFace = sWalk ? sc.faceDir : -1;
+      const sPose = sWalk ? 'idle' : (plot.stage === 'art_class' && plot.holding.artwork ? 'wave' : ((sc && sc.pose) || 'idle'));
       Chars.drawMsSarah(ctx, sx, C.WALK_Y, sFace, sPose, t, {
         state: state,
         walking: sWalk,
-        walkPhase: plot.sarahWalkPhase || 0,
+        walkPhase: sWalk ? nw.walkPhase : 0,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'sarah') : null
       });
     }
@@ -1052,12 +1058,15 @@
 
     // Ms. Meng walks out onto Playground at sunset dismissal, then walks back into D8!
     if (World && state.characters && World.isCharacterInRoom(state, 'teacher', 'playground')) {
-      const walking = plot.teacherWalkingToPlayground || plot.teacherWalkingBackToD8;
-      const faceDir = plot.teacherWalkingBackToD8 ? -1 : 1;
-      Chars.drawTeacherMeng(ctx, plot.teacherPlaygroundX, C.WALK_Y, faceDir, walking ? 'idle' : 'wave', t, {
+      const tc = state.characters.teacher;
+      const nw = plot.npcWalk;
+      const walking = Boolean(nw && nw.charId === 'teacher' && (nw.tag === 'teacher_to_playground' || nw.tag === 'teacher_to_d8'));
+      const faceDir = walking ? tc.faceDir : 1;
+      const tx = tc && tc.x != null ? tc.x : 215;
+      Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, faceDir, walking ? 'idle' : 'wave', t, {
         state: state,
         walking: walking,
-        walkPhase: plot.teacherWalkPhase || 0,
+        walkPhase: walking ? nw.walkPhase : 0,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'teacher') : null
       });
     }

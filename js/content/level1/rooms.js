@@ -175,10 +175,7 @@
           rect: { x: 618, y: 310, w: 108, h: 290 },
           walkTargetX: 560,
           faceDir: 1,
-          visible: function (state) {
-            const World = window.LydiaGame.World;
-            return !World || !state.characters ? true : World.isCharacterInRoom(state, 'mom', 'garage');
-          }
+          charInRoom: ['mom', 'garage']
         },
         {
           id: 'car',
@@ -194,14 +191,7 @@
   };
 
   function getVisibleHotspots(roomId, state) {
-    const room = rooms[roomId];
-    if (!room) return [];
-    return room.hotspots.filter(function (hs) {
-      if (typeof hs.visible === 'function') {
-        return hs.visible(state);
-      }
-      return true;
-    });
+    return window.LydiaGame.World.getVisibleHotspots(rooms, roomId, state);
   }
 
   window.LydiaGame.Content.Level1Rooms = {

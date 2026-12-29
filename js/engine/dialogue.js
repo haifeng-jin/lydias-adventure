@@ -3,32 +3,41 @@
 
   let dialogueSeq = 0;
   let speakerMetaRegistry = {};
+  let defaultSpeaker = 'lydia';
   let domRefs = {};
 
   function configure(options) {
-    domRefs = options.dom || {};
-    speakerMetaRegistry = options.speakers || {};
+    const opts = options || {};
+    domRefs = opts.dom || {};
+    speakerMetaRegistry = opts.speakers || {};
+    defaultSpeaker = opts.defaultSpeaker || (window.LydiaGame.Constants && window.LydiaGame.Constants.DEFAULT_SPEAKER) || 'lydia';
   }
 
-  function createEmptyDialogue(initialText) {
+  function makeDialogueState(overrides) {
     dialogueSeq += 1;
-    return {
+    const text = (overrides && overrides.fullText) || '';
+    return Object.assign({
       queue: [],
       index: 0,
       seqId: dialogueSeq,
-      speaker: 'lydia',
-      fullText: initialText || '',
-      shownChars: (initialText || '').length,
+      speaker: defaultSpeaker,
+      fullText: text,
+      shownChars: text.length,
       blocking: false,
       waitingForVoice: false,
       autoAdvanceTimer: null,
       onComplete: null
-    };
+    }, overrides || {});
+  }
+
+  function createEmptyDialogue(initialText) {
+    return makeDialogueState({ fullText: initialText || '' });
   }
 
   function syncDom(state) {
     const d = state.dialogue;
-    const meta = speakerMetaRegistry[d.speaker] || speakerMetaRegistry.lydia || { name: d.speaker || '', color: '#e06d53', borderColor: null };
+    const fallbackMeta = speakerMetaRegistry[defaultSpeaker] || { name: d.speaker || '', color: '#e06d53', borderColor: null };
+    const meta = speakerMetaRegistry[d.speaker] || fallbackMeta;
 
     if (domRefs.speaker) {
       domRefs.speaker.textContent = meta.name;
@@ -62,48 +71,41 @@
   }
 
   function setPassive(state, speaker, text) {
-    dialogueSeq += 1;
-    state.dialogue = {
-      queue: [],
-      index: 0,
-      seqId: dialogueSeq,
-      speaker: speaker || 'lydia',
-      fullText: text || '',
-      shownChars: (text || '').length,
-      blocking: false,
-      waitingForVoice: false,
-      autoAdvanceTimer: null,
-      onComplete: null
-    };
+    state.dialogue = makeDialogueState({
+      speaker: speaker || defaultSpeaker,
+      fullText: text || ''
+    });
     syncDom(state);
   }
 
   function cancel(state) {
     const AudioFX = window.LydiaGame.Audio;
     dialogueSeq += 1;
-    state.dialogue.seqId = dialogueSeq;
-    state.dialogue.blocking = false;
-    state.dialogue.waitingForVoice = false;
-    state.dialogue.autoAdvanceTimer = null;
-    state.dialogue.onComplete = null;
+    const d = state.dialogue;
+    d.seqId = dialogueSeq;
+    d.blocking = false;
+    d.waitingForVoice = false;
+    d.autoAdvanceTimer = null;
+    d.onComplete = null;
     AudioFX.stopVoice();
     syncDom(state);
   }
 
   function finishQueue(state) {
-    const AudioFX = window.LydiaGame.Audio;
-    const d = state.dialogue;
-    const callback = d.onComplete;
-    dialogueSeq += 1;
-    d.seqId = dialogueSeq;
-    d.blocking = false;
-    d.onComplete = null;
-    d.waitingForVoice = false;
-    d.autoAdvanceTimer = null;
-    AudioFX.stopVoice();
-    syncDom(state);
+    const callback = state.dialogue.onComplete;
+    cancel(state);
     if (typeof callback === 'function') {
       callback();
+    }
+  }
+
+  function stepNextLine(state) {
+    const d = state.dialogue;
+    if (d.index < d.queue.length - 1) {
+      d.index += 1;
+      playCurrentLine(state);
+    } else {
+      finishQueue(state);
     }
   }
 
@@ -117,7 +119,7 @@
     }
     const mySeq = d.seqId;
     const myIndex = d.index;
-    d.speaker = line.speaker || 'lydia';
+    d.speaker = line.speaker || defaultSpeaker;
     d.fullText = line.text || '';
     d.shownChars = 0;
     d.waitingForVoice = false;
@@ -153,19 +155,14 @@
       if (typeof onComplete === 'function') onComplete();
       return;
     }
-    dialogueSeq += 1;
-    state.dialogue = {
+    state.dialogue = makeDialogueState({
       queue: lines.slice(),
-      index: 0,
-      seqId: dialogueSeq,
-      speaker: lines[0].speaker || 'lydia',
+      speaker: lines[0].speaker || defaultSpeaker,
       fullText: lines[0].text || '',
       shownChars: 0,
       blocking: true,
-      waitingForVoice: false,
-      autoAdvanceTimer: null,
       onComplete: onComplete || null
-    };
+    });
     const voiceIds = lines
       .map(function (l) {
         return l && l.voiceId;
@@ -189,12 +186,7 @@
       syncDom(state);
       return;
     }
-    if (d.index < d.queue.length - 1) {
-      d.index += 1;
-      playCurrentLine(state);
-      return;
-    }
-    finishQueue(state);
+    stepNextLine(state);
   }
 
   function onMuted(state) {
@@ -223,12 +215,7 @@
       d.autoAdvanceTimer -= dt;
       if (d.autoAdvanceTimer <= 0) {
         d.autoAdvanceTimer = null;
-        if (d.index < d.queue.length - 1) {
-          d.index += 1;
-          playCurrentLine(state);
-        } else {
-          finishQueue(state);
-        }
+        stepNextLine(state);
       }
     }
   }

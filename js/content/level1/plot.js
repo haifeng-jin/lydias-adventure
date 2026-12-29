@@ -3,26 +3,17 @@
   window.LydiaGame.Content = window.LydiaGame.Content || {};
 
   function beginEnding(plotCtx) {
-    const state = plotCtx.state;
     const D = window.LydiaGame.Content.Level1Dialogues;
-    state.phase = 'ending';
-    state.hintTimer = 0;
-    state.hoveredHotspotId = null;
-    state.plot.momPose = 'happy';
-    state.lydia.animState = 'walk';
-    state.lydia.targetX = 895;
-    state.lydia.faceDir = 1;
-    state.ending = {
-      stage: 'walkToCar',
-      timer: 0,
-      carOffsetX: 0,
-      doorOpen: 0,
-      headlightsOn: false,
-      puffTimer: 0
-    };
-    plotCtx.setPassiveDialogue(D.boardingPassive.speaker, D.boardingPassive.text);
-    plotCtx.audio.playVoice(D.boardingPassive.voiceId);
-    plotCtx.syncHud();
+    const PH = window.LydiaGame.Content.PlotHelpers;
+    plotCtx.state.plot.momPose = 'happy';
+    PH.startCarEnding(plotCtx, {
+      targetX: 895,
+      faceDir: 1,
+      initialHeadlights: false,
+      puffOriginX: 768 - 6,
+      puffY: 566,
+      passiveLine: D.boardingPassive
+    });
   }
 
   function triggerMomCheck(plotCtx) {
@@ -48,6 +39,12 @@
 
   window.LydiaGame.Content.Level1 = {
     id: 1,
+    meta: {
+      numLabel: '第一关',
+      title: '🎒 清晨出门',
+      desc: '在家里拿起书包和午饭，下楼去车库找妈妈出发。',
+      cardClass: ''
+    },
     initialRoom: 'bedroom',
     initialSpawnX: 350,
     get rooms() {
@@ -55,9 +52,6 @@
     },
     get roomMapOrder() {
       return window.LydiaGame.Content.Level1Rooms.roomMapOrder;
-    },
-    getVisibleHotspots: function (roomId, state) {
-      return window.LydiaGame.Content.Level1Rooms.getVisibleHotspots(roomId, state);
     },
     createPlotState: function () {
       return {
@@ -125,6 +119,7 @@
     onHotspotAction: function (plotCtx, hs) {
       const state = plotCtx.state;
       const D = window.LydiaGame.Content.Level1Dialogues;
+      const PH = window.LydiaGame.Content.PlotHelpers;
 
       if (hs.type === 'item') {
         if (state.plot.inventory[hs.itemId]) return;
@@ -132,10 +127,12 @@
         state.lydia.animState = 'pickup';
         state.lydia.animTimer = 0.48;
         state.stats.inspections += 1;
-        plotCtx.audio.playPickup();
-        plotCtx.spawnPickupParticles(hs.rect.x + hs.rect.w / 2, hs.rect.y + hs.rect.h / 2);
-        plotCtx.syncHud();
-        plotCtx.startDialogue(D.getPickup(hs.itemId, state.plot.inventory));
+        PH.grantActionFeedback(
+          plotCtx,
+          hs.rect.x + hs.rect.w / 2,
+          hs.rect.y + hs.rect.h / 2,
+          D.getPickup(hs.itemId, state.plot.inventory)
+        );
         return;
       }
 
@@ -153,70 +150,18 @@
       }
     },
     onUpdate: function (plotCtx, dt) {
-      const state = plotCtx.state;
-      const C = window.LydiaGame.Constants;
-
-      if (state.phase !== 'ending') return false;
-      const end = state.ending;
-
-      if (end.stage === 'walkToCar') {
-        end.doorOpen = Math.min(1, end.doorOpen + dt * 2.8);
-        const dx = state.lydia.targetX - state.lydia.x;
-        const dir = dx >= 0 ? 1 : -1;
-        if (Math.abs(dx) > 6) {
-          state.lydia.animState = 'walk';
-          state.lydia.faceDir = dir;
-          state.lydia.x += dir * Math.min(Math.abs(dx), C.WALK_SPEED * 0.96 * dt);
-          state.lydia.walkPhase += dt * 11;
-          state.lydia.stepTimer -= dt;
-          if (state.lydia.stepTimer <= 0) {
-            plotCtx.audio.playFootstep('concrete');
-            state.lydia.stepTimer = 0.28;
-          }
-        } else {
-          end.stage = 'boardCar';
-          end.timer = 0;
-          state.lydia.animState = 'inCar';
-          plotCtx.audio.playCarStart();
-        }
-      } else if (end.stage === 'boardCar') {
-        end.timer += dt;
-        end.doorOpen = Math.max(0, end.doorOpen - dt * 2.4);
-        if (end.timer > 0.35) end.headlightsOn = true;
-        if (end.timer >= 0.9) {
-          end.stage = 'driveAway';
-          end.timer = 0;
-        }
-      } else if (end.stage === 'driveAway') {
-        end.timer += dt;
-        const speed = 150 + end.timer * 380;
-        end.carOffsetX += speed * dt;
-        end.puffTimer -= dt;
-        if (end.puffTimer <= 0) {
-          plotCtx.spawnCarPuff(768 + end.carOffsetX - 6, 566);
-          end.puffTimer = 0.1;
-        }
-        if (end.timer > 1.15) {
-          state.transition.alpha = Math.min(1, (end.timer - 1.15) / 0.65);
-        }
-        if (end.timer >= 1.8) {
-          state.transition.alpha = 0;
-          plotCtx.finishLevel();
-        }
-      }
-      return true;
+      return window.LydiaGame.Content.PlotHelpers.updateCarEnding(plotCtx, dt);
     },
     onPostMove: function (plotCtx) {
       const state = plotCtx.state;
-      if (
+      window.LydiaGame.Content.PlotHelpers.checkProximityTrigger(
         state.currentRoom === 'garage' &&
         !state.plot.garageCheckedThisVisit &&
         !state.lydia.pendingAction &&
         !state.dialogue.blocking &&
-        state.lydia.x >= 535
-      ) {
-        triggerMomCheck(plotCtx);
-      }
+        state.lydia.x >= 535,
+        function () { triggerMomCheck(plotCtx); }
+      );
     }
   };
 })();

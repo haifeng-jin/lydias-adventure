@@ -10,6 +10,7 @@
     Meta.VOICE_MANIFEST = manifest;
     G.Audio.registerVoices(manifest);
     G.Audio.registerSpeakerCues(Meta.getSpeakerCues());
+    G.Audio.registerSfx(Meta.STORY_SFX);
 
     G.Engine.registerLevel(G.Content.Level1);
     G.Engine.registerLevel(G.Content.Level2);

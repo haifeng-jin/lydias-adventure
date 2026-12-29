@@ -7,6 +7,7 @@
 
   const voiceSources = {};
   const speakerCues = {};
+  const sfxRegistry = {};
   const htmlVoices = {};
   const voiceBuffers = {};
   const voiceLoadPromises = {};
@@ -50,8 +51,37 @@
     });
   }
 
-  function ensureContext() {
-    if (muted) return null;
+  const FOOTSTEP_SURFACES = {
+    tile: [320, 0.055, 0.032, 'triangle', 150],
+    concrete: [210, 0.06, 0.03, 'triangle', 105],
+    wood: [175, 0.065, 0.038, 'sine', 90]
+  };
+
+  const CORE_SFX = {
+    pickup: [
+      [523.25, 0.0, 0.14, 0.085, 'triangle'],
+      [659.25, 0.085, 0.16, 0.09, 'triangle'],
+      [783.99, 0.17, 0.26, 0.1, 'sine'],
+      [1046.5, 0.25, 0.32, 0.06, 'sine']
+    ],
+    door: [
+      [220, 0.0, 0.08, 0.06, 'triangle', 135],
+      [330, 0.09, 0.11, 0.045, 'sine', 260]
+    ],
+    hint: [
+      [880.0, 0.0, 0.12, 0.055, 'sine'],
+      [1174.66, 0.09, 0.18, 0.05, 'sine']
+    ]
+  };
+
+  function registerSfx(map) {
+    if (!map) return;
+    Object.keys(map).forEach(function (name) {
+      sfxRegistry[name] = map[name];
+    });
+  }
+
+  function getOrCreateContext() {
     try {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -67,19 +97,12 @@
     }
   }
 
+  function ensureContext() {
+    return muted ? null : getOrCreateContext();
+  }
+
   function unlock() {
-    try {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        audioCtx = new Ctx();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(function () {});
-      }
-    } catch (e) {
-      // Ignore audio errors on restricted devices
-    }
+    getOrCreateContext();
   }
 
   function canUseWebAudioFetch() {
@@ -187,16 +210,15 @@
         activeAudioCleanup = null;
       }
     };
-    const onEndedEvt = function () {
-      if (activeAudioEl === audio) activeAudioEl = null;
-      cleanup();
-      safeDone(true);
+    const makeHandler = function (endedNaturally) {
+      return function () {
+        if (activeAudioEl === audio) activeAudioEl = null;
+        cleanup();
+        safeDone(endedNaturally);
+      };
     };
-    const onErrorEvt = function () {
-      if (activeAudioEl === audio) activeAudioEl = null;
-      cleanup();
-      safeDone(false);
-    };
+    const onEndedEvt = makeHandler(true);
+    const onErrorEvt = makeHandler(false);
 
     audio.addEventListener('ended', onEndedEvt);
     audio.addEventListener('error', onErrorEvt);
@@ -336,76 +358,56 @@
     }
   }
 
+  function playSequence(notes) {
+    if (!notes || !notes.length || !ensureContext()) return;
+    for (let i = 0; i < notes.length; i++) {
+      const n = notes[i];
+      playTone(n[0], n[1], n[2], n[3], n[4], n[5]);
+    }
+  }
+
+  function playSfx(name) {
+    playSequence(sfxRegistry[name] || CORE_SFX[name]);
+  }
+
   function playFootstep(surface) {
     if (!ensureContext()) return;
     footstepAlt = 1 - footstepAlt;
     const altBoost = footstepAlt ? 1.08 : 0.94;
-    if (surface === 'tile') {
-      playTone(320 * altBoost, 0, 0.055, 0.032, 'triangle', 150);
-    } else if (surface === 'concrete') {
-      playTone(210 * altBoost, 0, 0.06, 0.03, 'triangle', 105);
-    } else {
-      playTone(175 * altBoost, 0, 0.065, 0.038, 'sine', 90);
-    }
+    const spec = FOOTSTEP_SURFACES[surface] || FOOTSTEP_SURFACES.wood;
+    playTone(spec[0] * altBoost, 0, spec[1], spec[2], spec[3], spec[4]);
   }
 
   function playPickup() {
-    playTone(523.25, 0.0, 0.14, 0.085, 'triangle');
-    playTone(659.25, 0.085, 0.16, 0.09, 'triangle');
-    playTone(783.99, 0.17, 0.26, 0.1, 'sine');
-    playTone(1046.5, 0.25, 0.32, 0.06, 'sine');
+    playSfx('pickup');
   }
 
   function playDoor() {
-    playTone(220, 0.0, 0.08, 0.06, 'triangle', 135);
-    playTone(330, 0.09, 0.11, 0.045, 'sine', 260);
+    playSfx('door');
   }
 
   function playDialogueCue(speaker) {
-    const cue = speakerCues[speaker];
+    const cue = speakerCues[speaker] || speakerCues[window.LydiaGame.Constants.DEFAULT_SPEAKER];
     if (cue) {
       playTone(cue.freq, 0, cue.dur || 0.085, cue.vol || 0.032, cue.type || 'sine', cue.slideTo);
-      return;
     }
-    playTone(523.25, 0, 0.075, 0.03, 'triangle', 587.33);
   }
 
   function playHint() {
-    playTone(880.0, 0.0, 0.12, 0.055, 'sine');
-    playTone(1174.66, 0.09, 0.18, 0.05, 'sine');
+    playSfx('hint');
   }
 
-  function playCarStart() {
-    if (!ensureContext()) return;
-    playTone(92, 0.0, 0.42, 0.05, 'triangle', 128);
-    playTone(110, 0.18, 0.45, 0.04, 'sine', 146);
-    playTone(523.25, 0.38, 0.38, 0.065, 'triangle');
-    playTone(659.25, 0.48, 0.38, 0.065, 'triangle');
-    playTone(783.99, 0.58, 0.42, 0.07, 'sine');
-    playTone(1046.5, 0.72, 0.58, 0.075, 'sine');
-  }
-
-  function playSchoolBell() {
-    playTone(659.25, 0.0, 0.42, 0.08, 'sine');
-    playTone(1318.5, 0.0, 0.34, 0.035, 'triangle');
-    playTone(523.25, 0.36, 0.52, 0.085, 'sine');
-    playTone(1046.5, 0.36, 0.42, 0.035, 'triangle');
-  }
-
-  function playYum() {
-    playTone(440.0, 0.0, 0.11, 0.06, 'triangle', 554.37);
-    playTone(554.37, 0.12, 0.11, 0.06, 'triangle', 659.25);
-    playTone(659.25, 0.24, 0.22, 0.07, 'sine', 783.99);
-  }
-
-  function playSlide() {
-    playTone(880.0, 0.0, 0.58, 0.06, 'sine', 293.66);
-    playTone(659.25, 0.05, 0.5, 0.035, 'triangle', 220.0);
-  }
+  function playCarStart() { playSfx('carStart'); }
+  function playSchoolBell() { playSfx('schoolBell'); }
+  function playYum() { playSfx('yum'); }
+  function playSlide() { playSfx('slide'); }
 
   window.LydiaGame.Audio = {
     registerVoices: registerVoices,
     registerSpeakerCues: registerSpeakerCues,
+    registerSfx: registerSfx,
+    playSfx: playSfx,
+    playSequence: playSequence,
     unlock: unlock,
     isMuted: isMuted,
     toggleMute: toggleMute,

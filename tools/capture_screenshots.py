@@ -494,7 +494,7 @@ __SCRIPT_TAGS__
           cubbyHasBackpack: true,
           shelfHasLunch: false,
           wallHasArtwork: true
-        }, { animState: 'eat' }, { teacher: 'classroom', mom: null });
+        }, { animState: 'eat' }, { teacher: { room: 'classroom', x: 985, faceDir: -1, pose: 'idle' }, mom: null });
         G.StageRenderer.render(ctx, G.Content.Level2, st, t);
       },
       l2_playground_afternoon: function () {
@@ -505,7 +505,7 @@ __SCRIPT_TAGS__
           shelfHasLunch: true,
           wallHasArtwork: true,
           lunchEaten: true
-        }, null, { teacher: 'classroom', mom: null, sherry: 'playground', joyce: 'playground', sonali: null });
+        }, null, { teacher: { room: 'classroom', x: 985, faceDir: -1, pose: 'idle' }, mom: null, sherry: 'playground', joyce: 'playground', sonali: null });
         G.StageRenderer.render(ctx, G.Content.Level2, st, t);
       },
       l2_playground_sunset: function () {
@@ -517,9 +517,8 @@ __SCRIPT_TAGS__
           wallHasArtwork: true,
           lunchEaten: true,
           playedToy: true,
-          helpedFriend: true,
-          teacherPlaygroundX: 215
-        }, null, { teacher: 'playground', mom: 'dropoff', sherry: 'playground', joyce: 'playground', sonali: null });
+          helpedFriend: true
+        }, null, { teacher: { room: 'playground', x: 215, faceDir: 1, pose: 'wave' }, mom: 'dropoff', sherry: 'playground', joyce: 'playground', sonali: null });
         G.StageRenderer.render(ctx, G.Content.Level2, st, t);
       },
       l2_dropoff_sunset: function () {
