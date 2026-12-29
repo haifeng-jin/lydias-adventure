@@ -12,51 +12,123 @@
     ctx.stroke();
   }
 
-  function drawLydiaGentleMouth(ctx, cx, cy, style, mouthOpen, strokeColor) {
-    const lineCol = strokeColor || '#b86b64';
-    const mo = Math.max(0, Math.min(1, mouthOpen || 0));
-    if (mo > 0.08) {
-      const w = 4.2 + mo * 2.2;
-      const h = 1.6 + mo * 4.0;
-      ctx.save();
-      ctx.translate(cx, cy - 0.3);
-      ctx.beginPath();
-      ctx.moveTo(-w, 0);
-      ctx.quadraticCurveTo(0, 0.5, w, 0);
-      ctx.bezierCurveTo(w, h * 1.1, -w, h * 1.1, -w, 0);
-      ctx.closePath();
-      ctx.fillStyle = '#a84b4e';
-      ctx.fill();
-      if (mo > 0.32) {
-        ctx.save();
-        ctx.clip();
-        ctx.fillStyle = '#e8868d';
-        ctx.beginPath();
-        ctx.ellipse(0, h * 0.9, w * 0.7, h * 0.48, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.strokeStyle = lineCol;
-      ctx.lineWidth = 1.7;
-      ctx.lineJoin = 'round';
-      ctx.stroke();
-      ctx.restore();
-      return;
-    }
-    ctx.save();
-    ctx.strokeStyle = lineCol;
-    ctx.lineWidth = style === 'happy' ? 2.0 : 1.85;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    if (style === 'happy') {
-      ctx.moveTo(cx - 5.1, cy - 0.3);
-      ctx.quadraticCurveTo(cx, cy + 3.2, cx + 5.1, cy - 0.3);
-    } else {
-      ctx.moveTo(cx - 4.3, cy - 0.1);
-      ctx.quadraticCurveTo(cx, cy + 2.1, cx + 4.3, cy - 0.1);
-    }
+  const GENTLE_MOUTH_OPTS = {
+    openBaseW: 4.2, openAmpW: 2.2,
+    openBaseH: 1.6, openAmpH: 4.0,
+    openOffsetY: -0.3, topBow: 0.5, bezMul: 1.1,
+    openFill: '#a84b4e', tongueFill: '#e8868d',
+    tongueY: 0.9, tongueW: 0.7, tongueH: 0.48, openLw: 1.7,
+    closedCurve: 'quad',
+    happyLw: 2.0, happyHalfW: 5.1, happyTopY: -0.3, happySag: 3.2,
+    smileLw: 1.85, smileHalfW: 4.3, smileTopY: -0.1, smileSag: 2.1
+  };
+
+  function drawFillStrokeThenClip(ctx, traceFn, fill, stroke, lw, innerFn) {
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lw;
+    traceFn();
+    ctx.fill();
     ctx.stroke();
+    ctx.save();
+    traceFn();
+    ctx.clip();
+    innerFn();
     ctx.restore();
+  }
+
+  function drawTeacherLanyard(ctx, strapColor, badgeStripeColor, topLeftX, topRightX, badgeX, badgeW, badgeH, strapLw) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    ctx.strokeStyle = strapColor;
+    ctx.lineWidth = strapLw;
+    ctx.beginPath();
+    ctx.moveTo(topLeftX, topLeftX === -10 && strapColor === '#e06d53' ? -204 : -198);
+    ctx.lineTo(-3, -162);
+    ctx.lineTo(topRightX, topLeftX === -10 && strapColor === '#e06d53' ? -204 : -198);
+    ctx.stroke();
+    P.fillStrokeRounded(ctx, badgeX, -164, badgeW, badgeH, 3, '#fffdf8', INK, 1.5);
+    ctx.fillStyle = badgeStripeColor;
+    ctx.fillRect(badgeX + 3.5, -158, badgeW - 7, 5.5);
+  }
+
+  function resolveWalkingAdultRig(t, pose, opts, cfg) {
+    const Skel = window.LydiaGame.Skeleton;
+    const o = opts || {};
+    const walking = Boolean(o.walking);
+    const walkPhase = o.walkPhase || 0;
+    const speech = o.speech || (o.state ? Skel.getSpeakerSpeech(o.state, cfg.charId) : { talking: false, mouthOpen: 0, energy: 0, phase: 0 });
+    const breath = Skel.getBreathing(t, cfg.breathSeed);
+    const talk = Skel.getTalkingMotion(speech, t, cfg.talkSeed);
+    const blink = (t % cfg.blinkPeriod) > (cfg.blinkPeriod - 0.14);
+
+    const targetPelvisDrop = walking ? 2.5 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
+    const targetFarFoot = walking
+      ? Skel.computeWalkFootTarget(walkPhase, 22, 13, -10)
+      : { x: 6, y: -10, footAngle: 0 };
+    const targetNearFoot = walking
+      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 22, 13, -10)
+      : { x: -6, y: -10, footAngle: 0 };
+
+    const armSwing = walking ? -Math.cos(walkPhase) : 0;
+    const shY = -188 + breath.shoulderLift * 0.6;
+    let farHandTarget = { x: 28 + breath.armDrift * 14, y: -136, bendDir: -1 };
+    if (walking) {
+      farHandTarget = { x: 20 - armSwing * 20, y: -134, bendDir: -1 };
+    } else if (pose === 'wave' || pose === 'happy') {
+      farHandTarget = { x: 60 + Math.sin(t * cfg.waveFreq) * 8, y: -232, bendDir: -1 };
+    } else if (speech.talking) {
+      farHandTarget = { x: 52, y: -164 - talk.elbowFlex * 12 + talk.gestureWave * 0.8, bendDir: -1 };
+    }
+
+    let nearHandTarget = { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
+    if (walking) {
+      nearHandTarget = { x: -20 + armSwing * 20, y: -134, bendDir: -1 };
+    } else if (speech.talking) {
+      nearHandTarget = { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55, bendDir: -1 };
+    }
+
+    const poseKey = (walking ? 'walk' : (pose || 'idle')) + (speech.talking ? '_talk' : '');
+    const resolved = Skel.resolvePose(
+      o.state,
+      o.charId || cfg.charId,
+      poseKey,
+      {
+        pelvisDrop: targetPelvisDrop,
+        upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65 + targetPelvisDrop,
+        torsoTilt: talk.torsoLean * 0.8 + (walking ? 0.04 : 0),
+        headAngle: breath.headTilt + talk.headNod,
+        farFoot: targetFarFoot,
+        nearFoot: targetNearFoot,
+        farHand: farHandTarget,
+        nearHand: nearHandTarget
+      },
+      { t: t, duration: walking ? 0.22 : speech.talking ? 0.34 : 0.4 }
+    );
+
+    return {
+      walking: walking, walkPhase: walkPhase, speech: speech,
+      breath: breath, talk: talk, blink: blink, shY: shY, resolved: resolved
+    };
+  }
+
+  function drawAdultIKLegsWithFlats(ctx, hipY, farFoot, nearFoot, style) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const Skel = window.LydiaGame.Skeleton;
+    const farLegIK = Skel.solveTwoBoneIK(6, hipY, farFoot.x, farFoot.y, 47.2, 47.2, 1);
+    const nearLegIK = Skel.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 47.2, 47.2, 1);
+
+    Rig2D.drawJointedLimb(ctx, 6, hipY, farLegIK.midX, farLegIK.midY, farLegIK.endX, farLegIK.endY, style.r0, style.r1, style.r2, style.farFill, style.farShade, INK, 2.1);
+    P.fillStrokeRounded(ctx, farLegIK.endX - 9, farLegIK.endY - 2, 24, 14, 7, style.shoeFar, INK, 2.0);
+    ctx.fillStyle = style.bowColor;
+    ctx.fillRect(farLegIK.endX + 4, farLegIK.endY + 1, 5, 3);
+
+    Rig2D.drawJointedLimb(ctx, -6, hipY, nearLegIK.midX, nearLegIK.midY, nearLegIK.endX, nearLegIK.endY, style.r0, style.r1, style.r2, style.nearFill, style.nearShade, INK, 2.1);
+    P.fillStrokeRounded(ctx, nearLegIK.endX - 9, nearLegIK.endY - 2, 24, 14, 7, style.shoeNear, INK, 2.0);
+    ctx.fillStyle = style.bowColor;
+    ctx.fillRect(nearLegIK.endX + 4, nearLegIK.endY + 1, 5, 3);
   }
 
   function drawRibbedCuff(ctx, x, y, ang, fill, ink) {
@@ -735,61 +807,23 @@
     ctx.quadraticCurveTo(5, -122.4, 19.5, -119.8);
     ctx.stroke();
 
-    // Soft gentle eyebrows peeking beneath bangs
-    ctx.strokeStyle = '#3b2b2f';
-    ctx.lineWidth = 1.5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-7.2, -107.4);
-    ctx.quadraticCurveTo(-2.5, -108.9, 1.8, -107.5);
-    ctx.moveTo(10.8, -107.5);
-    ctx.quadraticCurveTo(15.2, -108.9, 19.6, -107.3);
-    ctx.stroke();
-
-    // Soft low-contrast peach cheek blush
-    ctx.fillStyle = 'rgba(236, 172, 154, 0.27)';
-    ctx.beginPath();
-    ctx.ellipse(-7.0, -93.8, 4.1, 2.4, 0, 0, Math.PI * 2);
-    ctx.ellipse(18.6, -93.8, 4.0, 2.4, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Warm slightly almond-soft smiling dark eyes (with subtle cursor look tracking)
-    ctx.fillStyle = '#241b20';
-    ctx.strokeStyle = '#241b20';
-    if (blink || happy || eating) {
-      ctx.lineWidth = 2.4;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(-2.5, -101.2, 4.3, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(14.8, -101.2, 4.3, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.ellipse(-2.5 + lookX, -102.0 + lookY, 3.7, 2.6, -0.05, 0, Math.PI * 2);
-      ctx.ellipse(14.8 + lookX, -102.0 + lookY, 3.7, 2.6, 0.05, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-1.4 + lookX, -102.9 + lookY, 1.1, 0, Math.PI * 2);
-      ctx.arc(15.9 + lookX, -102.9 + lookY, 1.1, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Tiny sweet button nose hint
-    ctx.strokeStyle = '#d39a82';
-    ctx.lineWidth = 1.5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(7.6, -98.0, 2.0, 0.25, Math.PI - 0.35);
-    ctx.stroke();
-
-    // Smaller, gentler lip-synced mouth (or chewing rhythm while eating!)
     const mouthOpen = eating
       ? Math.max(0, Math.sin(t * 11) * 0.45)
       : speech.mouthOpen;
-    drawLydiaGentleMouth(ctx, 6.8, -90.6, happy || eating ? 'happy' : 'smile', mouthOpen, '#b86b64');
+    Rig2D.drawStorybookFace(ctx, {
+      brows: {
+        color: '#3b2b2f', lw: 1.5,
+        curves: [[-7.2, -107.4, -2.5, -108.9, 1.8, -107.5], [10.8, -107.5, 15.2, -108.9, 19.6, -107.3]]
+      },
+      blush: { color: 'rgba(236, 172, 154, 0.27)', ovals: [[-7.0, -93.8, 4.1, 2.4], [18.6, -93.8, 4.0, 2.4]] },
+      eyes: {
+        color: '#241b20', closed: blink || happy || eating, closedY: -101.2, closedR: 4.3, closedLw: 2.4,
+        centers: [[-2.5, -102.0, -0.05], [14.8, -102.0, 0.05]],
+        rx: 3.7, ry: 2.6, lookX: lookX, lookY: lookY, catchlightR: 1.1
+      },
+      nose: { color: '#d39a82', lw: 1.5, x: 7.6, y: -98.0, r: 2.0 },
+      mouth: { x: 6.8, y: -90.6, style: happy || eating ? 'happy' : 'smile', open: mouthOpen, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
+    });
 
     ctx.restore(); // head
     ctx.restore(); // torso
@@ -922,19 +956,11 @@
     }
 
     // Back-side strap segment wrapping behind torso to support the back corner of the crescent bag
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 9.8;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-44, -131);
-    ctx.lineTo(-24, -155);
-    ctx.stroke();
-    ctx.strokeStyle = bagStrap;
-    ctx.lineWidth = 6.6;
-    ctx.beginPath();
-    ctx.moveTo(-44, -131);
-    ctx.lineTo(-24, -155);
-    ctx.stroke();
+    P.strokeOutlinedPath(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-44, -131);
+      ctx.lineTo(-24, -155);
+    }, bagStrap, 6.6, INK, 9.8, 'round');
 
     // Torso: crisp white relaxed zipped hoodie
     ctx.save();
@@ -1019,19 +1045,11 @@
     ctx.save();
     P.roundedRect(ctx, -29, -208, 58, 108, 18);
     ctx.clip();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 10.6;
-    ctx.lineCap = 'butt';
-    ctx.beginPath();
-    ctx.moveTo(20, -208);
-    ctx.lineTo(-10, -132);
-    ctx.stroke();
-    ctx.strokeStyle = bagStrap;
-    ctx.lineWidth = 7.4;
-    ctx.beginPath();
-    ctx.moveTo(20, -208);
-    ctx.lineTo(-10, -132);
-    ctx.stroke();
+    P.strokeOutlinedPath(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(20, -208);
+      ctx.lineTo(-10, -132);
+    }, bagStrap, 7.4, INK, 10.6, 'butt');
     ctx.restore();
 
     ctx.restore();
@@ -1169,47 +1187,18 @@
     ctx.quadraticCurveTo(18, -265, 22, -255);
     ctx.stroke();
 
-    // Subtle delicate eyebrows above glasses
-    ctx.strokeStyle = '#5a3f32';
-    ctx.lineWidth = 1.6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-8.5, -257.5);
-    ctx.quadraticCurveTo(-2.5, -259.6, 3.0, -257.8);
-    ctx.moveTo(11.0, -257.8);
-    ctx.quadraticCurveTo(16.8, -259.6, 22.0, -257.2);
-    ctx.stroke();
-
-    // Soft low-contrast peach blush on both cheeks
-    ctx.fillStyle = 'rgba(235, 168, 150, 0.28)';
-    ctx.beginPath();
-    ctx.ellipse(-5.0, -238.2, 4.4, 2.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(20.0, -238.2, 4.4, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Warm smiling eyes behind glasses
-    ctx.fillStyle = '#2a201f';
-    ctx.strokeStyle = '#2a201f';
-    if (blink || pose === 'happy') {
-      ctx.lineWidth = 2.2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(-1.8, -247.5, 4.1, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(16.2, -247.5, 4.1, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.ellipse(-1.8, -247.8, 2.9, 2.3, 0, 0, Math.PI * 2);
-      ctx.ellipse(16.2, -247.8, 2.9, 2.3, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-0.9, -248.6, 0.95, 0, Math.PI * 2);
-      ctx.arc(17.1, -248.6, 0.95, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    Rig2D.drawStorybookFace(ctx, {
+      brows: {
+        color: '#5a3f32', lw: 1.6,
+        curves: [[-8.5, -257.5, -2.5, -259.6, 3.0, -257.8], [11.0, -257.8, 16.8, -259.6, 22.0, -257.2]]
+      },
+      blush: { color: 'rgba(235, 168, 150, 0.28)', ovals: [[-5.0, -238.2, 4.4, 2.5], [20.0, -238.2, 4.4, 2.5]] },
+      eyes: {
+        color: '#2a201f', closed: blink || pose === 'happy', closedY: -247.5, closedR: 4.1, closedLw: 2.2,
+        centers: [[-1.8, -247.8, 0], [16.2, -247.8, 0]],
+        rx: 2.9, ry: 2.3, catchlightR: 0.95, catchOffsetX: 0.9, catchOffsetY: -0.8
+      }
+    });
 
     // Stylish olive-taupe rounded-square glasses (matches photo!)
     ctx.strokeStyle = frameOlive;
@@ -1253,64 +1242,22 @@
     const P = window.LydiaGame.Art.Primitives;
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
-    const o = opts || {};
-    const walking = Boolean(o.walking);
-    const walkPhase = o.walkPhase || 0;
-    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Skel.getBreathing(t, 2.3);
-    const talk = Skel.getTalkingMotion(speech, t, 2.1);
-    const blink = (t % 4.4) > 4.26;
-
-    const targetPelvisDrop = walking ? 2.5 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
-    const targetFarFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase, 22, 13, -10)
-      : { x: 6, y: -10, footAngle: 0 };
-    const targetNearFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 22, 13, -10)
-      : { x: -6, y: -10, footAngle: 0 };
-
-    const armSwing = walking ? -Math.cos(walkPhase) : 0;
-    const shY = -188 + breath.shoulderLift * 0.6;
-    let farHandTarget = { x: 28 + breath.armDrift * 14, y: -136, bendDir: -1 };
-    if (walking) {
-      farHandTarget = { x: 20 - armSwing * 20, y: -134, bendDir: -1 };
-    } else if (pose === 'wave' || pose === 'happy') {
-      farHandTarget = { x: 60 + Math.sin(t * 6) * 8, y: -232, bendDir: -1 };
-    } else if (speech.talking) {
-      farHandTarget = { x: 52, y: -164 - talk.elbowFlex * 12 + talk.gestureWave * 0.8, bendDir: -1 };
-    }
-
-    let nearHandTarget = { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
-    if (walking) {
-      nearHandTarget = { x: -20 + armSwing * 20, y: -134, bendDir: -1 };
-    } else if (speech.talking) {
-      nearHandTarget = { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55, bendDir: -1 };
-    }
-
-    const poseKey = (walking ? 'walk' : (pose || 'idle')) + (speech.talking ? '_talk' : '');
-    const resolved = Skel.resolvePose(
-      o.state,
-      o.charId || 'teacher',
-      poseKey,
-      {
-        pelvisDrop: targetPelvisDrop,
-        upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65 + targetPelvisDrop,
-        torsoTilt: talk.torsoLean * 0.8 + (walking ? 0.04 : 0),
-        headAngle: breath.headTilt + talk.headNod,
-        farFoot: targetFarFoot,
-        nearFoot: targetNearFoot,
-        farHand: farHandTarget,
-        nearHand: nearHandTarget
-      },
-      { t: t, duration: walking ? 0.22 : speech.talking ? 0.34 : 0.4 }
-    );
+    const rig = resolveWalkingAdultRig(t, pose, opts, {
+      charId: 'teacher', breathSeed: 2.3, talkSeed: 2.1, blinkPeriod: 4.4, waveFreq: 6
+    });
+    const walking = rig.walking;
+    const walkPhase = rig.walkPhase;
+    const speech = rig.speech;
+    const breath = rig.breath;
+    const blink = rig.blink;
+    const shY = rig.shY;
+    const resolved = rig.resolved;
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 36, 10, 0.24);
     ctx.translate(x, y);
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
-    // Colors inspired by real-life Teacher Meng photo (warm smart-casual storybook palette — NOT black!)
     const hairMain = '#261e22';
     const hairDeep = '#1b1519';
     const hairGloss = '#50454d';
@@ -1324,21 +1271,13 @@
     const skinNear = '#fce0c8';
     const skinFar = '#efd0b6';
 
-    // Legs: straight relaxed stance when standing still; real 2-bone IK stride when walking!
     const hipY = -104 + resolved.pelvisDrop;
-    const farLegIK = Skel.solveTwoBoneIK(6, hipY, resolved.farFoot.x, resolved.farFoot.y, 47.2, 47.2, 1);
-    const nearLegIK = Skel.solveTwoBoneIK(-6, hipY, resolved.nearFoot.x, resolved.nearFoot.y, 47.2, 47.2, 1);
-
-    // Far leg & navy ballet flat
-    Rig2D.drawJointedLimb(ctx, 6, hipY, farLegIK.midX, farLegIK.midY, farLegIK.endX, farLegIK.endY, 7.6, 6.8, 6.2, '#eac9b0', '#dbb598', INK, 2.1);
-    P.fillStrokeRounded(ctx, farLegIK.endX - 9, farLegIK.endY - 2, 24, 14, 7, flatFar, INK, 2.0);
-    ctx.fillStyle = '#fbf5e8';
-    ctx.fillRect(farLegIK.endX + 4, farLegIK.endY + 1, 5, 3);
-    // Near leg & navy ballet flat
-    Rig2D.drawJointedLimb(ctx, -6, hipY, nearLegIK.midX, nearLegIK.midY, nearLegIK.endX, nearLegIK.endY, 7.6, 6.8, 6.2, '#f5d7c1', '#e6c3a8', INK, 2.1);
-    P.fillStrokeRounded(ctx, nearLegIK.endX - 9, nearLegIK.endY - 2, 24, 14, 7, flatMain, INK, 2.0);
-    ctx.fillStyle = '#fbf5e8';
-    ctx.fillRect(nearLegIK.endX + 4, nearLegIK.endY + 1, 5, 3);
+    drawAdultIKLegsWithFlats(ctx, hipY, resolved.farFoot, resolved.nearFoot, {
+      r0: 7.6, r1: 6.8, r2: 6.2,
+      farFill: '#eac9b0', farShade: '#dbb598',
+      nearFill: '#f5d7c1', nearShade: '#e6c3a8',
+      shoeFar: flatFar, shoeNear: flatMain, bowColor: '#fbf5e8'
+    });
 
     // Upper body with breathing, walk bob & talking tilt
     ctx.save();
@@ -1373,36 +1312,24 @@
     ctx.translate(0, 104);
 
     // Camel-oat pleated midi skirt
-    ctx.fillStyle = skirtMain;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.3;
-    ctx.beginPath();
-    ctx.moveTo(-24, -134);
-    ctx.lineTo(24, -134);
-    ctx.lineTo(36, -66);
-    ctx.lineTo(-36, -66);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(-24, -134);
-    ctx.lineTo(24, -134);
-    ctx.lineTo(36, -66);
-    ctx.lineTo(-36, -66);
-    ctx.closePath();
-    ctx.clip();
-    ctx.fillStyle = skirtShade;
-    ctx.fillRect(-38, -136, 20, 72);
-    ctx.strokeStyle = 'rgba(130, 98, 66, 0.34)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-12, -132); ctx.lineTo(-17, -68);
-    ctx.moveTo(0, -132);   ctx.lineTo(0, -68);
-    ctx.moveTo(12, -132);  ctx.lineTo(17, -68);
-    ctx.stroke();
-    ctx.restore();
+    drawFillStrokeThenClip(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-24, -134);
+      ctx.lineTo(24, -134);
+      ctx.lineTo(36, -66);
+      ctx.lineTo(-36, -66);
+      ctx.closePath();
+    }, skirtMain, INK, 2.3, function () {
+      ctx.fillStyle = skirtShade;
+      ctx.fillRect(-38, -136, 20, 72);
+      ctx.strokeStyle = 'rgba(130, 98, 66, 0.34)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-12, -132); ctx.lineTo(-17, -68);
+      ctx.moveTo(0, -132);   ctx.lineTo(0, -68);
+      ctx.moveTo(12, -132);  ctx.lineTo(17, -68);
+      ctx.stroke();
+    });
 
     // Dusty slate-blue tailored cardigan/vest torso
     P.fillStrokeRounded(ctx, -27, -208, 54, 78, 15, cardMain, INK, 2.35);
@@ -1460,32 +1387,13 @@
     });
 
     // Coral-red lanyard & teacher ID badge
-    ctx.strokeStyle = '#e06d53';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(-10, -204);
-    ctx.lineTo(-3, -162);
-    ctx.lineTo(10, -204);
-    ctx.stroke();
-    P.fillStrokeRounded(ctx, -11, -164, 17, 21, 3, '#fffdf8', INK, 1.5);
-    ctx.fillStyle = '#f2b84b';
-    ctx.fillRect(-7.5, -158, 10, 5.5);
+    drawTeacherLanyard(ctx, '#e06d53', '#f2b84b', -10, 10, -11, 17, 21, 2.2);
 
     // Cute tiny golden sunflower lapel pin (warm nod to Lydia's sunflower artwork!)
-    ctx.save();
-    ctx.translate(15, -180);
-    ctx.fillStyle = '#f2b84b';
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.arc(Math.cos(a) * 3.8, Math.sin(a) * 3.8, 2.3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = '#784e30';
-    ctx.beginPath();
-    ctx.arc(0, 0, 2.7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    P.drawFlower(ctx, 15, -180, {
+      petals: 6, dist: 3.8, rx: 2.3, ry: 2.3, angleOffset: 0,
+      petalColor: '#f2b84b', centerColor: '#784e30', centerR: 2.7
+    });
 
     ctx.restore();
 
@@ -1568,72 +1476,23 @@
     ctx.arc(-1, -256, 22.0, Math.PI + 0.45, -0.5);
     ctx.stroke();
 
-    // Gentle natural eyebrows
-    ctx.strokeStyle = '#382c30';
-    ctx.lineWidth = 1.6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-7.0, -254.5);
-    ctx.quadraticCurveTo(-2.0, -256.8, 3.0, -254.8);
-    ctx.moveTo(10.8, -254.8);
-    ctx.quadraticCurveTo(15.6, -256.8, 20.0, -254.2);
-    ctx.stroke();
-
-    // Soft low-contrast peach cheek blush
-    ctx.fillStyle = 'rgba(235, 168, 150, 0.27)';
-    ctx.beginPath();
-    ctx.ellipse(-4.8, -238.5, 4.2, 2.4, 0, 0, Math.PI * 2);
-    ctx.ellipse(19.5, -238.5, 4.2, 2.4, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Kind almond-soft warm eyes (NO glasses!)
-    ctx.fillStyle = '#241b20';
-    ctx.strokeStyle = '#241b20';
-    if (blink || pose === 'happy') {
-      ctx.lineWidth = 2.2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(-1.5, -247.0, 4.0, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(16.0, -247.0, 4.0, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.ellipse(-1.5, -247.5, 3.0, 2.2, -0.04, 0, Math.PI * 2);
-      ctx.ellipse(16.0, -247.5, 3.0, 2.2, 0.04, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-0.7, -248.3, 0.95, 0, Math.PI * 2);
-      ctx.arc(16.8, -248.3, 0.95, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Soft button nose hint
-    ctx.strokeStyle = '#cf957b';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(7.8, -241.5, 1.9, 0.25, Math.PI - 0.35);
-    ctx.stroke();
-
-    // Gentle warm smile (or live lip-synced mouth when speaking)
-    if (speech.mouthOpen > 0.08) {
-      Rig2D.drawExpressiveMouth(ctx, 7.6, -235.5, 'smile', speech.mouthOpen, '#b56157');
-    } else {
-      ctx.strokeStyle = '#b56157';
-      ctx.lineWidth = 1.9;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      if (pose === 'happy') {
-        ctx.moveTo(1.8, -235.8);
-        ctx.quadraticCurveTo(7.6, -231.5, 13.4, -235.8);
-      } else {
-        ctx.moveTo(2.8, -235.5);
-        ctx.quadraticCurveTo(7.6, -232.8, 12.4, -235.5);
+    Rig2D.drawStorybookFace(ctx, {
+      brows: {
+        color: '#382c30', lw: 1.6,
+        curves: [[-7.0, -254.5, -2.0, -256.8, 3.0, -254.8], [10.8, -254.8, 15.6, -256.8, 20.0, -254.2]]
+      },
+      blush: { color: 'rgba(235, 168, 150, 0.27)', ovals: [[-4.8, -238.5, 4.2, 2.4], [19.5, -238.5, 4.2, 2.4]] },
+      eyes: {
+        color: '#241b20', closed: blink || pose === 'happy', closedY: -247.0, closedR: 4.0, closedLw: 2.2,
+        centers: [[-1.5, -247.5, -0.04], [16.0, -247.5, 0.04]],
+        rx: 3.0, ry: 2.2, catchlightR: 0.95, catchOffsetX: 0.8, catchOffsetY: -0.8
+      },
+      nose: { color: '#cf957b', lw: 1.4, x: 7.8, y: -241.5, r: 1.9 },
+      mouth: {
+        x: 7.6, y: -235.5, style: pose === 'happy' ? 'happy' : 'smile', open: speech.mouthOpen, color: '#b56157',
+        opts: { closedCurve: 'quad', happyLw: 1.9, smileLw: 1.9, happyHalfW: 5.8, happyTopY: -0.3, happySag: 4.0, smileHalfW: 4.8, smileTopY: 0, smileSag: 2.7 }
       }
-      ctx.stroke();
-    }
+    });
     ctx.restore(); // head
     ctx.restore(); // upper body
     ctx.restore(); // root
@@ -1730,35 +1589,25 @@
     ctx.translate(0, -104);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
     ctx.translate(0, 104);
-    ctx.fillStyle = tunicMain;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.3;
-    ctx.beginPath();
-    ctx.moveTo(-26, -206);
-    ctx.lineTo(26, -206);
-    ctx.lineTo(36, -66);
-    ctx.lineTo(-36, -66);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Clipped cel-shade + ornate golden woven hem border
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(-26, -206); ctx.lineTo(26, -206); ctx.lineTo(36, -66); ctx.lineTo(-36, -66); ctx.closePath();
-    ctx.clip();
-    ctx.fillStyle = tunicShade;
-    ctx.fillRect(-38, -208, 22, 145);
-    ctx.fillStyle = 'rgba(232, 190, 214, 0.16)';
-    ctx.fillRect(14, -202, 16, 100);
-    // Golden border band near hem
-    ctx.fillStyle = scarfGold;
-    ctx.fillRect(-40, -79, 80, 6);
-    ctx.fillStyle = '#fbf0cf';
-    for (let dx = -30; dx <= 30; dx += 10) {
-      ctx.beginPath(); ctx.arc(dx, -76, 1.8, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
+    drawFillStrokeThenClip(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-26, -206);
+      ctx.lineTo(26, -206);
+      ctx.lineTo(36, -66);
+      ctx.lineTo(-36, -66);
+      ctx.closePath();
+    }, tunicMain, INK, 2.3, function () {
+      ctx.fillStyle = tunicShade;
+      ctx.fillRect(-38, -208, 22, 145);
+      ctx.fillStyle = 'rgba(232, 190, 214, 0.16)';
+      ctx.fillRect(14, -202, 16, 100);
+      ctx.fillStyle = scarfGold;
+      ctx.fillRect(-40, -79, 80, 6);
+      ctx.fillStyle = '#fbf0cf';
+      for (let dx = -30; dx <= 30; dx += 10) {
+        ctx.beginPath(); ctx.arc(dx, -76, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+    });
 
     // Subtle neckline & tiny golden embroidery diamonds down placket
     ctx.fillStyle = '#753f60';
@@ -1780,16 +1629,7 @@
     });
 
     // Teacher lanyard badge
-    ctx.strokeStyle = '#fbf5e8';
-    ctx.lineWidth = 2.1;
-    ctx.beginPath();
-    ctx.moveTo(-10, -198);
-    ctx.lineTo(-3, -162);
-    ctx.lineTo(5, -198);
-    ctx.stroke();
-    P.fillStrokeRounded(ctx, -12, -164, 18, 22, 3, '#fffdf8', INK, 1.5);
-    ctx.fillStyle = '#9b5b82';
-    ctx.fillRect(-8.5, -158, 11, 5.5);
+    drawTeacherLanyard(ctx, '#fbf5e8', '#9b5b82', -10, 5, -12, 18, 22, 2.1);
     ctx.restore();
 
     // Near/viewer-side arm (-22) with 2-bone IK — IN FRONT OF torso
@@ -1853,56 +1693,23 @@
     ctx.arc(8.2, -257.2, 2.1, 0, Math.PI * 2);
     ctx.fill();
 
-    // Soft eyebrows
-    ctx.strokeStyle = '#241a1d';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-6.8, -253.8); ctx.quadraticCurveTo(-1.5, -256.0, 3.2, -254.0);
-    ctx.moveTo(11.4, -254.0); ctx.quadraticCurveTo(16.0, -256.0, 20.6, -253.6);
-    ctx.stroke();
-
-    // Subtle warm peach blush
-    ctx.fillStyle = 'rgba(218, 128, 114, 0.27)';
-    ctx.beginPath();
-    ctx.ellipse(-4.8, -238.0, 4.3, 2.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(20.0, -238.0, 4.3, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Warm almond-soft dark eyes
-    ctx.fillStyle = '#22181c';
-    if (blink) {
-      ctx.strokeStyle = '#22181c';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(-1.2, -247, 4.0, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(16.4, -247, 4.0, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.ellipse(-1.2, -247.3, 3.1, 2.3, -0.05, 0, Math.PI * 2);
-      ctx.ellipse(16.4, -247.3, 3.1, 2.3, 0.05, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-0.4, -248.1, 0.95, 0, Math.PI * 2);
-      ctx.arc(17.2, -248.1, 0.95, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Soft nose hint & gentle smile
-    ctx.strokeStyle = '#8f5938';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(8.0, -241.5, 1.9, 0.25, Math.PI - 0.35); ctx.stroke();
-    if (speech.mouthOpen > 0.08) {
-      Rig2D.drawExpressiveMouth(ctx, 8.0, -235.5, 'smile', speech.mouthOpen, '#6c2d35');
-    } else {
-      ctx.strokeStyle = '#6c2d35';
-      ctx.lineWidth = 1.85;
-      ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(3.2, -235.5); ctx.quadraticCurveTo(8.0, -232.8, 12.8, -235.5); ctx.stroke();
-    }
+    Rig2D.drawStorybookFace(ctx, {
+      brows: {
+        color: '#241a1d', lw: 1.6,
+        curves: [[-6.8, -253.8, -1.5, -256.0, 3.2, -254.0], [11.4, -254.0, 16.0, -256.0, 20.6, -253.6]]
+      },
+      blush: { color: 'rgba(218, 128, 114, 0.27)', ovals: [[-4.8, -238.0, 4.3, 2.5], [20.0, -238.0, 4.3, 2.5]] },
+      eyes: {
+        color: '#22181c', closed: blink, closedY: -247, closedR: 4.0, closedLw: 2.2,
+        centers: [[-1.2, -247.3, -0.05], [16.4, -247.3, 0.05]],
+        rx: 3.1, ry: 2.3, catchlightR: 0.95, catchOffsetX: 0.8, catchOffsetY: -0.8
+      },
+      nose: { color: '#8f5938', lw: 1.4, x: 8.0, y: -241.5, r: 1.9 },
+      mouth: {
+        x: 8.0, y: -235.5, style: 'smile', open: speech.mouthOpen, color: '#6c2d35',
+        opts: { closedCurve: 'quad', smileLw: 1.85, smileHalfW: 4.8, smileTopY: 0, smileSag: 2.7 }
+      }
+    });
     ctx.restore(); // head
     ctx.restore(); // upper body
     ctx.restore(); // root
@@ -1992,18 +1799,14 @@
     ctx.translate(0, -58);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
     ctx.translate(0, 58);
-    ctx.fillStyle = skirtMain;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(-20, -82); ctx.lineTo(20, -82); ctx.lineTo(29, -49); ctx.lineTo(-29, -49); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    ctx.save();
-    ctx.beginPath(); ctx.moveTo(-20, -82); ctx.lineTo(20, -82); ctx.lineTo(29, -49); ctx.lineTo(-29, -49); ctx.closePath(); ctx.clip();
-    ctx.fillStyle = skirtShade; ctx.fillRect(-30, -82, 16, 36);
-    ctx.strokeStyle = 'rgba(176, 152, 120, 0.35)'; ctx.lineWidth = 1.4;
-    [-11, 0, 11].forEach(function (px) { ctx.beginPath(); ctx.moveTo(px, -80); ctx.lineTo(px * 1.25, -50); ctx.stroke(); });
-    ctx.restore();
+    drawFillStrokeThenClip(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-20, -82); ctx.lineTo(20, -82); ctx.lineTo(29, -49); ctx.lineTo(-29, -49); ctx.closePath();
+    }, skirtMain, INK, 2.2, function () {
+      ctx.fillStyle = skirtShade; ctx.fillRect(-30, -82, 16, 36);
+      ctx.strokeStyle = 'rgba(176, 152, 120, 0.35)'; ctx.lineWidth = 1.4;
+      [-11, 0, 11].forEach(function (px) { ctx.beginPath(); ctx.moveTo(px, -80); ctx.lineTo(px * 1.25, -50); ctx.stroke(); });
+    });
     // Two tiny wooden skirt buttons
     ctx.fillStyle = '#b98258';
     ctx.beginPath(); ctx.arc(-5, -73, 2.2, 0, Math.PI * 2); ctx.arc(5, -73, 2.2, 0, Math.PI * 2); ctx.fill();
@@ -2109,37 +1912,20 @@
     ctx.strokeStyle = hairGloss; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-12, -172); ctx.quadraticCurveTo(0, -175.5, 12, -172); ctx.stroke();
 
-    // Gentle eyebrows
-    ctx.strokeStyle = '#3b2c31'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(-12, -161.5); ctx.quadraticCurveTo(-8.5, -163.0, -5, -161.5); ctx.moveTo(5, -161.5); ctx.quadraticCurveTo(8.5, -163.0, 12, -161.5); ctx.stroke();
-
-    // Soft low-contrast peach cheek blush
-    ctx.fillStyle = 'rgba(236, 172, 154, 0.27)';
-    ctx.beginPath();
-    ctx.ellipse(-11.5, -148.5, 4.0, 2.3, 0, 0, Math.PI * 2);
-    ctx.ellipse(11.5, -148.5, 4.0, 2.3, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Warm almond dark eyes with catchlights
-    ctx.fillStyle = '#241b20';
-    if (blink) {
-      ctx.strokeStyle = '#241b20';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.arc(-8, -155.8, 3.9, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
-      ctx.beginPath(); ctx.arc(8, -155.8, 3.9, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.ellipse(-8.2, -156.0, 3.3, 2.5, -0.04, 0, Math.PI * 2);
-      ctx.ellipse(8.2, -156.0, 3.3, 2.5, 0.04, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(-7.3, -156.8, 1.0, 0, Math.PI * 2); ctx.arc(9.1, -156.8, 1.0, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // Tiny nose hint & gentler smile
-    ctx.strokeStyle = '#d39a82'; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.arc(0, -151.8, 1.6, 0.25, Math.PI - 0.35); ctx.stroke();
-    drawLydiaGentleMouth(ctx, 0, -146.5, 'smile', speech.mouthOpen, '#b86b64');
+    Rig2D.drawStorybookFace(ctx, {
+      brows: {
+        color: '#3b2c31', lw: 1.4,
+        curves: [[-12, -161.5, -8.5, -163.0, -5, -161.5], [5, -161.5, 8.5, -163.0, 12, -161.5]]
+      },
+      blush: { color: 'rgba(236, 172, 154, 0.27)', ovals: [[-11.5, -148.5, 4.0, 2.3], [11.5, -148.5, 4.0, 2.3]] },
+      eyes: {
+        color: '#241b20', closed: blink, closedY: -155.8, closedR: 3.9, closedLw: 2.2,
+        centers: [[-8.2, -156.0, -0.04], [8.2, -156.0, 0.04]],
+        rx: 3.3, ry: 2.5, catchlightR: 1.0, catchOffsetX: 0.9, catchOffsetY: -0.8
+      },
+      nose: { color: '#d39a82', lw: 1.3, x: 0, y: -151.8, r: 1.6 },
+      mouth: { x: 0, y: -146.5, style: 'smile', open: speech.mouthOpen, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
+    });
     ctx.restore(); // head
     ctx.restore(); // upper body
     ctx.restore(); // root
@@ -2215,31 +2001,23 @@
     ctx.translate(0, -58);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
     ctx.translate(0, 58);
-    ctx.fillStyle = dressMain;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.3;
-    ctx.beginPath();
-    ctx.moveTo(-22, -128); ctx.lineTo(22, -128); ctx.lineTo(31, -49); ctx.lineTo(-31, -49); ctx.closePath();
-    ctx.fill(); ctx.stroke();
-
-    ctx.save();
-    ctx.beginPath(); ctx.moveTo(-22, -128); ctx.lineTo(22, -128); ctx.lineTo(31, -49); ctx.lineTo(-31, -49); ctx.closePath(); ctx.clip();
-    ctx.fillStyle = dressShade; ctx.fillRect(-32, -128, 16, 82);
-    ctx.fillStyle = 'rgba(240, 232, 255, 0.2)'; ctx.fillRect(10, -126, 16, 56);
-    // Soft waist seam & vertical pleats
-    ctx.strokeStyle = 'rgba(98, 76, 140, 0.34)'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(-24, -84); ctx.lineTo(24, -84); ctx.stroke();
-    [-11, 0, 11].forEach(function (px) { ctx.beginPath(); ctx.moveTo(px, -84); ctx.lineTo(px * 1.3, -50); ctx.stroke(); });
-    ctx.restore();
+    drawFillStrokeThenClip(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-22, -128); ctx.lineTo(22, -128); ctx.lineTo(31, -49); ctx.lineTo(-31, -49); ctx.closePath();
+    }, dressMain, INK, 2.3, function () {
+      ctx.fillStyle = dressShade; ctx.fillRect(-32, -128, 16, 82);
+      ctx.fillStyle = 'rgba(240, 232, 255, 0.2)'; ctx.fillRect(10, -126, 16, 56);
+      ctx.strokeStyle = 'rgba(98, 76, 140, 0.34)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-24, -84); ctx.lineTo(24, -84); ctx.stroke();
+      [-11, 0, 11].forEach(function (px) { ctx.beginPath(); ctx.moveTo(px, -84); ctx.lineTo(px * 1.3, -50); ctx.stroke(); });
+    });
 
     // Cute tiny pocket + daisy embroidery on skirt
     P.fillStrokeRounded(ctx, 6, -77, 13, 12, 3.5, '#b09ed6', INK, 1.3);
-    ctx.fillStyle = '#fffdf8';
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2;
-      ctx.beginPath(); ctx.arc(12.5 + Math.cos(a) * 2.5, -71 + Math.sin(a) * 2.5, 1.5, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.fillStyle = ribbonGold; ctx.beginPath(); ctx.arc(12.5, -71, 1.8, 0, Math.PI * 2); ctx.fill();
+    P.drawFlower(ctx, 12.5, -71, {
+      petals: 5, dist: 2.5, rx: 1.5, ry: 1.5, angleOffset: 0,
+      petalColor: '#fffdf8', centerColor: ribbonGold, centerR: 1.8
+    });
 
     // Crisp white scalloped Peter Pan collar + tiny button
     ctx.fillStyle = '#fffdf8'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
@@ -2324,32 +2102,20 @@
     ctx.strokeStyle = hairGloss; ctx.lineWidth = 2.0; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-11, -171.5); ctx.quadraticCurveTo(0, -174.5, 11, -171.5); ctx.stroke();
 
-    // Gentle eyebrows, soft low-contrast peach blush, warm almond eyes
-    ctx.strokeStyle = '#3b292e'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(-12, -161.5); ctx.quadraticCurveTo(-8.5, -163.0, -5, -161.5); ctx.moveTo(5, -161.5); ctx.quadraticCurveTo(8.5, -163.0, 12, -161.5); ctx.stroke();
-
-    ctx.fillStyle = 'rgba(236, 172, 154, 0.27)';
-    ctx.beginPath();
-    ctx.ellipse(-11.5, -148.5, 4.0, 2.3, 0, 0, Math.PI * 2);
-    ctx.ellipse(11.5, -148.5, 4.0, 2.3, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#241b20';
-    if (blink) {
-      ctx.strokeStyle = '#241b20'; ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.arc(-8, -155.8, 3.9, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
-      ctx.beginPath(); ctx.arc(8, -155.8, 3.9, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.ellipse(-8.2, -156.0, 3.3, 2.5, -0.04, 0, Math.PI * 2);
-      ctx.ellipse(8.2, -156.0, 3.3, 2.5, 0.04, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(-7.3, -156.8, 1.0, 0, Math.PI * 2); ctx.arc(9.1, -156.8, 1.0, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.strokeStyle = '#d39a82'; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.arc(0, -151.8, 1.6, 0.25, Math.PI - 0.35); ctx.stroke();
-    drawLydiaGentleMouth(ctx, 0, -146.5, 'smile', speech.mouthOpen, '#b86b64');
+    Rig2D.drawStorybookFace(ctx, {
+      brows: {
+        color: '#3b292e', lw: 1.4,
+        curves: [[-12, -161.5, -8.5, -163.0, -5, -161.5], [5, -161.5, 8.5, -163.0, 12, -161.5]]
+      },
+      blush: { color: 'rgba(236, 172, 154, 0.27)', ovals: [[-11.5, -148.5, 4.0, 2.3], [11.5, -148.5, 4.0, 2.3]] },
+      eyes: {
+        color: '#241b20', closed: blink, closedY: -155.8, closedR: 3.9, closedLw: 2.2,
+        centers: [[-8.2, -156.0, -0.04], [8.2, -156.0, 0.04]],
+        rx: 3.3, ry: 2.5, catchlightR: 1.0, catchOffsetX: 0.9, catchOffsetY: -0.8
+      },
+      nose: { color: '#d39a82', lw: 1.3, x: 0, y: -151.8, r: 1.6 },
+      mouth: { x: 0, y: -146.5, style: 'smile', open: speech.mouthOpen, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
+    });
     ctx.restore(); // head
     ctx.restore(); // upper body
     ctx.restore(); // root
@@ -2531,38 +2297,22 @@
     ctx.arc(0, -163, 19.5, Math.PI + 0.45, -0.55);
     ctx.stroke();
 
-    // Expressive eyebrows (worried upward tilt when searching for ball!)
-    ctx.strokeStyle = '#3d2a20'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
-    ctx.beginPath();
-    if (helped) {
-      ctx.moveTo(-13.5, -160.2); ctx.quadraticCurveTo(-10, -162.0, -6.5, -160.2);
-      ctx.moveTo(2.5, -160.2); ctx.quadraticCurveTo(6, -162.0, 9.5, -160.2);
-    } else {
-      ctx.moveTo(-13.5, -159.2); ctx.lineTo(-6.8, -161.4);
-      ctx.moveTo(9.5, -159.2); ctx.lineTo(2.8, -161.4);
-    }
-    ctx.stroke();
-
-    // Soft low-contrast peach blush
-    ctx.fillStyle = 'rgba(236, 172, 154, 0.27)';
-    ctx.beginPath();
-    ctx.ellipse(-13, -147, 4.0, 2.3, 0, 0, Math.PI * 2);
-    ctx.ellipse(9, -147, 4.0, 2.3, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Warm dark eyes with catchlights
-    ctx.fillStyle = '#241b20';
-    ctx.beginPath();
-    ctx.ellipse(-10, -154.2, 3.1, 2.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(6, -154.2, 3.1, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(-9.1, -155.0, 0.95, 0, Math.PI * 2); ctx.arc(6.9, -155.0, 0.95, 0, Math.PI * 2); ctx.fill();
-
-    ctx.strokeStyle = '#d39a82'; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.arc(-2, -150.2, 1.5, 0.25, Math.PI - 0.35); ctx.stroke();
-
-    Rig2D.drawExpressiveMouth(ctx, -2, -145.5, helped ? 'happy' : 'worried', speech.mouthOpen, '#b86b64');
+    Rig2D.drawStorybookFace(ctx, {
+      brows: {
+        color: '#3d2a20', lw: 1.5,
+        curves: helped
+          ? [[-13.5, -160.2, -10, -162.0, -6.5, -160.2], [2.5, -160.2, 6, -162.0, 9.5, -160.2]]
+          : [[-13.5, -159.2, -10.15, -160.3, -6.8, -161.4], [9.5, -159.2, 6.15, -160.3, 2.8, -161.4]]
+      },
+      blush: { color: 'rgba(236, 172, 154, 0.27)', ovals: [[-13, -147, 4.0, 2.3], [9, -147, 4.0, 2.3]] },
+      eyes: {
+        color: '#241b20', closed: false,
+        centers: [[-10, -154.2, 0], [6, -154.2, 0]],
+        rx: 3.1, ry: 2.5, catchlightR: 0.95, catchOffsetX: 0.9, catchOffsetY: -0.8
+      },
+      nose: { color: '#d39a82', lw: 1.3, x: -2, y: -150.2, r: 1.5 },
+      mouth: { x: -2, y: -145.5, style: helped ? 'happy' : 'worried', open: speech.mouthOpen, color: '#b86b64' }
+    });
     ctx.restore(); // head
     ctx.restore(); // upper body
     ctx.restore(); // root
@@ -2573,64 +2323,22 @@
     const P = window.LydiaGame.Art.Primitives;
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
-    const o = opts || {};
-    const walking = Boolean(o.walking);
-    const walkPhase = o.walkPhase || 0;
-    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Skel.getBreathing(t, 2.7);
-    const talk = Skel.getTalkingMotion(speech, t, 2.5);
-    const blink = (t % 4.3) > 4.16;
-
-    const targetPelvisDrop = walking ? 2.5 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
-    const targetFarFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase, 22, 13, -10)
-      : { x: 6, y: -10, footAngle: 0 };
-    const targetNearFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 22, 13, -10)
-      : { x: -6, y: -10, footAngle: 0 };
-
-    const armSwing = walking ? -Math.cos(walkPhase) : 0;
-    const shY = -188 + breath.shoulderLift * 0.6;
-    let farHandTarget = { x: 28 + breath.armDrift * 14, y: -136, bendDir: -1 };
-    if (walking) {
-      farHandTarget = { x: 20 - armSwing * 20, y: -134, bendDir: -1 };
-    } else if (pose === 'wave' || pose === 'happy') {
-      farHandTarget = { x: 60 + Math.sin(t * 5.8) * 8, y: -232, bendDir: -1 };
-    } else if (speech.talking) {
-      farHandTarget = { x: 52, y: -164 - talk.elbowFlex * 12 + talk.gestureWave * 0.8, bendDir: -1 };
-    }
-
-    let nearHandTarget = { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
-    if (walking) {
-      nearHandTarget = { x: -20 + armSwing * 20, y: -134, bendDir: -1 };
-    } else if (speech.talking) {
-      nearHandTarget = { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55, bendDir: -1 };
-    }
-
-    const poseKey = (walking ? 'walk' : (pose || 'idle')) + (speech.talking ? '_talk' : '');
-    const resolved = Skel.resolvePose(
-      o.state,
-      o.charId || 'sarah',
-      poseKey,
-      {
-        pelvisDrop: targetPelvisDrop,
-        upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65 + targetPelvisDrop,
-        torsoTilt: talk.torsoLean * 0.8 + (walking ? 0.04 : 0),
-        headAngle: breath.headTilt + talk.headNod,
-        farFoot: targetFarFoot,
-        nearFoot: targetNearFoot,
-        farHand: farHandTarget,
-        nearHand: nearHandTarget
-      },
-      { t: t, duration: walking ? 0.22 : speech.talking ? 0.34 : 0.4 }
-    );
+    const rig = resolveWalkingAdultRig(t, pose, opts, {
+      charId: 'sarah', breathSeed: 2.7, talkSeed: 2.5, blinkPeriod: 4.3, waveFreq: 5.8
+    });
+    const walking = rig.walking;
+    const walkPhase = rig.walkPhase;
+    const speech = rig.speech;
+    const breath = rig.breath;
+    const blink = rig.blink;
+    const shY = rig.shY;
+    const resolved = rig.resolved;
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 36, 10, 0.24);
     ctx.translate(x, y);
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
-    // Head/face/hair inspired by real-life Ms. Sarah photo + creative storybook art-teacher outfit!
     const hairMain = '#23191d';
     const hairDeep = '#171014';
     const hairGloss = '#4c3e45';
@@ -2647,20 +2355,13 @@
     const shoeNear = '#cf9240';
     const shoeFar = '#b57c32';
 
-    // Relaxed espresso-charcoal cropped trousers + warm honey-ochre suede ballet flats with cream bow
     const hipY = -104 + resolved.pelvisDrop;
-    const farLegIK = Skel.solveTwoBoneIK(6, hipY, resolved.farFoot.x, resolved.farFoot.y, 47.2, 47.2, 1);
-    const nearLegIK = Skel.solveTwoBoneIK(-6, hipY, resolved.nearFoot.x, resolved.nearFoot.y, 47.2, 47.2, 1);
-
-    Rig2D.drawJointedLimb(ctx, 6, hipY, farLegIK.midX, farLegIK.midY, farLegIK.endX, farLegIK.endY, 8.2, 7.3, 6.6, pantFar, '#2e2629', INK, 2.1);
-    P.fillStrokeRounded(ctx, farLegIK.endX - 9, farLegIK.endY - 2, 24, 14, 7, shoeFar, INK, 2.0);
-    ctx.fillStyle = '#fbf3e2';
-    ctx.fillRect(farLegIK.endX + 4, farLegIK.endY + 1, 5, 3);
-
-    Rig2D.drawJointedLimb(ctx, -6, hipY, nearLegIK.midX, nearLegIK.midY, nearLegIK.endX, nearLegIK.endY, 8.2, 7.3, 6.6, pantNear, pantFar, INK, 2.1);
-    P.fillStrokeRounded(ctx, nearLegIK.endX - 9, nearLegIK.endY - 2, 24, 14, 7, shoeNear, INK, 2.0);
-    ctx.fillStyle = '#fbf3e2';
-    ctx.fillRect(nearLegIK.endX + 4, nearLegIK.endY + 1, 5, 3);
+    drawAdultIKLegsWithFlats(ctx, hipY, resolved.farFoot, resolved.nearFoot, {
+      r0: 8.2, r1: 7.3, r2: 6.6,
+      farFill: pantFar, farShade: '#2e2629',
+      nearFill: pantNear, nearShade: pantFar,
+      shoeFar: shoeFar, shoeNear: shoeNear, bowColor: '#fbf3e2'
+    });
 
     // Upper body with breathing, walk bob & talking tilt
     ctx.save();
@@ -2699,38 +2400,25 @@
     P.fillStrokeRounded(ctx, -27, -208, 54, 48, 15, blouseMain, INK, 2.2);
 
     // Olive-sage A-line linen art pinafore/apron smock
-    ctx.fillStyle = smockMain;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.3;
-    ctx.beginPath();
-    ctx.moveTo(-22, -198);
-    ctx.lineTo(22, -198);
-    ctx.lineTo(34, -84);
-    ctx.quadraticCurveTo(0, -78, -34, -84);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Clipped cel-shade & soft linen folds on smock
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(-22, -198);
-    ctx.lineTo(22, -198);
-    ctx.lineTo(34, -84);
-    ctx.quadraticCurveTo(0, -78, -34, -84);
-    ctx.closePath();
-    ctx.clip();
-    ctx.fillStyle = smockShade;
-    ctx.fillRect(-36, -200, 19, 125);
-    ctx.fillStyle = 'rgba(232, 248, 226, 0.18)';
-    ctx.fillRect(12, -196, 15, 92);
-    ctx.strokeStyle = 'rgba(54, 82, 54, 0.25)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-12, -162); ctx.lineTo(-17, -84);
-    ctx.moveTo(10, -162);  ctx.lineTo(14, -84);
-    ctx.stroke();
-    ctx.restore();
+    drawFillStrokeThenClip(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-22, -198);
+      ctx.lineTo(22, -198);
+      ctx.lineTo(34, -84);
+      ctx.quadraticCurveTo(0, -78, -34, -84);
+      ctx.closePath();
+    }, smockMain, INK, 2.3, function () {
+      ctx.fillStyle = smockShade;
+      ctx.fillRect(-36, -200, 19, 125);
+      ctx.fillStyle = 'rgba(232, 248, 226, 0.18)';
+      ctx.fillRect(12, -196, 15, 92);
+      ctx.strokeStyle = 'rgba(54, 82, 54, 0.25)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-12, -162); ctx.lineTo(-17, -84);
+      ctx.moveTo(10, -162);  ctx.lineTo(14, -84);
+      ctx.stroke();
+    });
 
     // Twin linen apron shoulder straps over cream blouse
     P.fillStrokeRounded(ctx, -18, -209, 9, 18, 3, smockMain, INK, 1.7);
@@ -2885,72 +2573,23 @@
     ctx.quadraticCurveTo(-32, -222, -27, -212);
     ctx.stroke();
 
-    // Soft arched dark eyebrows
-    ctx.strokeStyle = '#312328';
-    ctx.lineWidth = 1.65;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-7.2, -254.2);
-    ctx.quadraticCurveTo(-2.0, -257.2, 3.0, -254.5);
-    ctx.moveTo(11.0, -254.5);
-    ctx.quadraticCurveTo(16.0, -257.2, 20.8, -253.8);
-    ctx.stroke();
-
-    // Soft low-contrast warm peach cheek blush on BOTH cheeks
-    ctx.fillStyle = 'rgba(226, 146, 128, 0.27)';
-    ctx.beginPath();
-    ctx.ellipse(-4.6, -238.0, 4.4, 2.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(20.0, -238.0, 4.4, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Warm smiling dark almond eyes with catchlights
-    ctx.fillStyle = '#22181c';
-    ctx.strokeStyle = '#22181c';
-    if (blink || pose === 'happy') {
-      ctx.lineWidth = 2.2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(-1.4, -247.0, 4.1, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(16.2, -247.0, 4.1, Math.PI * 1.12, Math.PI * 1.88);
-      ctx.stroke();
-    } else {
-      ctx.beginPath();
-      ctx.ellipse(-1.4, -247.4, 3.1, 2.35, -0.04, 0, Math.PI * 2);
-      ctx.ellipse(16.2, -247.4, 3.1, 2.35, 0.04, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-0.6, -248.2, 0.95, 0, Math.PI * 2);
-      ctx.arc(17.0, -248.2, 0.95, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Gentle button nose hint
-    ctx.strokeStyle = '#bd8363';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(8.0, -241.5, 2.0, 0.25, Math.PI - 0.35);
-    ctx.stroke();
-
-    // Broad cheerful warm smile (or live lip-synced mouth when speaking)
-    if (speech.mouthOpen > 0.08) {
-      Rig2D.drawExpressiveMouth(ctx, 8.0, -235.2, 'happy', speech.mouthOpen, '#9e4c49');
-    } else {
-      ctx.strokeStyle = '#9e4c49';
-      ctx.lineWidth = 2.0;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      if (pose === 'happy') {
-        ctx.moveTo(0.8, -235.8);
-        ctx.quadraticCurveTo(8.0, -229.8, 15.2, -235.8);
-      } else {
-        ctx.moveTo(1.8, -235.6);
-        ctx.quadraticCurveTo(8.0, -231.2, 14.2, -235.6);
+    Rig2D.drawStorybookFace(ctx, {
+      brows: {
+        color: '#312328', lw: 1.65,
+        curves: [[-7.2, -254.2, -2.0, -257.2, 3.0, -254.5], [11.0, -254.5, 16.0, -257.2, 20.8, -253.8]]
+      },
+      blush: { color: 'rgba(226, 146, 128, 0.27)', ovals: [[-4.6, -238.0, 4.4, 2.5], [20.0, -238.0, 4.4, 2.5]] },
+      eyes: {
+        color: '#22181c', closed: blink || pose === 'happy', closedY: -247.0, closedR: 4.1, closedLw: 2.2,
+        centers: [[-1.4, -247.4, -0.04], [16.2, -247.4, 0.04]],
+        rx: 3.1, ry: 2.35, catchlightR: 0.95, catchOffsetX: 0.8, catchOffsetY: -0.8
+      },
+      nose: { color: '#bd8363', lw: 1.4, x: 8.0, y: -241.5, r: 2.0 },
+      mouth: {
+        x: 8.0, y: -235.2, style: pose === 'happy' ? 'happy' : 'smile', open: speech.mouthOpen, color: '#9e4c49',
+        opts: { closedCurve: 'quad', happyLw: 2.0, smileLw: 2.0, happyHalfW: 7.2, happyTopY: -0.6, happySag: 5.4, smileHalfW: 6.2, smileTopY: -0.4, smileSag: 4.0 }
       }
-      ctx.stroke();
-    }
+    });
     ctx.restore(); // head
     ctx.restore(); // upper body
     ctx.restore(); // root

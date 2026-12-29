@@ -42,7 +42,8 @@ js/
 │   ├── level1-scenes.js     # 第一关：卧室、厨房、车库
 │   └── level2-scenes.js     # 第二关：校道、中庭、C/D 走廊、D7、D8、操场
 ├── content/                 # 剧本、台词、房间热点与关卡流程
-│   ├── characters-meta.js   # 说话人元数据、合成提示音与 90 条语音清单
+│   ├── characters-meta.js   # 说话人元数据、主题色、提示音、剧情音效与动态语音清单推导
+│   ├── plot-helpers.js      # 通用过场/NPC 行走/汽车离场/反馈与靠近触发辅助函数
 │   ├── level1/              # 第一关 dialogues.js / rooms.js / plot.js
 │   └── level2/              # 第二关 dialogues.js / rooms.js / plot.js
 └── main.js                  # 启动入口：注册语音、角色、关卡并启动引擎

@@ -105,6 +105,126 @@
     };
   }
 
+  function drawCloud(ctx, x, y, scale, shape) {
+    const s = shape || [22, 24, -8, 27, 52, 1, 19];
+    ctx.beginPath();
+    ctx.arc(x, y, s[0] * scale, 0, Math.PI * 2);
+    ctx.arc(x + s[1] * scale, y + s[2] * scale, s[3] * scale, 0, Math.PI * 2);
+    ctx.arc(x + s[4] * scale, y + s[5] * scale, s[6] * scale, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawCircleCluster(ctx, circles, fillStyle, radiusOffset) {
+    const rOff = radiusOffset || 0;
+    ctx.fillStyle = fillStyle;
+    for (let i = 0; i < circles.length; i++) {
+      const p = circles[i];
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], p[2] + rOff, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawClippedShape(ctx, traceFn, fill, stroke, lw, innerFn) {
+    if (fill) {
+      ctx.fillStyle = fill;
+      traceFn();
+      ctx.fill();
+    }
+    if (innerFn) {
+      ctx.save();
+      traceFn();
+      ctx.clip();
+      innerFn();
+      ctx.restore();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw == null ? 2.2 : lw;
+      traceFn();
+      ctx.stroke();
+    }
+  }
+
+  function strokeOutlinedPath(ctx, traceFn, innerColor, innerW, outerColor, outerW, cap, join) {
+    ctx.save();
+    ctx.lineCap = cap || 'round';
+    if (join) ctx.lineJoin = join;
+    traceFn();
+    ctx.strokeStyle = outerColor;
+    ctx.lineWidth = outerW;
+    ctx.stroke();
+    ctx.strokeStyle = innerColor;
+    ctx.lineWidth = innerW;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFlower(ctx, cx, cy, cfg) {
+    const petals = cfg.petals || 8;
+    const dist = cfg.dist || 12;
+    const rx = cfg.rx || 5;
+    const ry = cfg.ry || 8;
+    const angleOffset = cfg.angleOffset != null ? cfg.angleOffset : Math.PI / 2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = cfg.petalColor || '#f2b84b';
+    for (let i = 0; i < petals; i++) {
+      const a = (i * Math.PI * 2) / petals;
+      ctx.beginPath();
+      ctx.ellipse(Math.cos(a) * dist, Math.sin(a) * dist, rx, ry, a + angleOffset, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = cfg.centerColor || '#784e30';
+    ctx.beginPath();
+    ctx.arc(0, 0, cfg.centerR || 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawWainscotedWall(ctx, opts) {
+    const C = window.LydiaGame.Constants;
+    const h = opts.height || 520;
+    const splitY = opts.splitY || 392;
+    ctx.fillStyle = opts.wallFill;
+    ctx.fillRect(0, 0, C.WIDTH, h);
+    ctx.fillStyle = opts.wainscotColor;
+    ctx.fillRect(0, splitY, C.WIDTH, h - splitY);
+    if (opts.trimColor) {
+      ctx.strokeStyle = opts.trimColor;
+      ctx.lineWidth = opts.trimWidth || 4;
+      ctx.beginPath();
+      ctx.moveTo(0, splitY);
+      ctx.lineTo(C.WIDTH, splitY);
+      ctx.stroke();
+    }
+  }
+
+  function drawLabelBox(ctx, x, y, w, h, text, opts) {
+    const C = window.LydiaGame.Constants;
+    const o = opts || {};
+    fillStrokeRounded(ctx, x, y, w, h, o.radius != null ? o.radius : 10, o.fill || '#fffaf0', o.stroke || C.INK, o.lw != null ? o.lw : 2);
+    ctx.fillStyle = o.textColor || C.INK;
+    ctx.font = o.font || ('700 15px ' + C.FONT_FAMILY);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + w / 2, y + h / 2 + (o.textOffsetY || 0));
+  }
+
+  function drawBaseboard(ctx, y0) {
+    const C = window.LydiaGame.Constants;
+    ctx.fillStyle = '#fbf5e8';
+    ctx.fillRect(0, y0 - 18, C.WIDTH, 19);
+    ctx.strokeStyle = C.INK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, y0 - 18);
+    ctx.lineTo(C.WIDTH, y0 - 18);
+    ctx.moveTo(0, y0 + 1);
+    ctx.lineTo(C.WIDTH, y0 + 1);
+    ctx.stroke();
+  }
+
   function drawSkyAndClouds(ctx, x, y, w, h, tod, t, opts) {
     const pal = getSkyPalette(tod);
     const o = opts || {};
@@ -140,21 +260,11 @@
     const cs = Math.min(1, h / 260);
     ctx.fillStyle = cloudColor;
     const c1 = x + ((w * 0.22 + t * (o.cloudSpeed || 7)) % (w + 140 * cs)) - 70 * cs;
-    const cy1 = y + h * 0.26;
-    ctx.beginPath();
-    ctx.arc(c1, cy1, 22 * cs, 0, Math.PI * 2);
-    ctx.arc(c1 + 24 * cs, cy1 - 8 * cs, 27 * cs, 0, Math.PI * 2);
-    ctx.arc(c1 + 52 * cs, cy1 + 1 * cs, 19 * cs, 0, Math.PI * 2);
-    ctx.fill();
+    drawCloud(ctx, c1, y + h * 0.26, cs, [22, 24, -8, 27, 52, 1, 19]);
 
     if (w > 400) {
       const c2 = x + ((w * 0.64 + t * 4.5) % (w + 180 * cs)) - 90 * cs;
-      const cy2 = y + h * 0.18;
-      ctx.beginPath();
-      ctx.arc(c2, cy2, 17 * cs, 0, Math.PI * 2);
-      ctx.arc(c2 + 19 * cs, cy2 - 6 * cs, 21 * cs, 0, Math.PI * 2);
-      ctx.arc(c2 + 40 * cs, cy2 + 1 * cs, 15 * cs, 0, Math.PI * 2);
-      ctx.fill();
+      drawCloud(ctx, c2, y + h * 0.18, cs, [17, 19, -6, 21, 40, 1, 15]);
     }
 
     ctx.restore();
@@ -289,7 +399,7 @@
     ctx.save();
     const bob = Math.sin(t * 2.5) * 2.2;
     ctx.translate(x, y + bob);
-    ctx.font = '700 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '700 15px ' + window.LydiaGame.Constants.FONT_FAMILY;
     const tw = ctx.measureText(text).width;
     const pw = tw + 24;
     const ph = 30;
@@ -358,21 +468,11 @@
     }
 
     // Crisp baseboard
-    ctx.fillStyle = '#fbf5e8';
-    ctx.fillRect(0, y0 - 18, C.WIDTH, 19);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(0, y0 - 18);
-    ctx.lineTo(C.WIDTH, y0 - 18);
-    ctx.moveTo(0, y0 + 1);
-    ctx.lineTo(C.WIDTH, y0 + 1);
-    ctx.stroke();
+    drawBaseboard(ctx, y0);
   }
 
   function drawTileFloor(ctx, yStart, colorA, colorB) {
     const C = window.LydiaGame.Constants;
-    const INK = C.INK;
     const y0 = yStart || 520;
     ctx.fillStyle = colorA;
     ctx.fillRect(0, y0, C.WIDTH, C.HEIGHT - y0);
@@ -393,16 +493,7 @@
       ctx.stroke();
     }
 
-    ctx.fillStyle = '#fbf5e8';
-    ctx.fillRect(0, y0 - 18, C.WIDTH, 19);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(0, y0 - 18);
-    ctx.lineTo(C.WIDTH, y0 - 18);
-    ctx.moveTo(0, y0 + 1);
-    ctx.lineTo(C.WIDTH, y0 + 1);
-    ctx.stroke();
+    drawBaseboard(ctx, y0);
   }
 
   function drawCeilingLamp(ctx, cx, dropLen, shadeColor) {
@@ -488,49 +579,19 @@
       [22, -10, 40],
       [0, 14, 44]
     ];
-    ctx.fillStyle = INK;
-    puffs.forEach(function (p) {
-      ctx.beginPath();
-      ctx.arc(p[0], p[1], p[2] + 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    // Flat trimmed bottom in ink
+    drawCircleCluster(ctx, puffs, INK, 2.6);
     ctx.fillRect(-52, 26, 104, 20);
 
-    // Shadow layer fill (zero internal strokes!)
-    ctx.fillStyle = dark;
-    puffs.forEach(function (p) {
-      ctx.beginPath();
-      ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2);
-      ctx.fill();
-    });
+    drawCircleCluster(ctx, puffs, dark, 0);
     ctx.fillRect(-50, 22, 100, 21);
 
-    // Mid foliage layer
-    ctx.fillStyle = mid;
-    [
-      [-38, 4, 30],
-      [38, 6, 28],
-      [-16, -14, 34],
-      [18, -10, 32],
-      [0, 6, 34]
-    ].forEach(function (p) {
-      ctx.beginPath();
-      ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2);
-      ctx.fill();
-    });
+    drawCircleCluster(ctx, [
+      [-38, 4, 30], [38, 6, 28], [-16, -14, 34], [18, -10, 32], [0, 6, 34]
+    ], mid, 0);
 
-    // Sunlit top highlights
-    ctx.fillStyle = light;
-    [
-      [-18, -22, 18],
-      [16, -18, 16],
-      [-36, -4, 13]
-    ].forEach(function (p) {
-      ctx.beginPath();
-      ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2);
-      ctx.fill();
-    });
+    drawCircleCluster(ctx, [
+      [-18, -22, 18], [16, -18, 16], [-36, -4, 13]
+    ], light, 0);
 
     // Tiny decorative wildflower dots
     const flowers = [
@@ -566,6 +627,12 @@
     drawTileFloor: drawTileFloor,
     drawCeilingLamp: drawCeilingLamp,
     drawBunting: drawBunting,
+    drawClippedShape: drawClippedShape,
+    strokeOutlinedPath: strokeOutlinedPath,
+    drawFlower: drawFlower,
+    drawCircleCluster: drawCircleCluster,
+    drawWainscotedWall: drawWainscotedWall,
+    drawLabelBox: drawLabelBox,
     drawLushBush: drawLushBush
   };
 })();

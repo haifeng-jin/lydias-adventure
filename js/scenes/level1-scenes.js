@@ -2,6 +2,14 @@
   window.LydiaGame = window.LydiaGame || {};
   window.LydiaGame.Scenes = window.LydiaGame.Scenes || {};
 
+  function drawCollectible(ctx, x, y, shadowY, shadowRx, shadowRy, r, t, phaseOffset, drawFn) {
+    const P = window.LydiaGame.Art.Primitives;
+    P.drawSparkles(ctx, x, y, r, t);
+    const bob = Math.sin(t * 2.5 + (phaseOffset || 0)) * (phaseOffset ? 2.2 : 2.5);
+    P.drawShadowEllipse(ctx, x, shadowY, shadowRx, shadowRy, 0.24);
+    drawFn(bob);
+  }
+
   function drawBedroom(ctx, state, t) {
     const C = window.LydiaGame.Constants;
     const INK = C.INK;
@@ -18,13 +26,11 @@
     ctx.fillStyle = wallGrad;
     ctx.fillRect(0, 0, WIDTH, 520);
 
-    // Subtle striped wallpaper
+    // Subtle striped wallpaper + wainscoting lower wall
     ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
     for (let x = 0; x < WIDTH; x += 64) {
       ctx.fillRect(x, 0, 28, 385);
     }
-
-    // Wainscoting lower wall
     ctx.fillStyle = '#f5ede0';
     ctx.fillRect(0, 385, WIDTH, 135);
     ctx.strokeStyle = '#d4c3aa';
@@ -214,10 +220,9 @@
 
     // Collectible: BACKPACK (visible if not picked up)
     if (!inv.backpack) {
-      P.drawSparkles(ctx, 568, 474, 60, t);
-      const bob = Math.sin(t * 2.5) * 2.5;
-      P.drawShadowEllipse(ctx, 568, 522, 40, 10, 0.24);
-      Props.drawBackpack(ctx, 568, 474 + bob, 1.08);
+      drawCollectible(ctx, 568, 474, 522, 40, 10, 60, t, 0, function (bob) {
+        Props.drawBackpack(ctx, 568, 474 + bob, 1.08);
+      });
     }
 
     // Doorway & Cozy Descending Stairwell (matches hitbox {1054,212,180,310})
@@ -660,10 +665,9 @@
 
     // Collectible: LUNCH BOX (visible if not picked up)
     if (!inv.lunch) {
-      P.drawSparkles(ctx, 756, 438, 54, t);
-      const bob = Math.sin(t * 2.5 + 0.8) * 2.2;
-      P.drawShadowEllipse(ctx, 756, 468, 38, 8, 0.24);
-      Props.drawLunchBox(ctx, 756, 436 + bob, 1.0);
+      drawCollectible(ctx, 756, 438, 468, 38, 8, 54, t, 0.8, function (bob) {
+        Props.drawLunchBox(ctx, 756, 436 + bob, 1.0);
+      });
     }
 
     // Cozy shoe bench near garage door
@@ -673,7 +677,7 @@
     P.fillStrokeRounded(ctx, 960, 548, 28, 16, 7, '#e06d53', INK, 1.8);
     P.fillStrokeRounded(ctx, 996, 548, 28, 16, 7, '#f2b84b', INK, 1.8);
 
-    // Door to Garage on right (matches hitbox {1070,220,175,375})
+    // Door to Garage on right (matches hitbox {1072,222,164,300})
     Props.drawInteriorDoor(ctx, 1072, 222, 164, 300, '#78969e', 'left');
     P.drawDirectionSign(ctx, 1154, 160, '车库 →', '#5d86ad', t);
 
@@ -717,7 +721,7 @@
     ctx.lineTo(840, HEIGHT);
     ctx.stroke();
 
-    // Door back to house (matches hitbox {35,225,170,370})
+    // Door back to house (matches hitbox {38,224,162,298})
     Props.drawInteriorDoor(ctx, 38, 224, 162, 298, '#dfc6a4', 'right');
     P.drawDirectionSign(ctx, 118, 162, '← 回屋', '#c98c24', t);
 

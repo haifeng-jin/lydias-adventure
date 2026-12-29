@@ -25,6 +25,21 @@
     ctx.closePath();
   }
 
+  function drawShadeRibbon(ctx, ax, ay, bx, by, ra, rb, scaleA, scaleB, rScaleA, rScaleB) {
+    const nx = -(by - ay);
+    const ny = bx - ax;
+    const len = Math.hypot(nx, ny) || 1;
+    const offX = (nx / len) * (ra * 0.36);
+    const offY = (ny / len) * (ra * 0.36);
+    traceTaperedCapsule(
+      ctx,
+      ax + offX * scaleA, ay + offY * scaleA,
+      bx + offX * scaleB, by + offY * scaleB,
+      ra * rScaleA, rb * rScaleB
+    );
+    ctx.fill();
+  }
+
   /**
    * Seamless 2-segment jointed limb (no intersecting ink seam at knee/elbow!).
    * Optional shadeFill paints a subtle soft cel-shadow strip along the inner/back half.
@@ -33,77 +48,69 @@
     const lineW = lw == null ? 2.1 : lw;
     const inkCol = stroke || window.LydiaGame.Constants.INK;
 
-    // Pass 1: Continuous outer ink silhouette
     ctx.fillStyle = inkCol;
     traceTaperedCapsule(ctx, x0, y0, x1, y1, r0 + lineW, r1 + lineW);
     ctx.fill();
     traceTaperedCapsule(ctx, x1, y1, x2, y2, r1 + lineW, r2 + lineW);
     ctx.fill();
 
-    // Pass 2: Continuous inner base fill (merges cleanly across joint)
     ctx.fillStyle = fill;
     traceTaperedCapsule(ctx, x0, y0, x1, y1, r0, r1);
     ctx.fill();
     traceTaperedCapsule(ctx, x1, y1, x2, y2, r1, r2);
     ctx.fill();
 
-    // Optional soft cel-shade ribbon inside limb silhouette
     if (shadeFill) {
       ctx.save();
       ctx.fillStyle = shadeFill;
-      const n0x = -(y1 - y0);
-      const n0y = x1 - x0;
-      const l0 = Math.hypot(n0x, n0y) || 1;
-      const off0x = (n0x / l0) * (r0 * 0.36);
-      const off0y = (n0y / l0) * (r0 * 0.36);
-      traceTaperedCapsule(ctx, x0 + off0x, y0 + off0y, x1 + off0x * 0.85, y1 + off0y * 0.85, r0 * 0.48, r1 * 0.45);
-      ctx.fill();
-
-      const n1x = -(y2 - y1);
-      const n1y = x2 - x1;
-      const l1 = Math.hypot(n1x, n1y) || 1;
-      const off1x = (n1x / l1) * (r1 * 0.36);
-      const off1y = (n1y / l1) * (r1 * 0.36);
-      traceTaperedCapsule(ctx, x1 + off1x * 0.85, y1 + off1y * 0.85, x2 + off1x * 0.65, y2 + off1y * 0.65, r1 * 0.44, r2 * 0.42);
-      ctx.fill();
+      drawShadeRibbon(ctx, x0, y0, x1, y1, r0, r1, 1.0, 0.85, 0.48, 0.45);
+      drawShadeRibbon(ctx, x1, y1, x2, y2, r1, r2, 0.85, 0.65, 0.44, 0.42);
       ctx.restore();
     }
   }
 
   /**
-   * Lip-synced expressive mouth renderer.
-   * When mouthOpen > 0.08: friendly smiling D-shaped open mouth + pink tongue hint.
-   * Otherwise: closed storybook smile/remind/worried/happy arc.
+   * Lip-synced expressive mouth renderer supporting configurable open dimensions/colors
+   * and either circular arc or gentle quadratic closed smiles.
    */
-  function drawExpressiveMouth(ctx, cx, cy, style, mouthOpen, strokeColor) {
+  function drawExpressiveMouth(ctx, cx, cy, style, mouthOpen, strokeColor, opts) {
+    const o = opts || {};
     const lineCol = strokeColor || '#b95a50';
     const mo = Math.max(0, Math.min(1, mouthOpen || 0));
 
     if (mo > 0.08) {
-      const w = 5.4 + mo * 3.0;
-      const h = 2.0 + mo * 5.4;
+      const w = (o.openBaseW != null ? o.openBaseW : 5.4) + mo * (o.openAmpW != null ? o.openAmpW : 3.0);
+      const h = (o.openBaseH != null ? o.openBaseH : 2.0) + mo * (o.openAmpH != null ? o.openAmpH : 5.4);
+      const topBow = o.topBow != null ? o.topBow : 0.8;
+      const bezMul = o.bezMul != null ? o.bezMul : 1.15;
       ctx.save();
-      ctx.translate(cx, cy - 0.5);
+      ctx.translate(cx, cy + (o.openOffsetY != null ? o.openOffsetY : -0.5));
       ctx.beginPath();
       ctx.moveTo(-w, 0);
-      ctx.quadraticCurveTo(0, 0.8, w, 0);
-      ctx.bezierCurveTo(w, h * 1.15, -w, h * 1.15, -w, 0);
+      ctx.quadraticCurveTo(0, topBow, w, 0);
+      ctx.bezierCurveTo(w, h * bezMul, -w, h * bezMul, -w, 0);
       ctx.closePath();
-      ctx.fillStyle = '#a84448';
+      ctx.fillStyle = o.openFill || '#a84448';
       ctx.fill();
 
       if (mo > 0.32) {
         ctx.save();
         ctx.clip();
-        ctx.fillStyle = '#e88088';
+        ctx.fillStyle = o.tongueFill || '#e88088';
         ctx.beginPath();
-        ctx.ellipse(0, h * 0.92, w * 0.72, h * 0.52, 0, 0, Math.PI * 2);
+        ctx.ellipse(
+          0,
+          h * (o.tongueY != null ? o.tongueY : 0.92),
+          w * (o.tongueW != null ? o.tongueW : 0.72),
+          h * (o.tongueH != null ? o.tongueH : 0.52),
+          0, 0, Math.PI * 2
+        );
         ctx.fill();
         ctx.restore();
       }
 
       ctx.strokeStyle = lineCol;
-      ctx.lineWidth = 1.9;
+      ctx.lineWidth = o.openLw != null ? o.openLw : 1.9;
       ctx.lineJoin = 'round';
       ctx.stroke();
       ctx.restore();
@@ -112,24 +119,123 @@
 
     ctx.save();
     ctx.strokeStyle = lineCol;
-    ctx.lineWidth = style === 'happy' ? 2.4 : 2.2;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    if (style === 'happy') {
-      ctx.arc(cx, cy, 7.2, 0.14, Math.PI - 0.14);
-    } else if (style === 'worried') {
-      ctx.arc(cx, cy + 5.5, 4.8, Math.PI + 0.35, Math.PI * 2 - 0.35);
-    } else if (style === 'remind') {
-      ctx.arc(cx, cy + 0.5, 5.0, 0.18, Math.PI - 0.18);
+    if (o.closedCurve === 'quad') {
+      const happy = style === 'happy';
+      ctx.lineWidth = happy ? (o.happyLw || 2.0) : (o.smileLw || 1.85);
+      const hw = happy ? (o.happyHalfW || 5.1) : (o.smileHalfW || 4.3);
+      const sy = cy + (happy ? (o.happyTopY != null ? o.happyTopY : -0.3) : (o.smileTopY != null ? o.smileTopY : -0.1));
+      const sag = happy ? (o.happySag != null ? o.happySag : 3.2) : (o.smileSag != null ? o.smileSag : 2.1);
+      ctx.moveTo(cx - hw, sy);
+      ctx.quadraticCurveTo(cx, cy + sag, cx + hw, sy);
     } else {
-      ctx.arc(cx, cy, 5.6, 0.15, Math.PI - 0.15);
+      ctx.lineWidth = o.closedLw != null ? o.closedLw : (style === 'happy' ? 2.4 : 2.2);
+      if (style === 'happy') {
+        ctx.arc(cx, cy, o.happyR || 7.2, 0.14, Math.PI - 0.14);
+      } else if (style === 'worried') {
+        ctx.arc(cx, cy + 5.5, 4.8, Math.PI + 0.35, Math.PI * 2 - 0.35);
+      } else if (style === 'remind') {
+        ctx.arc(cx, cy + 0.5, 5.0, 0.18, Math.PI - 0.18);
+      } else {
+        ctx.arc(cx, cy, o.smileR || 5.6, 0.15, Math.PI - 0.15);
+      }
     }
     ctx.stroke();
     ctx.restore();
   }
 
+  /**
+   * Shared data-driven storybook face renderer preserving exact per-character
+   * coordinates, radii, colors, tilt angles, catchlights, and blink arcs.
+   */
+  function drawStorybookFace(ctx, spec) {
+    // 1. Eyebrows
+    if (spec.brows) {
+      const b = spec.brows;
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = b.lw;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < b.curves.length; i++) {
+        const c = b.curves[i];
+        ctx.moveTo(c[0], c[1]);
+        ctx.quadraticCurveTo(c[2], c[3], c[4], c[5]);
+      }
+      ctx.stroke();
+    }
+
+    // 2. Cheek blush ovals
+    if (spec.blush) {
+      const bl = spec.blush;
+      ctx.fillStyle = bl.color;
+      ctx.beginPath();
+      for (let i = 0; i < bl.ovals.length; i++) {
+        const ov = bl.ovals[i];
+        if (i > 0) ctx.moveTo(ov[0] + ov[2], ov[1]);
+        ctx.ellipse(ov[0], ov[1], ov[2], ov[3], 0, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    // 3. Eyes (blink arcs OR open tilted ellipses with catchlights)
+    if (spec.eyes) {
+      const e = spec.eyes;
+      const lx = e.lookX || 0;
+      const ly = e.lookY || 0;
+      ctx.fillStyle = e.color;
+      ctx.strokeStyle = e.color;
+      if (e.closed) {
+        ctx.lineWidth = e.closedLw || 2.3;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < e.centers.length; i++) {
+          const pt = e.centers[i];
+          ctx.beginPath();
+          ctx.arc(pt[0], e.closedY != null ? e.closedY : pt[1], e.closedR, Math.PI * 1.12, Math.PI * 1.88);
+          ctx.stroke();
+        }
+      } else {
+        ctx.beginPath();
+        for (let i = 0; i < e.centers.length; i++) {
+          const pt = e.centers[i];
+          ctx.ellipse(pt[0] + lx, pt[1] + ly, e.rx, e.ry, pt[2] || 0, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        if (e.catchlightR) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          const ox = e.catchOffsetX != null ? e.catchOffsetX : 1.1;
+          const oy = e.catchOffsetY != null ? e.catchOffsetY : -0.9;
+          for (let i = 0; i < e.centers.length; i++) {
+            const pt = e.centers[i];
+            ctx.arc(pt[0] + ox + lx, pt[1] + oy + ly, e.catchlightR, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        }
+      }
+    }
+
+    // 4. Nose arc
+    if (spec.nose) {
+      const n = spec.nose;
+      ctx.strokeStyle = n.color;
+      ctx.lineWidth = n.lw || 1.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, n.a0 != null ? n.a0 : 0.25, n.a1 != null ? n.a1 : Math.PI - 0.35);
+      ctx.stroke();
+    }
+
+    // 5. Optional mouth
+    if (spec.mouth) {
+      const m = spec.mouth;
+      drawExpressiveMouth(ctx, m.x, m.y, m.style, m.open, m.color, m.opts);
+    }
+  }
+
   window.LydiaGame.Art.Rig2D = {
     drawJointedLimb: drawJointedLimb,
-    drawExpressiveMouth: drawExpressiveMouth
+    drawExpressiveMouth: drawExpressiveMouth,
+    drawStorybookFace: drawStorybookFace
   };
 })();
