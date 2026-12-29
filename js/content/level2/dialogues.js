@@ -223,20 +223,20 @@
       },
       {
         speaker: 'lydia',
-        text: '谢谢 Ms. Sonali！那我和好朋友 Yuan Yuan 还有 Joyce 打个招呼，马上就去 D8 教室啦！',
+        text: '谢谢 Ms. Sonali！那我和好朋友 Sherry 还有 Joyce 打个招呼，马上就去 D8 教室啦！',
         voiceId: 'l2LydiaReplySonali'
       }
     ],
-    chatYuanYuan: [
+    chatSherry: [
       {
         speaker: 'lydia',
-        text: '嗨 Yuan Yuan！原来你在 D7 教室玩积木呀，我差点走错班啦！',
-        voiceId: 'l2LydiaToYuanYuan'
+        text: '嗨 Sherry！原来你在 D7 教室玩积木呀，我差点走错班啦！',
+        voiceId: 'l2LydiaToSherry'
       },
       {
-        speaker: 'yuanyuan',
-        text: '嗨 Lydia！我是 Yuan Yuan，好开心见到你！快去旁边的 D8 教室吧，下课一起玩哦！',
-        voiceId: 'l2YuanYuanReply'
+        speaker: 'sherry',
+        text: '嗨 Lydia！我是 Sherry，好开心见到你！快去旁边的 D8 教室吧，下课一起玩哦！',
+        voiceId: 'l2SherryReply'
       }
     ],
     chatJoyce: [
@@ -254,20 +254,20 @@
     d7ClosedPlayground: [
       {
         speaker: 'lydia',
-        text: 'D7 教室的门关着呢，Ms. Sonali、Yuan Yuan 和 Joyce 都去操场玩啦！',
+        text: 'D7 教室的门关着呢，Ms. Sonali、Sherry 和 Joyce 都去操场玩啦！',
         voiceId: 'l2D7ClosedPlayground'
       }
     ],
-    chatYuanYuanPlayground: [
+    chatSherryPlayground: [
       {
         speaker: 'lydia',
-        text: 'Yuan Yuan！你真的来操场啦，我们一起玩滑梯和秋千吧！',
-        voiceId: 'l2PgLydiaToYuanYuan'
+        text: 'Sherry！你真的来操场啦，我们一起玩滑梯和秋千吧！',
+        voiceId: 'l2PgLydiaToSherry'
       },
       {
-        speaker: 'yuanyuan',
-        text: '耶，Lydia！太棒啦，我是 Yuan Yuan，操场的阳光好暖和，我们一起玩个痛快！',
-        voiceId: 'l2PgYuanYuanReply'
+        speaker: 'sherry',
+        text: '耶，Lydia！太棒啦，我是 Sherry，操场的阳光好暖和，我们一起玩个痛快！',
+        voiceId: 'l2PgSherryReply'
       }
     ],
     chatJoycePlayground: [

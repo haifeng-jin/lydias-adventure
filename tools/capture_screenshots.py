@@ -141,7 +141,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
     function renderCharacterGallery() {
       drawStudioHeader('角色立绘总览 · Characters Showcase', '全部 7 位游戏角色统一比例与表情细节检验（Lydia 三种状态 + 家人、老师与小伙伴们）');
 
-      // Row 1: Kids (Lydia x3 + Yuan Yuan + Joyce + Classmate) — clean uniform height!
+      // Row 1: Kids (Lydia x3 + Sherry + Joyce + Classmate) — clean uniform height!
       const floorY1 = 338;
       ctx.strokeStyle = 'rgba(130, 108, 90, 0.25)';
       ctx.lineWidth = 2;
@@ -167,8 +167,8 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
       fakeLydia(525, 'happy', { backpack: true, artwork: true });
       drawCardLabel(525, floorY1 + 32, 'Lydia（举太阳花）');
 
-      Chars.drawYuanYuan(ctx, 735, floorY1, t);
-      drawCardLabel(735, floorY1 + 32, 'Yuan Yuan');
+      Chars.drawSherry(ctx, 735, floorY1, t);
+      drawCardLabel(735, floorY1 + 32, 'Sherry');
 
       Chars.drawJoyce(ctx, 925, floorY1, t);
       drawCardLabel(925, floorY1 + 32, 'Joyce');
@@ -398,8 +398,8 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
       ctx.restore();
       drawCardLabel(430, floorY1 + 32, 'Lydia（半张口）');
 
-      Chars.drawYuanYuan(ctx, 680, floorY1, t, { speech: fakeSpeech('yuanyuan') });
-      drawCardLabel(680, floorY1 + 32, 'Yuan Yuan（说话中）');
+      Chars.drawSherry(ctx, 680, floorY1, t, { speech: fakeSpeech('sherry') });
+      drawCardLabel(680, floorY1 + 32, 'Sherry（说话中）');
 
       Chars.drawJoyce(ctx, 900, floorY1, t, { speech: fakeSpeech('joyce') });
       drawCardLabel(900, floorY1 + 32, 'Joyce（说话中）');

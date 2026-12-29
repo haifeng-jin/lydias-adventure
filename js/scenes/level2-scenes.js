@@ -597,7 +597,7 @@
   }
 
   /* -------------------------------------------------------------
-   * ROOM 4B: D7 Classroom (Ms. Sonali, Yuan Yuan & Joyce)
+   * ROOM 4B: D7 Classroom (Ms. Sonali, Sherry & Joyce)
    * ----------------------------------------------------------- */
   function drawClassroomD7(ctx, state, t) {
     const C = window.LydiaGame.Constants;
@@ -646,7 +646,7 @@
     ctx.fillStyle = '#9b5b82';
     ctx.fillText('积木与绘本教室', 710, 216);
 
-    // Grounded wooden bookshelf positioned cleanly between Yuan Yuan & Joyce (no floating / no label collision!)
+    // Grounded wooden bookshelf positioned cleanly between Sherry & Joyce (no floating / no label collision!)
     P.drawShadowEllipse(ctx, 568, 524, 62, 9, 0.16);
     P.fillStrokeRounded(ctx, 514, 314, 108, 206, 6, '#b6835a', INK, 2.2);
     const bkCols = ['#e06d53', '#f2b84b', '#5fb3a9', '#9e8ac7', '#5d86ad'];
@@ -659,7 +659,7 @@
       }
     }
 
-    // Play mat & wooden blocks around Yuan Yuan (x=415)
+    // Play mat & wooden blocks around Sherry (x=415)
     P.fillStrokeRounded(ctx, 290, 535, 224, 64, 18, '#a6d6cf', '#3d8c84', 2.4);
     P.fillStrokeRounded(ctx, 466, 522, 26, 26, 4, '#e06d53', INK, 1.8);
     P.fillStrokeRounded(ctx, 494, 530, 22, 22, 4, '#5d86ad', INK, 1.8);
@@ -676,16 +676,18 @@
     ctx.stroke();
     ctx.restore();
 
-    // Characters: Yuan Yuan, Joyce, Ms. Sonali
+    // Characters: Sherry, Joyce, Ms. Sonali (holding classroom block & book)
     const Skel = window.LydiaGame.Skeleton;
-    Chars.drawYuanYuan(ctx, 415, C.WALK_Y, t, {
+    Chars.drawSherry(ctx, 415, C.WALK_Y, t, {
       state: state,
-      speech: Skel ? Skel.getSpeakerSpeech(state, 'yuanyuan') : null
+      holdingProp: true,
+      speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
     });
-    P.drawDirectionSign(ctx, 415, 366, 'Yuan Yuan', '#3d8c84', t);
+    P.drawDirectionSign(ctx, 415, 366, 'Sherry', '#3d8c84', t);
 
     Chars.drawJoyce(ctx, 705, C.WALK_Y, t, {
       state: state,
+      holdingProp: true,
       speech: Skel ? Skel.getSpeakerSpeech(state, 'joyce') : null
     });
     P.drawDirectionSign(ctx, 705, 366, 'Joyce', '#7b66a8', t);
@@ -984,17 +986,19 @@
     // Upgraded Sandbox with sandcastle & pennant flag (hitbox {655,465,140,105})
     Props.drawSandbox(ctx, 656, 488, 138);
 
-    // Friends from D7: Yuan Yuan & Joyce on the playground during free play & dismissal!
+    // Friends from D7: Sherry & Joyce on the playground during free play & dismissal (free hands!)
     const Skel = window.LydiaGame.Skeleton;
     if (plot.stage === 'playground' || plot.stage === 'pack_up') {
-      Chars.drawYuanYuan(ctx, 420, 584, t, {
+      Chars.drawSherry(ctx, 420, 584, t, {
         state: state,
-        speech: Skel ? Skel.getSpeakerSpeech(state, 'yuanyuan') : null
+        holdingProp: false,
+        speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
       });
-      P.drawDirectionSign(ctx, 420, 355, 'Yuan Yuan', '#3d8c84', t);
+      P.drawDirectionSign(ctx, 420, 355, 'Sherry', '#3d8c84', t);
 
       Chars.drawJoyce(ctx, 852, 584, t, {
         state: state,
+        holdingProp: false,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'joyce') : null
       });
       P.drawDirectionSign(ctx, 852, 355, 'Joyce', '#7b66a8', t);

@@ -14,7 +14,7 @@
   --accent-teacher: #5a6e94;
   --accent-friend: #d48935;
   --accent-sonali: #9b5b82;
-  --accent-yuanyuan: #3d8c84;
+  --accent-sherry: #3d8c84;
   --accent-joyce: #7b66a8;
   --border-warm: rgba(242, 184, 75, 0.35);
   --shadow-soft: 0 12px 32px rgba(9, 12, 22, 0.45);
@@ -584,7 +584,7 @@ body {
   border-color: rgba(155, 91, 130, 0.75);
 }
 
-.dialogue-dock.speaker-yuanyuan {
+.dialogue-dock.speaker-sherry {
   border-color: rgba(61, 140, 132, 0.75);
 }
 
@@ -655,8 +655,8 @@ body {
   background: var(--accent-sonali);
 }
 
-.dialogue-dock.speaker-yuanyuan .dialogue-speaker {
-  background: var(--accent-yuanyuan);
+.dialogue-dock.speaker-sherry .dialogue-speaker {
+  background: var(--accent-sherry);
 }
 
 .dialogue-dock.speaker-joyce .dialogue-speaker {

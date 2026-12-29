@@ -29,9 +29,9 @@
       cssClass: 'speaker-sonali',
       cue: { freq: 466.16, dur: 0.09, vol: 0.035, type: 'sine', slideTo: 523.25 }
     },
-    yuanyuan: {
-      name: 'Yuan Yuan',
-      cssClass: 'speaker-yuanyuan',
+    sherry: {
+      name: 'Sherry',
+      cssClass: 'speaker-sherry',
       cue: { freq: 554.37, dur: 0.08, vol: 0.032, type: 'triangle', slideTo: 622.25 }
     },
     joyce: {
@@ -81,13 +81,13 @@
     l2DoorD6: 'audio/l2-door-d6.wav',
     l2SonaliNotYourClass: 'audio/l2-sonali-not-your-class.wav',
     l2LydiaReplySonali: 'audio/l2-lydia-reply-sonali.wav',
-    l2LydiaToYuanYuan: 'audio/l2-lydia-to-yuanyuan.wav',
-    l2YuanYuanReply: 'audio/l2-yuanyuan-reply.wav',
+    l2LydiaToSherry: 'audio/l2-lydia-to-sherry.wav',
+    l2SherryReply: 'audio/l2-sherry-reply.wav',
     l2LydiaToJoyce: 'audio/l2-lydia-to-joyce.wav',
     l2JoyceReply: 'audio/l2-joyce-reply.wav',
     l2D7ClosedPlayground: 'audio/l2-d7-closed-playground.wav',
-    l2PgLydiaToYuanYuan: 'audio/l2-pg-lydia-to-yuanyuan.wav',
-    l2PgYuanYuanReply: 'audio/l2-pg-yuanyuan-reply.wav',
+    l2PgLydiaToSherry: 'audio/l2-pg-lydia-to-sherry.wav',
+    l2PgSherryReply: 'audio/l2-pg-sherry-reply.wav',
     l2PgLydiaToJoyce: 'audio/l2-pg-lydia-to-joyce.wav',
     l2PgJoyceReply: 'audio/l2-pg-joyce-reply.wav',
     l2Flowerbed: 'audio/l2-flowerbed.wav',

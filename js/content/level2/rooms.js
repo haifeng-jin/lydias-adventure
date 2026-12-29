@@ -259,9 +259,9 @@
           targetFaceDir: -1
         },
         {
-          id: 'yuanyuan',
+          id: 'sherry',
           type: 'npc',
-          label: 'Yuan Yuan',
+          label: 'Sherry',
           actionVerb: '打招呼',
           rect: { x: 355, y: 365, w: 120, h: 225 },
           walkTargetX: 330,
@@ -468,9 +468,9 @@
           faceDir: 1
         },
         {
-          id: 'pg_yuanyuan',
+          id: 'pg_sherry',
           type: 'npc',
-          label: 'Yuan Yuan',
+          label: 'Sherry',
           actionVerb: '打招呼',
           rect: { x: 375, y: 375, w: 90, h: 215 },
           walkTargetX: 390,

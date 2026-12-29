@@ -92,11 +92,11 @@ VOICE_PROFILES = {
             "Output ONLY the spoken line itself:\n"
         ),
     },
-    "yuanyuan": {
+    "sherry": {
         "voice_name": "Zephyr",
         "style": (
             "Read the following Mandarin Chinese line aloud as a sweet, cheerful 5-year-old "
-            "girl named Yuan Yuan talking happily to her friend Lydia. Pronounce 'Yuan Yuan' "
+            "girl named Sherry talking happily to her friend Lydia. Pronounce 'Sherry' "
             "and 'Lydia' clearly and naturally with lively childlike energy. "
             "Output ONLY the spoken line itself:\n"
         ),
@@ -176,17 +176,17 @@ LINES = [
     ("l2TeacherGoodbye", "l2-teacher-goodbye.wav", "teacher", "东西都带齐啦！Lydia 今天找教室、画太阳花、乖乖吃午饭还帮了小伙伴，真棒！明天见哦！"),
     ("l2MomPickup", "l2-mom-pickup.wav", "mom", "哇，这朵太阳花画得真好看！快上车吧 Lydia，我们回家咯！"),
     ("l2LydiaGoHome", "l2-lydia-go-home.wav", "lydia", "孟老师再见！妈妈，我今天在学校玩得超级开心！"),
-    # Level 2 - D7 Classroom (Ms. Sonali, Yuan Yuan, Joyce)
+    # Level 2 - D7 Classroom (Ms. Sonali, Sherry, Joyce)
     ("l2SonaliNotYourClass", "l2-sonali-not-your-class.wav", "sonali", "早安 Lydia！我是 Ms. Sonali。欢迎来 D7 教室，不过这里不是你的班级哦，你应该去旁边的 D8 教室找孟老师！"),
-    ("l2LydiaReplySonali", "l2-lydia-reply-sonali.wav", "lydia", "谢谢 Ms. Sonali！那我和好朋友 Yuan Yuan 还有 Joyce 打个招呼，马上就去 D8 教室啦！"),
-    ("l2LydiaToYuanYuan", "l2-lydia-to-yuanyuan.wav", "lydia", "嗨 Yuan Yuan！原来你在 D7 教室玩积木呀，我差点走错班啦！"),
-    ("l2YuanYuanReply", "l2-yuanyuan-reply.wav", "yuanyuan", "嗨 Lydia！我是 Yuan Yuan，好开心见到你！快去旁边的 D8 教室吧，下课一起玩哦！"),
+    ("l2LydiaReplySonali", "l2-lydia-reply-sonali.wav", "lydia", "谢谢 Ms. Sonali！那我和好朋友 Sherry 还有 Joyce 打个招呼，马上就去 D8 教室啦！"),
+    ("l2LydiaToSherry", "l2-lydia-to-sherry.wav", "lydia", "嗨 Sherry！原来你在 D7 教室玩积木呀，我差点走错班啦！"),
+    ("l2SherryReply", "l2-sherry-reply.wav", "sherry", "嗨 Lydia！我是 Sherry，好开心见到你！快去旁边的 D8 教室吧，下课一起玩哦！"),
     ("l2LydiaToJoyce", "l2-lydia-to-joyce.wav", "lydia", "嗨 Joyce！早上好呀，你在 D7 教室看绘本呢！"),
     ("l2JoyceReply", "l2-joyce-reply.wav", "joyce", "早上好 Lydia！我是 Joyce，你的 D8 教室就在隔壁哦，待会儿操场见！"),
-    # Level 2 - Playground (Yuan Yuan & Joyce + closed D7)
-    ("l2D7ClosedPlayground", "l2-d7-closed-playground.wav", "lydia", "D7 教室的门关着呢，Ms. Sonali、Yuan Yuan 和 Joyce 都去操场玩啦！"),
-    ("l2PgLydiaToYuanYuan", "l2-pg-lydia-to-yuanyuan.wav", "lydia", "Yuan Yuan！你真的来操场啦，我们一起玩滑梯和秋千吧！"),
-    ("l2PgYuanYuanReply", "l2-pg-yuanyuan-reply.wav", "yuanyuan", "耶，Lydia！太棒啦，我是 Yuan Yuan，操场的阳光好暖和，我们一起玩个痛快！"),
+    # Level 2 - Playground (Sherry & Joyce + closed D7)
+    ("l2D7ClosedPlayground", "l2-d7-closed-playground.wav", "lydia", "D7 教室的门关着呢，Ms. Sonali、Sherry 和 Joyce 都去操场玩啦！"),
+    ("l2PgLydiaToSherry", "l2-pg-lydia-to-sherry.wav", "lydia", "Sherry！你真的来操场啦，我们一起玩滑梯和秋千吧！"),
+    ("l2PgSherryReply", "l2-pg-sherry-reply.wav", "sherry", "耶，Lydia！太棒啦，我是 Sherry，操场的阳光好暖和，我们一起玩个痛快！"),
     ("l2PgLydiaToJoyce", "l2-pg-lydia-to-joyce.wav", "lydia", "Joyce！你也来操场玩啦，你看那个沙坑城堡好漂亮呀！"),
     ("l2PgJoyceReply", "l2-pg-joyce-reply.wav", "joyce", "嗨 Lydia！我是 Joyce，我们一起堆沙子、玩滑梯，今天在学校太开心啦！"),
 ]

@@ -81,7 +81,7 @@
       '<circle cx="43" cy="40" r="2.5" fill="#3b2e35"/>' +
       '<path d="M30 48 Q36 52.5 42 48" fill="none" stroke="#6c2d35" stroke-width="2.1" stroke-linecap="round"/>' +
       '</svg>',
-    yuanyuan:
+    sherry:
       '<svg viewBox="0 0 72 72">' +
       '<circle cx="17" cy="24" r="9" fill="#332429" stroke="#3b2e35" stroke-width="2"/>' +
       '<circle cx="55" cy="24" r="9" fill="#332429" stroke="#3b2e35" stroke-width="2"/>' +

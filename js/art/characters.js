@@ -1016,31 +1016,43 @@
     ctx.restore(); // root
   }
 
-  function drawYuanYuan(ctx, x, y, t, opts) {
+  function drawSherry(ctx, x, y, t, opts) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
+    const holdingBlock = o.holdingProp !== false;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 4.0);
     const talk = Skel.getTalkingMotion(speech, t, 3.8);
     const blink = (t % 3.8) > 3.66;
 
     const shY = -114 + breath.shoulderLift * 0.6;
-    const leftHandTarget = speech.talking
-      ? { x: -46 + Math.sin(speech.phase * 6.5) * 6, y: -136 - talk.elbowFlex * 8, bendDir: 1 }
-      : { x: -46 + Math.sin(t * 5.2) * 6, y: -146, bendDir: 1 };
-    const rightHandTarget = {
-      x: 30,
-      y: -82 + breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 6 : 0),
-      bendDir: -1
-    };
+    const leftHandTarget = holdingBlock
+      ? (speech.talking
+          ? { x: -46 + Math.sin(speech.phase * 6.5) * 6, y: -136 - talk.elbowFlex * 8, bendDir: 1 }
+          : { x: -46 + Math.sin(t * 5.2) * 6, y: -146, bendDir: 1 })
+      : (speech.talking
+          ? { x: -44 + Math.sin(speech.phase * 6.5) * 6, y: -136 - talk.elbowFlex * 8, bendDir: 1 }
+          : { x: -36 + Math.sin(t * 4.2) * 5, y: -134, bendDir: 1 });
 
+    // Natural block-cradling arm: elbow bends outward (+1), hand cradles underside in front of right waist/chest
+    const rightHandTarget = holdingBlock
+      ? {
+          x: 13,
+          y: -89 + breath.armDrift * 8 + (speech.talking ? -talk.elbowFlex * 5 : 0),
+          bendDir: 1
+        }
+      : (speech.talking
+          ? { x: 34 + talk.elbowFlex * 5, y: -96 - talk.gestureWave * 0.55, bendDir: -1 }
+          : { x: 27 + breath.armDrift * 10, y: -80, bendDir: -1 });
+
+    const poseKey = (holdingBlock ? 'block_' : 'free_') + (speech.talking ? 'talk' : 'idle');
     const resolved = Skel.resolvePose(
       o.state,
-      o.charId || 'yuanyuan',
-      speech.talking ? 'talk' : 'idle',
+      o.charId || 'sherry',
+      poseKey,
       {
         upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65,
         torsoTilt: talk.torsoLean * 0.8,
@@ -1091,10 +1103,25 @@
     Rig2D.drawJointedLimb(ctx, -20, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 6.0, 5.2, 4.7, '#5fb3a9', '#4d9b92', INK, 2.0);
     drawHand(ctx, leftArmIK.endX, leftArmIK.endY, 6.2, '#ffe0c7', INK);
 
-    // Right arm (+20) holding wooden toy block with 2-bone IK
-    const rightArmIK = Skel.solveLimbTarget(20, shY, resolved.rightHand, 19, 18, -1);
+    // Right arm (+20): cradles wooden block in classroom, completely free on playground!
+    const rightArmIK = Skel.solveLimbTarget(20, shY, resolved.rightHand, holdingBlock ? 18 : 19, holdingBlock ? 17 : 18, holdingBlock ? 1 : -1);
     Rig2D.drawJointedLimb(ctx, 20, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.0, 5.2, 4.7, '#5fb3a9', '#4d9b92', INK, 2.0);
-    P.fillStrokeRounded(ctx, rightArmIK.endX - 9, rightArmIK.endY - 9, 20, 20, 3, '#f2b84b', INK, 1.8);
+    if (holdingBlock) {
+      // Wooden toy block nestled cleanly on top of Sherry's cupped palm
+      ctx.save();
+      ctx.translate(rightArmIK.endX - 1, rightArmIK.endY - 9);
+      ctx.rotate(-0.07);
+      P.fillStrokeRounded(ctx, -8.5, -8.5, 17, 17, 3, '#f2b84b', INK, 1.8);
+      ctx.fillStyle = '#f8d57e';
+      ctx.fillRect(-6, -6, 12, 4);
+      ctx.fillStyle = '#e06d53';
+      ctx.fillRect(-3, -1, 6, 6);
+      ctx.restore();
+      // Supporting peach hand visible cradling lower edge of block
+      drawHand(ctx, rightArmIK.endX, rightArmIK.endY, 5.8, '#ffe0c7', INK);
+    } else {
+      drawHand(ctx, rightArmIK.endX, rightArmIK.endY, 6.0, '#ffe0c7', INK);
+    }
 
     // Head with breathing delay & talking nod
     ctx.save();
@@ -1178,6 +1205,7 @@
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
+    const holdingBook = o.holdingProp !== false;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 5.2);
     const talk = Skel.getTalkingMotion(speech, t, 4.9);
@@ -1185,17 +1213,29 @@
 
     const bookLiftTarget = breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 5 : 0);
     const shY = -112 + breath.shoulderLift * 0.6;
+    const leftHandTarget = holdingBook
+      ? { x: -19, y: -84 + bookLiftTarget, bendDir: 1 }
+      : (speech.talking
+          ? { x: -34 - talk.elbowFlex * 5, y: -96 - talk.gestureWave * 0.55, bendDir: 1 }
+          : { x: -27 - breath.armDrift * 10, y: -80, bendDir: 1 });
+    const rightHandTarget = holdingBook
+      ? { x: 19, y: -84 + bookLiftTarget, bendDir: -1 }
+      : (speech.talking
+          ? { x: 34 + talk.elbowFlex * 5, y: -96 + talk.gestureWave * 0.55, bendDir: -1 }
+          : { x: 27 + breath.armDrift * 10, y: -80, bendDir: -1 });
+
+    const poseKey = (holdingBook ? 'book_' : 'free_') + (speech.talking ? 'talk' : 'idle');
     const resolved = Skel.resolvePose(
       o.state,
       o.charId || 'joyce',
-      speech.talking ? 'talk' : 'idle',
+      poseKey,
       {
         upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65,
         torsoTilt: talk.torsoLean * 0.75,
         headAngle: breath.headTilt + talk.headNod,
         bookLift: bookLiftTarget,
-        leftHand: { x: -19, y: -84 + bookLiftTarget, bendDir: 1 },
-        rightHand: { x: 19, y: -84 + bookLiftTarget, bendDir: -1 }
+        leftHand: leftHandTarget,
+        rightHand: rightHandTarget
       },
       { t: t, duration: speech.talking ? 0.34 : 0.4 }
     );
@@ -1234,19 +1274,28 @@
     P.fillStrokeRounded(ctx, -10, -126, 20, 10, 4, '#fffdf8', INK, 1.5);
     ctx.restore();
 
-    // Bent 2-bone IK arms holding open picture book (moves smoothly with breathing & talking!)
+    // Bent 2-bone IK arms: hold picture book in classroom, completely free on playground!
     const bookLift = resolved.bookLift;
-    const leftArmIK = Skel.solveLimbTarget(-22, shY, resolved.leftHand, 17, 16, 1);
-    const rightArmIK = Skel.solveLimbTarget(22, shY, resolved.rightHand, 17, 16, -1);
+    const armL1 = holdingBook ? 17 : 18;
+    const armL2 = holdingBook ? 16 : 17;
+    const leftArmIK = Skel.solveLimbTarget(-22, shY, resolved.leftHand, armL1, armL2, 1);
+    const rightArmIK = Skel.solveLimbTarget(22, shY, resolved.rightHand, armL1, armL2, -1);
     Rig2D.drawJointedLimb(ctx, -22, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 5.8, 5.0, 4.6, '#9e8ac7', '#8672b0', INK, 2.0);
     Rig2D.drawJointedLimb(ctx, 22, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 5.8, 5.0, 4.6, '#9e8ac7', '#8672b0', INK, 2.0);
-    P.fillStrokeRounded(ctx, -22, -96 + bookLift, 44, 24, 3, '#fffdf8', INK, 2);
-    ctx.strokeStyle = '#7b66a8';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, -96 + bookLift);
-    ctx.lineTo(0, -72 + bookLift);
-    ctx.stroke();
+    if (holdingBook) {
+      P.fillStrokeRounded(ctx, -22, -96 + bookLift, 44, 24, 3, '#fffdf8', INK, 2);
+      ctx.strokeStyle = '#7b66a8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -96 + bookLift);
+      ctx.lineTo(0, -72 + bookLift);
+      ctx.stroke();
+      drawHand(ctx, leftArmIK.endX, leftArmIK.endY, 5.2, '#ffe0c7', INK);
+      drawHand(ctx, rightArmIK.endX, rightArmIK.endY, 5.2, '#ffe0c7', INK);
+    } else {
+      drawHand(ctx, leftArmIK.endX, leftArmIK.endY, 5.8, '#ffe0c7', INK);
+      drawHand(ctx, rightArmIK.endX, rightArmIK.endY, 5.8, '#ffe0c7', INK);
+    }
 
     // Head with breathing delay & conversational nod
     ctx.save();
@@ -1447,7 +1496,7 @@
     drawMom: drawMom,
     drawTeacherMeng: drawTeacherMeng,
     drawMsSonali: drawMsSonali,
-    drawYuanYuan: drawYuanYuan,
+    drawSherry: drawSherry,
     drawJoyce: drawJoyce,
     drawClassmate: drawClassmate
   };

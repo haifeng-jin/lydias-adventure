@@ -243,9 +243,9 @@
         return;
       }
 
-      if (hs.id === 'pg_yuanyuan') {
+      if (hs.id === 'pg_sherry') {
         state.stats.inspections += 1;
-        plotCtx.startDialogue(D.chatYuanYuanPlayground);
+        plotCtx.startDialogue(D.chatSherryPlayground);
         return;
       }
 
@@ -260,9 +260,9 @@
         return;
       }
 
-      if (hs.id === 'yuanyuan') {
+      if (hs.id === 'sherry') {
         state.stats.inspections += 1;
-        plotCtx.startDialogue(D.chatYuanYuan);
+        plotCtx.startDialogue(D.chatSherry);
         return;
       }
 
