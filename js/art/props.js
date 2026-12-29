@@ -82,6 +82,99 @@
     ctx.restore();
   }
 
+  function drawBackpackSide(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+
+    // Top carry handle loop (resting toward the padded back side +x)
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 5.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(1, -41);
+    ctx.quadraticCurveTo(9, -60, 16, -40);
+    ctx.stroke();
+    ctx.strokeStyle = '#c9543c';
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+
+    // Protruding outer cream pocket on -x outer face
+    P.fillStrokeRounded(ctx, -34, 4, 20, 30, 8, '#fbf5e8', INK, 2.5);
+    ctx.strokeStyle = '#d4cbb8';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-28, 7);
+    ctx.lineTo(-28, 31);
+    ctx.stroke();
+    P.fillStrokeRounded(ctx, -32, 13, 6, 8, 2.5, '#f2b84b', INK, 1.5);
+
+    // Slimmer side-profile main body (+x flat padded back against Lydia, -x outer curve)
+    const traceSideBody = function () {
+      ctx.beginPath();
+      ctx.moveTo(-6, -43);
+      ctx.lineTo(10, -43);
+      ctx.quadraticCurveTo(22, -43, 22, -29);
+      ctx.lineTo(22, 29);
+      ctx.quadraticCurveTo(22, 43, 10, 43);
+      ctx.lineTo(-8, 43);
+      ctx.quadraticCurveTo(-24, 43, -24, 25);
+      ctx.lineTo(-24, -22);
+      ctx.quadraticCurveTo(-24, -43, -6, -43);
+      ctx.closePath();
+    };
+
+    ctx.fillStyle = '#e06d53';
+    traceSideBody();
+    ctx.fill();
+
+    // Clipped side-profile details: navy base, padded back strip, coral top flap, top sheen
+    ctx.save();
+    traceSideBody();
+    ctx.clip();
+    ctx.fillStyle = '#384c6b';
+    ctx.fillRect(-26, 23, 52, 24);
+    ctx.fillRect(13, -44, 14, 90);
+    // Deeper coral top flap draping over dome down outer -x upper face
+    ctx.fillStyle = '#d15a40';
+    ctx.beginPath();
+    ctx.moveTo(-26, -46);
+    ctx.lineTo(14, -46);
+    ctx.quadraticCurveTo(10, -24, 4, -12);
+    ctx.quadraticCurveTo(-10, -4, -26, -9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    // Subtle dome sheen highlight
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fillRect(-20, -37, 28, 9);
+    ctx.restore();
+
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.8;
+    traceSideBody();
+    ctx.stroke();
+
+    // Outer brass flap clasp
+    P.fillStrokeRounded(ctx, -26, -18, 9, 14, 4, '#f2b84b', INK, 1.8);
+
+    // Camera-facing side pocket with elastic top rim & subtle center pleat
+    P.fillStrokeRounded(ctx, -13, 2, 22, 32, 7, '#3f516d', INK, 2.2);
+    P.fillStrokeRounded(ctx, -13, 2, 22, 6, 3, '#52688a', INK, 1.4);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-2, 10);
+    ctx.lineTo(-2, 31);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   function drawLunchBox(ctx, cx, cy, scale) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
@@ -1145,6 +1238,7 @@
 
   window.LydiaGame.Art.Props = {
     drawBackpack: drawBackpack,
+    drawBackpackSide: drawBackpackSide,
     drawLunchBox: drawLunchBox,
     drawSunflowerPainting: drawSunflowerPainting,
     drawBall: drawBall,

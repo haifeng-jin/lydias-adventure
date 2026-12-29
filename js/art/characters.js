@@ -434,12 +434,12 @@
     ctx.fill();
     ctx.stroke();
 
-    // Backpack worn behind torso with gentle spring bounce
+    // Backpack worn behind torso (true side view) with gentle spring bounce
     if (items.backpack && !sliding && !swinging) {
       ctx.save();
-      ctx.translate(-26 + motion.hairLag * 0.25, -48 + breath.chestRise * 0.35);
+      ctx.translate(-27 + motion.hairLag * 0.25, -47 + breath.chestRise * 0.35);
       ctx.rotate(-0.08 + motion.hairLag * 0.014 + (walking ? Math.sin(lydia.walkPhase * 2) * 0.035 : 0));
-      Props.drawBackpack(ctx, 0, 0, 0.55);
+      Props.drawBackpackSide(ctx, 0, 0, 0.56);
       ctx.restore();
     }
 
@@ -2398,7 +2398,7 @@
     P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
     ctx.translate(x, y + resolved.hop);
 
-    // Rich sporty classmate: denim cap with sun badge + tousled hair + striped rugby sweatshirt + patched denim joggers + mustard sneakers!
+    // Rich sporty classmate: tousled chestnut hair + striped rugby sweatshirt + patched denim joggers + mustard sneakers!
     const hairMain = '#54382b';
     const teeGold = '#f6d27a';
     const teeShade = '#e2bc61';
@@ -2472,42 +2472,64 @@
 
     P.fillStrokeRounded(ctx, -6, -135, 12, 12, 4, '#ffe0c7', INK, 1.8);
 
-    // Tousled warm chestnut-brown hair behind & peeking at temples
+    // Tousled warm chestnut-brown hair (no cap, seamless crown & cute cowlick tuft!)
     ctx.fillStyle = hairMain;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.1;
     ctx.beginPath();
-    ctx.arc(2, -162, 25.5, 0, Math.PI * 2);
+    ctx.arc(1, -161, 26.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cute tiny cowlick tuft on top
+    ctx.beginPath();
+    ctx.moveTo(0, -186);
+    ctx.quadraticCurveTo(6, -194, 12, -185);
+    ctx.quadraticCurveTo(7, -187, 1, -185);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Small viewer-side ear tucked beside face
+    ctx.fillStyle = '#ffe0c7';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.arc(20.5, -152.5, 4.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#ffe0c7';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
     ctx.ellipse(-2, -154, 23.2, 22.0, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Cute tousled bangs peeking below cap brim
+    // Unified top hair cap + layered tousled bangs (zero hairline gap, clears eyebrows!)
     ctx.fillStyle = hairMain;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
-    ctx.moveTo(-22, -166);
-    ctx.lineTo(-14, -160);
-    ctx.lineTo(-8, -165);
-    ctx.lineTo(-1, -159.5);
-    ctx.lineTo(7, -165);
-    ctx.lineTo(15, -161);
-    ctx.lineTo(19, -169);
+    ctx.arc(0.5, -162, 26.2, Math.PI - 0.14, 0.10, false);
+    ctx.quadraticCurveTo(23.5, -154, 19.2, -153.5);
+    ctx.quadraticCurveTo(17.5, -163.5, 13.5, -166.5);
+    ctx.quadraticCurveTo(8.5, -162.5, 4.5, -168.5);
+    ctx.quadraticCurveTo(-1.5, -162.5, -6.5, -168.0);
+    ctx.quadraticCurveTo(-12.5, -163.0, -17.5, -167.5);
+    ctx.quadraticCurveTo(-21.5, -163.5, -25.4, -158.3);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
 
-    // Denim-blue baseball cap with stitched seams, yellow sun badge & curved brim
-    P.fillStrokeRounded(ctx, -26, -184, 52, 19, 9.5, capBlue, INK, 2.2);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(-1, -183); ctx.lineTo(-4, -167); ctx.stroke();
-    // Cute tiny embroidered yellow sun badge on crown
-    ctx.fillStyle = '#f6d27a';
-    ctx.beginPath(); ctx.arc(-10, -174.5, 4.2, 0, Math.PI * 2); ctx.fill();
-    P.fillStrokeRounded(ctx, -35, -171.5, 28, 8.2, 4, '#4c7194', INK, 2.0);
+    // Subtle warm chestnut crown sheen
+    ctx.strokeStyle = '#7a5543';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, -163, 19.5, Math.PI + 0.45, -0.55);
+    ctx.stroke();
 
     // Expressive eyebrows (worried upward tilt when searching for ball!)
     ctx.strokeStyle = '#3d2a20'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';

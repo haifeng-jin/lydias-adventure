@@ -84,10 +84,8 @@
       '<rect x="21" y="63" width="30" height="5" fill="#fbf5e8"/>' +
       '<circle cx="44" cy="60" r="2.8" fill="#5d86ad"/>' +
       '<ellipse cx="36" cy="41.5" rx="18.2" ry="17.2" fill="#ffe0c7" stroke="#3b2e35" stroke-width="2"/>' +
-      '<path d="M18 32 L24 37 L30 32 L36 37 L42 32 L48 37 L54 32 Z" fill="#54382b"/>' +
-      '<path d="M15 29 Q36 12 57 29 Z" fill="#5d86ad" stroke="#3b2e35" stroke-width="2"/>' +
-      '<circle cx="30" cy="23" r="3" fill="#f6d27a"/>' +
-      '<rect x="11" y="27" width="30" height="6.5" rx="3" fill="#4c7194" stroke="#3b2e35" stroke-width="1.6"/>' +
+      '<path d="M16 37 A21 21 0 0 1 56 37 Q51 31 46 33 Q42 29 38 33 Q33 28 28 33 Q23 29 19 34 Q17 35 16 37 Z" fill="#54382b" stroke="#3b2e35" stroke-width="1.6"/>' +
+      '<path d="M25 25 Q36 20 47 26" fill="none" stroke="#7a5543" stroke-width="2.1" stroke-linecap="round"/>' +
       '<path d="M25.5 39.0 Q29.0 37.5 32.5 39.0 M39.5 39.0 Q43.0 37.5 46.5 39.0" fill="none" stroke="#3d2a20" stroke-width="1.3" stroke-linecap="round"/>' +
       '<ellipse cx="26.5" cy="47.2" rx="3.1" ry="1.8" fill="#ecac9a" opacity="0.28"/>' +
       '<ellipse cx="45.5" cy="47.2" rx="3.1" ry="1.8" fill="#ecac9a" opacity="0.28"/>' +
