@@ -2,11 +2,47 @@
   window.LydiaGame = window.LydiaGame || {};
   window.LydiaGame.Art = window.LydiaGame.Art || {};
 
+  function drawHand(ctx, x, y, r, fill, ink) {
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function drawMaryJaneShoe(ctx, x, y, angle, color, ink) {
+    const P = window.LydiaGame.Art.Primitives;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle || 0);
+    P.fillStrokeRounded(ctx, -9, -1, 26, 14, 7, color, ink, 2.1);
+    // Cute tiny strap across instep
+    ctx.fillStyle = '#fff5e4';
+    ctx.fillRect(0, 1, 5, 6);
+    ctx.restore();
+  }
+
+  function drawLegWithSock(ctx, hipX, hipY, ik, footAngle, skin, skinShade, sockColor, shoeColor, ink, rHip, rKnee, rAnkle) {
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    Rig2D.drawJointedLimb(ctx, hipX, hipY, ik.midX, ik.midY, ik.endX, ik.endY, rHip, rKnee, rAnkle, skin, skinShade, ink, 2.1);
+
+    // Crisp white sock along lower 58% of shin
+    const sockX = ik.midX + (ik.endX - ik.midX) * 0.42;
+    const sockY = ik.midY + (ik.endY - ik.midY) * 0.42;
+    const rSockTop = rKnee + (rAnkle - rKnee) * 0.42 + 0.8;
+    Rig2D.drawTaperedSegment(ctx, sockX, sockY, ik.endX, ik.endY, rSockTop, rAnkle + 0.7, sockColor, ink, 1.9);
+
+    drawMaryJaneShoe(ctx, ik.endX, ik.endY - 2, footAngle, shoeColor, ink);
+  }
+
   function drawLydia(ctx, state, t, carriedItems) {
     const C = window.LydiaGame.Constants;
     const INK = C.INK;
     const P = window.LydiaGame.Art.Primitives;
     const Props = window.LydiaGame.Art.Props;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
 
     const lydia = state.lydia;
     if (lydia.animState === 'inCar' || state.phase === 'complete') return;
@@ -19,6 +55,12 @@
     const sliding = lydia.animState === 'slide';
     const swinging = lydia.animState === 'swing';
 
+    const speech = Rig2D.getSpeakerSpeech(state, 'lydia');
+    const breath = Rig2D.getBreathing(t, 0.2);
+    const talk = Rig2D.getTalkingMotion(speech, t, 0.4);
+    const motion = lydia.motion || { speedNorm: 0, lean: 0, hairLag: 0, skirtSway: 0 };
+
+    const dirSign = lydia.faceDir >= 0 ? 1 : -1;
     let drawX = lydia.x;
     let drawY = C.WALK_Y;
     if (sliding) {
@@ -27,287 +69,385 @@
       drawY = 445 + p * 145;
     }
 
-    const stride = walking ? Math.sin(lydia.walkPhase) : 0;
-    const bob = walking
-      ? Math.abs(Math.cos(lydia.walkPhase)) * -6
-      : happy
-      ? Math.abs(Math.sin(t * 7)) * -9
-      : eating
-      ? Math.abs(Math.sin(t * 8)) * -4
-      : sliding || swinging
-      ? 0
-      : Math.sin(t * 2.6) * 1.8;
     const blink = (t % 3.4) > 3.26;
+    const swingAng = Math.sin(t * 5.2) * 0.42;
+
+    // 1. Pelvis vertical motion (feet stay planted on ground via 2-bone IK!)
+    let pelvisDrop = 1.6 + breath.chestRise * 0.35 + talk.torsoBounce * 0.4;
+    if (walking) {
+      // Lower on contact (phase ~0/PI), rise on passing (phase ~PI/2)
+      pelvisDrop = 2.0 - Math.sin(Math.abs(Math.sin(lydia.walkPhase)) * Math.PI * 0.5) * 6.5;
+    } else if (picking) {
+      const p = Math.max(0, Math.min(1, lydia.animTimer / 0.48));
+      pelvisDrop = 2.0 + Math.sin(p * Math.PI) * 14;
+    } else if (happy) {
+      pelvisDrop = -Math.abs(Math.sin(t * 7)) * 9;
+    } else if (sliding || swinging) {
+      pelvisDrop = 0;
+    }
+
+    const hipY = -64 + pelvisDrop;
+
+    // 2. Foot targets (far leg +6 at phase, near leg -6 at phase + PI)
+    const groundY = -10;
+    const strideLen = 20;
+    const liftHeight = 13;
+    const farFoot = walking
+      ? Rig2D.computeWalkFootTarget(lydia.walkPhase, strideLen, liftHeight, groundY)
+      : sliding
+      ? { x: 22, y: -26, footAngle: 0.22 }
+      : swinging
+      ? { x: 18, y: -24, footAngle: 0.16 }
+      : happy
+      ? { x: 8, y: groundY - Math.abs(Math.sin(t * 7)) * 6, footAngle: 0.08 }
+      : { x: 8, y: groundY, footAngle: 0 };
+
+    const nearFoot = walking
+      ? Rig2D.computeWalkFootTarget(lydia.walkPhase + Math.PI, strideLen, liftHeight, groundY)
+      : sliding
+      ? { x: 15, y: -23, footAngle: 0.2 }
+      : swinging
+      ? { x: 11, y: -21, footAngle: 0.15 }
+      : happy
+      ? { x: -6, y: groundY - Math.abs(Math.sin(t * 7)) * 6, footAngle: -0.04 }
+      : { x: -6, y: groundY, footAngle: 0 };
+
+    const farLegIK = Rig2D.solveTwoBoneIK(6, hipY, farFoot.x, farFoot.y, 28, 28, 1);
+    const nearLegIK = Rig2D.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 28, 28, 1);
+
+    // Subtle cursor look-tracking when idle
+    let lookX = 0;
+    let lookY = 0;
+    if (state.pointer && state.pointer.active && lydia.animState === 'idle' && !speech.talking && !sliding && !swinging) {
+      const pdx = (state.pointer.x - drawX) * dirSign;
+      const pdy = state.pointer.y - (drawY - 170);
+      const dist = Math.hypot(pdx, pdy) || 1;
+      lookX = Math.max(-1.7, Math.min(1.7, (pdx / dist) * 1.9));
+      lookY = Math.max(-1.1, Math.min(1.1, (pdy / dist) * 1.2));
+    }
 
     ctx.save();
     if (!sliding && !swinging) {
-      P.drawShadowEllipse(ctx, drawX, C.WALK_Y + 6, walking ? 31 : 28, 9, 0.25);
+      const shadowScale = happy ? 0.86 : 1;
+      P.drawShadowEllipse(ctx, drawX, C.WALK_Y + 6, (walking ? 31 : 28) * shadowScale, 9 * shadowScale, 0.25);
     }
 
     if (swinging) {
-      const ang = Math.sin(t * 5.2) * 0.42;
       ctx.translate(560, 268);
-      ctx.rotate(ang);
+      ctx.rotate(swingAng);
       ctx.translate(0, 258);
     } else {
-      ctx.translate(drawX, drawY + bob);
+      ctx.translate(drawX, drawY);
     }
-    ctx.scale(lydia.faceDir >= 0 ? 1 : -1, 1);
+    ctx.scale(dirSign, 1);
 
-    // Far-side & near-side legs, white socks & Mary Jane shoes
-    // (Far leading leg +6 drawn FIRST behind; near viewer-side leg -6 drawn SECOND in front!)
-    const legSwing = walking ? stride * 18 : 0;
-    [
-      { lx: 6, swingSign: -1, shoeColor: '#d25641' },
-      { lx: -6, swingSign: 1, shoeColor: '#e06d53' }
-    ].forEach(function (leg) {
-      ctx.save();
-      ctx.translate(leg.lx, -64);
-      ctx.rotate(leg.swingSign * legSwing * 0.025);
-      P.fillStrokeRounded(ctx, -7, 0, 14, 48, 6, '#ffe0c7', INK, 2.1);
-      P.fillStrokeRounded(ctx, -8, 28, 16, 20, 4, '#fffdf8', INK, 1.8);
-      P.fillStrokeRounded(ctx, -8, 46, 24, 15, 7, leg.shoeColor, INK, 2.1);
-      ctx.restore();
-    });
+    // Draw Far leg BEHIND, Near leg IN FRONT (exact left/right consistent depth!)
+    drawLegWithSock(ctx, 6, hipY, farLegIK, farFoot.footAngle, '#f0cbb0', '#e3b89a', '#efe8dc', '#c94d3a', INK, 7.2, 6.2, 5.6);
+    drawLegWithSock(ctx, -6, hipY, nearLegIK, nearFoot.footAngle, '#ffe0c7', '#f0cab0', '#fffdf8', '#e06d53', INK, 7.2, 6.2, 5.6);
 
-    // Backpack worn on her back once carried (behind torso & near arm)
+    // 3. Torso Frame (pivots cleanly at pelvis with walk lean + talk lean + pickup crouch tilt)
+    const torsoTilt = motion.lean + talk.torsoLean + (picking ? 0.16 : 0) + (eating ? 0.05 : 0);
+    ctx.save();
+    ctx.translate(0, hipY);
+    ctx.rotate(torsoTilt);
+
+    // Backpack worn behind torso with gentle spring bounce
     if (items.backpack && !sliding && !swinging) {
       ctx.save();
-      ctx.translate(-26, -112);
-      ctx.rotate(-0.08 + (walking ? Math.sin(lydia.walkPhase * 2) * 0.04 : 0));
+      ctx.translate(-26 + motion.hairLag * 0.25, -48 + breath.chestRise * 0.35);
+      ctx.rotate(-0.08 + motion.hairLag * 0.014 + (walking ? Math.sin(lydia.walkPhase * 2) * 0.035 : 0));
       Props.drawBackpack(ctx, 0, 0, 0.55);
       ctx.restore();
     }
 
-    // Far/leading arm (+14) — drawn BEHIND the torso!
-    ctx.save();
-    ctx.translate(14, -126);
-    if (happy && !items.artwork) {
-      ctx.rotate(-2.05 + Math.sin(t * 9) * 0.22);
-    } else {
-      ctx.rotate(walking ? stride * 0.45 : -0.14);
-    }
-    P.fillStrokeRounded(ctx, -7, -2, 13, 40, 6, '#d96249', INK, 2.1);
-    ctx.fillStyle = '#ffe0c7';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 39, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    // Arm kinematics in torso-local coords (shoulder around y = -62)
+    const shY = -62 + breath.shoulderLift + (walking ? Math.sin(lydia.walkPhase * 2) * 1.2 : 0);
+    const armSwing = walking ? -Math.cos(lydia.walkPhase) : 0;
+    const armL1 = 19;
+    const armL2 = 18;
 
-    // Pleated navy skirt
+    // Far arm (+14) target — BEHIND torso
+    let farHand = { x: 18 + breath.armDrift * 14, y: -27 };
+    if (swinging) {
+      farHand = { x: 14, y: -96 };
+    } else if (sliding) {
+      farHand = { x: 30, y: -96 };
+    } else if (happy && !items.artwork) {
+      farHand = { x: 36, y: -88 + Math.sin(t * 9) * 6 };
+    } else if (walking) {
+      farHand = { x: 14 - armSwing * 18, y: -26 - Math.max(0, -armSwing) * 8 };
+    } else if (speech.talking) {
+      farHand = {
+        x: 24 + Math.sin(speech.phase * 5.2) * 4 * speech.energy,
+        y: -46 - talk.elbowFlex * 10 + talk.gestureWave * 0.65
+      };
+    } else if (picking) {
+      farHand = { x: 24, y: -38 };
+    }
+
+    const farArmIK = Rig2D.solveTwoBoneIK(14, shY, farHand.x, farHand.y, armL1, armL2, -1);
+    Rig2D.drawJointedLimb(ctx, 14, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 6.2, 5.4, 4.9, '#d45c43', '#be4d37', INK, 2.0);
+    drawHand(ctx, farArmIK.endX, farArmIK.endY, 6.2, '#f3cfb4', INK);
+
+    // Pleated navy skirt with dynamic hem sway
+    const skirtSw = motion.skirtSway + (walking ? armSwing * 3.5 : 0);
+    const flare = walking ? Math.abs(armSwing) * 4 : 0;
     ctx.fillStyle = '#384c6b';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.moveTo(-21, -86);
-    ctx.lineTo(21, -86);
-    ctx.lineTo(31, -50);
-    ctx.lineTo(-31, -50);
+    ctx.moveTo(-21, -22);
+    ctx.lineTo(21, -22);
+    ctx.lineTo(31 + skirtSw * 0.55 + flare, 14);
+    ctx.lineTo(-31 + skirtSw * 0.55 - flare, 14);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+
+    // Subtle skirt back cel-shade + crisp pleats
+    ctx.fillStyle = 'rgba(20, 28, 44, 0.22)';
+    ctx.beginPath();
+    ctx.moveTo(-21, -22);
+    ctx.lineTo(-6, -22);
+    ctx.lineTo(-10 + skirtSw * 0.35, 14);
+    ctx.lineTo(-31 + skirtSw * 0.55 - flare, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(-10, -84);
-    ctx.lineTo(-14, -52);
-    ctx.moveTo(0, -84);
-    ctx.lineTo(0, -52);
-    ctx.moveTo(10, -84);
-    ctx.lineTo(14, -52);
+    ctx.moveTo(-10, -20);
+    ctx.lineTo(-14 + skirtSw * 0.4, 12);
+    ctx.moveTo(0, -20);
+    ctx.lineTo(0 + skirtSw * 0.45, 12);
+    ctx.moveTo(10, -20);
+    ctx.lineTo(14 + skirtSw * 0.5, 12);
     ctx.stroke();
 
-    // Warm coral cardigan + cream Peter Pan collar + tiny wooden buttons
-    P.fillStrokeRounded(ctx, -23, -138, 46, 56, 15, '#e06d53', INK, 2.4);
+    // Coral cardigan torso with subtle breathing expansion & soft cel-shading
+    ctx.save();
+    ctx.translate(0, -22);
+    ctx.scale(breath.chestScaleX, breath.chestScaleY);
+    ctx.translate(0, 22);
+    P.fillStrokeRounded(ctx, -23, -74, 46, 56, 15, '#e06d53', INK, 2.4);
+
+    // Cel highlight along front chest & subtle shadow on back
+    ctx.save();
+    P.roundedRect(ctx, -23, -74, 46, 56, 15);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(138, 44, 32, 0.16)';
+    ctx.fillRect(-25, -74, 14, 58);
+    ctx.fillStyle = 'rgba(255, 232, 214, 0.18)';
+    ctx.fillRect(10, -70, 12, 46);
+    ctx.restore();
+
+    // Peter Pan collar & wooden buttons
     ctx.fillStyle = '#fffdf8';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.ellipse(-6, -136, 9, 5.5, 0.3, 0, Math.PI * 2);
-    ctx.ellipse(6, -136, 9, 5.5, -0.3, 0, Math.PI * 2);
+    ctx.ellipse(-6, -72, 9, 5.5, 0.3, 0, Math.PI * 2);
+    ctx.ellipse(6, -72, 9, 5.5, -0.3, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#fbf5e8';
     ctx.beginPath();
-    ctx.arc(4, -120, 2.2, 0, Math.PI * 2);
-    ctx.arc(4, -106, 2.2, 0, Math.PI * 2);
+    ctx.arc(4, -56, 2.2, 0, Math.PI * 2);
+    ctx.arc(4, -42, 2.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Backpack shoulder strap when carrying backpack
+    // Backpack shoulder strap when wearing backpack
     if (items.backpack && !sliding && !swinging) {
       ctx.strokeStyle = '#384c6b';
       ctx.lineWidth = 6;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-12, -136);
-      ctx.lineTo(-14, -92);
+      ctx.moveTo(-12, -72);
+      ctx.lineTo(-14, -28);
       ctx.stroke();
-    }
-
-    // Near/viewer-side arm (-14) — drawn IN FRONT OF the torso (+ carried item)!
-    ctx.save();
-    ctx.translate(-14, -126);
-    if (picking) {
-      ctx.rotate(-1.1);
-    } else if (eating) {
-      ctx.rotate(-1.18);
-    } else if (happy && items.artwork) {
-      ctx.rotate(-1.32 + Math.sin(t * 9) * 0.14);
-    } else if (happy) {
-      ctx.rotate(1.95 - Math.sin(t * 9) * 0.2);
-    } else if (items.artwork) {
-      ctx.rotate(-0.98 + (walking ? Math.sin(lydia.walkPhase) * 0.1 : 0));
-    } else if (items.lunch || items.ball || items.paper || items.crayons) {
-      ctx.rotate(-0.56 + (walking ? Math.sin(lydia.walkPhase) * 0.14 : 0));
-    } else {
-      ctx.rotate(walking ? -stride * 0.48 : 0.08);
-    }
-    P.fillStrokeRounded(ctx, -7, -2, 13, 40, 6, '#e06d53', INK, 2.1);
-    ctx.fillStyle = '#ffe0c7';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 39, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    if (eating) {
-      P.fillStrokeRounded(ctx, -2, 34, 24, 18, 4, '#f8e6b8', INK, 1.8);
-      ctx.fillStyle = '#e06d53';
-      ctx.fillRect(0, 41, 20, 4);
-    } else if (items.artwork) {
-      ctx.save();
-      ctx.translate(10, 46);
-      ctx.rotate(1.0);
-      Props.drawSunflowerPainting(ctx, 0, 0, 0.48);
-      ctx.restore();
-    } else if (items.ball) {
-      Props.drawBall(ctx, 8, 48, 15);
-    } else if (items.lunch) {
-      ctx.save();
-      ctx.translate(6, 54);
-      ctx.rotate(0.56 + (walking ? Math.sin(lydia.walkPhase) * -0.14 : 0));
-      Props.drawLunchBox(ctx, 0, 0, 0.42);
-      ctx.restore();
-    } else if (items.crayons) {
-      P.fillStrokeRounded(ctx, -4, 38, 22, 18, 3, '#f2b84b', INK, 1.6);
-      ctx.fillStyle = '#e06d53';
-      ctx.fillRect(-1, 32, 4, 8);
-      ctx.fillStyle = '#6f9e85';
-      ctx.fillRect(5, 30, 4, 10);
-      ctx.fillStyle = '#5d86ad';
-      ctx.fillRect(11, 33, 4, 7);
-    } else if (items.paper) {
-      P.fillStrokeRounded(ctx, -4, 34, 24, 28, 2, '#fffdf8', INK, 1.6);
     }
     ctx.restore();
 
-    // Neck
-    P.fillStrokeRounded(ctx, -6, -148, 12, 14, 4, '#ffe0c7', INK, 1.8);
+    // Near arm (-14) target — IN FRONT OF torso (+ carried props!)
+    let nearHand = { x: -12 + breath.armDrift * 10, y: -27 };
+    if (swinging) {
+      nearHand = { x: -4, y: -96 };
+    } else if (sliding) {
+      nearHand = { x: -34, y: -94 };
+    } else if (picking) {
+      nearHand = { x: 24, y: -14 };
+    } else if (eating) {
+      nearHand = { x: 14, y: -66 + Math.sin(t * 9) * 3.5 };
+    } else if (items.artwork) {
+      nearHand = { x: 22, y: -48 + (happy ? Math.sin(t * 7) * -5 : breath.chestRise * 0.4) };
+    } else if (happy) {
+      nearHand = { x: -36, y: -88 + Math.sin(t * 9) * 6 };
+    } else if (items.lunch || items.ball || items.paper || items.crayons) {
+      nearHand = { x: 11 + armSwing * 4, y: -28 + (walking ? Math.abs(armSwing) * -3 : breath.chestRise * 0.35) };
+    } else if (speech.talking) {
+      nearHand = {
+        x: 6 + talk.elbowFlex * 9,
+        y: -44 - talk.elbowFlex * 10 - talk.gestureWave * 0.7
+      };
+    } else if (walking) {
+      nearHand = { x: -12 + armSwing * 20, y: -26 - Math.max(0, armSwing) * 9 };
+    }
 
-    // Hair buns + upper bob silhouette (cleanly above chin — NO black chin ring!)
+    const nearArmIK = Rig2D.solveTwoBoneIK(-14, shY, nearHand.x, nearHand.y, armL1, armL2, -1);
+    Rig2D.drawJointedLimb(ctx, -14, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.2, 5.4, 4.9, '#e06d53', '#c85841', INK, 2.0);
+    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 6.3, '#ffe0c7', INK);
+
+    // Carried props anchored cleanly to the near hand!
+    const hx = nearArmIK.endX;
+    const hy = nearArmIK.endY;
+    if (eating) {
+      ctx.save();
+      ctx.translate(hx + 6, hy - 4);
+      ctx.rotate(-0.22);
+      P.fillStrokeRounded(ctx, -10, -8, 22, 16, 4, '#f8e6b8', INK, 1.8);
+      ctx.fillStyle = '#e06d53';
+      ctx.fillRect(-8, -1, 18, 4);
+      ctx.restore();
+    } else if (items.artwork) {
+      Props.drawSunflowerPainting(ctx, hx + 16, hy - 8, 0.48);
+    } else if (items.ball) {
+      Props.drawBall(ctx, hx + 10, hy + 2, 15);
+    } else if (items.lunch) {
+      ctx.save();
+      ctx.translate(hx + 4, hy + 15);
+      ctx.rotate(walking ? Math.sin(lydia.walkPhase) * -0.09 : 0);
+      Props.drawLunchBox(ctx, 0, 0, 0.42);
+      ctx.restore();
+    } else if (items.crayons) {
+      ctx.save();
+      ctx.translate(hx + 8, hy + 2);
+      P.fillStrokeRounded(ctx, -11, -6, 22, 18, 3, '#f2b84b', INK, 1.6);
+      ctx.fillStyle = '#e06d53';
+      ctx.fillRect(-8, -12, 4, 8);
+      ctx.fillStyle = '#6f9e85';
+      ctx.fillRect(-2, -14, 4, 10);
+      ctx.fillStyle = '#5d86ad';
+      ctx.fillRect(4, -11, 4, 7);
+      ctx.restore();
+    } else if (items.paper) {
+      P.fillStrokeRounded(ctx, hx - 4, hy - 8, 22, 26, 2, '#fffdf8', INK, 1.6);
+    }
+
+    // 4. Neck & Head (pivots gently with breathing, talking nod & cursor look!)
+    const headPivotY = -78 + breath.headBob;
+    const headAngle = breath.headTilt + talk.headNod + lookY * 0.03;
+    ctx.save();
+    ctx.translate(0, headPivotY);
+    ctx.rotate(headAngle);
+    ctx.translate(0, 78);
+
+    // Slender neck
+    P.fillStrokeRounded(ctx, -6, -84, 12, 14, 4, '#ffe0c7', INK, 1.8);
+
+    // Twin hair buns with spring secondary lag
+    const bunLagX = motion.hairLag * 0.42;
+    const bunLagY = -Math.abs(motion.hairLag) * 0.1;
     ctx.fillStyle = '#3a2a2e';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.3;
     ctx.beginPath();
-    ctx.arc(-25, -196, 12.5, 0, Math.PI * 2);
-    ctx.arc(21, -196, 12.5, 0, Math.PI * 2);
+    ctx.arc(-25 + bunLagX, -132 + bunLagY, 12.5, 0, Math.PI * 2);
+    ctx.arc(21 + bunLagX, -132 + bunLagY, 12.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Hair ties
     ctx.fillStyle = '#f2b84b';
     ctx.beginPath();
-    ctx.arc(-18, -187, 4.4, 0, Math.PI * 2);
-    ctx.arc(15, -187, 4.4, 0, Math.PI * 2);
+    ctx.arc(-18 + bunLagX * 0.65, -123 + bunLagY * 0.6, 4.4, 0, Math.PI * 2);
+    ctx.arc(15 + bunLagX * 0.65, -123 + bunLagY * 0.6, 4.4, 0, Math.PI * 2);
     ctx.fill();
 
-    // Back hair tucked neatly behind ears & neck (doesn't protrude under chin!)
+    // Back hair tucked neatly behind ears & neck (NO chin ring!)
     ctx.fillStyle = '#3a2a2e';
     ctx.beginPath();
-    ctx.arc(-2, -177, 30, 0, Math.PI * 2);
+    ctx.arc(-2, -113, 30, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Soft bob side locks behind ear
     ctx.beginPath();
-    ctx.ellipse(-20, -166, 11, 16, 0.12, 0, Math.PI * 2);
+    ctx.ellipse(-20, -102, 11, 16, 0.12, 0, Math.PI * 2);
     ctx.fill();
 
     // Cute ear
     ctx.fillStyle = '#ffe0c7';
     ctx.beginPath();
-    ctx.arc(-18, -166, 5.5, 0, Math.PI * 2);
+    ctx.arc(-18, -102, 5.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Face
     ctx.fillStyle = '#ffe0c7';
     ctx.beginPath();
-    ctx.arc(3, -169, 25.5, 0, Math.PI * 2);
+    ctx.arc(3, -105, 25.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Unified top hair cap + soft fringe bangs (completely seamless!)
+    // Unified seamless top hair cap + bangs (zero hairline gap!)
     ctx.fillStyle = '#3a2a2e';
     ctx.beginPath();
-    ctx.arc(-2, -177, 29.2, Math.PI - 0.14, -0.05, false);
-    ctx.quadraticCurveTo(18, -173, 8, -178);
-    ctx.quadraticCurveTo(0, -171, -9, -178);
-    ctx.quadraticCurveTo(-18, -172, -30, -173);
+    ctx.arc(-2, -113, 29.2, Math.PI - 0.14, -0.05, false);
+    ctx.quadraticCurveTo(18, -109, 8, -114);
+    ctx.quadraticCurveTo(0, -107, -9, -114);
+    ctx.quadraticCurveTo(-18, -108, -30, -109);
     ctx.closePath();
     ctx.fill();
 
     // Golden hair clip
-    P.fillStrokeRounded(ctx, 13, -183, 12, 5, 2.5, '#f2b84b', INK, 1.2);
+    P.fillStrokeRounded(ctx, 13, -119, 12, 5, 2.5, '#f2b84b', INK, 1.2);
 
     // Rosy cheeks
     ctx.fillStyle = 'rgba(235, 134, 124, 0.42)';
     ctx.beginPath();
-    ctx.ellipse(-7, -160, 5.2, 3.2, 0, 0, Math.PI * 2);
-    ctx.ellipse(19, -160, 5.2, 3.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(-7, -96, 5.2, 3.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(19, -96, 5.2, 3.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Expressive eyes
+    // Expressive eyes (with subtle cursor look tracking)
     ctx.fillStyle = INK;
     ctx.strokeStyle = INK;
     if (blink || happy || eating) {
       ctx.lineWidth = 2.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(-2, -168, 4.4, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.arc(-2, -104, 4.4, Math.PI * 1.1, Math.PI * 1.9);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(14.5, -168, 4.4, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.arc(14.5, -104, 4.4, Math.PI * 1.1, Math.PI * 1.9);
       ctx.stroke();
     } else {
       ctx.beginPath();
-      ctx.arc(-2, -168, 3.6, 0, Math.PI * 2);
-      ctx.arc(14.5, -168, 3.6, 0, Math.PI * 2);
+      ctx.arc(-2 + lookX, -104 + lookY, 3.6, 0, Math.PI * 2);
+      ctx.arc(14.5 + lookX, -104 + lookY, 3.6, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#fff';
       ctx.beginPath();
-      ctx.arc(-1, -169.5, 1.25, 0, Math.PI * 2);
-      ctx.arc(15.5, -169.5, 1.25, 0, Math.PI * 2);
+      ctx.arc(-1 + lookX, -105.5 + lookY, 1.25, 0, Math.PI * 2);
+      ctx.arc(15.5 + lookX, -105.5 + lookY, 1.25, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Cheerful smile
-    ctx.strokeStyle = '#c45e53';
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(6.5, -160, happy || eating ? 7.2 : 5.2, 0.15, Math.PI - 0.15);
-    ctx.stroke();
+    // Lip-synced expressive mouth (or chewing rhythm while eating!)
+    const mouthOpen = eating
+      ? Math.max(0, Math.sin(t * 11) * 0.45)
+      : speech.mouthOpen;
+    Rig2D.drawExpressiveMouth(ctx, 6.5, -96, happy || eating ? 'happy' : 'smile', mouthOpen, '#c45e53');
 
-    ctx.restore();
+    ctx.restore(); // head
+    ctx.restore(); // torso
+    ctx.restore(); // root
   }
 
-  function drawMom(ctx, x, y, faceDir, pose, t) {
+  function drawMom(ctx, x, y, faceDir, pose, t, opts) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
-    const breath = Math.sin(t * 2.2) * 1.8;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const o = opts || {};
+    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+    const breath = Rig2D.getBreathing(t, 1.1);
+    const talk = Rig2D.getTalkingMotion(speech, t, 1.5);
     const blink = (t % 4.1) > 3.96;
 
     ctx.save();
@@ -315,15 +455,20 @@
     ctx.translate(x, y);
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
-    // Legs (far leg +2 first, near leg -18 second) & flats
+    // Planted legs (far leg +2 first, near leg -18 second)
     P.fillStrokeRounded(ctx, 2, -108, 16, 98, 7, '#47627d', INK, 2.3);
     P.fillStrokeRounded(ctx, 0, -14, 26, 14, 7, '#7c4839', INK, 2.1);
     P.fillStrokeRounded(ctx, -18, -108, 16, 98, 7, '#4f6c89', INK, 2.3);
     P.fillStrokeRounded(ctx, -20, -14, 26, 14, 7, '#8c5342', INK, 2.1);
 
-    ctx.translate(0, breath);
+    // Breathing + talking upper body frame
+    const upperOffsetY = breath.chestRise + talk.torsoBounce * 0.65;
+    ctx.save();
+    ctx.translate(0, -104 + upperOffsetY);
+    ctx.rotate(talk.torsoLean * 0.8);
+    ctx.translate(0, 104);
 
-    // Back shoulder-length flowing hair behind torso/neck (NO chin ring!)
+    // Back shoulder-length flowing hair
     ctx.fillStyle = '#3d2c31';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.3;
@@ -332,33 +477,33 @@
     ctx.fill();
     ctx.stroke();
 
-    // Far/leading arm (+18, gesture) — drawn BEHIND torso!
-    ctx.save();
-    ctx.translate(18, -192);
+    // Far/leading arm (+18) with 2-bone IK — BEHIND torso
+    const shY = -190 + breath.shoulderLift * 0.6;
+    let farHand = { x: 26 + breath.armDrift * 14, y: -136 };
     if (pose === 'remind') {
-      ctx.rotate(-0.95 + Math.sin(t * 4) * 0.08);
+      farHand = { x: 58, y: -158 + Math.sin(t * 4) * 5 };
     } else if (pose === 'happy' || pose === 'wave') {
-      ctx.rotate(-1.8 + Math.sin(t * 6) * 0.22);
-    } else {
-      ctx.rotate(-0.18 + Math.sin(t * 2) * 0.05);
+      farHand = { x: 56 + Math.sin(t * 6) * 8, y: -236 };
+    } else if (speech.talking) {
+      farHand = { x: 48, y: -162 - talk.elbowFlex * 12 + talk.gestureWave * 0.8 };
     }
-    P.fillStrokeRounded(ctx, -8, -4, 16, 58, 8, '#628e77', INK, 2.2);
-    ctx.fillStyle = '#fde0c8';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 56, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    const farArmIK = Rig2D.solveTwoBoneIK(18, shY, farHand.x, farHand.y, 28, 27, -1);
+    Rig2D.drawJointedLimb(ctx, 18, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 7.6, 6.8, 6.1, '#628e77', '#527c66', INK, 2.1);
+    drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.2, '#f4d3b8', INK);
     if (pose === 'remind') {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.moveTo(2, 62);
-      ctx.lineTo(5, 74);
+      ctx.moveTo(farArmIK.endX + 3, farArmIK.endY - 4);
+      ctx.lineTo(farArmIK.endX + 10, farArmIK.endY - 12);
       ctx.stroke();
     }
-    ctx.restore();
 
-    // Torso: sage cardigan + cream tee
+    // Torso: sage cardigan + cream tee with breathing expansion
+    ctx.save();
+    ctx.translate(0, -104);
+    ctx.scale(breath.chestScaleX, breath.chestScaleY);
+    ctx.translate(0, 104);
     P.fillStrokeRounded(ctx, -28, -210, 56, 114, 18, '#6f9e85', INK, 2.5);
     P.fillStrokeRounded(ctx, -12, -208, 24, 104, 6, '#fbf5e8', INK, 1.8);
     ctx.fillStyle = '#c98c24';
@@ -366,39 +511,40 @@
     ctx.arc(-16, -168, 3, 0, Math.PI * 2);
     ctx.arc(-16, -146, 3, 0, Math.PI * 2);
     ctx.fill();
-
-    // Near/viewer-side arm (-18) — drawn IN FRONT OF torso!
-    ctx.save();
-    ctx.translate(-18, -190);
-    ctx.rotate(pose === 'happy' ? 0.55 : 0.14);
-    P.fillStrokeRounded(ctx, -8, -4, 16, 56, 8, '#6f9e85', INK, 2.2);
-    ctx.fillStyle = '#fde0c8';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 54, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
     ctx.restore();
 
-    // Slender neck
+    // Near/viewer-side arm (-18) with 2-bone IK — IN FRONT OF torso
+    let nearHand = { x: -24 - breath.armDrift * 10, y: -136 };
+    if (pose === 'happy') {
+      nearHand = { x: -34, y: -144 };
+    } else if (speech.talking) {
+      nearHand = { x: 2 + talk.elbowFlex * 8, y: -156 - talk.gestureWave * 0.55 };
+    }
+    const nearArmIK = Rig2D.solveTwoBoneIK(-18, shY, nearHand.x, nearHand.y, 28, 27, -1);
+    Rig2D.drawJointedLimb(ctx, -18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.6, 6.8, 6.1, '#6f9e85', '#5a886f', INK, 2.1);
+    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.2, '#fde0c8', INK);
+
+    // Head with breathing delay & conversational nod
+    ctx.save();
+    ctx.translate(0, -214 + breath.headBob);
+    ctx.rotate(breath.headTilt + talk.headNod);
+    ctx.translate(0, 214);
+
     P.fillStrokeRounded(ctx, -7, -225, 14, 19, 5, '#fde0c8', INK, 1.9);
 
-    // Hair crown behind upper head (clean chin!)
     ctx.fillStyle = '#3d2c31';
     ctx.beginPath();
     ctx.arc(-1, -254, 29, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Head
     ctx.fillStyle = '#fde0c8';
     ctx.beginPath();
     ctx.arc(4, -247, 25.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Unified top hair cap + side-sweeping bangs (completely seamless!)
+    // Seamless unified top hair cap + side-sweeping bangs
     ctx.fillStyle = '#3d2c31';
     ctx.beginPath();
     ctx.arc(-1, -254, 28.2, Math.PI - 0.18, -0.08, false);
@@ -407,13 +553,11 @@
     ctx.closePath();
     ctx.fill();
 
-    // Cheeks
     ctx.fillStyle = 'rgba(232, 136, 128, 0.36)';
     ctx.beginPath();
     ctx.ellipse(15, -239, 5.5, 3.4, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Eyes
     ctx.fillStyle = INK;
     ctx.strokeStyle = INK;
     if (blink || pose === 'happy') {
@@ -431,20 +575,22 @@
       ctx.fill();
     }
 
-    // Warm mouth
-    ctx.strokeStyle = '#b95a50';
-    ctx.lineWidth = 2.3;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(8, -237, pose === 'remind' ? 5.2 : 7.2, 0.15, Math.PI - 0.15);
-    ctx.stroke();
-    ctx.restore();
+    Rig2D.drawExpressiveMouth(ctx, 8, -237, pose === 'remind' ? 'remind' : pose === 'happy' ? 'happy' : 'smile', speech.mouthOpen, '#b95a50');
+    ctx.restore(); // head
+    ctx.restore(); // upper body
+    ctx.restore(); // root
   }
 
-  function drawTeacherMeng(ctx, x, y, faceDir, pose, t) {
+  function drawTeacherMeng(ctx, x, y, faceDir, pose, t, opts) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
-    const breath = Math.sin(t * 2.1) * 1.8;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const o = opts || {};
+    const walking = Boolean(o.walking);
+    const walkPhase = o.walkPhase || 0;
+    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+    const breath = Rig2D.getBreathing(t, 2.3);
+    const talk = Rig2D.getTalkingMotion(speech, t, 2.1);
     const blink = (t % 4.4) > 4.26;
 
     ctx.save();
@@ -452,29 +598,51 @@
     ctx.translate(x, y);
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
-    // Legs (far leg +2 first, near leg -17 second) & flats
-    P.fillStrokeRounded(ctx, 2, -104, 15, 92, 7, '#eac9b0', INK, 2.1);
-    P.fillStrokeRounded(ctx, 0, -14, 24, 14, 7, '#4f6285', INK, 2.1);
-    P.fillStrokeRounded(ctx, -17, -104, 15, 92, 7, '#f5d7c1', INK, 2.1);
-    P.fillStrokeRounded(ctx, -18, -14, 24, 14, 7, '#5a6e94', INK, 2.1);
+    // Legs: real 2-bone IK stride when walking out onto Playground!
+    const pelvisDrop = walking ? 2 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
+    const hipY = -104 + pelvisDrop;
+    const farFoot = walking
+      ? Rig2D.computeWalkFootTarget(walkPhase, 22, 13, -10)
+      : { x: 10, y: -10, footAngle: 0 };
+    const nearFoot = walking
+      ? Rig2D.computeWalkFootTarget(walkPhase + Math.PI, 22, 13, -10)
+      : { x: -10, y: -10, footAngle: 0 };
 
-    ctx.translate(0, breath);
+    const farLegIK = Rig2D.solveTwoBoneIK(6, hipY, farFoot.x, farFoot.y, 48, 48, 1);
+    const nearLegIK = Rig2D.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 48, 48, 1);
 
-    // Far/leading arm (+22, gentle wave) — drawn BEHIND torso!
+    Rig2D.drawJointedLimb(ctx, 6, hipY, farLegIK.midX, farLegIK.midY, farLegIK.endX, farLegIK.endY, 7.6, 6.8, 6.2, '#eac9b0', '#dbb598', INK, 2.1);
+    P.fillStrokeRounded(ctx, farLegIK.endX - 9, farLegIK.endY - 2, 24, 14, 7, '#4f6285', INK, 2.1);
+    Rig2D.drawJointedLimb(ctx, -6, hipY, nearLegIK.midX, nearLegIK.midY, nearLegIK.endX, nearLegIK.endY, 7.6, 6.8, 6.2, '#f5d7c1', '#e6c3a8', INK, 2.1);
+    P.fillStrokeRounded(ctx, nearLegIK.endX - 9, nearLegIK.endY - 2, 24, 14, 7, '#5a6e94', INK, 2.1);
+
+    // Upper body with breathing, walk bob & talking tilt
+    const upperOffsetY = breath.chestRise + talk.torsoBounce * 0.65 + pelvisDrop;
+    const armSwing = walking ? -Math.cos(walkPhase) : 0;
     ctx.save();
-    ctx.translate(22, -188);
-    ctx.rotate(pose === 'wave' || pose === 'happy' ? -1.8 + Math.sin(t * 6) * 0.2 : -0.2);
-    P.fillStrokeRounded(ctx, -8, -4, 16, 56, 8, '#efe3cb', INK, 2.2);
-    ctx.fillStyle = '#fde0c8';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 54, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    ctx.translate(0, -104 + upperOffsetY);
+    ctx.rotate(talk.torsoLean * 0.8 + (walking ? 0.04 : 0));
+    ctx.translate(0, 104);
 
-    // Dusty-blue dress + warm cream cardigan
+    // Far/leading arm (+22) with 2-bone IK — BEHIND torso
+    const shY = -188 + breath.shoulderLift * 0.6;
+    let farHand = { x: 28 + breath.armDrift * 14, y: -136 };
+    if (walking) {
+      farHand = { x: 20 - armSwing * 20, y: -134 };
+    } else if (pose === 'wave' || pose === 'happy') {
+      farHand = { x: 60 + Math.sin(t * 6) * 8, y: -232 };
+    } else if (speech.talking) {
+      farHand = { x: 52, y: -164 - talk.elbowFlex * 12 + talk.gestureWave * 0.8 };
+    }
+    const farArmIK = Rig2D.solveTwoBoneIK(22, shY, farHand.x, farHand.y, 28, 27, -1);
+    Rig2D.drawJointedLimb(ctx, 22, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 7.6, 6.8, 6.0, '#efe3cb', '#ded1b8', INK, 2.1);
+    drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.2, '#f3d2b6', INK);
+
+    // Dusty-blue dress + warm cream cardigan with breathing scale
+    ctx.save();
+    ctx.translate(0, -104);
+    ctx.scale(breath.chestScaleX, breath.chestScaleY);
+    ctx.translate(0, 104);
     ctx.fillStyle = '#5a789c';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
@@ -500,23 +668,27 @@
     P.fillStrokeRounded(ctx, -9, -164, 18, 22, 3, '#fffdf8', INK, 1.5);
     ctx.fillStyle = '#f2b84b';
     ctx.fillRect(-5, -158, 10, 6);
-
-    // Near/viewer-side arm (-22) — drawn IN FRONT OF torso!
-    ctx.save();
-    ctx.translate(-22, -188);
-    ctx.rotate(0.18);
-    P.fillStrokeRounded(ctx, -8, -4, 16, 54, 8, '#fbf1dc', INK, 2.2);
-    ctx.fillStyle = '#fde0c8';
-    ctx.beginPath();
-    ctx.arc(0, 52, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
     ctx.restore();
 
-    // Slender neck
+    // Near/viewer-side arm (-22) with 2-bone IK — IN FRONT OF torso
+    let nearHand = { x: -24 - breath.armDrift * 10, y: -136 };
+    if (walking) {
+      nearHand = { x: -20 + armSwing * 20, y: -134 };
+    } else if (speech.talking) {
+      nearHand = { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55 };
+    }
+    const nearArmIK = Rig2D.solveTwoBoneIK(-22, shY, nearHand.x, nearHand.y, 28, 27, -1);
+    Rig2D.drawJointedLimb(ctx, -22, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.6, 6.8, 6.0, '#fbf1dc', '#e8dcc2', INK, 2.1);
+    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.2, '#fde0c8', INK);
+
+    // Head with breathing delay & conversational nod
+    ctx.save();
+    ctx.translate(0, -214 + breath.headBob);
+    ctx.rotate(breath.headTilt + talk.headNod);
+    ctx.translate(0, 214);
+
     P.fillStrokeRounded(ctx, -7, -224, 14, 18, 5, '#fde0c8', INK, 1.9);
 
-    // Neat bun + upper hair silhouette (clean chin!)
     ctx.fillStyle = '#33252a';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.3;
@@ -529,14 +701,13 @@
     ctx.fill();
     ctx.stroke();
 
-    // Head
     ctx.fillStyle = '#fde0c8';
     ctx.beginPath();
     ctx.arc(4, -246, 25, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Unified top hair cap + soft side bangs (zero gap!)
+    // Seamless unified top hair cap + bangs
     ctx.fillStyle = '#33252a';
     ctx.beginPath();
     ctx.arc(-1, -254, 27.2, Math.PI - 0.16, -0.06, false);
@@ -545,7 +716,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Blush
     ctx.fillStyle = 'rgba(232, 136, 128, 0.34)';
     ctx.beginPath();
     ctx.ellipse(16, -238, 5, 3, 0, 0, Math.PI * 2);
@@ -565,7 +735,6 @@
     ctx.lineTo(8.5, -247);
     ctx.stroke();
 
-    // Eyes
     ctx.fillStyle = INK;
     if (blink || pose === 'happy') {
       ctx.strokeStyle = INK;
@@ -583,19 +752,20 @@
       ctx.fill();
     }
 
-    // Warm smile
-    ctx.strokeStyle = '#b95a50';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.arc(8, -235, 6.2, 0.15, Math.PI - 0.15);
-    ctx.stroke();
-    ctx.restore();
+    Rig2D.drawExpressiveMouth(ctx, 8, -235, pose === 'happy' ? 'happy' : 'smile', speech.mouthOpen, '#b95a50');
+    ctx.restore(); // head
+    ctx.restore(); // upper body
+    ctx.restore(); // root
   }
 
-  function drawMsSonali(ctx, x, y, faceDir, t) {
+  function drawMsSonali(ctx, x, y, faceDir, t, opts) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
-    const breath = Math.sin(t * 2.0) * 1.8;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const o = opts || {};
+    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+    const breath = Rig2D.getBreathing(t, 3.1);
+    const talk = Rig2D.getTalkingMotion(speech, t, 3.0);
     const blink = (t % 4.6) > 4.46;
 
     ctx.save();
@@ -603,15 +773,19 @@
     ctx.translate(x, y);
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
-    // Legs (far leg +2 first, near leg -17 second) & flats
+    // Planted legs (far leg +2 first, near leg -17 second)
     P.fillStrokeRounded(ctx, 2, -104, 15, 92, 7, '#b97e55', INK, 2.1);
     P.fillStrokeRounded(ctx, 0, -14, 24, 14, 7, '#5c344e', INK, 2.1);
     P.fillStrokeRounded(ctx, -17, -104, 15, 92, 7, '#c6895f', INK, 2.1);
     P.fillStrokeRounded(ctx, -18, -14, 24, 14, 7, '#6b3e5b', INK, 2.1);
 
-    ctx.translate(0, breath);
+    const upperOffsetY = breath.chestRise + talk.torsoBounce * 0.65;
+    ctx.save();
+    ctx.translate(0, -104 + upperOffsetY);
+    ctx.rotate(talk.torsoLean * 0.8);
+    ctx.translate(0, 104);
 
-    // Long wavy dark hair flowing behind shoulders (cleanly behind neck — NO chin ring!)
+    // Long wavy dark hair flowing behind shoulders
     ctx.fillStyle = '#241a1d';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.3;
@@ -620,22 +794,24 @@
     ctx.fill();
     ctx.stroke();
 
-    // Far/leading waving arm (+22) — drawn BEHIND torso!
-    ctx.save();
-    ctx.translate(22, -188);
-    ctx.rotate(-1.8 + Math.sin(t * 5.2) * 0.18);
-    P.fillStrokeRounded(ctx, -8, -4, 16, 56, 8, '#8a4f73', INK, 2.2);
-    ctx.fillStyle = '#c6895f';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 54, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    // Far/leading waving arm (+22) with 2-bone IK — BEHIND torso
+    const shY = -188 + breath.shoulderLift * 0.6;
+    let farHand = { x: 60 + Math.sin(t * 5.2) * 7, y: -230 };
+    if (speech.talking) {
+      farHand = { x: 54, y: -168 - talk.elbowFlex * 12 + talk.gestureWave * 0.8 };
+    }
+    const farArmIK = Rig2D.solveTwoBoneIK(22, shY, farHand.x, farHand.y, 28, 27, -1);
+    Rig2D.drawJointedLimb(ctx, 22, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 7.6, 6.8, 6.0, '#8a4f73', '#754161', INK, 2.1);
+    drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.2, '#b97e55', INK);
 
     // Warm plum tunic + golden draped scarf
+    ctx.save();
+    ctx.translate(0, -104);
+    ctx.scale(breath.chestScaleX, breath.chestScaleY);
+    ctx.translate(0, 104);
     ctx.fillStyle = '#9b5b82';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.3;
     ctx.beginPath();
     ctx.moveTo(-26, -206);
     ctx.lineTo(26, -206);
@@ -647,7 +823,6 @@
     P.fillStrokeRounded(ctx, -20, -210, 40, 19, 9, '#f2b84b', INK, 2);
     P.fillStrokeRounded(ctx, 4, -196, 14, 48, 6, '#f2b84b', INK, 1.9);
 
-    // Lanyard & badge
     ctx.strokeStyle = '#fbf5e8';
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -656,37 +831,40 @@
     ctx.lineTo(6, -200);
     ctx.stroke();
     P.fillStrokeRounded(ctx, -11, -164, 18, 22, 3, '#fffdf8', INK, 1.5);
-
-    // Near/viewer-side arm (-22) — drawn IN FRONT OF torso!
-    ctx.save();
-    ctx.translate(-22, -188);
-    ctx.rotate(0.18);
-    P.fillStrokeRounded(ctx, -8, -4, 16, 54, 8, '#9b5b82', INK, 2.2);
-    ctx.fillStyle = '#c6895f';
-    ctx.beginPath();
-    ctx.arc(0, 52, 8.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
     ctx.restore();
 
-    // Neck
+    // Near/viewer-side arm (-22) with 2-bone IK — IN FRONT OF torso
+    let nearHand = { x: -24 - breath.armDrift * 10, y: -136 };
+    if (speech.talking) {
+      nearHand = { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55 };
+    }
+    const nearArmIK = Rig2D.solveTwoBoneIK(-22, shY, nearHand.x, nearHand.y, 28, 27, -1);
+    Rig2D.drawJointedLimb(ctx, -22, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.6, 6.8, 6.0, '#9b5b82', '#844b6d', INK, 2.1);
+    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.2, '#c6895f', INK);
+
+    // Head with breathing delay & conversational nod
+    ctx.save();
+    ctx.translate(0, -214 + breath.headBob);
+    ctx.rotate(breath.headTilt + talk.headNod);
+    ctx.translate(0, 214);
+
     P.fillStrokeRounded(ctx, -7, -224, 14, 18, 5, '#c6895f', INK, 1.9);
 
-    // Hair crown behind upper head (clean chin!)
     ctx.fillStyle = '#241a1d';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.3;
     ctx.beginPath();
     ctx.arc(-1, -254, 28, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Head
     ctx.fillStyle = '#c6895f';
     ctx.beginPath();
     ctx.arc(4, -246, 25, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Unified top hair cap + sweeping dark bangs (zero gap!)
+    // Seamless unified top hair cap + sweeping dark bangs
     ctx.fillStyle = '#241a1d';
     ctx.beginPath();
     ctx.arc(-1, -254, 27.2, Math.PI - 0.18, -0.06, false);
@@ -695,7 +873,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Warm bindi + eyes + smile
     ctx.fillStyle = '#c94c4c';
     ctx.beginPath();
     ctx.arc(8, -257, 2.2, 0, Math.PI * 2);
@@ -717,31 +894,44 @@
       ctx.arc(16.5, -247, 2.8, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.strokeStyle = '#6c2d35';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.arc(8, -235, 6.8, 0.15, Math.PI - 0.15);
-    ctx.stroke();
-    ctx.restore();
+
+    Rig2D.drawExpressiveMouth(ctx, 8, -235, 'smile', speech.mouthOpen, '#6c2d35');
+    ctx.restore(); // head
+    ctx.restore(); // upper body
+    ctx.restore(); // root
   }
 
-  function drawYuanYuan(ctx, x, y, t) {
+  function drawYuanYuan(ctx, x, y, t, opts) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
-    const bounce = Math.abs(Math.sin(t * 2.6)) * -2.8;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const o = opts || {};
+    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+    const breath = Rig2D.getBreathing(t, 4.0);
+    const talk = Rig2D.getTalkingMotion(speech, t, 3.8);
     const blink = (t % 3.8) > 3.66;
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
-    ctx.translate(x, y + bounce);
+    ctx.translate(x, y);
 
-    // Legs & shoes
+    // Planted legs & shoes
     P.fillStrokeRounded(ctx, -14, -58, 12, 46, 5, '#ffe0c7', INK, 2.1);
     P.fillStrokeRounded(ctx, 2, -58, 12, 46, 5, '#ffe0c7', INK, 2.1);
     P.fillStrokeRounded(ctx, -16, -14, 20, 14, 6, '#3d8c84', INK, 2);
     P.fillStrokeRounded(ctx, 2, -14, 20, 14, 6, '#3d8c84', INK, 2);
 
-    // Cream pleated skirt + mint-teal sweater
+    const upperOffsetY = breath.chestRise * 0.78 + talk.torsoBounce * 0.65;
+    ctx.save();
+    ctx.translate(0, -58 + upperOffsetY);
+    ctx.rotate(talk.torsoLean * 0.8);
+    ctx.translate(0, 58);
+
+    // Cream pleated skirt + mint-teal sweater with breathing scale
+    ctx.save();
+    ctx.translate(0, -58);
+    ctx.scale(breath.chestScaleX, breath.chestScaleY);
+    ctx.translate(0, 58);
     ctx.fillStyle = '#fbf5e8';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
@@ -755,31 +945,31 @@
     ctx.stroke();
     P.fillStrokeRounded(ctx, -22, -128, 44, 52, 14, '#5fb3a9', INK, 2.4);
     P.drawFourPointStar(ctx, 0, -104, 6, '#fff4bf');
-
-    // Waving hand
-    ctx.save();
-    ctx.translate(-20, -114);
-    ctx.rotate(2.0 + Math.sin(t * 5.2) * 0.2);
-    P.fillStrokeRounded(ctx, -6, -2, 12, 36, 6, '#5fb3a9', INK, 2);
-    ctx.fillStyle = '#ffe0c7';
-    ctx.beginPath();
-    ctx.arc(0, 35, 6.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
     ctx.restore();
 
-    // Holding a wooden toy block
-    ctx.save();
-    ctx.translate(20, -114);
-    ctx.rotate(-0.3);
-    P.fillStrokeRounded(ctx, -6, -2, 12, 34, 6, '#5fb3a9', INK, 2);
-    P.fillStrokeRounded(ctx, -8, 28, 20, 20, 3, '#f2b84b', INK, 1.8);
-    ctx.restore();
+    // Left waving arm (-20) with 2-bone IK
+    const shY = -114 + breath.shoulderLift * 0.6;
+    const waveHand = speech.talking
+      ? { x: -46 + Math.sin(speech.phase * 6.5) * 6, y: -136 - talk.elbowFlex * 8 }
+      : { x: -46 + Math.sin(t * 5.2) * 6, y: -146 };
+    const leftArmIK = Rig2D.solveTwoBoneIK(-20, shY, waveHand.x, waveHand.y, 19, 18, 1);
+    Rig2D.drawJointedLimb(ctx, -20, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 6.0, 5.2, 4.7, '#5fb3a9', '#4d9b92', INK, 2.0);
+    drawHand(ctx, leftArmIK.endX, leftArmIK.endY, 6.2, '#ffe0c7', INK);
 
-    // Neck
+    // Right arm (+20) holding wooden toy block with 2-bone IK
+    const blockHand = { x: 30, y: -82 + breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 6 : 0) };
+    const rightArmIK = Rig2D.solveTwoBoneIK(20, shY, blockHand.x, blockHand.y, 19, 18, -1);
+    Rig2D.drawJointedLimb(ctx, 20, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.0, 5.2, 4.7, '#5fb3a9', '#4d9b92', INK, 2.0);
+    P.fillStrokeRounded(ctx, rightArmIK.endX - 9, rightArmIK.endY - 9, 20, 20, 3, '#f2b84b', INK, 1.8);
+
+    // Head with breathing delay & talking nod
+    ctx.save();
+    ctx.translate(0, -134 + breath.headBob);
+    ctx.rotate(breath.headTilt + talk.headNod);
+    ctx.translate(0, 134);
+
     P.fillStrokeRounded(ctx, -6, -138, 12, 12, 4, '#ffe0c7', INK, 1.8);
 
-    // Twin puffs hair (cleanly positioned ABOVE chin!)
     ctx.fillStyle = '#332429';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
@@ -794,21 +984,19 @@
     ctx.arc(18, -177, 4.4, 0, Math.PI * 2);
     ctx.fill();
 
-    // Upper hair crown
     ctx.fillStyle = '#332429';
     ctx.beginPath();
     ctx.arc(0, -166, 27, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Head
     ctx.fillStyle = '#ffe0c7';
     ctx.beginPath();
     ctx.arc(0, -157, 23.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Unified top hair cap + bangs (zero gap!)
+    // Seamless unified top hair cap + bangs
     ctx.fillStyle = '#332429';
     ctx.beginPath();
     ctx.arc(0, -166, 26.2, Math.PI - 0.14, 0.14, false);
@@ -817,7 +1005,6 @@
     ctx.closePath();
     ctx.fill();
 
-    // Cheeks + eyes + smile
     ctx.fillStyle = 'rgba(235, 134, 124, 0.42)';
     ctx.beginPath();
     ctx.ellipse(-11, -149, 4.8, 2.8, 0, 0, Math.PI * 2);
@@ -825,6 +1012,7 @@
     ctx.fill();
     ctx.fillStyle = INK;
     if (blink) {
+      ctx.strokeStyle = INK;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.arc(-8, -156, 3.8, Math.PI * 1.1, Math.PI * 1.9);
@@ -843,31 +1031,44 @@
       ctx.arc(9, -157.2, 1.1, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.strokeStyle = '#c45e53';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.arc(0, -148, 5.6, 0.15, Math.PI - 0.15);
-    ctx.stroke();
-    ctx.restore();
+
+    Rig2D.drawExpressiveMouth(ctx, 0, -148, 'smile', speech.mouthOpen, '#c45e53');
+    ctx.restore(); // head
+    ctx.restore(); // upper body
+    ctx.restore(); // root
   }
 
-  function drawJoyce(ctx, x, y, t) {
+  function drawJoyce(ctx, x, y, t, opts) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
-    const bounce = Math.abs(Math.sin(t * 2.4 + 1.1)) * -2.8;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const o = opts || {};
+    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+    const breath = Rig2D.getBreathing(t, 5.2);
+    const talk = Rig2D.getTalkingMotion(speech, t, 4.9);
     const blink = (t % 4.1) > 3.96;
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
-    ctx.translate(x, y + bounce);
+    ctx.translate(x, y);
 
-    // Legs & shoes
+    // Planted legs & shoes
     P.fillStrokeRounded(ctx, -14, -58, 12, 46, 5, '#ffe0c7', INK, 2.1);
     P.fillStrokeRounded(ctx, 2, -58, 12, 46, 5, '#ffe0c7', INK, 2.1);
     P.fillStrokeRounded(ctx, -16, -14, 20, 14, 6, '#7b66a8', INK, 2);
     P.fillStrokeRounded(ctx, 2, -14, 20, 14, 6, '#7b66a8', INK, 2);
 
-    // Lavender sweater dress
+    const upperOffsetY = breath.chestRise * 0.78 + talk.torsoBounce * 0.65;
+    ctx.save();
+    ctx.translate(0, -58 + upperOffsetY);
+    ctx.rotate(talk.torsoLean * 0.75);
+    ctx.translate(0, 58);
+
+    // Lavender sweater dress with breathing expansion
+    ctx.save();
+    ctx.translate(0, -58);
+    ctx.scale(breath.chestScaleX, breath.chestScaleY);
+    ctx.translate(0, 58);
     ctx.fillStyle = '#9e8ac7';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
@@ -880,26 +1081,35 @@
     ctx.fill();
     ctx.stroke();
     P.fillStrokeRounded(ctx, -10, -126, 20, 10, 4, '#fffdf8', INK, 1.5);
+    ctx.restore();
 
-    // Arms holding an open picture book
-    P.fillStrokeRounded(ctx, -26, -110, 12, 34, 6, '#9e8ac7', INK, 2);
-    P.fillStrokeRounded(ctx, 14, -110, 12, 34, 6, '#9e8ac7', INK, 2);
-    P.fillStrokeRounded(ctx, -22, -96, 44, 24, 3, '#fffdf8', INK, 2);
+    // Bent 2-bone IK arms holding open picture book (moves gently with breathing & talking!)
+    const bookLift = breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 5 : 0);
+    const shY = -112 + breath.shoulderLift * 0.6;
+    const leftArmIK = Rig2D.solveTwoBoneIK(-22, shY, -19, -84 + bookLift, 17, 16, 1);
+    const rightArmIK = Rig2D.solveTwoBoneIK(22, shY, 19, -84 + bookLift, 17, 16, -1);
+    Rig2D.drawJointedLimb(ctx, -22, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 5.8, 5.0, 4.6, '#9e8ac7', '#8672b0', INK, 2.0);
+    Rig2D.drawJointedLimb(ctx, 22, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 5.8, 5.0, 4.6, '#9e8ac7', '#8672b0', INK, 2.0);
+    P.fillStrokeRounded(ctx, -22, -96 + bookLift, 44, 24, 3, '#fffdf8', INK, 2);
     ctx.strokeStyle = '#7b66a8';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, -96);
-    ctx.lineTo(0, -72);
+    ctx.moveTo(0, -96 + bookLift);
+    ctx.lineTo(0, -72 + bookLift);
     ctx.stroke();
 
-    // Neck
+    // Head with breathing delay & conversational nod
+    ctx.save();
+    ctx.translate(0, -134 + breath.headBob);
+    ctx.rotate(breath.headTilt + talk.headNod);
+    ctx.translate(0, 134);
+
     P.fillStrokeRounded(ctx, -6, -138, 12, 12, 4, '#ffe0c7', INK, 1.8);
 
     // Side braids hanging cleanly outside cheeks
     P.fillStrokeRounded(ctx, -30, -158, 11, 40, 5.5, '#3b292e', INK, 2);
     P.fillStrokeRounded(ctx, 19, -158, 11, 40, 5.5, '#3b292e', INK, 2);
 
-    // Upper hair crown (no chin ring!)
     ctx.fillStyle = '#3b292e';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
@@ -908,14 +1118,13 @@
     ctx.fill();
     ctx.stroke();
 
-    // Head
     ctx.fillStyle = '#ffe0c7';
     ctx.beginPath();
     ctx.arc(0, -157, 23.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Unified top hair cap + bangs + golden hairband (zero gap!)
+    // Seamless unified top hair cap + bangs + golden hairband
     ctx.fillStyle = '#3b292e';
     ctx.beginPath();
     ctx.arc(0, -166, 26.2, Math.PI - 0.14, 0.14, false);
@@ -929,7 +1138,6 @@
     ctx.arc(0, -164, 24.5, Math.PI + 0.3, Math.PI * 2 - 0.3);
     ctx.stroke();
 
-    // Cheeks + eyes + smile
     ctx.fillStyle = 'rgba(235, 134, 124, 0.42)';
     ctx.beginPath();
     ctx.ellipse(-11, -149, 4.8, 2.8, 0, 0, Math.PI * 2);
@@ -937,6 +1145,7 @@
     ctx.fill();
     ctx.fillStyle = INK;
     if (blink) {
+      ctx.strokeStyle = INK;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.arc(-8, -156, 3.8, Math.PI * 1.1, Math.PI * 1.9);
@@ -955,68 +1164,84 @@
       ctx.arc(9, -157.2, 1.1, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.strokeStyle = '#c45e53';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.arc(0, -148, 5.6, 0.15, Math.PI - 0.15);
-    ctx.stroke();
-    ctx.restore();
+
+    Rig2D.drawExpressiveMouth(ctx, 0, -148, 'smile', speech.mouthOpen, '#c45e53');
+    ctx.restore(); // head
+    ctx.restore(); // upper body
+    ctx.restore(); // root
   }
 
-  function drawClassmate(ctx, x, y, helped, t) {
+  function drawClassmate(ctx, x, y, helped, t, opts) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
     const Props = window.LydiaGame.Art.Props;
-    const bounce = helped ? Math.abs(Math.sin(t * 5.2)) * -7 : Math.sin(t * 2.4) * 1.5;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const o = opts || {};
+    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+    const breath = Rig2D.getBreathing(t, 6.1);
+    const talk = Rig2D.getTalkingMotion(speech, t, 5.7);
+    const hop = helped ? -Math.abs(Math.sin(t * 5.2)) * 7 : 0;
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
-    ctx.translate(x, y + bounce);
+    ctx.translate(x, y + hop);
 
-    // Legs & sneakers
+    // Planted legs & sneakers
     P.fillStrokeRounded(ctx, -14, -58, 12, 46, 5, '#4c6c8a', INK, 2.1);
     P.fillStrokeRounded(ctx, 2, -58, 12, 46, 5, '#4c6c8a', INK, 2.1);
     P.fillStrokeRounded(ctx, -16, -14, 20, 14, 6, '#f2b84b', INK, 2);
     P.fillStrokeRounded(ctx, 2, -14, 20, 14, 6, '#f2b84b', INK, 2);
 
-    // Far/leading waving arm (-20) — drawn BEHIND torso!
+    const upperOffsetY = breath.chestRise * 0.78 + talk.torsoBounce * 0.65;
     ctx.save();
-    ctx.translate(-20, -112);
-    ctx.rotate(helped ? 2.1 + Math.sin(t * 7) * 0.2 : 0.55 + Math.sin(t * 3) * 0.1);
-    P.fillStrokeRounded(ctx, -6, -2, 12, 36, 6, '#e8c266', INK, 2);
-    ctx.fillStyle = '#ffe0c7';
-    ctx.beginPath();
-    ctx.arc(0, 35, 6.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    ctx.translate(0, -58 + upperOffsetY);
+    ctx.rotate(talk.torsoLean * 0.8);
+    ctx.translate(0, 58);
 
-    // Striped yellow-white tee
+    // Far/leading waving arm (-20) with 2-bone IK — BEHIND torso
+    const shY = -112 + breath.shoulderLift * 0.6;
+    let farHand = { x: -38, y: -88 + Math.sin(t * 3) * 4 };
+    if (helped) {
+      farHand = { x: -46 + Math.sin(t * 7) * 6, y: -144 };
+    } else if (speech.talking) {
+      farHand = { x: -44, y: -116 - talk.elbowFlex * 10 + talk.gestureWave * 0.7 };
+    }
+    const farArmIK = Rig2D.solveTwoBoneIK(-20, shY, farHand.x, farHand.y, 19, 18, 1);
+    Rig2D.drawJointedLimb(ctx, -20, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 6.0, 5.2, 4.7, '#e8c266', '#d6b054', INK, 2.0);
+    drawHand(ctx, farArmIK.endX, farArmIK.endY, 6.0, '#f3cfb4', INK);
+
+    // Striped yellow-white tee with breathing expansion
+    ctx.save();
+    ctx.translate(0, -58);
+    ctx.scale(breath.chestScaleX, breath.chestScaleY);
+    ctx.translate(0, 58);
     P.fillStrokeRounded(ctx, -22, -124, 44, 68, 14, '#f6d27a', INK, 2.4);
     ctx.fillStyle = '#fbf5e8';
     ctx.fillRect(-20, -104, 40, 10);
     ctx.fillRect(-20, -84, 40, 10);
-
-    // Near/viewer-side arm (+18) — drawn IN FRONT OF torso!
-    ctx.save();
-    ctx.translate(18, -112);
-    ctx.rotate(-0.18);
-    P.fillStrokeRounded(ctx, -6, -2, 12, 36, 6, '#f6d27a', INK, 2);
-    ctx.fillStyle = '#ffe0c7';
-    ctx.beginPath();
-    ctx.arc(0, 35, 6.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
     ctx.restore();
+
+    // Near/viewer-side arm (+18) with 2-bone IK — IN FRONT OF torso
+    let nearHand = { x: 24 + breath.armDrift * 10, y: -78 };
+    if (speech.talking) {
+      nearHand = { x: 28, y: -96 - talk.gestureWave * 0.5 };
+    }
+    const nearArmIK = Rig2D.solveTwoBoneIK(18, shY, nearHand.x, nearHand.y, 19, 18, -1);
+    Rig2D.drawJointedLimb(ctx, 18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.0, 5.2, 4.7, '#f6d27a', '#e2bc61', INK, 2.0);
+    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 6.0, '#ffe0c7', INK);
 
     if (helped) {
       Props.drawBall(ctx, -34, -84, 17);
     }
 
-    // Neck
+    // Head with breathing delay & conversational nod
+    ctx.save();
+    ctx.translate(0, -132 + breath.headBob);
+    ctx.rotate(breath.headTilt + talk.headNod);
+    ctx.translate(0, 132);
+
     P.fillStrokeRounded(ctx, -6, -135, 12, 12, 4, '#ffe0c7', INK, 1.8);
 
-    // Hair & face (no black chin ring!)
     ctx.fillStyle = '#402e2f';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
@@ -1030,11 +1255,9 @@
     ctx.fill();
     ctx.stroke();
 
-    // Cute baseball cap
     P.fillStrokeRounded(ctx, -26, -184, 52, 18, 9, '#5d86ad', INK, 2.2);
     P.fillStrokeRounded(ctx, -34, -172, 26, 8, 4, '#5d86ad', INK, 2);
 
-    // Cheeks + eyes + expression
     ctx.fillStyle = 'rgba(235, 134, 124, 0.36)';
     ctx.beginPath();
     ctx.ellipse(-13, -147, 4.5, 2.6, 0, 0, Math.PI * 2);
@@ -1046,16 +1269,11 @@
     ctx.arc(-10, -154, 3, 0, Math.PI * 2);
     ctx.arc(6, -154, 3, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#c45e53';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    if (helped) {
-      ctx.arc(-2, -146, 6.2, 0.1, Math.PI - 0.1);
-    } else {
-      ctx.arc(-2, -142, 4.8, Math.PI + 0.35, Math.PI * 2 - 0.35);
-    }
-    ctx.stroke();
-    ctx.restore();
+
+    Rig2D.drawExpressiveMouth(ctx, -2, -146, helped ? 'happy' : 'worried', speech.mouthOpen, '#c45e53');
+    ctx.restore(); // head
+    ctx.restore(); // upper body
+    ctx.restore(); // root
   }
 
   window.LydiaGame.Art.Characters = {

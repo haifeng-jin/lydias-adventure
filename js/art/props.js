@@ -443,8 +443,12 @@
     ctx.restore();
   }
 
-  function drawDriverMom(ctx, x, y) {
+  function drawDriverMom(ctx, x, y, t, momSpeech) {
     const INK = window.LydiaGame.Constants.INK;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const speech = momSpeech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+    const breath = Rig2D ? Rig2D.getBreathing(t || 0, 1.1) : { chestRise: 0, headBob: 0, headTilt: 0 };
+    const talk = Rig2D ? Rig2D.getTalkingMotion(speech, t || 0, 1.5) : { headNod: 0 };
     ctx.save();
     ctx.translate(x, y);
     // Steering wheel & dash in front of Mom
@@ -457,6 +461,8 @@
     ctx.moveTo(42, 18);
     ctx.lineTo(54, 24);
     ctx.stroke();
+
+    ctx.translate(0, breath.chestRise * 0.55);
 
     // Sage cardigan shoulders
     ctx.fillStyle = '#6f9e85';
@@ -473,6 +479,12 @@
     ctx.lineTo(2, 28);
     ctx.closePath();
     ctx.fill();
+
+    // Head group with subtle breathing & talking nod
+    ctx.save();
+    ctx.translate(0, 10 + breath.headBob * 0.5);
+    ctx.rotate(breath.headTilt * 0.7 + talk.headNod * 0.7);
+    ctx.translate(0, -10);
 
     // Flowing hair behind neck/head (NOT wrapping under chin!)
     ctx.fillStyle = '#3d2c31';
@@ -500,7 +512,7 @@
     ctx.closePath();
     ctx.fill();
 
-    // Blush, smiling eye & warm mouth
+    // Blush, smiling eye & lip-synced mouth
     ctx.fillStyle = 'rgba(232, 136, 128, 0.4)';
     ctx.beginPath();
     ctx.ellipse(10, -1, 4.2, 2.5, 0, 0, Math.PI * 2);
@@ -509,12 +521,17 @@
     ctx.beginPath();
     ctx.arc(10, -9, 2.3, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = '#b95a50';
-    ctx.lineWidth = 2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(11, -2, 5, 0.2, Math.PI - 0.3);
-    ctx.stroke();
+    if (Rig2D) {
+      Rig2D.drawExpressiveMouth(ctx, 11, -2, 'smile', speech.mouthOpen, '#b95a50');
+    } else {
+      ctx.strokeStyle = '#b95a50';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(11, -2, 5, 0.2, Math.PI - 0.3);
+      ctx.stroke();
+    }
+    ctx.restore();
     ctx.restore();
   }
 
@@ -630,7 +647,7 @@
       ctx.lineTo(212, -80);
       ctx.closePath();
       ctx.clip();
-      drawDriverMom(ctx, 260, -104);
+      drawDriverMom(ctx, 260, -104, t, opts.momSpeech);
       ctx.restore();
     }
 

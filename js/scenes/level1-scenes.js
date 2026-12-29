@@ -855,7 +855,10 @@
       (state.phase === 'ending' && (ending.stage === 'boardCar' || ending.stage === 'driveAway')) ||
       state.phase === 'complete';
     if (!momInCar) {
-      Chars.drawMom(ctx, 672, C.WALK_Y, -1, plot.momPose || 'idle', t);
+      const Rig2D = window.LydiaGame.Art.Rig2D;
+      Chars.drawMom(ctx, 672, C.WALK_Y, -1, plot.momPose || 'idle', t, {
+        speech: Rig2D ? Rig2D.getSpeakerSpeech(state, 'mom') : null
+      });
     }
 
     // Family car

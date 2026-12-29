@@ -261,6 +261,7 @@
     P.drawSunbeam(ctx, 680, 0, 1160, 640, -180, pal.beam, pal.beamAlpha);
 
     // Mom's car (present during drop-off & sunset pickup, Mom visible in driver seat)
+    const Rig2D = window.LydiaGame.Art.Rig2D;
     const carVisible = plot.dropoffCarVisible || plot.stage === 'pack_up' || state.phase === 'ending';
     if (carVisible) {
       const bouncing = state.ending.stage === 'driveAway' || plot.dropoffCarDeparting;
@@ -272,6 +273,7 @@
         doorOpen: state.ending.doorOpen || 0,
         headlightsOn: Boolean(state.ending.headlightsOn) || tod === 'sunset',
         showMom: true,
+        momSpeech: Rig2D ? Rig2D.getSpeakerSpeech(state, 'mom') : null,
         lydiaInCar: state.lydia.animState === 'inCar' || state.phase === 'complete',
         t: t,
         bouncing: bouncing
@@ -279,7 +281,9 @@
     }
 
     // 孟老师 waiting at gate
-    Chars.drawTeacherMeng(ctx, 585, C.WALK_Y, -1, plot.teacherPose || 'wave', t);
+    Chars.drawTeacherMeng(ctx, 585, C.WALK_Y, -1, plot.teacherPose || 'wave', t, {
+      speech: Rig2D ? Rig2D.getSpeakerSpeech(state, 'teacher') : null
+    });
     P.drawDustMotes(ctx, t, 460, 1180);
   }
 
@@ -671,13 +675,20 @@
     ctx.restore();
 
     // Characters: Yuan Yuan, Joyce, Ms. Sonali
-    Chars.drawYuanYuan(ctx, 415, C.WALK_Y, t);
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    Chars.drawYuanYuan(ctx, 415, C.WALK_Y, t, {
+      speech: Rig2D ? Rig2D.getSpeakerSpeech(state, 'yuanyuan') : null
+    });
     P.drawDirectionSign(ctx, 415, 366, 'Yuan Yuan', '#3d8c84', t);
 
-    Chars.drawJoyce(ctx, 705, C.WALK_Y, t);
+    Chars.drawJoyce(ctx, 705, C.WALK_Y, t, {
+      speech: Rig2D ? Rig2D.getSpeakerSpeech(state, 'joyce') : null
+    });
     P.drawDirectionSign(ctx, 705, 366, 'Joyce', '#7b66a8', t);
 
-    Chars.drawMsSonali(ctx, 985, C.WALK_Y, -1, t);
+    Chars.drawMsSonali(ctx, 985, C.WALK_Y, -1, t, {
+      speech: Rig2D ? Rig2D.getSpeakerSpeech(state, 'sonali') : null
+    });
     P.drawDirectionSign(ctx, 985, 290, 'Ms. Sonali', '#9b5b82', t);
 
     P.drawDustMotes(ctx, t, 220, 1080);
@@ -879,7 +890,10 @@
 
     // 孟老师 standing inside D8 (temporarily steps out to Playground, then walks back in!)
     if (plot.teacherInD8) {
-      Chars.drawTeacherMeng(ctx, 985, C.WALK_Y, -1, plot.stage === 'art_class' && plot.holding.artwork ? 'wave' : 'idle', t);
+      const Rig2D = window.LydiaGame.Art.Rig2D;
+      Chars.drawTeacherMeng(ctx, 985, C.WALK_Y, -1, plot.stage === 'art_class' && plot.holding.artwork ? 'wave' : 'idle', t, {
+        speech: Rig2D ? Rig2D.getSpeakerSpeech(state, 'teacher') : null
+      });
     }
 
     // Right door to Playground (closed until playground / pack_up)
@@ -965,23 +979,33 @@
     Props.drawSandbox(ctx, 656, 488, 138);
 
     // Friends from D7: Yuan Yuan & Joyce on the playground during free play & dismissal!
+    const Rig2D = window.LydiaGame.Art.Rig2D;
     if (plot.stage === 'playground' || plot.stage === 'pack_up') {
-      Chars.drawYuanYuan(ctx, 420, 584, t);
+      Chars.drawYuanYuan(ctx, 420, 584, t, {
+        speech: Rig2D ? Rig2D.getSpeakerSpeech(state, 'yuanyuan') : null
+      });
       P.drawDirectionSign(ctx, 420, 355, 'Yuan Yuan', '#3d8c84', t);
 
-      Chars.drawJoyce(ctx, 852, 584, t);
+      Chars.drawJoyce(ctx, 852, 584, t, {
+        speech: Rig2D ? Rig2D.getSpeakerSpeech(state, 'joyce') : null
+      });
       P.drawDirectionSign(ctx, 852, 355, 'Joyce', '#7b66a8', t);
     }
 
     // Classmate (hitbox {915,360,90,225})
-    Chars.drawClassmate(ctx, 960, C.WALK_Y, plot.helpedFriend, t);
+    Chars.drawClassmate(ctx, 960, C.WALK_Y, plot.helpedFriend, t, {
+      speech: Rig2D ? Rig2D.getSpeakerSpeech(state, 'friend') : null
+    });
 
     // 孟老师 walks out onto Playground at sunset dismissal, then walks back into D8!
     if (plot.stage === 'pack_up' && plot.teacherOnPlayground) {
       const walking = plot.teacherWalkingToPlayground || plot.teacherWalkingBackToD8;
       const faceDir = plot.teacherWalkingBackToD8 ? -1 : 1;
-      const tBob = walking ? Math.abs(Math.sin(plot.teacherWalkPhase)) * -5 : 0;
-      Chars.drawTeacherMeng(ctx, plot.teacherPlaygroundX, C.WALK_Y + tBob, faceDir, walking ? 'idle' : 'wave', t);
+      Chars.drawTeacherMeng(ctx, plot.teacherPlaygroundX, C.WALK_Y, faceDir, walking ? 'idle' : 'wave', t, {
+        walking: walking,
+        walkPhase: plot.teacherWalkPhase || 0,
+        speech: Rig2D ? Rig2D.getSpeakerSpeech(state, 'teacher') : null
+      });
     }
 
     // FIXED Lush Bush (NO spiderweb chord lines!) + peeking lost ball (hitbox {1045,410,130,140})
