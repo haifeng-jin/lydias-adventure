@@ -33,50 +33,6 @@
     <main class="stage-wrap">
       <div class="canvas-frame">
         <canvas id="game-canvas" width="1280" height="720" aria-label="Lydia 的上学大冒险游戏画面"></canvas>
-
-        <div id="overlay-start" class="stage-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
-          <div class="story-card story-card-select">
-            <div class="story-badge">点击解谜小冒险 · 含中文配音</div>
-            <h1 id="start-title" class="story-title">Lydia 的上学大冒险</h1>
-            <p class="story-desc">
-              点击或轻触屏幕控制 Lydia 走动、探索场景、按顺序完成任务。选择你想玩的关卡直接出发：
-            </p>
-            <div class="level-grid">
-              <button id="btn-start-l1" class="level-card" type="button">
-                <span class="level-card-num">第一关</span>
-                <span class="level-card-title">🎒 清晨出门</span>
-                <span class="level-card-desc">在家里拿起书包和午饭，下楼去车库找妈妈出发。</span>
-              </button>
-              <button id="btn-start-l2" class="level-card level-card-l2" type="button">
-                <span class="level-card-num">第二关</span>
-                <span class="level-card-title">🏫 学校的一天</span>
-                <span class="level-card-desc">校道下车 → 找 D8 教室 → 美术课、吃午饭、操场玩耍 → 放学。</span>
-              </button>
-            </div>
-            <div class="story-tips">
-              <span>👆 点击地面走动</span>
-              <span>✨ 点击物品与门互动</span>
-              <span>🔍 右上角可看提示</span>
-            </div>
-          </div>
-        </div>
-
-        <div id="overlay-complete" class="stage-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
-          <div class="story-card story-card-complete">
-            <div class="story-badge badge-success">✨ 任务完成</div>
-            <h2 id="complete-title" class="story-title">第一关完成！</h2>
-            <p id="complete-desc" class="story-desc">
-              Lydia 带齐了书包和午饭，坐上妈妈的车开心出发去上学啦！
-            </p>
-            <div id="complete-items" class="complete-items"></div>
-            <div id="complete-stats" class="complete-stats"></div>
-            <div class="complete-actions">
-              <button id="btn-next-level" class="primary-btn" type="button">进入第二关 →</button>
-              <button id="btn-replay" class="secondary-btn" type="button">再玩本关</button>
-              <button id="btn-back-levels" class="secondary-btn" type="button">返回选关</button>
-            </div>
-          </div>
-        </div>
       </div>
     </main>
 
@@ -89,6 +45,56 @@
         <p id="dialogue-text" class="dialogue-text">选择第一关或第二关，陪 Lydia 一起开始今天的上学冒险吧！</p>
       </div>
     </section>
+
+    <div id="overlay-start" class="stage-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+      <div class="story-card story-card-select">
+        <div class="story-badge">点击解谜小冒险 · 含中文配音</div>
+        <h1 id="start-title" class="story-title">Lydia 的上学大冒险</h1>
+        <p class="story-desc">
+          点击或轻触屏幕控制 Lydia 走动与探索，按顺序完成任务。选择关卡直接出发：
+        </p>
+        <div class="level-grid">
+          <button id="btn-start-l1" class="level-card" type="button">
+            <span class="level-card-head">
+              <span class="level-card-num">第一关</span>
+              <span class="level-card-cta">开始出发 →</span>
+            </span>
+            <span class="level-card-title">🎒 清晨出门</span>
+            <span class="level-card-desc">在家里拿起书包和午饭，下楼去车库找妈妈出发。</span>
+          </button>
+          <button id="btn-start-l2" class="level-card level-card-l2" type="button">
+            <span class="level-card-head">
+              <span class="level-card-num">第二关</span>
+              <span class="level-card-cta">开始出发 →</span>
+            </span>
+            <span class="level-card-title">🏫 学校的一天</span>
+            <span class="level-card-desc">校道下车 → 找 D8 教室 → 美术课、吃午饭、操场玩耍 → 放学。</span>
+          </button>
+        </div>
+        <div class="story-tips">
+          <span>👆 点击地面走动</span>
+          <span>✨ 点击物品与门互动</span>
+          <span>🔍 右上角可看提示</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-complete" class="stage-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+      <div class="story-card story-card-complete">
+        <div class="story-badge badge-success">✨ 任务完成</div>
+        <h2 id="complete-title" class="story-title">第一关完成！</h2>
+        <p id="complete-desc" class="story-desc">
+          Lydia 带齐了书包和午饭，坐上妈妈的车开心出发去上学啦！
+        </p>
+        <div id="complete-items" class="complete-items"></div>
+        <div id="complete-stats" class="complete-stats"></div>
+        <div class="complete-actions">
+          <button id="btn-next-level" class="primary-btn" type="button">进入第二关 →</button>
+          <button id="btn-replay" class="secondary-btn" type="button">再玩本关</button>
+          <button id="btn-back-levels" class="secondary-btn" type="button">返回选关</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Core Engine (plot-agnostic) -->
