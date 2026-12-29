@@ -21,13 +21,14 @@
       plot.dropoffCarDeparting = false;
       plot.carOffsetX = 0;
       plot.dropoffCheckedThisVisit = false;
-      plot.teacherInD8 = false;
-      plot.teacherOnPlayground = true;
       plot.teacherPlaygroundX = 115;
       plot.teacherWalkingToPlayground = true;
       plot.teacherWalkingBackToD8 = false;
+      plot.teacherWalkingToCar = false;
       plot.teacherWalkPhase = 0;
       plot.teacherStepTimer = 0;
+      plotCtx.moveCharacter('mom', 'dropoff');
+      plotCtx.moveCharacter('teacher', 'playground', { x: 115, faceDir: 1, pose: 'idle' });
       state.lydia.targetX = state.lydia.x;
       state.lydia.pendingAction = null;
       state.lydia.animState = 'idle';
@@ -59,19 +60,37 @@
 
   function triggerDismissalCheck(plotCtx) {
     const state = plotCtx.state;
+    const plot = state.plot;
     const L2D = window.LydiaGame.Content.Level2Dialogues;
-    const res = L2D.getDismissalCheck(state.plot.holding);
-    state.plot.dropoffCheckedThisVisit = true;
+    const D = L2D.dialogues;
+    if (plot.teacherWalkingToCar) return;
+    plot.dropoffCheckedThisVisit = true;
     state.lydia.pendingAction = null;
-    if (res.outcome === 'ready') {
-      state.lydia.animState = 'happy';
-      state.plot.teacherPose = 'happy';
-      plotCtx.startDialogue(res.lines, function () {
-        beginEnding(plotCtx);
-      });
+
+    const h = plot.holding;
+    if (h.backpack && h.lunch && h.artwork) {
+      if (!plotCtx.isCharacterInRoom('teacher', 'dropoff')) {
+        plot.teacherDropoffX = 1090;
+        plot.teacherWalkingToCar = true;
+        plot.teacherWalkPhase = 0;
+        plot.teacherStepTimer = 0;
+        plotCtx.moveCharacter('teacher', 'dropoff', { x: 1090, faceDir: -1, pose: 'idle' });
+        state.lydia.faceDir = 1;
+        state.lydia.animState = 'idle';
+        state.lydia.targetX = state.lydia.x;
+        plotCtx.audio.playDoor();
+        plotCtx.syncHud();
+      } else {
+        state.lydia.animState = 'happy';
+        plot.teacherPose = 'happy';
+        plotCtx.startDialogue(D.readyToGoHome, function () {
+          beginEnding(plotCtx);
+        });
+      }
     } else {
-      state.plot.teacherPose = 'wave';
-      plotCtx.startDialogue(res.lines);
+      // Keep Teacher Meng in D8 classroom; Mom prompts Lydia to remember what she forgot
+      state.lydia.faceDir = -1;
+      plotCtx.startDialogue(L2D.getMomForgotCheck(h));
     }
   }
 
@@ -90,6 +109,30 @@
     },
     getVisibleHotspots: function (roomId, state) {
       return window.LydiaGame.Content.Level2Rooms.getVisibleHotspots(roomId, state);
+    },
+    createInitialCharacters: function () {
+      return {
+        mom: { room: 'dropoff' },
+        teacher: { room: 'dropoff', x: 585, faceDir: -1, pose: 'wave' },
+        sonali: { room: 'classroom_d7', x: 985, faceDir: -1 },
+        sherry: { room: 'classroom_d7', x: 415 },
+        joyce: { room: 'classroom_d7', x: 705 },
+        friend: { room: 'playground', x: 960 }
+      };
+    },
+    getMainTask: function (state) {
+      const p = state.plot || {};
+      const R = window.LydiaGame.Content.Level2Dialogues.taskReminders;
+      if (p.stage === 'maze') return { id: 'l2_find_d8', label: '找 D8 教室', reminder: R.l2_find_d8 };
+      if (p.stage === 'put_away') return { id: 'l2_put_away', label: '放书包和午饭', reminder: R.l2_put_away };
+      if (p.stage === 'art_class') return { id: 'l2_art_class', label: '画太阳花', reminder: R.l2_art_class };
+      if (p.stage === 'lunch_time') return { id: 'l2_lunch_time', label: '吃午饭', reminder: R.l2_lunch_time };
+      if (p.stage === 'playground') return { id: 'l2_playground', label: '操场活动', reminder: R.l2_playground };
+      const h = p.holding || {};
+      if (h.backpack && h.lunch && h.artwork) {
+        return { id: 'l2_go_home', label: '去校道坐车回家', reminder: R.l2_go_home };
+      }
+      return { id: 'l2_pack_up', label: '回 D8 拿齐物品', reminder: R.l2_pack_up };
     },
     createPlotState: function () {
       return {
@@ -110,11 +153,11 @@
         helpedFriend: false,
         enteredD7: false,
         enteredD8: false,
-        teacherInD8: true,
-        teacherOnPlayground: false,
         teacherPlaygroundX: 115,
+        teacherDropoffX: 585,
         teacherWalkingToPlayground: false,
         teacherWalkingBackToD8: false,
+        teacherWalkingToCar: false,
         teacherWalkPhase: 0,
         teacherStepTimer: 0,
         teacherPose: 'wave',
@@ -183,7 +226,7 @@
     },
     isInputBlocked: function (state) {
       const a = state.lydia.animState;
-      return a === 'eat' || a === 'slide' || a === 'swing' || state.plot.teacherWalkingToPlayground;
+      return a === 'eat' || a === 'slide' || a === 'swing' || state.plot.teacherWalkingToPlayground || state.plot.teacherWalkingToCar;
     },
     onStart: function (plotCtx) {
       const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
@@ -202,17 +245,23 @@
           plot.dropoffCarDeparting = false;
           plot.dropoffCarVisible = false;
           plot.carOffsetX = 0;
+          plotCtx.moveCharacter('mom', null);
         }
         if (roomId === 'dropoff') {
           plot.dropoffCheckedThisVisit = false;
         }
-        if (roomId === 'classroom' && plot.stage === 'pack_up') {
-          plot.teacherOnPlayground = false;
+        if (roomId === 'classroom' && !plot.enteredD8) {
+          plotCtx.moveCharacter('teacher', 'classroom', { x: 985, faceDir: -1, pose: 'idle' });
+        }
+        if (roomId === 'classroom' && plot.stage === 'pack_up' && plotCtx.isCharacterInRoom('teacher', 'playground')) {
           plot.teacherWalkingToPlayground = false;
           plot.teacherWalkingBackToD8 = false;
-          plot.teacherInD8 = true;
+          plotCtx.moveCharacter('teacher', 'classroom', { x: 985, faceDir: -1, pose: 'idle' });
         }
       } else if (stage === 'ready') {
+        if (roomId === 'dropoff' && plot.stage !== 'maze' && plot.stage !== 'pack_up') {
+          plotCtx.remindMainTask();
+        }
         if (roomId === 'classroom_d7' && !plot.enteredD7) {
           plot.enteredD7 = true;
           plotCtx.startDialogue(D.sonaliWelcomeD7);
@@ -305,6 +354,8 @@
           plotCtx.startDialogue(D.packBackpack);
         } else if (plot.stage === 'put_away') {
           plotCtx.startDialogue(D.needPutAway);
+        } else {
+          return 'remind';
         }
         return;
       }
@@ -335,6 +386,8 @@
           plotCtx.startDialogue(D.packLunchbox);
         } else if (plot.stage === 'put_away') {
           plotCtx.startDialogue(D.needPutAway);
+        } else {
+          return 'remind';
         }
         return;
       }
@@ -394,6 +447,8 @@
           plotCtx.startDialogue(D.needLunchFirst);
         } else if (plot.stage === 'playground') {
           plotCtx.startDialogue([D.lunchComplete[1]]);
+        } else if (plot.holding.backpack && plot.holding.lunch && plot.holding.artwork) {
+          return 'remind';
         } else {
           plotCtx.startDialogue(D.missingDismissalItems);
         }
@@ -492,6 +547,7 @@
           plot.dropoffCarDeparting = false;
           plot.dropoffCarVisible = false;
           plot.carOffsetX = 0;
+          plotCtx.moveCharacter('mom', null);
         }
       }
 
@@ -557,6 +613,9 @@
           plot.shelfHasLunch = true;
           plot.lunchEaten = true;
           plot.stage = 'playground';
+          plotCtx.moveCharacter('sherry', 'playground', { x: 420 });
+          plotCtx.moveCharacter('joyce', 'playground', { x: 852 });
+          plotCtx.moveCharacter('sonali', null);
           plotCtx.audio.playSchoolBell();
           plotCtx.syncHud();
           plotCtx.startDialogue(D.lunchComplete);
@@ -587,6 +646,9 @@
         plot.teacherPlaygroundX += 210 * dt;
         plot.teacherWalkPhase += dt * 10;
         plot.teacherStepTimer -= dt;
+        if (state.characters && state.characters.teacher) {
+          state.characters.teacher.x = plot.teacherPlaygroundX;
+        }
         if (plot.teacherStepTimer <= 0) {
           plotCtx.audio.playFootstep('concrete');
           plot.teacherStepTimer = 0.3;
@@ -594,8 +656,11 @@
         if (plot.teacherPlaygroundX >= 215) {
           plot.teacherPlaygroundX = 215;
           plot.teacherWalkingToPlayground = false;
+          if (state.characters && state.characters.teacher) {
+            state.characters.teacher.x = 215;
+          }
           plotCtx.startDialogue(D.missingDismissalItems, function () {
-            if (state.currentRoom === 'playground' && plot.teacherOnPlayground) {
+            if (state.currentRoom === 'playground' && plotCtx.isCharacterInRoom('teacher', 'playground')) {
               plot.teacherWalkingBackToD8 = true;
             }
           });
@@ -604,6 +669,9 @@
         plot.teacherPlaygroundX -= 210 * dt;
         plot.teacherWalkPhase += dt * 10;
         plot.teacherStepTimer -= dt;
+        if (state.characters && state.characters.teacher) {
+          state.characters.teacher.x = plot.teacherPlaygroundX;
+        }
         if (plot.teacherStepTimer <= 0) {
           plotCtx.audio.playFootstep('concrete');
           plot.teacherStepTimer = 0.3;
@@ -611,9 +679,35 @@
         if (plot.teacherPlaygroundX <= 115) {
           plot.teacherPlaygroundX = 115;
           plot.teacherWalkingBackToD8 = false;
-          plot.teacherOnPlayground = false;
-          plot.teacherInD8 = true;
+          plotCtx.moveCharacter('teacher', 'classroom', { x: 985, faceDir: -1, pose: 'idle' });
           plotCtx.audio.playDoor();
+        }
+      }
+
+      // 孟老师 walks from school gate to Mom's car once Lydia has all dismissal items
+      if (plot.teacherWalkingToCar && state.currentRoom === 'dropoff') {
+        plot.teacherDropoffX -= 250 * dt;
+        plot.teacherWalkPhase += dt * 10;
+        plot.teacherStepTimer -= dt;
+        if (state.characters && state.characters.teacher) {
+          state.characters.teacher.x = plot.teacherDropoffX;
+        }
+        if (plot.teacherStepTimer <= 0) {
+          plotCtx.audio.playFootstep('concrete');
+          plot.teacherStepTimer = 0.28;
+        }
+        if (plot.teacherDropoffX <= 585) {
+          plot.teacherDropoffX = 585;
+          plot.teacherWalkingToCar = false;
+          plot.teacherPose = 'happy';
+          if (state.characters && state.characters.teacher) {
+            state.characters.teacher.x = 585;
+            state.characters.teacher.pose = 'happy';
+          }
+          state.lydia.animState = 'happy';
+          plotCtx.startDialogue(D.readyToGoHome, function () {
+            beginEnding(plotCtx);
+          });
         }
       }
 

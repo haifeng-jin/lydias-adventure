@@ -46,7 +46,7 @@
     }
   };
 
-  // All 69 active Gemini TTS voice clips (21 Level 1 + 48 Level 2)
+  // All 84 active Gemini TTS voice clips (21 Level 1 + 63 Level 2)
   const VOICE_MANIFEST = {
     // Level 1 (21 clips)
     lydiaOpening: 'audio/lydia-opening.wav',
@@ -119,7 +119,24 @@
     l2LydiaGoBackPack: 'audio/l2-lydia-go-back-pack.wav',
     l2TeacherGoodbye: 'audio/l2-teacher-goodbye.wav',
     l2MomPickup: 'audio/l2-mom-pickup.wav',
-    l2LydiaGoHome: 'audio/l2-lydia-go-home.wav'
+    l2LydiaGoHome: 'audio/l2-lydia-go-home.wav',
+    // Level 2 - Dismissal Mom check + 7 specific missing-item lines
+    l2MomCheckForgot: 'audio/l2-mom-check-forgot.wav',
+    l2LydiaForgotAll: 'audio/l2-lydia-forgot-all.wav',
+    l2LydiaForgotBpLu: 'audio/l2-lydia-forgot-bp-lu.wav',
+    l2LydiaForgotBpArt: 'audio/l2-lydia-forgot-bp-art.wav',
+    l2LydiaForgotLuArt: 'audio/l2-lydia-forgot-lu-art.wav',
+    l2LydiaForgotBp: 'audio/l2-lydia-forgot-bp.wav',
+    l2LydiaForgotLu: 'audio/l2-lydia-forgot-lu.wav',
+    l2LydiaForgotArt: 'audio/l2-lydia-forgot-art.wav',
+    // Level 2 - Main-task off-task reminders (Lydia)
+    l2TaskFindD8: 'audio/l2-task-find-d8.wav',
+    l2TaskPutAway: 'audio/l2-task-put-away.wav',
+    l2TaskArtClass: 'audio/l2-task-art-class.wav',
+    l2TaskLunchTime: 'audio/l2-task-lunch-time.wav',
+    l2TaskPlayground: 'audio/l2-task-playground.wav',
+    l2TaskPackUp: 'audio/l2-task-pack-up.wav',
+    l2TaskGoHome: 'audio/l2-task-go-home.wav'
   };
 
   function getSpeakerCues() {

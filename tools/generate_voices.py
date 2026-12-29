@@ -189,6 +189,23 @@ LINES = [
     ("l2PgSherryReply", "l2-pg-sherry-reply.wav", "sherry", "耶，Lydia！太棒啦，我是 Sherry，操场的阳光好暖和，我们一起玩个痛快！"),
     ("l2PgLydiaToJoyce", "l2-pg-lydia-to-joyce.wav", "lydia", "Joyce！你也来操场玩啦，你看那个沙坑城堡好漂亮呀！"),
     ("l2PgJoyceReply", "l2-pg-joyce-reply.wav", "joyce", "嗨 Lydia！我是 Joyce，我们一起堆沙子、玩滑梯，今天在学校太开心啦！"),
+    # Level 2 - Dismissal Mom check + 7 specific missing-item lines
+    ("l2MomCheckForgot", "l2-mom-check-forgot.wav", "mom", "Lydia，放学啦！先想想有没有落下什么东西在教室里呀？我们要把东西都带齐了再回家哦。"),
+    ("l2LydiaForgotAll", "l2-lydia-forgot-all.wav", "lydia", "哎呀，我的书包、午饭盒和太阳花画作都忘在 D8 教室啦！我这就回去拿！"),
+    ("l2LydiaForgotBpLu", "l2-lydia-forgot-bp-lu.wav", "lydia", "哎呀，我的书包和午饭盒还忘在 D8 教室里呢！我马上去拿！"),
+    ("l2LydiaForgotBpArt", "l2-lydia-forgot-bp-art.wav", "lydia", "哎呀，我的书包和太阳花画作还忘在 D8 教室里呢！我马上去拿！"),
+    ("l2LydiaForgotLuArt", "l2-lydia-forgot-lu-art.wav", "lydia", "哎呀，我的午饭盒和太阳花画作还忘在 D8 教室里呢！我马上去拿！"),
+    ("l2LydiaForgotBp", "l2-lydia-forgot-bp.wav", "lydia", "哎呀，我忘了拿小书包啦！它还在 D8 教室的储物格里，我马上去拿！"),
+    ("l2LydiaForgotLu", "l2-lydia-forgot-lu.wav", "lydia", "哎呀，我忘了拿午饭盒啦！它还在 D8 教室的午饭架上，我马上去拿！"),
+    ("l2LydiaForgotArt", "l2-lydia-forgot-art.wav", "lydia", "哎呀，我忘了拿太阳花画作啦！它还贴在 D8 教室的展示墙上，我马上去拿！"),
+    # Level 2 - Main-task off-task reminders (Lydia)
+    ("l2TaskFindD8", "l2-task-find-d8.wav", "lydia", "我现在得先找到我的 D8 教室，孟老师还在等我呢！"),
+    ("l2TaskPutAway", "l2-task-put-away.wav", "lydia", "我现在要先回 D8 教室，把书包和午饭放好才行！"),
+    ("l2TaskArtClass", "l2-task-art-class.wav", "lydia", "现在是美术课时间，我要回 D8 教室画太阳花交给孟老师！"),
+    ("l2TaskLunchTime", "l2-task-lunch-time.wav", "lydia", "中午到啦，我得回 D8 教室吃妈妈做的午饭呢！"),
+    ("l2TaskPlayground", "l2-task-playground.wav", "lydia", "现在是操场自由活动时间，快去操场玩设施、帮帮小伙伴吧！"),
+    ("l2TaskPackUp", "l2-task-pack-up.wav", "lydia", "已经放学啦，我得赶紧回 D8 教室把书包、午饭盒和太阳花画作拿齐！"),
+    ("l2TaskGoHome", "l2-task-go-home.wav", "lydia", "东西都拿齐啦！妈妈已经在校道接送点等我了，快去坐车回家吧！"),
 ]
 
 BACKOFF_SECONDS = [5, 12, 25, 45, 65]

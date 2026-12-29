@@ -260,9 +260,11 @@
     // Diagonal light
     P.drawSunbeam(ctx, 680, 0, 1160, 640, -180, pal.beam, pal.beamAlpha);
 
-    // Mom's car (present during drop-off & sunset pickup, Mom visible in driver seat)
+    // Mom's car (single-location check via World registry)
     const Skel = window.LydiaGame.Skeleton;
-    const carVisible = plot.dropoffCarVisible || plot.stage === 'pack_up' || state.phase === 'ending';
+    const World = window.LydiaGame.World;
+    const momHere = !World || !state.characters ? (plot.dropoffCarVisible || plot.stage === 'pack_up') : World.isCharacterInRoom(state, 'mom', 'dropoff');
+    const carVisible = momHere || plot.dropoffCarDeparting || state.phase === 'ending';
     if (carVisible) {
       const bouncing = state.ending.stage === 'driveAway' || plot.dropoffCarDeparting;
       Props.drawFamilyCar(ctx, {
@@ -281,11 +283,18 @@
       });
     }
 
-    // 孟老师 waiting at gate
-    Chars.drawTeacherMeng(ctx, 585, C.WALK_Y, -1, plot.teacherPose || 'wave', t, {
-      state: state,
-      speech: Skel ? Skel.getSpeakerSpeech(state, 'teacher') : null
-    });
+    // 孟老师 only drawn at dropoff when her global location is 'dropoff'!
+    const teacherHere = !World || !state.characters ? true : World.isCharacterInRoom(state, 'teacher', 'dropoff');
+    if (teacherHere) {
+      const tx = plot.teacherDropoffX != null ? plot.teacherDropoffX : 585;
+      const walking = Boolean(plot.teacherWalkingToCar);
+      Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, -1, walking ? 'idle' : (plot.teacherPose || 'wave'), t, {
+        state: state,
+        walking: walking,
+        walkPhase: plot.teacherWalkPhase || 0,
+        speech: Skel ? Skel.getSpeakerSpeech(state, 'teacher') : null
+      });
+    }
     P.drawDustMotes(ctx, t, 460, 1180);
   }
 
@@ -676,27 +685,34 @@
     ctx.stroke();
     ctx.restore();
 
-    // Characters: Sherry, Joyce, Ms. Sonali (holding classroom block & book)
+    // Characters: Sherry, Joyce, Ms. Sonali (single-location check via World registry)
     const Skel = window.LydiaGame.Skeleton;
-    Chars.drawSherry(ctx, 415, C.WALK_Y, t, {
-      state: state,
-      holdingProp: true,
-      speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
-    });
-    P.drawDirectionSign(ctx, 415, 366, 'Sherry', '#3d8c84', t);
+    const World = window.LydiaGame.World;
+    if (!World || !state.characters || World.isCharacterInRoom(state, 'sherry', 'classroom_d7')) {
+      Chars.drawSherry(ctx, 415, C.WALK_Y, t, {
+        state: state,
+        holdingProp: true,
+        speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
+      });
+      P.drawDirectionSign(ctx, 415, 366, 'Sherry', '#3d8c84', t);
+    }
 
-    Chars.drawJoyce(ctx, 705, C.WALK_Y, t, {
-      state: state,
-      holdingProp: true,
-      speech: Skel ? Skel.getSpeakerSpeech(state, 'joyce') : null
-    });
-    P.drawDirectionSign(ctx, 705, 366, 'Joyce', '#7b66a8', t);
+    if (!World || !state.characters || World.isCharacterInRoom(state, 'joyce', 'classroom_d7')) {
+      Chars.drawJoyce(ctx, 705, C.WALK_Y, t, {
+        state: state,
+        holdingProp: true,
+        speech: Skel ? Skel.getSpeakerSpeech(state, 'joyce') : null
+      });
+      P.drawDirectionSign(ctx, 705, 366, 'Joyce', '#7b66a8', t);
+    }
 
-    Chars.drawMsSonali(ctx, 985, C.WALK_Y, -1, t, {
-      state: state,
-      speech: Skel ? Skel.getSpeakerSpeech(state, 'sonali') : null
-    });
-    P.drawDirectionSign(ctx, 985, 290, 'Ms. Sonali', '#9b5b82', t);
+    if (!World || !state.characters || World.isCharacterInRoom(state, 'sonali', 'classroom_d7')) {
+      Chars.drawMsSonali(ctx, 985, C.WALK_Y, -1, t, {
+        state: state,
+        speech: Skel ? Skel.getSpeakerSpeech(state, 'sonali') : null
+      });
+      P.drawDirectionSign(ctx, 985, 290, 'Ms. Sonali', '#9b5b82', t);
+    }
 
     P.drawDustMotes(ctx, t, 220, 1080);
   }
@@ -895,8 +911,9 @@
       ctx.fill();
     }
 
-    // 孟老师 standing inside D8 (temporarily steps out to Playground, then walks back in!)
-    if (plot.teacherInD8) {
+    // 孟老师 standing inside D8 (single-location check via World registry)
+    const World = window.LydiaGame.World;
+    if (!World || !state.characters ? true : World.isCharacterInRoom(state, 'teacher', 'classroom')) {
       const Skel = window.LydiaGame.Skeleton;
       Chars.drawTeacherMeng(ctx, 985, C.WALK_Y, -1, plot.stage === 'art_class' && plot.holding.artwork ? 'wave' : 'idle', t, {
         state: state,
@@ -986,16 +1003,19 @@
     // Upgraded Sandbox with sandcastle & pennant flag (hitbox {655,465,140,105})
     Props.drawSandbox(ctx, 656, 488, 138);
 
-    // Friends from D7: Sherry & Joyce on the playground during free play & dismissal (free hands!)
+    // Friends from D7 & Classmate & 孟老师 (single-location check via World registry)
     const Skel = window.LydiaGame.Skeleton;
-    if (plot.stage === 'playground' || plot.stage === 'pack_up') {
+    const World = window.LydiaGame.World;
+    if (!World || !state.characters ? (plot.stage === 'playground' || plot.stage === 'pack_up') : World.isCharacterInRoom(state, 'sherry', 'playground')) {
       Chars.drawSherry(ctx, 420, 584, t, {
         state: state,
         holdingProp: false,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
       });
       P.drawDirectionSign(ctx, 420, 355, 'Sherry', '#3d8c84', t);
+    }
 
+    if (!World || !state.characters ? (plot.stage === 'playground' || plot.stage === 'pack_up') : World.isCharacterInRoom(state, 'joyce', 'playground')) {
       Chars.drawJoyce(ctx, 852, 584, t, {
         state: state,
         holdingProp: false,
@@ -1005,13 +1025,15 @@
     }
 
     // Classmate (hitbox {915,360,90,225})
-    Chars.drawClassmate(ctx, 960, C.WALK_Y, plot.helpedFriend, t, {
-      state: state,
-      speech: Skel ? Skel.getSpeakerSpeech(state, 'friend') : null
-    });
+    if (!World || !state.characters || World.isCharacterInRoom(state, 'friend', 'playground')) {
+      Chars.drawClassmate(ctx, 960, C.WALK_Y, plot.helpedFriend, t, {
+        state: state,
+        speech: Skel ? Skel.getSpeakerSpeech(state, 'friend') : null
+      });
+    }
 
     // 孟老师 walks out onto Playground at sunset dismissal, then walks back into D8!
-    if (plot.stage === 'pack_up' && plot.teacherOnPlayground) {
+    if (World && state.characters && World.isCharacterInRoom(state, 'teacher', 'playground')) {
       const walking = plot.teacherWalkingToPlayground || plot.teacherWalkingBackToD8;
       const faceDir = plot.teacherWalkingBackToD8 ? -1 : 1;
       Chars.drawTeacherMeng(ctx, plot.teacherPlaygroundX, C.WALK_Y, faceDir, walking ? 'idle' : 'wave', t, {

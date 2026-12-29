@@ -174,7 +174,11 @@
           actionVerb: '说话',
           rect: { x: 618, y: 310, w: 108, h: 290 },
           walkTargetX: 560,
-          faceDir: 1
+          faceDir: 1,
+          visible: function (state) {
+            const World = window.LydiaGame.World;
+            return !World || !state.characters ? true : World.isCharacterInRoom(state, 'mom', 'garage');
+          }
         },
         {
           id: 'car',

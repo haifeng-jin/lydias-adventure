@@ -32,7 +32,11 @@
           actionVerb: '说话',
           rect: { x: 525, y: 270, w: 120, h: 325 },
           walkTargetX: 465,
-          faceDir: 1
+          faceDir: 1,
+          visible: function (state) {
+            const World = window.LydiaGame.World;
+            return World.isCharacterInRoom(state, 'teacher', 'dropoff') && !state.plot.teacherWalkingToCar;
+          }
         },
         {
           id: 'pickup_car',
@@ -43,7 +47,8 @@
           walkTargetX: 460,
           faceDir: -1,
           visible: function (state) {
-            return state.plot.stage === 'pack_up';
+            const World = window.LydiaGame.World;
+            return World.isCharacterInRoom(state, 'mom', 'dropoff') && state.plot.stage === 'pack_up';
           }
         },
         {
@@ -98,6 +103,7 @@
           type: 'inspect',
           label: '校园指路牌',
           actionVerb: '查看',
+          activeTasks: ['l2_find_d8'],
           rect: { x: 560, y: 315, w: 170, h: 175 },
           walkTargetX: 645,
           faceDir: 1
@@ -139,6 +145,7 @@
           type: 'inspect',
           label: 'C4 图书角',
           actionVerb: '敲门',
+          activeTasks: ['l2_find_d8'],
           rect: { x: 255, y: 235, w: 165, h: 300 },
           walkTargetX: 335,
           faceDir: 1
@@ -148,6 +155,7 @@
           type: 'inspect',
           label: 'C5 音乐室',
           actionVerb: '敲门',
+          activeTasks: ['l2_find_d8'],
           rect: { x: 600, y: 235, w: 165, h: 300 },
           walkTargetX: 682,
           faceDir: 1
@@ -192,6 +200,7 @@
           type: 'inspect',
           label: 'D6 科学室',
           actionVerb: '敲门',
+          activeTasks: ['l2_find_d8'],
           rect: { x: 280, y: 235, w: 165, h: 300 },
           walkTargetX: 362,
           faceDir: 1
@@ -201,6 +210,7 @@
           type: 'portal',
           label: 'D7 教室',
           actionVerb: '进入',
+          activeTasks: ['l2_find_d8'],
           rect: { x: 585, y: 235, w: 165, h: 300 },
           walkTargetX: 667,
           faceDir: 1,
@@ -208,7 +218,8 @@
           targetSpawnX: 185,
           targetFaceDir: 1,
           visible: function (state) {
-            return state.plot.stage !== 'playground' && state.plot.stage !== 'pack_up';
+            const World = window.LydiaGame.World;
+            return World.isCharacterInRoom(state, 'sherry', 'classroom_d7');
           }
         },
         {
@@ -216,11 +227,13 @@
           type: 'action',
           label: 'D7 教室（已去操场）',
           actionVerb: '查看',
+          activeTasks: ['l2_playground'],
           rect: { x: 585, y: 235, w: 165, h: 300 },
           walkTargetX: 667,
           faceDir: 1,
           visible: function (state) {
-            return state.plot.stage === 'playground' || state.plot.stage === 'pack_up';
+            const World = window.LydiaGame.World;
+            return !World.isCharacterInRoom(state, 'sherry', 'classroom_d7');
           }
         },
         {
@@ -265,7 +278,10 @@
           actionVerb: '打招呼',
           rect: { x: 355, y: 365, w: 120, h: 225 },
           walkTargetX: 330,
-          faceDir: 1
+          faceDir: 1,
+          visible: function (state) {
+            return window.LydiaGame.World.isCharacterInRoom(state, 'sherry', 'classroom_d7');
+          }
         },
         {
           id: 'joyce',
@@ -274,7 +290,10 @@
           actionVerb: '打招呼',
           rect: { x: 645, y: 365, w: 120, h: 225 },
           walkTargetX: 615,
-          faceDir: 1
+          faceDir: 1,
+          visible: function (state) {
+            return window.LydiaGame.World.isCharacterInRoom(state, 'joyce', 'classroom_d7');
+          }
         },
         {
           id: 'ms_sonali',
@@ -283,7 +302,10 @@
           actionVerb: '说话',
           rect: { x: 920, y: 265, w: 135, h: 325 },
           walkTargetX: 855,
-          faceDir: 1
+          faceDir: 1,
+          visible: function (state) {
+            return window.LydiaGame.World.isCharacterInRoom(state, 'sonali', 'classroom_d7');
+          }
         }
       ]
     },
@@ -405,7 +427,7 @@
           walkTargetX: 865,
           faceDir: 1,
           visible: function (state) {
-            return state.plot.teacherInD8;
+            return window.LydiaGame.World.isCharacterInRoom(state, 'teacher', 'classroom');
           }
         },
         {
@@ -455,7 +477,7 @@
           walkTargetX: 285,
           faceDir: -1,
           visible: function (state) {
-            return state.plot.stage === 'pack_up' && state.plot.teacherOnPlayground && !state.plot.teacherWalkingBackToD8;
+            return window.LydiaGame.World.isCharacterInRoom(state, 'teacher', 'playground') && !state.plot.teacherWalkingBackToD8;
           }
         },
         {
@@ -476,7 +498,7 @@
           walkTargetX: 390,
           faceDir: 1,
           visible: function (state) {
-            return state.plot.stage === 'playground' || state.plot.stage === 'pack_up';
+            return window.LydiaGame.World.isCharacterInRoom(state, 'sherry', 'playground');
           }
         },
         {
@@ -506,7 +528,7 @@
           walkTargetX: 825,
           faceDir: 1,
           visible: function (state) {
-            return state.plot.stage === 'playground' || state.plot.stage === 'pack_up';
+            return window.LydiaGame.World.isCharacterInRoom(state, 'joyce', 'playground');
           }
         },
         {
@@ -516,7 +538,10 @@
           actionVerb: '说话',
           rect: { x: 915, y: 360, w: 90, h: 225 },
           walkTargetX: 905,
-          faceDir: 1
+          faceDir: 1,
+          visible: function (state) {
+            return window.LydiaGame.World.isCharacterInRoom(state, 'friend', 'playground');
+          }
         },
         {
           id: 'lost_ball',

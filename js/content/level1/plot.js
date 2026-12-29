@@ -67,6 +67,58 @@
         garageCheckedThisVisit: false
       };
     },
+    createInitialCharacters: function () {
+      return {
+        mom: { room: 'garage', x: 672, faceDir: -1, pose: 'idle' }
+      };
+    },
+    getMainTask: function (state) {
+      const inv = (state.plot && state.plot.inventory) || {};
+      const bp = Boolean(inv.backpack);
+      const lu = Boolean(inv.lunch);
+      if (!bp && !lu) {
+        return {
+          id: 'l1_get_both',
+          label: '拿书包和午饭',
+          reminder: {
+            speaker: 'lydia',
+            text: '哎呀，我差点忘了！我这就回屋里去拿书包和午饭。',
+            voiceId: 'lydiaMissingBoth'
+          }
+        };
+      }
+      if (!bp && lu) {
+        return {
+          id: 'l1_get_backpack',
+          label: '回卧室拿书包',
+          reminder: {
+            speaker: 'lydia',
+            text: '好呀，我回楼上卧室把书包背上就来！',
+            voiceId: 'lydiaMissingBackpack'
+          }
+        };
+      }
+      if (bp && !lu) {
+        return {
+          id: 'l1_get_lunch',
+          label: '去厨房拿午饭',
+          reminder: {
+            speaker: 'lydia',
+            text: '对哦！午饭还放在厨房的餐桌上呢，我马上去拿！',
+            voiceId: 'lydiaMissingLunch'
+          }
+        };
+      }
+      return {
+        id: 'l1_go_garage',
+        label: '去车库找妈妈',
+        reminder: {
+          speaker: 'lydia',
+          text: '拿到午饭便当啦！书包和午饭都齐了，可以去车库找妈妈出发咯！',
+          voiceId: 'lydiaPickupLunchAll'
+        }
+      };
+    },
     getHudSlots: function (state) {
       return [
         { id: 'slot-backpack', iconType: 'backpack', label: '书包', collected: state.plot.inventory.backpack },

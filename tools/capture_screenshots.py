@@ -37,6 +37,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
 
   <script src="js/engine/constants.js"></script>
   <script src="js/engine/skeleton.js"></script>
+  <script src="js/engine/world-state.js"></script>
   <script src="js/engine/audio.js"></script>
   <script src="js/engine/dialogue.js"></script>
   <script src="js/engine/stage-renderer.js"></script>
@@ -72,7 +73,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
     const Chars = G.Art.Characters;
     const t = 1.6;
 
-    function baseState(level, room, spawnX, faceDir, plotOverrides, lydiaOverrides) {
+    function baseState(level, room, spawnX, faceDir, plotOverrides, lydiaOverrides, charOverrides) {
       const lvDef = level === 2 ? G.Content.Level2 : G.Content.Level1;
       const plot = lvDef.createPlotState();
       if (plotOverrides) {
@@ -84,11 +85,15 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
           }
         });
       }
-      return {
+      const st = {
         level: level,
         phase: 'playing',
         currentRoom: room,
         visitedRooms: {},
+        characters: G.World.createCharacterStore(
+          typeof lvDef.createInitialCharacters === 'function' ? lvDef.createInitialCharacters() : {}
+        ),
+        task: G.World.createTaskState(null),
         plot: plot,
         lydia: Object.assign({
           x: spawnX,
@@ -110,6 +115,19 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
         ending: { stage: null, timer: 0, carOffsetX: 0, doorOpen: 0, headlightsOn: false, puffTimer: 0 },
         stats: { startTime: Date.now(), roomChanges: 0, inspections: 0 }
       };
+      G.World.setCharacterLocation(st, 'lydia', room, { x: spawnX, faceDir: faceDir || 1 });
+      if (charOverrides) {
+        Object.keys(charOverrides).forEach(function (cid) {
+          const v = charOverrides[cid];
+          if (typeof v === 'string' || v === null) {
+            G.World.setCharacterLocation(st, cid, v);
+          } else {
+            G.World.setCharacterLocation(st, cid, v.room, v);
+          }
+        });
+      }
+      G.World.syncMainTask(st, lvDef);
+      return st;
     }
 
     function drawStudioHeader(title, subtitle) {
@@ -575,7 +593,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
           holding: { backpack: false, lunch: false, paper: false, crayons: false, artwork: false, ball: false },
           cubbyHasBackpack: true,
           shelfHasLunch: true
-        });
+        }, null, { teacher: 'classroom', mom: null });
         G.StageRenderer.render(ctx, G.Content.Level2, st, t);
       },
       l2_classroom_d8_lunch: function () {
@@ -585,7 +603,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
           cubbyHasBackpack: true,
           shelfHasLunch: false,
           wallHasArtwork: true
-        }, { animState: 'eat' });
+        }, { animState: 'eat' }, { teacher: 'classroom', mom: null });
         G.StageRenderer.render(ctx, G.Content.Level2, st, t);
       },
       l2_playground_afternoon: function () {
@@ -596,7 +614,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
           shelfHasLunch: true,
           wallHasArtwork: true,
           lunchEaten: true
-        });
+        }, null, { teacher: 'classroom', mom: null, sherry: 'playground', joyce: 'playground', sonali: null });
         G.StageRenderer.render(ctx, G.Content.Level2, st, t);
       },
       l2_playground_sunset: function () {
@@ -609,10 +627,8 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
           lunchEaten: true,
           playedToy: true,
           helpedFriend: true,
-          teacherInD8: false,
-          teacherOnPlayground: true,
           teacherPlaygroundX: 215
-        });
+        }, null, { teacher: 'playground', mom: 'dropoff', sherry: 'playground', joyce: 'playground', sonali: null });
         G.StageRenderer.render(ctx, G.Content.Level2, st, t);
       },
       l2_dropoff_sunset: function () {
@@ -620,7 +636,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
           stage: 'pack_up',
           holding: { backpack: true, lunch: true, paper: false, crayons: false, artwork: true, ball: false },
           dropoffCarVisible: true
-        });
+        }, null, { teacher: 'dropoff', mom: 'dropoff', sherry: 'playground', joyce: 'playground', sonali: null });
         G.StageRenderer.render(ctx, G.Content.Level2, st, t);
       },
       gallery_characters: renderCharacterGallery,

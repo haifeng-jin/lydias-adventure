@@ -312,6 +312,100 @@
     }
   };
 
+  const taskReminders = {
+    l2_find_d8: {
+      speaker: 'lydia',
+      text: '我现在得先找到我的 D8 教室，孟老师还在等我呢！',
+      voiceId: 'l2TaskFindD8'
+    },
+    l2_put_away: {
+      speaker: 'lydia',
+      text: '我现在要先回 D8 教室，把书包和午饭放好才行！',
+      voiceId: 'l2TaskPutAway'
+    },
+    l2_art_class: {
+      speaker: 'lydia',
+      text: '现在是美术课时间，我要回 D8 教室画太阳花交给孟老师！',
+      voiceId: 'l2TaskArtClass'
+    },
+    l2_lunch_time: {
+      speaker: 'lydia',
+      text: '中午到啦，我得回 D8 教室吃妈妈做的午饭呢！',
+      voiceId: 'l2TaskLunchTime'
+    },
+    l2_playground: {
+      speaker: 'lydia',
+      text: '现在是操场自由活动时间，快去操场玩设施、帮帮小伙伴吧！',
+      voiceId: 'l2TaskPlayground'
+    },
+    l2_pack_up: {
+      speaker: 'lydia',
+      text: '已经放学啦，我得赶紧回 D8 教室把书包、午饭盒和太阳花画作拿齐！',
+      voiceId: 'l2TaskPackUp'
+    },
+    l2_go_home: {
+      speaker: 'lydia',
+      text: '东西都拿齐啦！妈妈已经在校道接送点等我了，快去坐车回家吧！',
+      voiceId: 'l2TaskGoHome'
+    }
+  };
+
+  function getMomForgotCheck(holding) {
+    const bp = Boolean(holding && holding.backpack);
+    const lu = Boolean(holding && holding.lunch);
+    const art = Boolean(holding && holding.artwork);
+    const momLine = {
+      speaker: 'mom',
+      text: 'Lydia，放学啦！先想想有没有落下什么东西在教室里呀？我们要把东西都带齐了再回家哦。',
+      voiceId: 'l2MomCheckForgot'
+    };
+    let lydiaLine;
+    if (!bp && !lu && !art) {
+      lydiaLine = {
+        speaker: 'lydia',
+        text: '哎呀，我的书包、午饭盒和太阳花画作都忘在 D8 教室啦！我这就回去拿！',
+        voiceId: 'l2LydiaForgotAll'
+      };
+    } else if (!bp && !lu && art) {
+      lydiaLine = {
+        speaker: 'lydia',
+        text: '哎呀，我的书包和午饭盒还忘在 D8 教室里呢！我马上去拿！',
+        voiceId: 'l2LydiaForgotBpLu'
+      };
+    } else if (!bp && lu && !art) {
+      lydiaLine = {
+        speaker: 'lydia',
+        text: '哎呀，我的书包和太阳花画作还忘在 D8 教室里呢！我马上去拿！',
+        voiceId: 'l2LydiaForgotBpArt'
+      };
+    } else if (bp && !lu && !art) {
+      lydiaLine = {
+        speaker: 'lydia',
+        text: '哎呀，我的午饭盒和太阳花画作还忘在 D8 教室里呢！我马上去拿！',
+        voiceId: 'l2LydiaForgotLuArt'
+      };
+    } else if (!bp && lu && art) {
+      lydiaLine = {
+        speaker: 'lydia',
+        text: '哎呀，我忘了拿小书包啦！它还在 D8 教室的储物格里，我马上去拿！',
+        voiceId: 'l2LydiaForgotBp'
+      };
+    } else if (bp && !lu && art) {
+      lydiaLine = {
+        speaker: 'lydia',
+        text: '哎呀，我忘了拿午饭盒啦！它还在 D8 教室的午饭架上，我马上去拿！',
+        voiceId: 'l2LydiaForgotLu'
+      };
+    } else {
+      lydiaLine = {
+        speaker: 'lydia',
+        text: '哎呀，我忘了拿太阳花画作啦！它还贴在 D8 教室的展示墙上，我马上去拿！',
+        voiceId: 'l2LydiaForgotArt'
+      };
+    }
+    return [momLine, lydiaLine];
+  }
+
   function getDismissalCheck(holding) {
     if (holding.backpack && holding.lunch && holding.artwork) {
       return {
@@ -321,7 +415,7 @@
     }
     return {
       outcome: 'missing',
-      lines: dialogues.missingDismissalItems
+      lines: getMomForgotCheck(holding)
     };
   }
 
@@ -332,6 +426,8 @@
   window.LydiaGame.Content.Level2Dialogues = {
     dialogues: dialogues,
     inspect: inspect,
+    taskReminders: taskReminders,
+    getMomForgotCheck: getMomForgotCheck,
     getDismissalCheck: getDismissalCheck,
     getInspect: getInspect
   };

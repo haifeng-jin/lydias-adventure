@@ -26,6 +26,9 @@
       const hs = hotspots[i];
       const isHovered = state.hoveredHotspotId === hs.id;
       if (!showAll && !isHovered) continue;
+      if (showAll && !isHovered && window.LydiaGame.World && window.LydiaGame.World.isHotspotOffTask(state, hs)) {
+        continue;
+      }
 
       const r = hs.rect;
       const pulse = 0.5 + 0.5 * Math.sin(t * 6);

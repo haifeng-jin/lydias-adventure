@@ -849,12 +849,14 @@
     // Warm morning sunbeam across concrete floor
     P.drawSunbeam(ctx, gx + 20, gy + 32, gx + gw - 10, 695, -240, 0.22);
 
-    // Mom standing beside car before boarding
+    // Mom standing beside car before boarding (single-location check via World registry)
+    const World = window.LydiaGame.World;
+    const momAtGarage = !World || !state.characters ? true : World.isCharacterInRoom(state, 'mom', 'garage');
     const ending = state.ending || {};
     const momInCar =
       (state.phase === 'ending' && (ending.stage === 'boardCar' || ending.stage === 'driveAway')) ||
       state.phase === 'complete';
-    if (!momInCar) {
+    if (momAtGarage && !momInCar) {
       const Skel = window.LydiaGame.Skeleton;
       Chars.drawMom(ctx, 672, C.WALK_Y, -1, plot.momPose || 'idle', t, {
         state: state,

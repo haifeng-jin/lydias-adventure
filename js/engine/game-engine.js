@@ -40,12 +40,20 @@
     const visited = {};
     const mapId = typeof lvDef.getRoomMapId === 'function' ? lvDef.getRoomMapId(startRoom) : startRoom;
     visited[mapId] = true;
+    const World = window.LydiaGame.World;
+    const initialChars = typeof lvDef.createInitialCharacters === 'function' ? lvDef.createInitialCharacters() : {};
+    const charStore = World ? World.createCharacterStore(initialChars) : {};
+    if (World) {
+      charStore.lydia = World.createCharacterStore({ lydia: { room: startRoom, x: spawnX, faceDir: 1 } }).lydia;
+    }
 
-    return {
+    const newState = {
       level: lvDef.id,
       phase: 'title',
       currentRoom: startRoom,
       visitedRooms: visited,
+      characters: charStore,
+      task: World ? World.createTaskState(null) : { id: null, label: '', reminder: null },
       plot: plotState,
       lydia: {
         x: spawnX,
@@ -108,6 +116,10 @@
         inspections: 0
       }
     };
+    if (World) {
+      World.syncMainTask(newState, lvDef);
+    }
+    return newState;
   }
 
   function cacheDom() {
@@ -151,7 +163,11 @@
 
   function syncHud() {
     const AudioFX = window.LydiaGame.Audio;
+    const World = window.LydiaGame.World;
     const lv = activeLevel();
+    if (World) {
+      World.syncMainTask(state, lv);
+    }
     const room = lv.rooms[state.currentRoom];
     if (dom.roomBadge && room) {
       dom.roomBadge.textContent = room.name;
@@ -295,10 +311,24 @@
     syncHud();
   }
 
+  function remindMainTask(plotCtx) {
+    const World = window.LydiaGame.World;
+    const Dialogue = window.LydiaGame.Dialogue;
+    if (!World) return false;
+    World.syncMainTask(state, activeLevel());
+    const lines = World.getTaskReminderLines(state);
+    if (lines.length > 0) {
+      Dialogue.start(state, lines);
+      return true;
+    }
+    return false;
+  }
+
   function makePlotContext() {
     const Dialogue = window.LydiaGame.Dialogue;
     const AudioFX = window.LydiaGame.Audio;
-    return {
+    const World = window.LydiaGame.World;
+    const ctxObj = {
       state: state,
       audio: AudioFX,
       startDialogue: function (lines, onComplete) {
@@ -307,12 +337,34 @@
       setPassiveDialogue: function (speaker, text) {
         Dialogue.setPassive(state, speaker, text);
       },
+      moveCharacter: function (charId, roomId, opts) {
+        return World ? World.setCharacterLocation(state, charId, roomId, opts) : null;
+      },
+      getCharacter: function (charId) {
+        return World ? World.getCharacter(state, charId) : null;
+      },
+      getCharacterRoom: function (charId) {
+        return World ? World.getCharacterRoom(state, charId) : null;
+      },
+      isCharacterInRoom: function (charId, roomId) {
+        return World ? World.isCharacterInRoom(state, charId, roomId) : false;
+      },
+      setMainTask: function (taskDef) {
+        return World ? World.setMainTask(state, taskDef) : null;
+      },
+      getMainTask: function () {
+        return World ? World.syncMainTask(state, activeLevel()) : null;
+      },
+      remindMainTask: function () {
+        return remindMainTask(ctxObj);
+      },
       syncHud: syncHud,
       spawnPickupParticles: spawnPickupParticles,
       spawnCarPuff: spawnCarPuff,
       transitionToRoom: triggerRoomTransition,
       finishLevel: finishLevel
     };
+    return ctxObj;
   }
 
   function startLevel(levelId) {
@@ -364,9 +416,20 @@
   }
 
   function executeHotspotAction(hs) {
+    const World = window.LydiaGame.World;
     const lv = activeLevel();
+    const plotCtx = makePlotContext();
     state.lydia.faceDir = hs.faceDir || state.lydia.faceDir;
     state.lydia.pendingAction = null;
+
+    if (World) {
+      World.syncMainTask(state, lv);
+      if (World.isHotspotOffTask(state, hs)) {
+        state.stats.inspections += 1;
+        remindMainTask(plotCtx);
+        return;
+      }
+    }
 
     if (hs.type === 'portal') {
       triggerRoomTransition(hs.targetRoom, hs.targetSpawnX, hs.targetFaceDir);
@@ -374,7 +437,10 @@
     }
 
     if (typeof lv.onHotspotAction === 'function') {
-      lv.onHotspotAction(makePlotContext(), hs);
+      const res = lv.onHotspotAction(plotCtx, hs);
+      if (res === 'remind' || res === false) {
+        remindMainTask(plotCtx);
+      }
     }
   }
 
@@ -596,6 +662,12 @@
         state.lydia.faceDir = tr.targetFaceDir;
         state.lydia.animState = 'idle';
         state.lydia.pendingAction = null;
+        if (window.LydiaGame.World) {
+          window.LydiaGame.World.setCharacterLocation(state, 'lydia', tr.targetRoom, {
+            x: tr.targetSpawnX,
+            faceDir: tr.targetFaceDir
+          });
+        }
         if (window.LydiaGame.Skeleton) {
           window.LydiaGame.Skeleton.resetPoseStore(state);
         }
