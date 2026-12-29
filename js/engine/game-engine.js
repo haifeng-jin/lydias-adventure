@@ -56,7 +56,29 @@
         animTimer: 0,
         walkPhase: 0,
         stepTimer: 0,
-        pendingAction: null
+        pendingAction: null,
+        motion: {
+          prevX: spawnX,
+          vx: 0,
+          speedNorm: 0,
+          lean: 0,
+          hairLag: 0,
+          hairVel: 0,
+          skirtSway: 0,
+          skirtVel: 0
+        }
+      },
+      speech: {
+        speaker: null,
+        talking: false,
+        mouthOpen: 0,
+        energy: 0,
+        phase: 0
+      },
+      pointer: {
+        x: C.WIDTH / 2,
+        y: C.HEIGHT * 0.55,
+        active: false
       },
       dialogue: Dialogue.createEmptyDialogue('选择第一关或第二关，陪 Lydia 一起开始今天的上学冒险吧！'),
       hoveredHotspotId: null,
@@ -431,14 +453,20 @@
   }
 
   function handleCanvasPointerMove(ev) {
-    if (state.phase !== 'playing' || state.dialogue.blocking) {
-      state.hoveredHotspotId = null;
+    if (ev.pointerType !== 'touch') {
+      const pt = clientToLogical(ev.clientX, ev.clientY);
+      state.pointer = { x: pt.x, y: pt.y, active: true };
+      if (state.phase !== 'playing' || state.dialogue.blocking) {
+        state.hoveredHotspotId = null;
+        return;
+      }
+      const hs = findHotspotAt(pt.x, pt.y, 6);
+      state.hoveredHotspotId = hs ? hs.id : null;
       return;
     }
-    if (ev.pointerType === 'touch') return;
-    const pt = clientToLogical(ev.clientX, ev.clientY);
-    const hs = findHotspotAt(pt.x, pt.y, 6);
-    state.hoveredHotspotId = hs ? hs.id : null;
+    if (state.phase !== 'playing' || state.dialogue.blocking) {
+      state.hoveredHotspotId = null;
+    }
   }
 
   function updateParticles(dt) {
@@ -452,6 +480,86 @@
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       if (p.kind !== 'puff') p.vy += 170 * dt;
+    }
+  }
+
+  function updateCharacterDynamics(dt) {
+    const C = window.LydiaGame.Constants;
+    const AudioFX = window.LydiaGame.Audio;
+    if (!state) return;
+
+    // 1. Active speech & real-time lip-sync envelope
+    if (!state.speech) {
+      state.speech = { speaker: null, talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+    }
+    const sp = state.speech;
+    const d = state.dialogue;
+    const voiceActive = typeof AudioFX.isVoiceActive === 'function' ? AudioFX.isVoiceActive() : false;
+    const dialogueSpeaking = Boolean(d && d.blocking && (d.waitingForVoice || d.shownChars < d.fullText.length || voiceActive));
+    const passiveVoiceSpeaking = Boolean(d && !d.blocking && voiceActive && d.speaker);
+    const isTalking = dialogueSpeaking || passiveVoiceSpeaking;
+
+    if (isTalking) {
+      sp.speaker = d.speaker || 'lydia';
+      sp.talking = true;
+      sp.phase += dt;
+      const lvl = typeof AudioFX.getVoiceLevel === 'function' ? AudioFX.getVoiceLevel() : -1;
+      let targetMouth = 0;
+      if (lvl > 0 || (lvl === 0 && voiceActive && !AudioFX.isMuted())) {
+        targetMouth = lvl > 0.02 ? Math.min(1, Math.max(0.05, lvl)) : lvl;
+      } else {
+        const p = sp.phase;
+        const syl = Math.max(0, Math.sin(p * 15.5) * 0.55 + Math.sin(p * 23.0 + 1.1) * 0.3 + 0.25);
+        const breathPause = Math.sin(p * 3.1) > -0.68 ? 1 : 0.08;
+        targetMouth = Math.min(1, syl * breathPause);
+      }
+      sp.mouthOpen += (targetMouth - sp.mouthOpen) * Math.min(1, dt * 22);
+      const targetEnergy = Math.min(1, 0.38 + targetMouth * 0.8);
+      sp.energy += (targetEnergy - sp.energy) * Math.min(1, dt * 10);
+    } else {
+      sp.talking = false;
+      sp.mouthOpen *= Math.max(0, 1 - dt * 16);
+      sp.energy *= Math.max(0, 1 - dt * 10);
+      if (sp.mouthOpen < 0.01) sp.mouthOpen = 0;
+      if (sp.energy < 0.01) sp.energy = 0;
+    }
+
+    // 2. Lydia velocity & damped spring secondary motion (lean, hair buns, skirt hem)
+    if (state.lydia) {
+      if (!state.lydia.motion) {
+        state.lydia.motion = {
+          prevX: state.lydia.x,
+          vx: 0,
+          speedNorm: 0,
+          lean: 0,
+          hairLag: 0,
+          hairVel: 0,
+          skirtSway: 0,
+          skirtVel: 0
+        };
+      }
+      const m = state.lydia.motion;
+      const rawVx = (state.lydia.x - m.prevX) / Math.max(dt, 0.004);
+      m.prevX = state.lydia.x;
+      const clampedVx = Math.max(-420, Math.min(420, rawVx));
+      m.vx += (clampedVx - m.vx) * Math.min(1, dt * 14);
+      m.speedNorm = Math.min(1, Math.abs(m.vx) / C.WALK_SPEED);
+
+      const dirSign = state.lydia.faceDir >= 0 ? 1 : -1;
+      const localVx = m.vx * dirSign;
+
+      const targetLean = state.lydia.animState === 'walk'
+        ? Math.sign(m.vx || dirSign) * dirSign * m.speedNorm * 0.075
+        : 0;
+      m.lean += (targetLean - m.lean) * Math.min(1, dt * 10);
+
+      const targetHair = -localVx * 0.015;
+      m.hairVel = Math.max(-80, Math.min(80, m.hairVel + ((targetHair - m.hairLag) * 140 - m.hairVel * 14) * dt));
+      m.hairLag = Math.max(-9, Math.min(9, m.hairLag + m.hairVel * dt));
+
+      const targetSkirt = -localVx * 0.024;
+      m.skirtVel = Math.max(-80, Math.min(80, m.skirtVel + ((targetSkirt - m.skirtSway) * 110 - m.skirtVel * 12) * dt));
+      m.skirtSway = Math.max(-10, Math.min(10, m.skirtSway + m.skirtVel * dt));
     }
   }
 
@@ -502,13 +610,17 @@
           lv.onEnterRoom(plotCtx, state.currentRoom, 'ready');
         }
       }
+      updateCharacterDynamics(dt);
       return;
     }
 
     // Level-specific update (endings, custom animations, proximity events)
     if (typeof lv.onUpdate === 'function') {
       const handled = lv.onUpdate(plotCtx, dt);
-      if (handled === true) return;
+      if (handled === true) {
+        updateCharacterDynamics(dt);
+        return;
+      }
     }
 
     // Standard walking & pending action execution
@@ -550,6 +662,8 @@
         lv.onPostMove(plotCtx);
       }
     }
+
+    updateCharacterDynamics(dt);
   }
 
   function loop(timestamp) {
@@ -582,6 +696,7 @@
       canvas.addEventListener('pointermove', handleCanvasPointerMove);
       canvas.addEventListener('pointerleave', function () {
         state.hoveredHotspotId = null;
+        if (state.pointer) state.pointer.active = false;
       });
     }
     if (dom.dialogueBox) {

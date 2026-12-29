@@ -15,6 +15,9 @@
   let activeAudioEl = null;
   let activeAudioCleanup = null;
   let playToken = 0;
+  let voiceAnalyser = null;
+  let voiceTimeData = null;
+  let smoothedVoiceLevel = 0;
 
   function registerVoices(map) {
     if (!map) return;
@@ -133,6 +136,7 @@
 
   function stopVoice() {
     playToken += 1;
+    smoothedVoiceLevel = 0;
     if (activeSource) {
       const src = activeSource;
       activeSource = null;
@@ -236,7 +240,14 @@
             }
             const src = currentCtx.createBufferSource();
             src.buffer = buf;
-            src.connect(currentCtx.destination);
+            if (!voiceAnalyser || voiceAnalyser.context !== currentCtx) {
+              voiceAnalyser = currentCtx.createAnalyser();
+              voiceAnalyser.fftSize = 256;
+              voiceAnalyser.smoothingTimeConstant = 0.45;
+              voiceTimeData = new Uint8Array(voiceAnalyser.fftSize);
+              voiceAnalyser.connect(currentCtx.destination);
+            }
+            src.connect(voiceAnalyser);
             src.onended = function () {
               if (activeSource === src) activeSource = null;
               safeDone(true);
@@ -254,6 +265,32 @@
 
     playHtmlVoice(voiceId, safeDone, myToken);
     return true;
+  }
+
+  function isVoiceActive() {
+    return Boolean(activeSource || (activeAudioEl && !activeAudioEl.paused));
+  }
+
+  function getVoiceLevel() {
+    if (muted || !isVoiceActive()) {
+      smoothedVoiceLevel *= 0.6;
+      if (smoothedVoiceLevel < 0.01) smoothedVoiceLevel = 0;
+      return 0;
+    }
+    if (activeSource && voiceAnalyser && voiceTimeData) {
+      voiceAnalyser.getByteTimeDomainData(voiceTimeData);
+      let sumSq = 0;
+      for (let i = 0; i < voiceTimeData.length; i++) {
+        const s = (voiceTimeData[i] - 128) / 128;
+        sumSq += s * s;
+      }
+      const rms = Math.sqrt(sumSq / voiceTimeData.length);
+      const raw = Math.min(1, Math.max(0, (rms - 0.012) * 7.0));
+      smoothedVoiceLevel = smoothedVoiceLevel * 0.42 + raw * 0.58;
+      return smoothedVoiceLevel;
+    }
+    // HTMLAudioElement fallback is playing; signal caller to use synthetic cadence
+    return -1;
   }
 
   function isMuted() {
@@ -380,6 +417,8 @@
     playSlide: playSlide,
     playVoice: playVoice,
     stopVoice: stopVoice,
+    isVoiceActive: isVoiceActive,
+    getVoiceLevel: getVoiceLevel,
     prefetchVoices: prefetchVoices
   };
 })();
