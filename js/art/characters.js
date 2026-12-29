@@ -921,6 +921,21 @@
       ctx.stroke();
     }
 
+    // Back-side strap segment wrapping behind torso to support the back corner of the crescent bag
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 9.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-44, -131);
+    ctx.lineTo(-24, -155);
+    ctx.stroke();
+    ctx.strokeStyle = bagStrap;
+    ctx.lineWidth = 6.6;
+    ctx.beginPath();
+    ctx.moveTo(-44, -131);
+    ctx.lineTo(-24, -155);
+    ctx.stroke();
+
     // Torso: crisp white relaxed zipped hoodie
     ctx.save();
     ctx.translate(0, -104);
@@ -1008,36 +1023,34 @@
     ctx.lineWidth = 10.6;
     ctx.lineCap = 'butt';
     ctx.beginPath();
-    ctx.moveTo(22, -208);
-    ctx.lineTo(-20, -138);
+    ctx.moveTo(20, -208);
+    ctx.lineTo(-10, -132);
     ctx.stroke();
     ctx.strokeStyle = bagStrap;
     ctx.lineWidth = 7.4;
     ctx.beginPath();
-    ctx.moveTo(22, -208);
-    ctx.lineTo(-20, -138);
+    ctx.moveTo(20, -208);
+    ctx.lineTo(-10, -132);
     ctx.stroke();
     ctx.restore();
 
     ctx.restore();
 
-    // Near/viewer-side arm (-18) with 2-bone IK — IN FRONT OF torso
-    const nearArmIK = Skel.solveLimbTarget(-18, shY, resolved.nearHand, 28, 27, -1);
-    Rig2D.drawJointedLimb(ctx, -18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 8.2, 7.2, 6.4, topMain, topShade, INK, 2.1);
-    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.0, skinNear, INK);
-
-    // Soft slouchy pale-lavender crescent/hobo crossbody bag (drawn at hip/side like the photo!)
+    // Soft slouchy pale-lavender crescent/hobo crossbody bag hanging naturally on her back-side hip!
     ctx.save();
-    ctx.translate(-3, -124);
-    ctx.rotate(-0.18);
     const traceCrescent = function () {
       ctx.beginPath();
-      ctx.moveTo(-36, -15);
-      // Softly dipped top rim cradling gently against her side
-      ctx.quadraticCurveTo(0, 6, 36, -24);
-      // Full rounded slouchy bottom curve
-      ctx.bezierCurveTo(38, 14, 16, 29, -6, 28);
-      ctx.bezierCurveTo(-30, 27, -42, 9, -36, -15);
+      // Top seam perpendicular to the front diagonal strap so strap flows seamlessly into the bag
+      ctx.moveTo(-12, -139);
+      ctx.lineTo(-4, -135);
+      // Gently rounded front-side edge staying behind centerline (never sticking out in front!)
+      ctx.bezierCurveTo(2, -120, -2, -101, -17, -95);
+      // Full slouchy rounded bottom belly hanging behind her back hip
+      ctx.bezierCurveTo(-34, -88, -50, -98, -52, -116);
+      // Rounded back-upper corner meeting the back-side strap
+      ctx.quadraticCurveTo(-53, -128, -45, -134);
+      // Softly dipped slouchy crescent top rim resting just beneath her near arm/hand
+      ctx.quadraticCurveTo(-29, -118, -12, -139);
       ctx.closePath();
     };
     ctx.fillStyle = bagPale;
@@ -1053,31 +1066,31 @@
     // Soft shadow along lower rounded belly
     ctx.fillStyle = bagShade;
     ctx.beginPath();
-    ctx.ellipse(-4, 24, 38, 12, -0.05, 0, Math.PI * 2);
+    ctx.ellipse(-28, -93, 28, 10, -0.14, 0, Math.PI * 2);
     ctx.fill();
-    // Soft nylon sheen near top curve
+    // Soft nylon sheen near upper front-side curve
     ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
     ctx.beginPath();
-    ctx.ellipse(8, -2, 16, 5, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(-15, -118, 12, 4, -0.45, 0, Math.PI * 2);
     ctx.fill();
     // Subtle curved side-panel seam line
     ctx.strokeStyle = 'rgba(182, 158, 200, 0.55)';
     ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.moveTo(11, -10);
-    ctx.quadraticCurveTo(18, 10, 8, 28);
+    ctx.moveTo(-14, -129);
+    ctx.quadraticCurveTo(-8, -112, -15, -95);
     ctx.stroke();
-    // Signature curved exterior zip pocket arc & tiny pale-lilac pull tab
+    // Signature curved exterior zip pocket arcs & tiny pale-lilac pull tab
     ctx.strokeStyle = bagZip;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(-31, -4);
-    ctx.quadraticCurveTo(-18, 3, -5, 4);
-    ctx.moveTo(10, -8);
-    ctx.quadraticCurveTo(22, -9, 32, -13);
+    ctx.moveTo(-16, -126);
+    ctx.quadraticCurveTo(-8, -128, -2, -132);
+    ctx.moveTo(-48, -121);
+    ctx.quadraticCurveTo(-37, -114, -26, -114);
     ctx.stroke();
     ctx.fillStyle = '#c2acd4';
-    ctx.fillRect(14, -10, 3.2, 6.2);
+    ctx.fillRect(-13, -127, 2.8, 5.5);
     ctx.restore();
 
     ctx.strokeStyle = INK;
@@ -1085,6 +1098,11 @@
     traceCrescent();
     ctx.stroke();
     ctx.restore();
+
+    // Near/viewer-side arm (-18) with 2-bone IK — IN FRONT OF torso and bag
+    const nearArmIK = Skel.solveLimbTarget(-18, shY, resolved.nearHand, 28, 27, -1);
+    Rig2D.drawJointedLimb(ctx, -18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 8.2, 7.2, 6.4, topMain, topShade, INK, 2.1);
+    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.0, skinNear, INK);
 
     // Head with breathing delay & conversational nod
     ctx.save();
