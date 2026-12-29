@@ -203,12 +203,12 @@
     missingDismissalItems: [
       {
         speaker: 'teacher',
-        text: 'Lydia 等一下哦，你还有东西落在 D8 教室里呢！记得把书包、午饭盒和太阳花画作都带齐，我们才能放学哦。',
+        text: 'Lydia，你还有东西落在这间教室里呢！记得把书包、午饭盒和太阳花画作都拿齐，再去找妈妈回家哦。',
         voiceId: 'l2TeacherMissingItems'
       },
       {
         speaker: 'lydia',
-        text: '哎呀，我这就回 D8 教室把落下的东西拿齐！',
+        text: '好的 Ms. Meng，我现在就在教室里把落下的东西都拿齐！',
         voiceId: 'l2LydiaGoBackPack'
       }
     ],
