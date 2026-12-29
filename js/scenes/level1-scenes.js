@@ -220,26 +220,142 @@
       Props.drawBackpack(ctx, 568, 474 + bob, 1.08);
     }
 
-    // Doorway & Stairs Down (matches hitbox {1055,215,185,380})
+    // Doorway & Cozy Descending Stairwell (matches hitbox {1054,212,180,310})
     P.fillStrokeRounded(ctx, 1054, 212, 180, 310, 14, '#fff7ec', INK, 2.8);
-    const stGrad = ctx.createLinearGradient(1070, 226, 1218, 522);
-    stGrad.addColorStop(0, '#5a4e5b');
-    stGrad.addColorStop(0.55, '#8c7265');
-    stGrad.addColorStop(1, '#d9b584');
+    ctx.save();
+    P.roundedRect(ctx, 1070, 228, 148, 294, 6);
+    ctx.clip();
+
+    // Warm sunlit stairwell wall transitioning toward downstairs butter-cream
+    const stGrad = ctx.createLinearGradient(1070, 228, 1218, 522);
+    stGrad.addColorStop(0, '#e8e2d5');
+    stGrad.addColorStop(0.55, '#f2e6cf');
+    stGrad.addColorStop(1, '#e5cfa9');
     ctx.fillStyle = stGrad;
     ctx.fillRect(1070, 228, 148, 294);
-    for (let i = 0; i < 6; i++) {
-      const sy = 382 + i * 24;
-      const sx = 1070 + i * 16;
-      P.fillStrokeRounded(ctx, sx, sy, 148 - i * 16, 22, 2, i % 2 === 0 ? '#c99b70' : '#b7885d', INK, 1.6);
+
+    // Downward-sloping wall wainscoting (visual cue: stairs go DOWN!)
+    ctx.fillStyle = '#f8f1e4';
+    ctx.beginPath();
+    ctx.moveTo(1070, 344);
+    ctx.lineTo(1218, 430);
+    ctx.lineTo(1218, 522);
+    ctx.lineTo(1070, 522);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#c8b498';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(1070, 344);
+    ctx.lineTo(1218, 430);
+    ctx.stroke();
+
+    // Warm glowing brass wall sconce on stairwell wall
+    const sconceGlow = ctx.createRadialGradient(1158, 292, 4, 1158, 296, 56);
+    sconceGlow.addColorStop(0, 'rgba(255, 236, 165, 0.55)');
+    sconceGlow.addColorStop(1, 'rgba(255, 236, 165, 0)');
+    ctx.fillStyle = sconceGlow;
+    ctx.beginPath();
+    ctx.arc(1158, 296, 56, 0, Math.PI * 2);
+    ctx.fill();
+    P.fillStrokeRounded(ctx, 1152, 298, 12, 16, 4, '#c98c24', INK, 1.5);
+    ctx.fillStyle = '#fff5cc';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(1145, 298);
+    ctx.lineTo(1150, 280);
+    ctx.lineTo(1166, 280);
+    ctx.lineTo(1171, 298);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Descending stairs (6 crisp oak steps stepping smoothly DOWN from left to right!)
+    const downSteps = 6;
+    const stepW = 24;
+    const stepDrop = 16;
+    const startY = 426;
+    // Solid cream stair side-skirt underneath descending steps
+    ctx.fillStyle = '#efe3cf';
+    ctx.beginPath();
+    ctx.moveTo(1070, startY);
+    for (let i = 0; i < downSteps; i++) {
+      const sx = 1070 + i * stepW;
+      const sy = startY + i * stepDrop;
+      ctx.lineTo(sx + stepW, sy);
+      ctx.lineTo(sx + stepW, sy + stepDrop);
     }
-    ctx.strokeStyle = '#f3d4aa';
-    ctx.lineWidth = 7;
+    ctx.lineTo(1218, 522);
+    ctx.lineTo(1070, 522);
+    ctx.closePath();
+    ctx.fill();
+
+    // Individual step risers, oak treads & coral stair runner hint
+    for (let i = 0; i < downSteps; i++) {
+      const sx = 1070 + i * stepW;
+      const sy = startY + i * stepDrop;
+      // Riser shadow strip
+      ctx.fillStyle = '#d7c3a8';
+      ctx.fillRect(sx, sy + 7, stepW, stepDrop - 5);
+      // Warm oak nosing tread
+      P.fillStrokeRounded(ctx, sx - 2, sy, stepW + 4, 8, 2, '#c8925e', INK, 1.5);
+      // Subtle coral carpet runner stripe on tread
+      ctx.fillStyle = '#e07a5f';
+      ctx.fillRect(sx + 4, sy + 1.5, stepW - 6, 4.5);
+    }
+
+    // Diagonal oak stair stringer trim along step profile
+    ctx.strokeStyle = '#9d6c44';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(1068, startY + 14);
+    ctx.lineTo(1220, startY + downSteps * stepDrop + 14);
+    ctx.stroke();
+
+    // Vertical wooden balusters supporting the descending handrail
+    ctx.strokeStyle = '#fbf5e8';
+    ctx.lineWidth = 4.5;
+    for (let i = 1; i <= 5; i++) {
+      const bx = 1074 + i * 24;
+      const topY = 368 + i * 16;
+      const botY = startY + i * stepDrop + 2;
+      ctx.beginPath();
+      ctx.moveTo(bx, topY);
+      ctx.lineTo(bx, botY);
+      ctx.stroke();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+      ctx.strokeStyle = '#fbf5e8';
+      ctx.lineWidth = 4.5;
+    }
+
+    // Smooth sloping oak handrail going DOWN-RIGHT
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 10;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(1074, 340);
-    ctx.lineTo(1210, 442);
+    ctx.moveTo(1076, 366);
+    ctx.lineTo(1218, 460);
     ctx.stroke();
+    ctx.strokeStyle = '#c8925e';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    // Sturdy turned wooden newel post at the top of the stairs (left side)
+    P.fillStrokeRounded(ctx, 1071, 364, 14, 158, 3, '#c8925e', INK, 1.8);
+    ctx.fillStyle = '#d9a673';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(1078, 358, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+    // Crisp inner doorway outline
+    P.roundedRect(ctx, 1070, 228, 148, 294, 6);
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
     ctx.stroke();
@@ -288,25 +404,108 @@
     // Warm pendant ceiling lamp over dining area
     P.drawCeilingLamp(ctx, 738, 44, '#e07a5f');
 
-    // Stairs UP doorway on left (matches hitbox {40,215,180,380})
+    // Stairs UP doorway on left (matches hitbox {46,212,174,310})
     P.fillStrokeRounded(ctx, 46, 212, 174, 310, 14, '#fff7ec', INK, 2.8);
-    const stGrad = ctx.createLinearGradient(62, 228, 204, 522);
-    stGrad.addColorStop(0, '#ead8b8');
-    stGrad.addColorStop(0.5, '#a88a76');
-    stGrad.addColorStop(1, '#63515c');
+    ctx.save();
+    P.roundedRect(ctx, 62, 228, 142, 294, 6);
+    ctx.clip();
+
+    // Bright sunlit upstairs hallway glow at top of stairs!
+    const stGrad = ctx.createLinearGradient(62, 228, 62, 522);
+    stGrad.addColorStop(0, '#fff4d6');
+    stGrad.addColorStop(0.45, '#e7ece8');
+    stGrad.addColorStop(1, '#d5cab8');
     ctx.fillStyle = stGrad;
     ctx.fillRect(62, 228, 142, 294);
-    for (let i = 0; i < 6; i++) {
-      const sy = 500 - i * 32;
-      P.fillStrokeRounded(ctx, 64, sy, 138 - i * 12, 20, 2, i % 2 === 0 ? '#c99b70' : '#b7885d', INK, 1.6);
+
+    // Subtle upstairs doorway arch glow at top landing
+    P.fillStrokeRounded(ctx, 84, 240, 98, 76, 10, '#fff9ea', '#d6c6ad', 1.8);
+
+    // Subtle perspective side stairwell walls flanking the staircase
+    ctx.fillStyle = '#e7ddc9';
+    ctx.beginPath();
+    ctx.moveTo(62, 228);
+    ctx.lineTo(86, 228);
+    ctx.lineTo(86, 312);
+    ctx.lineTo(62, 522);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(204, 228);
+    ctx.lineTo(180, 228);
+    ctx.lineTo(180, 312);
+    ctx.lineTo(204, 522);
+    ctx.closePath();
+    ctx.fill();
+
+    // 7 crisp frontal wooden stairs climbing UP from kitchen floor (y=522) to upper landing (y=312)
+    const upSteps = 7;
+    for (let i = upSteps - 1; i >= 0; i--) {
+      // i = 0 is bottom step (widest), i = upSteps-1 is top step (slightly recessed in perspective)
+      const inset = i * 3.5;
+      const sx = 62 + inset;
+      const sw = 142 - inset * 2;
+      const sy = 522 - (i + 1) * 30;
+
+      // Cream riser front
+      ctx.fillStyle = i % 2 === 0 ? '#f6efe2' : '#efe5d3';
+      ctx.fillRect(sx, sy + 9, sw, 21);
+      ctx.strokeStyle = 'rgba(59, 46, 53, 0.25)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(sx, sy + 9, sw, 21);
+
+      // Soft shadow cast under tread nosing
+      ctx.fillStyle = 'rgba(59, 46, 53, 0.14)';
+      ctx.fillRect(sx, sy + 9, sw, 4);
+
+      // Warm oak step tread
+      P.fillStrokeRounded(ctx, sx - 2, sy, sw + 4, 10, 2, '#c8925e', INK, 1.5);
+
+      // Cozy coral-peach woven center carpet runner climbing all the way up!
+      const rw = sw * 0.44;
+      const rx = 133 - rw / 2;
+      ctx.fillStyle = '#e07a5f';
+      ctx.fillRect(rx, sy + 1, rw, 29);
+      ctx.fillStyle = '#f2b84b';
+      ctx.fillRect(rx + 4, sy + 1, 3, 29);
+      ctx.fillRect(rx + rw - 7, sy + 1, 3, 29);
+      // Runner tread highlight bar
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.fillRect(rx, sy + 1, rw, 7);
     }
-    ctx.strokeStyle = '#f3d4aa';
-    ctx.lineWidth = 7;
+
+    // Wall-mounted ascending oak handrails terminating cleanly at top landing
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 8.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(200, 355);
-    ctx.lineTo(68, 455);
+    ctx.moveTo(68, 448);
+    ctx.lineTo(84, 304);
+    ctx.moveTo(198, 448);
+    ctx.lineTo(182, 304);
     ctx.stroke();
+    ctx.strokeStyle = '#c8925e';
+    ctx.lineWidth = 4.8;
+    ctx.stroke();
+
+    // Small brass handrail brackets
+    ctx.fillStyle = '#f2b84b';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.2;
+    [
+      [71, 420],
+      [81, 332],
+      [195, 420],
+      [185, 332]
+    ].forEach(function (pt) {
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    ctx.restore();
+    P.roundedRect(ctx, 62, 228, 142, 294, 6);
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
     ctx.stroke();
