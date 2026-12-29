@@ -32,8 +32,9 @@ js/
 │   └── game-engine.js       # 关卡注册、主循环、点击/触屏/键盘输入、走路与 HUD 同步
 ├── art/                     # 可复用 2D 绘本美术组件库
 │   ├── primitives.js        # 圆角/拱门/裁剪窗户/天空云朵/吊灯/彩旗/灌木等基础绘制
+│   ├── rig2d.js             # 2-Bone IK 骨骼解算、呼吸曲线、说话肢体动作与口型渲染
 │   ├── props.js             # 书包、午饭盒、太阳花、滑板车、汽车、滑梯、秋千、沙坑、教室门等道具
-│   ├── characters.js        # 全部 7 位角色矢量绘制（Lydia、妈妈、孟老师、Ms. Sonali、Yuan Yuan、Joyce、小伙伴）
+│   ├── characters.js        # 全部 7 位角色骨骼动画绘制（Lydia、妈妈、孟老师、Ms. Sonali、Yuan Yuan、Joyce、小伙伴）
 │   └── ui-icons.js          # 对话栏 SVG 头像与顶部 HUD 图标
 ├── scenes/                  # 纯场景背景渲染（仅负责布景，不含剧情逻辑）
 │   ├── level1-scenes.js     # 第一关：卧室、厨房、车库

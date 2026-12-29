@@ -42,6 +42,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
   <script src="js/engine/game-engine.js"></script>
 
   <script src="js/art/primitives.js"></script>
+  <script src="js/art/rig2d.js"></script>
   <script src="js/art/props.js"></script>
   <script src="js/art/characters.js"></script>
   <script src="js/art/ui-icons.js"></script>
@@ -296,6 +297,150 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
       drawRow(-1, 635);
     }
 
+    function renderLydiaIkWalkGallery() {
+      drawStudioHeader('Lydia 2-Bone IK 步态与下蹲拾取检验 · IK Walk & Crouch Cycle', '上排：完整 6 帧步态循环（着地 Contact → 下沉 → 经过 Passing → 腾起）｜下排：下蹲拾取、向左行走与手持道具');
+
+      const drawGroundLine = function (y) {
+        ctx.strokeStyle = 'rgba(130, 108, 90, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(60, y + 6);
+        ctx.lineTo(1220, y + 6);
+        ctx.stroke();
+      };
+
+      const drawLydiaAt = function (x, floorY, faceDir, overrides, items) {
+        const st = baseState(1, 'bedroom', x, faceDir, {}, overrides);
+        ctx.save();
+        ctx.translate(0, floorY - C.WALK_Y);
+        Chars.drawLydia(ctx, st, t, items || { backpack: true });
+        ctx.restore();
+      };
+
+      const floorY1 = 345;
+      drawGroundLine(floorY1);
+      const walkFrames = [
+        { x: 150, phase: 0.0, label: '着地 Contact (0)' },
+        { x: 350, phase: 1.05, label: '抬腿 Lift (60°)' },
+        { x: 550, phase: 1.57, label: '经过 Passing (90°)' },
+        { x: 750, phase: 2.35, label: '迈前 Reach (135°)' },
+        { x: 950, phase: 3.14, label: '着地 Contact (180°)' },
+        { x: 1135, phase: 4.71, label: '后蹬 Passing (270°)' }
+      ];
+      walkFrames.forEach(function (f) {
+        drawLydiaAt(f.x, floorY1, 1, {
+          animState: 'walk',
+          walkPhase: f.phase,
+          motion: { speedNorm: 1, lean: 0.07, hairLag: -4.2, skirtSway: -5.0 }
+        });
+        drawCardLabel(f.x, floorY1 + 32, f.label);
+      });
+
+      const floorY2 = 640;
+      drawGroundLine(floorY2);
+      drawLydiaAt(175, floorY2, 1, { animState: 'pickup', animTimer: 0.24 }, {});
+      drawCardLabel(175, floorY2 + 32, '下蹲拾取（弯膝伸手）');
+
+      drawLydiaAt(395, floorY2, -1, {
+        animState: 'walk',
+        walkPhase: 1.25,
+        motion: { speedNorm: 1, lean: 0.07, hairLag: -4.0, skirtSway: -4.8 }
+      }, { backpack: true, lunch: true });
+      drawCardLabel(395, floorY2 + 32, '向左行走 + 午饭盒');
+
+      drawLydiaAt(620, floorY2, -1, {
+        animState: 'walk',
+        walkPhase: 3.9,
+        motion: { speedNorm: 1, lean: 0.07, hairLag: -3.5, skirtSway: -4.2 }
+      }, { backpack: true, artwork: true });
+      drawCardLabel(620, floorY2 + 32, '向左行走 + 太阳花');
+
+      drawLydiaAt(840, floorY2, 1, { animState: 'eat', animTimer: 0.8 }, {});
+      drawCardLabel(840, floorY2 + 32, '弯肘吃三明治');
+
+      ctx.save();
+      ctx.translate(1070, floorY2);
+      ctx.scale(0.84, 0.84);
+      Chars.drawTeacherMeng(ctx, 0, 0, 1, 'idle', t, { walking: true, walkPhase: 1.2 });
+      ctx.restore();
+      drawCardLabel(1070, floorY2 + 32, '孟老师 IK 行走');
+    }
+
+    function renderTalkingGallery() {
+      drawStudioHeader('对话口型与肢体语言总览 · Talking & Lip-Sync Showcase', '全部 7 位角色说话状态检验（TTS 实时音量驱动张嘴口型 + 柔和点头与手势）');
+
+      const fakeSpeech = function (sp) {
+        return { speaker: sp, talking: true, mouthOpen: 0.72, energy: 0.88, phase: 1.2 };
+      };
+
+      const floorY1 = 338;
+      ctx.strokeStyle = 'rgba(130, 108, 90, 0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(60, floorY1 + 8);
+      ctx.lineTo(1220, floorY1 + 8);
+      ctx.stroke();
+
+      const stL = baseState(1, 'bedroom', 200, 1, {}, { animState: 'idle' });
+      stL.speech = fakeSpeech('lydia');
+      ctx.save();
+      ctx.translate(0, floorY1 - C.WALK_Y);
+      Chars.drawLydia(ctx, stL, t, { backpack: true });
+      ctx.restore();
+      drawCardLabel(200, floorY1 + 32, 'Lydia（说话 + 手势）');
+
+      const stL2 = baseState(1, 'bedroom', 430, -1, {}, { animState: 'idle' });
+      stL2.speech = { speaker: 'lydia', talking: true, mouthOpen: 0.35, energy: 0.72, phase: 0.6 };
+      ctx.save();
+      ctx.translate(0, floorY1 - C.WALK_Y);
+      Chars.drawLydia(ctx, stL2, t, { backpack: true });
+      ctx.restore();
+      drawCardLabel(430, floorY1 + 32, 'Lydia（半张口）');
+
+      Chars.drawYuanYuan(ctx, 680, floorY1, t, { speech: fakeSpeech('yuanyuan') });
+      drawCardLabel(680, floorY1 + 32, 'Yuan Yuan（说话中）');
+
+      Chars.drawJoyce(ctx, 900, floorY1, t, { speech: fakeSpeech('joyce') });
+      drawCardLabel(900, floorY1 + 32, 'Joyce（说话中）');
+
+      Chars.drawClassmate(ctx, 1110, floorY1, false, t, { speech: fakeSpeech('friend') });
+      drawCardLabel(1110, floorY1 + 32, '小伙伴（说话中）');
+
+      const floorY2 = 648;
+      ctx.beginPath();
+      ctx.moveTo(60, floorY2 + 8);
+      ctx.lineTo(1220, floorY2 + 8);
+      ctx.stroke();
+
+      const drawAdult = function (x, fn) {
+        ctx.save();
+        ctx.translate(x, floorY2);
+        ctx.scale(0.84, 0.84);
+        fn();
+        ctx.restore();
+      };
+
+      drawAdult(210, function () { Chars.drawMom(ctx, 0, 0, -1, 'idle', t, { speech: fakeSpeech('mom') }); });
+      drawCardLabel(210, floorY2 + 30, '妈妈（说话中）');
+
+      drawAdult(480, function () { Chars.drawTeacherMeng(ctx, 0, 0, -1, 'idle', t, { speech: fakeSpeech('teacher') }); });
+      drawCardLabel(480, floorY2 + 30, '孟老师（说话中）');
+
+      drawAdult(750, function () { Chars.drawMsSonali(ctx, 0, 0, -1, t, { speech: fakeSpeech('sonali') }); });
+      drawCardLabel(750, floorY2 + 30, 'Ms. Sonali（说话中）');
+
+      // Car window Mom speaking
+      ctx.save();
+      ctx.translate(875, 598);
+      ctx.scale(0.76, 0.76);
+      Props.drawFamilyCar(ctx, {
+        x: 0, y: 0, scale: 1, offsetX: 0, doorOpen: 0, headlightsOn: false,
+        showMom: true, momSpeech: fakeSpeech('mom'), lydiaInCar: false, t: t, bouncing: false
+      });
+      ctx.restore();
+      drawCardLabel(1050, floorY2 + 30, '车内妈妈（说话中）');
+    }
+
     const SCENES = {
       l1_bedroom: function () {
         const st = baseState(1, 'bedroom', 350, 1);
@@ -385,6 +530,8 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
       },
       gallery_characters: renderCharacterGallery,
       gallery_lydia_poses: renderLydiaPosesGallery,
+      gallery_lydia_ik_walk: renderLydiaIkWalkGallery,
+      gallery_talking: renderTalkingGallery,
       gallery_props: renderPropsGallery
     };
 
@@ -488,6 +635,8 @@ def main():
         "l2_dropoff_sunset",
         "gallery_characters",
         "gallery_lydia_poses",
+        "gallery_lydia_ik_walk",
+        "gallery_talking",
         "gallery_props",
     ]
     ui_shots = ["ui_start"]

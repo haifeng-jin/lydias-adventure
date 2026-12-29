@@ -202,31 +202,32 @@
     const mo = Math.max(0, Math.min(1, mouthOpen || 0));
 
     if (mo > 0.08) {
-      const rx = 4.6 + mo * 3.4;
-      const ry = 1.8 + mo * 5.2;
+      // Friendly smiling D-shaped open talking mouth (not a surprised "O"!)
+      const w = 5.4 + mo * 3.0;
+      const h = 2.0 + mo * 5.4;
       ctx.save();
-      ctx.translate(cx, cy + 1 + mo * 1.4);
-      ctx.fillStyle = '#a84448';
+      ctx.translate(cx, cy - 0.5);
       ctx.beginPath();
-      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.moveTo(-w, 0);
+      ctx.quadraticCurveTo(0, 0.8, w, 0);
+      ctx.bezierCurveTo(w, h * 1.15, -w, h * 1.15, -w, 0);
+      ctx.closePath();
+      ctx.fillStyle = '#a84448';
       ctx.fill();
 
-      if (mo > 0.38) {
+      if (mo > 0.32) {
         ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
         ctx.clip();
         ctx.fillStyle = '#e88088';
         ctx.beginPath();
-        ctx.ellipse(0, ry * 0.72, rx * 0.78, ry * 0.55, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, h * 0.92, w * 0.72, h * 0.52, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
       ctx.strokeStyle = lineCol;
       ctx.lineWidth = 1.9;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.lineJoin = 'round';
       ctx.stroke();
       ctx.restore();
       return;

@@ -72,14 +72,14 @@
     const blink = (t % 3.4) > 3.26;
     const swingAng = Math.sin(t * 5.2) * 0.42;
 
-    // 1. Pelvis vertical motion (feet stay planted on ground via 2-bone IK!)
-    let pelvisDrop = 1.6 + breath.chestRise * 0.35 + talk.torsoBounce * 0.4;
+    // 1. Pelvis vertical motion (standing legs relaxed & straight; walk/pickup crouch bend smoothly!)
+    let pelvisDrop = breath.chestRise * 0.28 + talk.torsoBounce * 0.3;
     if (walking) {
-      // Lower on contact (phase ~0/PI), rise on passing (phase ~PI/2)
-      pelvisDrop = 2.0 - Math.sin(Math.abs(Math.sin(lydia.walkPhase)) * Math.PI * 0.5) * 6.5;
+      // Slight crouch on contact (phase ~0/PI), lift on passing (phase ~PI/2)
+      pelvisDrop = 2.8 - Math.sin(Math.abs(Math.sin(lydia.walkPhase)) * Math.PI * 0.5) * 6.5;
     } else if (picking) {
       const p = Math.max(0, Math.min(1, lydia.animTimer / 0.48));
-      pelvisDrop = 2.0 + Math.sin(p * Math.PI) * 14;
+      pelvisDrop = 1.0 + Math.sin(p * Math.PI) * 14;
     } else if (happy) {
       pelvisDrop = -Math.abs(Math.sin(t * 7)) * 9;
     } else if (sliding || swinging) {
@@ -88,7 +88,7 @@
 
     const hipY = -64 + pelvisDrop;
 
-    // 2. Foot targets (far leg +6 at phase, near leg -6 at phase + PI)
+    // 2. Foot targets (far leg +6 directly under hip when standing, near leg -6)
     const groundY = -10;
     const strideLen = 20;
     const liftHeight = 13;
@@ -99,8 +99,8 @@
       : swinging
       ? { x: 18, y: -24, footAngle: 0.16 }
       : happy
-      ? { x: 8, y: groundY - Math.abs(Math.sin(t * 7)) * 6, footAngle: 0.08 }
-      : { x: 8, y: groundY, footAngle: 0 };
+      ? { x: 6, y: groundY - Math.abs(Math.sin(t * 7)) * 6, footAngle: 0.08 }
+      : { x: 6, y: groundY, footAngle: 0 };
 
     const nearFoot = walking
       ? Rig2D.computeWalkFootTarget(lydia.walkPhase + Math.PI, strideLen, liftHeight, groundY)
@@ -112,8 +112,8 @@
       ? { x: -6, y: groundY - Math.abs(Math.sin(t * 7)) * 6, footAngle: -0.04 }
       : { x: -6, y: groundY, footAngle: 0 };
 
-    const farLegIK = Rig2D.solveTwoBoneIK(6, hipY, farFoot.x, farFoot.y, 28, 28, 1);
-    const nearLegIK = Rig2D.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 28, 28, 1);
+    const farLegIK = Rig2D.solveTwoBoneIK(6, hipY, farFoot.x, farFoot.y, 27.2, 27.2, 1);
+    const nearLegIK = Rig2D.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 27.2, 27.2, 1);
 
     // Subtle cursor look-tracking when idle
     let lookX = 0;
@@ -167,25 +167,27 @@
     const armL2 = 18;
 
     // Far arm (+14) target — BEHIND torso
-    let farHand = { x: 18 + breath.armDrift * 14, y: -27 };
+    let farHand = { x: 20 + breath.armDrift * 12, y: -27 };
+    let farBendDir = -1;
     if (swinging) {
       farHand = { x: 14, y: -96 };
     } else if (sliding) {
       farHand = { x: 30, y: -96 };
     } else if (happy && !items.artwork) {
-      farHand = { x: 36, y: -88 + Math.sin(t * 9) * 6 };
+      farHand = { x: 30, y: -96 + Math.sin(t * 9) * 4 };
+      farBendDir = -1;
     } else if (walking) {
       farHand = { x: 14 - armSwing * 18, y: -26 - Math.max(0, -armSwing) * 8 };
     } else if (speech.talking) {
       farHand = {
-        x: 24 + Math.sin(speech.phase * 5.2) * 4 * speech.energy,
-        y: -46 - talk.elbowFlex * 10 + talk.gestureWave * 0.65
+        x: 26 + Math.sin(speech.phase * 5.2) * 4 * speech.energy,
+        y: -44 - talk.elbowFlex * 9 + talk.gestureWave * 0.65
       };
     } else if (picking) {
       farHand = { x: 24, y: -38 };
     }
 
-    const farArmIK = Rig2D.solveTwoBoneIK(14, shY, farHand.x, farHand.y, armL1, armL2, -1);
+    const farArmIK = Rig2D.solveTwoBoneIK(14, shY, farHand.x, farHand.y, 18.5, 18.5, farBendDir);
     Rig2D.drawJointedLimb(ctx, 14, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 6.2, 5.4, 4.9, '#d45c43', '#be4d37', INK, 2.0);
     drawHand(ctx, farArmIK.endX, farArmIK.endY, 6.2, '#f3cfb4', INK);
 
@@ -269,11 +271,13 @@
     ctx.restore();
 
     // Near arm (-14) target — IN FRONT OF torso (+ carried props!)
-    let nearHand = { x: -12 + breath.armDrift * 10, y: -27 };
+    let nearHand = { x: -16 + breath.armDrift * 10, y: -25 };
+    let nearBendDir = -1;
     if (swinging) {
       nearHand = { x: -4, y: -96 };
     } else if (sliding) {
       nearHand = { x: -34, y: -94 };
+      nearBendDir = 1;
     } else if (picking) {
       nearHand = { x: 24, y: -14 };
     } else if (eating) {
@@ -281,19 +285,20 @@
     } else if (items.artwork) {
       nearHand = { x: 22, y: -48 + (happy ? Math.sin(t * 7) * -5 : breath.chestRise * 0.4) };
     } else if (happy) {
-      nearHand = { x: -36, y: -88 + Math.sin(t * 9) * 6 };
+      nearHand = { x: -26, y: -96 + Math.sin(t * 9) * 4 };
+      nearBendDir = 1;
     } else if (items.lunch || items.ball || items.paper || items.crayons) {
       nearHand = { x: 11 + armSwing * 4, y: -28 + (walking ? Math.abs(armSwing) * -3 : breath.chestRise * 0.35) };
     } else if (speech.talking) {
       nearHand = {
-        x: 6 + talk.elbowFlex * 9,
-        y: -44 - talk.elbowFlex * 10 - talk.gestureWave * 0.7
+        x: 4 + talk.elbowFlex * 8,
+        y: -46 - talk.elbowFlex * 8 - talk.gestureWave * 0.65
       };
     } else if (walking) {
       nearHand = { x: -12 + armSwing * 20, y: -26 - Math.max(0, armSwing) * 9 };
     }
 
-    const nearArmIK = Rig2D.solveTwoBoneIK(-14, shY, nearHand.x, nearHand.y, armL1, armL2, -1);
+    const nearArmIK = Rig2D.solveTwoBoneIK(-14, shY, nearHand.x, nearHand.y, 18.5, 18.5, nearBendDir);
     Rig2D.drawJointedLimb(ctx, -14, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.2, 5.4, 4.9, '#e06d53', '#c85841', INK, 2.0);
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 6.3, '#ffe0c7', INK);
 
@@ -598,18 +603,18 @@
     ctx.translate(x, y);
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
-    // Legs: real 2-bone IK stride when walking out onto Playground!
-    const pelvisDrop = walking ? 2 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
+    // Legs: straight relaxed stance when standing still; real 2-bone IK stride when walking!
+    const pelvisDrop = walking ? 2.5 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
     const hipY = -104 + pelvisDrop;
     const farFoot = walking
       ? Rig2D.computeWalkFootTarget(walkPhase, 22, 13, -10)
-      : { x: 10, y: -10, footAngle: 0 };
+      : { x: 6, y: -10, footAngle: 0 };
     const nearFoot = walking
       ? Rig2D.computeWalkFootTarget(walkPhase + Math.PI, 22, 13, -10)
-      : { x: -10, y: -10, footAngle: 0 };
+      : { x: -6, y: -10, footAngle: 0 };
 
-    const farLegIK = Rig2D.solveTwoBoneIK(6, hipY, farFoot.x, farFoot.y, 48, 48, 1);
-    const nearLegIK = Rig2D.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 48, 48, 1);
+    const farLegIK = Rig2D.solveTwoBoneIK(6, hipY, farFoot.x, farFoot.y, 47.2, 47.2, 1);
+    const nearLegIK = Rig2D.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 47.2, 47.2, 1);
 
     Rig2D.drawJointedLimb(ctx, 6, hipY, farLegIK.midX, farLegIK.midY, farLegIK.endX, farLegIK.endY, 7.6, 6.8, 6.2, '#eac9b0', '#dbb598', INK, 2.1);
     P.fillStrokeRounded(ctx, farLegIK.endX - 9, farLegIK.endY - 2, 24, 14, 7, '#4f6285', INK, 2.1);
