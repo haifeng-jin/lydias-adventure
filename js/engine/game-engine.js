@@ -374,7 +374,6 @@
     AudioFX.stopVoice();
     AudioFX.playHint();
     state = createStateForLevel(levelId);
-    Dialogue.resetAvatarCache();
     lastHudSignature = '';
     if (dom.overlayStart) dom.overlayStart.classList.add('is-hidden');
     if (dom.overlayComplete) dom.overlayComplete.classList.add('is-hidden');
@@ -834,6 +833,7 @@
   window.LydiaGame.Engine = {
     registerLevel: registerLevel,
     getLevel: getLevel,
+    createStateForLevel: createStateForLevel,
     init: init,
     startLevel: startLevel,
     resetLevel: resetLevel,

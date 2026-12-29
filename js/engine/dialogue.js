@@ -3,17 +3,11 @@
 
   let dialogueSeq = 0;
   let speakerMetaRegistry = {};
-  let allSpeakerClasses = [];
   let domRefs = {};
 
   function configure(options) {
     domRefs = options.dom || {};
     speakerMetaRegistry = options.speakers || {};
-    allSpeakerClasses = Object.keys(speakerMetaRegistry)
-      .map(function (k) {
-        return speakerMetaRegistry[k] && speakerMetaRegistry[k].cssClass;
-      })
-      .filter(Boolean);
   }
 
   function createEmptyDialogue(initialText) {
@@ -25,7 +19,6 @@
       speaker: 'lydia',
       fullText: initialText || '',
       shownChars: (initialText || '').length,
-      charTimer: 0,
       blocking: false,
       waitingForVoice: false,
       autoAdvanceTimer: null,
@@ -33,24 +26,20 @@
     };
   }
 
-  function resetAvatarCache() {
-    // No-op kept for backwards compatibility (dialogue avatars removed).
-  }
-
   function syncDom(state) {
     const d = state.dialogue;
-    const meta = speakerMetaRegistry[d.speaker] || speakerMetaRegistry.lydia || { name: d.speaker || '', cssClass: 'speaker-lydia' };
+    const meta = speakerMetaRegistry[d.speaker] || speakerMetaRegistry.lydia || { name: d.speaker || '', color: '#e06d53', borderColor: null };
 
     if (domRefs.speaker) {
       domRefs.speaker.textContent = meta.name;
     }
     if (domRefs.box) {
       domRefs.box.classList.toggle('is-blocking', Boolean(d.blocking));
-      for (let i = 0; i < allSpeakerClasses.length; i++) {
-        domRefs.box.classList.remove(allSpeakerClasses[i]);
-      }
-      if (meta.cssClass) {
-        domRefs.box.classList.add(meta.cssClass);
+      domRefs.box.style.setProperty('--speaker-accent', meta.color || '#e06d53');
+      if (meta.borderColor) {
+        domRefs.box.style.setProperty('--speaker-border', meta.borderColor);
+      } else {
+        domRefs.box.style.removeProperty('--speaker-border');
       }
     }
     if (domRefs.text) {
@@ -81,7 +70,6 @@
       speaker: speaker || 'lydia',
       fullText: text || '',
       shownChars: (text || '').length,
-      charTimer: 0,
       blocking: false,
       waitingForVoice: false,
       autoAdvanceTimer: null,
@@ -132,7 +120,6 @@
     d.speaker = line.speaker || 'lydia';
     d.fullText = line.text || '';
     d.shownChars = 0;
-    d.charTimer = 0;
     d.waitingForVoice = false;
     d.autoAdvanceTimer = null;
 
@@ -174,7 +161,6 @@
       speaker: lines[0].speaker || 'lydia',
       fullText: lines[0].text || '',
       shownChars: 0,
-      charTimer: 0,
       blocking: true,
       waitingForVoice: false,
       autoAdvanceTimer: null,
@@ -250,7 +236,6 @@
   window.LydiaGame.Dialogue = {
     configure: configure,
     createEmptyDialogue: createEmptyDialogue,
-    resetAvatarCache: resetAvatarCache,
     syncDom: syncDom,
     setPassive: setPassive,
     cancel: cancel,

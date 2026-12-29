@@ -388,60 +388,56 @@
     }
   };
 
-  function getMomForgotCheck(holding) {
-    const bp = Boolean(holding && holding.backpack);
-    const lu = Boolean(holding && holding.lunch);
-    const art = Boolean(holding && holding.artwork);
-    const momLine = {
+  const forgotCheck = {
+    prompt: {
       speaker: 'mom',
       text: 'Lydia，放学啦！先想想有没有落下什么东西在教室里呀？我们要把东西都带齐了再回家哦。',
       voiceId: 'l2MomCheckForgot'
-    };
-    let lydiaLine;
-    if (!bp && !lu && !art) {
-      lydiaLine = {
+    },
+    byMask: {
+      '000': {
         speaker: 'lydia',
         text: '哎呀，我的书包、午饭盒和太阳花画作都忘在 D8 教室啦！我这就回去拿！',
         voiceId: 'l2LydiaForgotAll'
-      };
-    } else if (!bp && !lu && art) {
-      lydiaLine = {
+      },
+      '001': {
         speaker: 'lydia',
         text: '哎呀，我的书包和午饭盒还忘在 D8 教室里呢！我马上去拿！',
         voiceId: 'l2LydiaForgotBpLu'
-      };
-    } else if (!bp && lu && !art) {
-      lydiaLine = {
+      },
+      '010': {
         speaker: 'lydia',
         text: '哎呀，我的书包和太阳花画作还忘在 D8 教室里呢！我马上去拿！',
         voiceId: 'l2LydiaForgotBpArt'
-      };
-    } else if (bp && !lu && !art) {
-      lydiaLine = {
+      },
+      '100': {
         speaker: 'lydia',
         text: '哎呀，我的午饭盒和太阳花画作还忘在 D8 教室里呢！我马上去拿！',
         voiceId: 'l2LydiaForgotLuArt'
-      };
-    } else if (!bp && lu && art) {
-      lydiaLine = {
+      },
+      '011': {
         speaker: 'lydia',
         text: '哎呀，我忘了拿小书包啦！它还在 D8 教室的储物格里，我马上去拿！',
         voiceId: 'l2LydiaForgotBp'
-      };
-    } else if (bp && !lu && art) {
-      lydiaLine = {
+      },
+      '101': {
         speaker: 'lydia',
         text: '哎呀，我忘了拿午饭盒啦！它还在 D8 教室的午饭架上，我马上去拿！',
         voiceId: 'l2LydiaForgotLu'
-      };
-    } else {
-      lydiaLine = {
+      },
+      '110': {
         speaker: 'lydia',
         text: '哎呀，我忘了拿太阳花画作啦！它还贴在 D8 教室的展示墙上，我马上去拿！',
         voiceId: 'l2LydiaForgotArt'
-      };
+      }
     }
-    return [momLine, lydiaLine];
+  };
+
+  function getMomForgotCheck(holding) {
+    const bp = holding && holding.backpack ? '1' : '0';
+    const lu = holding && holding.lunch ? '1' : '0';
+    const art = holding && holding.artwork ? '1' : '0';
+    return [forgotCheck.prompt, forgotCheck.byMask[bp + lu + art] || forgotCheck.byMask['110']];
   }
 
   function getDismissalCheck(holding) {
@@ -465,6 +461,7 @@
     dialogues: dialogues,
     inspect: inspect,
     taskReminders: taskReminders,
+    forgotCheck: forgotCheck,
     getMomForgotCheck: getMomForgotCheck,
     getDismissalCheck: getDismissalCheck,
     getInspect: getInspect

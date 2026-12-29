@@ -25,20 +25,6 @@
     ctx.closePath();
   }
 
-  function drawTaperedSegment(ctx, x1, y1, x2, y2, r1, r2, fill, stroke, lw) {
-    const lineW = lw == null ? 2.1 : lw;
-    if (stroke && lineW > 0) {
-      traceTaperedCapsule(ctx, x1, y1, x2, y2, r1 + lineW, r2 + lineW);
-      ctx.fillStyle = stroke;
-      ctx.fill();
-    }
-    if (fill) {
-      traceTaperedCapsule(ctx, x1, y1, x2, y2, r1, r2);
-      ctx.fillStyle = fill;
-      ctx.fill();
-    }
-  }
-
   /**
    * Seamless 2-segment jointed limb (no intersecting ink seam at knee/elbow!).
    * Optional shadeFill paints a subtle soft cel-shadow strip along the inner/back half.
@@ -142,17 +128,7 @@
     ctx.restore();
   }
 
-  // Delegate skeletal kinematics to the engine module while preserving backwards compatibility.
-  const Skel = window.LydiaGame.Skeleton;
-
   window.LydiaGame.Art.Rig2D = {
-    solveTwoBoneIK: Skel ? Skel.solveTwoBoneIK : function () { throw new Error('Skeleton engine not loaded'); },
-    solveLimbTarget: Skel ? Skel.solveLimbTarget : function () { throw new Error('Skeleton engine not loaded'); },
-    computeWalkFootTarget: Skel ? Skel.computeWalkFootTarget : function () { throw new Error('Skeleton engine not loaded'); },
-    getBreathing: Skel ? Skel.getBreathing : function () { throw new Error('Skeleton engine not loaded'); },
-    getSpeakerSpeech: Skel ? Skel.getSpeakerSpeech : function () { throw new Error('Skeleton engine not loaded'); },
-    getTalkingMotion: Skel ? Skel.getTalkingMotion : function () { throw new Error('Skeleton engine not loaded'); },
-    drawTaperedSegment: drawTaperedSegment,
     drawJointedLimb: drawJointedLimb,
     drawExpressiveMouth: drawExpressiveMouth
   };

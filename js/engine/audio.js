@@ -19,13 +19,21 @@
   let voiceTimeData = null;
   let smoothedVoiceLevel = 0;
 
+  function withAssetVersion(url) {
+    if (!url || url.indexOf('?') !== -1) return url;
+    const C = window.LydiaGame.Constants;
+    const v = C && C.ASSET_VERSION;
+    return v ? url + '?v=' + encodeURIComponent(v) : url;
+  }
+
   function registerVoices(map) {
     if (!map) return;
     Object.keys(map).forEach(function (key) {
-      voiceSources[key] = map[key];
+      const versioned = withAssetVersion(map[key]);
+      voiceSources[key] = versioned;
       if (typeof window.Audio === 'function' && !htmlVoices[key]) {
         try {
-          const audio = new window.Audio(map[key]);
+          const audio = new window.Audio(versioned);
           audio.preload = 'auto';
           htmlVoices[key] = audio;
         } catch (e) {
@@ -40,10 +48,6 @@
     Object.keys(map).forEach(function (speaker) {
       speakerCues[speaker] = map[speaker];
     });
-  }
-
-  function getVoiceSources() {
-    return voiceSources;
   }
 
   function ensureContext() {
@@ -402,7 +406,6 @@
   window.LydiaGame.Audio = {
     registerVoices: registerVoices,
     registerSpeakerCues: registerSpeakerCues,
-    getVoiceSources: getVoiceSources,
     unlock: unlock,
     isMuted: isMuted,
     toggleMute: toggleMute,

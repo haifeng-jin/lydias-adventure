@@ -316,12 +316,6 @@
     return resolved;
   }
 
-  function getTransitionProgress(state, charId) {
-    if (!state || !state.skeleton || !state.skeleton.entries) return 1;
-    const entry = state.skeleton.entries[charId];
-    return entry ? entry.progress : 1;
-  }
-
   window.LydiaGame.Skeleton = {
     DEFAULT_TRANSITION_DURATION: DEFAULT_TRANSITION_DURATION,
     clamp01: clamp01,
@@ -338,7 +332,6 @@
     blendPose: blendPose,
     createPoseStore: createPoseStore,
     resetPoseStore: resetPoseStore,
-    resolvePose: resolvePose,
-    getTransitionProgress: getTransitionProgress
+    resolvePose: resolvePose
   };
 })();

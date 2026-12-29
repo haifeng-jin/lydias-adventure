@@ -1,6 +1,5 @@
 :root {
   --bg-shell: #1a1e2e;
-  --bg-shell-soft: #242a40;
   --surface-cream: #fbf5e8;
   --surface-cream-deep: #f0e6d2;
   --ink: #2c2530;
@@ -11,12 +10,6 @@
   --accent-coral-dark: #bc4d36;
   --accent-sage: #6f9e85;
   --accent-sage-dark: #4c7861;
-  --accent-teacher: #5a6e94;
-  --accent-sarah: #5f8760;
-  --accent-friend: #d48935;
-  --accent-sonali: #9b5b82;
-  --accent-sherry: #3d8c84;
-  --accent-joyce: #7b66a8;
   --border-warm: rgba(242, 184, 75, 0.35);
   --shadow-soft: 0 12px 32px rgba(9, 12, 22, 0.45);
 }
@@ -220,12 +213,20 @@ body {
   flex: 0 0 auto;
 }
 
-.hud-btn {
+.hud-btn,
+.level-card,
+.primary-btn,
+.secondary-btn {
   appearance: none;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hud-btn {
   border: 1px solid rgba(251, 245, 232, 0.2);
   background: rgba(251, 245, 232, 0.1);
   color: var(--surface-cream);
-  font-family: inherit;
   font-size: 12.5px;
   font-weight: 700;
   border-radius: 12px;
@@ -235,9 +236,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  cursor: pointer;
   transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
-  -webkit-tap-highlight-color: transparent;
   white-space: nowrap;
 }
 
@@ -390,27 +389,30 @@ body {
 }
 
 .level-card {
-  appearance: none;
-  border: 2.5px solid rgba(224, 109, 83, 0.48);
+  --card-accent: var(--accent-coral);
+  --card-accent-dark: var(--accent-coral-dark);
+  --card-bg-end: #f9ede4;
+  --card-border: rgba(224, 109, 83, 0.48);
+  --card-shadow: rgba(188, 77, 54, 0.25);
+  border: 2.5px solid var(--card-border);
   border-radius: 18px;
-  background: linear-gradient(180deg, #fffdf8 0%, #f9ede4 100%);
+  background: linear-gradient(180deg, #fffdf8 0%, var(--card-bg-end) 100%);
   color: var(--ink);
-  font-family: inherit;
   text-align: left;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  cursor: pointer;
-  box-shadow: 0 5px 0 rgba(188, 77, 54, 0.25);
+  box-shadow: 0 5px 0 var(--card-shadow);
   transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.14s ease, filter 0.15s ease;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .level-card-l2 {
-  border-color: rgba(90, 110, 148, 0.56);
-  background: linear-gradient(180deg, #fffdf8 0%, #e7eef6 100%);
-  box-shadow: 0 5px 0 rgba(67, 86, 122, 0.25);
+  --card-accent: #5a6e94;
+  --card-accent-dark: #5a6e94;
+  --card-bg-end: #e7eef6;
+  --card-border: rgba(90, 110, 148, 0.56);
+  --card-shadow: rgba(67, 86, 122, 0.25);
 }
 
 .level-card:hover {
@@ -420,11 +422,7 @@ body {
 
 .level-card:active {
   transform: translateY(3px);
-  box-shadow: 0 2px 0 rgba(188, 77, 54, 0.25);
-}
-
-.level-card-l2:active {
-  box-shadow: 0 2px 0 rgba(67, 86, 122, 0.25);
+  box-shadow: 0 2px 0 var(--card-shadow);
 }
 
 .level-card-head {
@@ -441,24 +439,16 @@ body {
   font-size: 11px;
   font-weight: 800;
   color: #fff;
-  background: var(--accent-coral);
+  background: var(--card-accent);
   padding: 2px 9px;
   border-radius: 999px;
-}
-
-.level-card-l2 .level-card-num {
-  background: var(--accent-teacher);
 }
 
 .level-card-cta {
   font-size: 12px;
   font-weight: 800;
-  color: var(--accent-coral-dark);
+  color: var(--card-accent-dark);
   transition: transform 0.15s ease;
-}
-
-.level-card-l2 .level-card-cta {
-  color: var(--accent-teacher);
 }
 
 .level-card:hover .level-card-cta {
@@ -524,20 +514,16 @@ body {
 }
 
 .primary-btn {
-  appearance: none;
   border: none;
   border-radius: 999px;
   padding: 11px 28px;
-  font-family: inherit;
   font-size: 15.5px;
   font-weight: 800;
   letter-spacing: 0.03em;
   color: #fff;
   background: linear-gradient(180deg, #ea7e64 0%, var(--accent-coral) 100%);
   box-shadow: 0 5px 0 var(--accent-coral-dark), 0 8px 18px rgba(224, 109, 83, 0.35);
-  cursor: pointer;
   transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .primary-btn.is-hidden {
@@ -554,18 +540,14 @@ body {
 }
 
 .secondary-btn {
-  appearance: none;
   border: 2px solid rgba(44, 37, 48, 0.16);
   border-radius: 999px;
   padding: 10px 22px;
-  font-family: inherit;
   font-size: 14.5px;
   font-weight: 800;
   color: var(--ink);
   background: var(--surface-cream-deep);
-  cursor: pointer;
   transition: transform 0.1s ease, background-color 0.2s ease, border-color 0.2s ease;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .secondary-btn:hover {
@@ -579,16 +561,16 @@ body {
 
 /* Fixed Dialogue Dock */
 .dialogue-dock {
+  --speaker-accent: var(--accent-coral);
   flex: 0 0 106px;
   height: 106px;
   display: flex;
   align-items: center;
-  gap: 16px;
   padding: 12px 20px;
   background: linear-gradient(180deg, #fffaf0 0%, var(--surface-cream) 100%);
   color: var(--ink);
   border-radius: 18px;
-  border: 2.5px solid var(--border-warm);
+  border: 2.5px solid var(--speaker-border, var(--border-warm));
   box-shadow: 0 10px 26px rgba(8, 10, 18, 0.38);
   cursor: default;
   user-select: none;
@@ -599,39 +581,7 @@ body {
 
 .dialogue-dock.is-blocking {
   cursor: pointer;
-  border-color: var(--accent-gold);
-}
-
-.dialogue-dock.speaker-mom {
-  border-color: rgba(111, 158, 133, 0.72);
-}
-
-.dialogue-dock.speaker-lydia {
-  border-color: rgba(224, 109, 83, 0.65);
-}
-
-.dialogue-dock.speaker-teacher {
-  border-color: rgba(90, 110, 148, 0.75);
-}
-
-.dialogue-dock.speaker-sarah {
-  border-color: rgba(95, 135, 96, 0.78);
-}
-
-.dialogue-dock.speaker-friend {
-  border-color: rgba(212, 137, 53, 0.72);
-}
-
-.dialogue-dock.speaker-sonali {
-  border-color: rgba(155, 91, 130, 0.75);
-}
-
-.dialogue-dock.speaker-sherry {
-  border-color: rgba(61, 140, 132, 0.75);
-}
-
-.dialogue-dock.speaker-joyce {
-  border-color: rgba(123, 102, 168, 0.75);
+  border-color: var(--speaker-border, var(--accent-gold));
 }
 
 .dialogue-body {
@@ -658,40 +608,8 @@ body {
   padding: 2px 10px;
   border-radius: 999px;
   color: #fff;
-  background: var(--accent-coral);
+  background: var(--speaker-accent);
   letter-spacing: 0.03em;
-}
-
-.dialogue-dock.speaker-mom .dialogue-speaker {
-  background: var(--accent-sage-dark);
-}
-
-.dialogue-dock.speaker-teacher .dialogue-speaker {
-  background: var(--accent-teacher);
-}
-
-.dialogue-dock.speaker-sarah .dialogue-speaker {
-  background: var(--accent-sarah);
-}
-
-.dialogue-dock.speaker-friend .dialogue-speaker {
-  background: var(--accent-friend);
-}
-
-.dialogue-dock.speaker-sonali .dialogue-speaker {
-  background: var(--accent-sonali);
-}
-
-.dialogue-dock.speaker-sherry .dialogue-speaker {
-  background: var(--accent-sherry);
-}
-
-.dialogue-dock.speaker-joyce .dialogue-speaker {
-  background: var(--accent-joyce);
-}
-
-.dialogue-dock.speaker-hint .dialogue-speaker {
-  background: var(--accent-gold-dark);
 }
 
 .dialogue-next {
@@ -829,18 +747,14 @@ body {
 
   .story-desc {
     font-size: 13.5px;
-    margin-bottom: 14px;
   }
 
   .level-grid {
     grid-template-columns: 1fr;
     gap: 10px;
-    margin-bottom: 14px;
   }
 
   .level-card {
-    padding: 14px 16px;
-    gap: 5px;
     border-radius: 16px;
   }
 
@@ -860,7 +774,6 @@ body {
   .story-tips span,
   .complete-chip {
     font-size: 11.5px;
-    padding: 4px 10px;
   }
 
   .complete-actions {
@@ -955,7 +868,6 @@ body {
   }
 
   .story-tips {
-    display: flex;
     gap: 6px;
   }
 

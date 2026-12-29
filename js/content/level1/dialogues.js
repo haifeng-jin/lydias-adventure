@@ -59,125 +59,110 @@
       }
     };
 
+    const pickup = {
+      backpackOnly: {
+        speaker: 'lydia',
+        text: '拿到小书包啦！现在去楼下厨房把午饭也带上吧。',
+        voiceId: 'lydiaPickupBackpackOnly'
+      },
+      backpackAll: {
+        speaker: 'lydia',
+        text: '背上小书包啦！书包和午饭都拿齐了，快下楼去车库找妈妈吧！',
+        voiceId: 'lydiaPickupBackpackAll'
+      },
+      lunchOnly: {
+        speaker: 'lydia',
+        text: '拿到午饭啦！妈妈今天一定做了好吃的。对了，我的书包好像还在楼上卧室里！',
+        voiceId: 'lydiaPickupLunchOnly'
+      },
+      lunchAll: {
+        speaker: 'lydia',
+        text: '拿到午饭便当啦！书包和午饭都齐了，可以去车库找妈妈出发咯！',
+        voiceId: 'lydiaPickupLunchAll'
+      }
+    };
+
+    const momCheck = {
+      missingBoth: [
+        {
+          speaker: 'mom',
+          text: 'Lydia，早安！你两手空空的呀——你需要带上书包和午饭，我们才能出发哦。',
+          voiceId: 'momMissingBoth'
+        },
+        {
+          speaker: 'lydia',
+          text: '哎呀，我差点忘了！我这就回屋里去拿书包和午饭。',
+          voiceId: 'lydiaMissingBoth'
+        }
+      ],
+      missingBackpack: [
+        {
+          speaker: 'mom',
+          text: '午饭已经带好啦，真棒！不过你还需要带上书包，我们才能出发哦。',
+          voiceId: 'momMissingBackpack'
+        },
+        {
+          speaker: 'lydia',
+          text: '好呀，我回楼上卧室把书包背上就来！',
+          voiceId: 'lydiaMissingBackpack'
+        }
+      ],
+      missingLunch: [
+        {
+          speaker: 'mom',
+          text: '小书包背上啦，真精神！不过你还需要带上午饭，我们才能出发哦。',
+          voiceId: 'momMissingLunch'
+        },
+        {
+          speaker: 'lydia',
+          text: '对哦！午饭还放在厨房的餐桌上呢，我马上去拿！',
+          voiceId: 'lydiaMissingLunch'
+        }
+      ],
+      ready: [
+        {
+          speaker: 'mom',
+          text: '书包和午饭都带齐啦，Lydia 真棒！快上车吧，我们出发去上学咯！',
+          voiceId: 'momReady'
+        },
+        {
+          speaker: 'lydia',
+          text: '耶！妈妈，我们出发去上学啦！',
+          voiceId: 'lydiaReady'
+        }
+      ]
+    };
+
+    const taskReminders = {
+      l1_get_both: momCheck.missingBoth[1],
+      l1_get_backpack: momCheck.missingBackpack[1],
+      l1_get_lunch: momCheck.missingLunch[1],
+      l1_go_garage: pickup.lunchAll
+    };
+
     function getPickup(itemId, inventory) {
       if (itemId === 'backpack') {
-        if (inventory.lunch) {
-          return [
-            {
-              speaker: 'lydia',
-              text: '背上小书包啦！书包和午饭都拿齐了，快下楼去车库找妈妈吧！',
-              voiceId: 'lydiaPickupBackpackAll'
-            }
-          ];
-        }
-        return [
-          {
-            speaker: 'lydia',
-            text: '拿到小书包啦！现在去楼下厨房把午饭也带上吧。',
-            voiceId: 'lydiaPickupBackpackOnly'
-          }
-        ];
+        return [inventory.lunch ? pickup.backpackAll : pickup.backpackOnly];
       }
-
       if (itemId === 'lunch') {
-        if (inventory.backpack) {
-          return [
-            {
-              speaker: 'lydia',
-              text: '拿到午饭便当啦！书包和午饭都齐了，可以去车库找妈妈出发咯！',
-              voiceId: 'lydiaPickupLunchAll'
-            }
-          ];
-        }
-        return [
-          {
-            speaker: 'lydia',
-            text: '拿到午饭啦！妈妈今天一定做了好吃的。对了，我的书包好像还在楼上卧室里！',
-            voiceId: 'lydiaPickupLunchOnly'
-          }
-        ];
+        return [inventory.backpack ? pickup.lunchAll : pickup.lunchOnly];
       }
-
       return [];
     }
 
     function getMomCheck(inventory) {
       const hasBackpack = Boolean(inventory && inventory.backpack);
       const hasLunch = Boolean(inventory && inventory.lunch);
-
       if (!hasBackpack && !hasLunch) {
-        return {
-          outcome: 'missingBoth',
-          momPose: 'remind',
-          lines: [
-            {
-              speaker: 'mom',
-              text: 'Lydia，早安！你两手空空的呀——你需要带上书包和午饭，我们才能出发哦。',
-              voiceId: 'momMissingBoth'
-            },
-            {
-              speaker: 'lydia',
-              text: '哎呀，我差点忘了！我这就回屋里去拿书包和午饭。',
-              voiceId: 'lydiaMissingBoth'
-            }
-          ]
-        };
+        return { outcome: 'missingBoth', momPose: 'remind', lines: momCheck.missingBoth };
       }
-
       if (!hasBackpack && hasLunch) {
-        return {
-          outcome: 'missingBackpack',
-          momPose: 'remind',
-          lines: [
-            {
-              speaker: 'mom',
-              text: '午饭已经带好啦，真棒！不过你还需要带上书包，我们才能出发哦。',
-              voiceId: 'momMissingBackpack'
-            },
-            {
-              speaker: 'lydia',
-              text: '好呀，我回楼上卧室把书包背上就来！',
-              voiceId: 'lydiaMissingBackpack'
-            }
-          ]
-        };
+        return { outcome: 'missingBackpack', momPose: 'remind', lines: momCheck.missingBackpack };
       }
-
       if (hasBackpack && !hasLunch) {
-        return {
-          outcome: 'missingLunch',
-          momPose: 'remind',
-          lines: [
-            {
-              speaker: 'mom',
-              text: '小书包背上啦，真精神！不过你还需要带上午饭，我们才能出发哦。',
-              voiceId: 'momMissingLunch'
-            },
-            {
-              speaker: 'lydia',
-              text: '对哦！午饭还放在厨房的餐桌上呢，我马上去拿！',
-              voiceId: 'lydiaMissingLunch'
-            }
-          ]
-        };
+        return { outcome: 'missingLunch', momPose: 'remind', lines: momCheck.missingLunch };
       }
-
-      return {
-        outcome: 'ready',
-        momPose: 'happy',
-        lines: [
-          {
-            speaker: 'mom',
-            text: '书包和午饭都带齐啦，Lydia 真棒！快上车吧，我们出发去上学咯！',
-            voiceId: 'momReady'
-          },
-          {
-            speaker: 'lydia',
-            text: '耶！妈妈，我们出发去上学啦！',
-            voiceId: 'lydiaReady'
-          }
-        ]
-      };
+      return { outcome: 'ready', momPose: 'happy', lines: momCheck.ready };
     }
 
     function getInspect(hotspot, state) {
@@ -193,6 +178,9 @@
       garageFirstEnterHint: garageFirstEnterHint,
       boardingPassive: boardingPassive,
       inspect: inspect,
+      pickup: pickup,
+      momCheck: momCheck,
+      taskReminders: taskReminders,
       getPickup: getPickup,
       getMomCheck: getMomCheck,
       getInspect: getInspect

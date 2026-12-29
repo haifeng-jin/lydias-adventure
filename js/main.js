@@ -3,7 +3,12 @@
     const G = window.LydiaGame;
     const Meta = G.Content.CharactersMeta;
 
-    G.Audio.registerVoices(Meta.VOICE_MANIFEST);
+    const manifest = Meta.buildVoiceManifest([
+      G.Content.Level1Dialogues,
+      G.Content.Level2Dialogues
+    ]);
+    Meta.VOICE_MANIFEST = manifest;
+    G.Audio.registerVoices(manifest);
     G.Audio.registerSpeakerCues(Meta.getSpeakerCues());
 
     G.Engine.registerLevel(G.Content.Level1);
@@ -11,7 +16,6 @@
 
     G.Engine.init({
       speakers: Meta.SPEAKERS,
-      avatars: G.Art.UI.AVATARS,
       hudIcons: G.Art.UI.HUD_ICONS
     });
   }
