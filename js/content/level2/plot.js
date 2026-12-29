@@ -16,15 +16,32 @@
     return Boolean(plot && plot.npcWalk && plot.npcWalk.tag === tag);
   }
 
-  function startD8SwapToArt(plotCtx) {
-    const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
+  function startD8TeacherSwap(plotCtx, cfg) {
+    const plot = plotCtx.state.plot;
     const PH = window.LydiaGame.Content.PlotHelpers;
-    PH.freezeLydia(plotCtx.state, 1);
+    PH.freezeLydia(plotCtx.state, cfg.lydiaFaceDir);
+    plot.d8DoorOpen = 0;
+    plot.d8Swap = {
+      phase: 'walk_to_door',
+      timer: 0,
+      doorSoundPlayed: false,
+      exitingId: cfg.exitingId,
+      enteringId: cfg.enteringId,
+      enterTag: cfg.enterTag,
+      arrivePose: cfg.arrivePose,
+      onComplete: cfg.onComplete,
+      activeCharId: null,
+      yOffset: 0,
+      scale: 1,
+      alpha: 1,
+      clipLeftX: null,
+      walkPhase: 0
+    };
     PH.startNpcWalk(plotCtx, {
-      tag: 'meng_exit_for_art',
-      charId: 'teacher',
+      tag: cfg.exitTag,
+      charId: cfg.exitingId,
       startX: 985,
-      targetX: 120,
+      targetX: 152,
       speed: 330,
       surface: 'wood',
       phaseRate: 11,
@@ -32,60 +49,118 @@
       faceDir: -1,
       walkPose: 'idle',
       onArrive: function () {
-        plotCtx.audio.playDoor();
-        plotCtx.moveCharacter('teacher', null);
-        PH.startNpcWalk(plotCtx, {
-          tag: 'sarah_enter_for_art',
-          charId: 'sarah',
-          room: 'classroom',
-          startX: 120,
-          targetX: 985,
-          speed: 330,
-          surface: 'wood',
-          phaseRate: 11,
-          stepInterval: 0.26,
-          faceDir: 1,
-          walkPose: 'idle',
-          arriveFaceDir: -1,
-          arrivePose: 'wave',
-          onArrive: function () {
-            plotCtx.state.plot.stage = 'art_class';
-            plotCtx.syncHud();
-            plotCtx.startDialogue(D.sarahStartArt, function () {
-              const s = plotCtx.state.characters && plotCtx.state.characters.sarah;
-              if (s) s.pose = 'idle';
-            });
-          }
-        });
-        plotCtx.syncHud();
+        if (!plot.d8Swap) return;
+        plot.d8Swap.phase = 'open_for_exit';
+        plot.d8Swap.timer = 0;
       }
     });
     plotCtx.syncHud();
   }
 
-  function startD8SwapToLunch(plotCtx) {
-    const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
+  function stepD8TeacherSwap(plotCtx, dt) {
+    const state = plotCtx.state;
+    const plot = state.plot;
+    const sw = plot.d8Swap;
+    if (!sw) return false;
     const PH = window.LydiaGame.Content.PlotHelpers;
-    PH.freezeLydia(plotCtx.state);
-    PH.startNpcWalk(plotCtx, {
-      tag: 'sarah_exit_for_lunch',
-      charId: 'sarah',
-      startX: 985,
-      targetX: 120,
-      speed: 330,
-      surface: 'wood',
-      phaseRate: 11,
-      stepInterval: 0.26,
-      faceDir: -1,
-      walkPose: 'idle',
-      onArrive: function () {
+
+    if (sw.phase === 'walk_to_door') {
+      const ch = state.characters && state.characters[sw.exitingId];
+      if (ch && ch.x <= 250) {
+        if (!sw.doorSoundPlayed) {
+          sw.doorSoundPlayed = true;
+          plotCtx.audio.playDoor();
+        }
+        plot.d8DoorOpen = Math.min(1, (plot.d8DoorOpen || 0) + dt * 3.4);
+      }
+    } else if (sw.phase === 'open_for_exit') {
+      if (!sw.doorSoundPlayed) {
+        sw.doorSoundPlayed = true;
         plotCtx.audio.playDoor();
-        plotCtx.moveCharacter('sarah', null);
+      }
+      plot.d8DoorOpen = Math.min(1, (plot.d8DoorOpen || 0) + dt * 3.4);
+      if (plot.d8DoorOpen >= 1) {
+        sw.phase = 'step_out';
+        sw.timer = 0;
+        sw.activeCharId = sw.exitingId;
+        sw.walkPhase = 0;
+        sw.clipLeftX = 48;
+      }
+    } else if (sw.phase === 'step_out') {
+      sw.timer += dt;
+      const p = Math.min(1, sw.timer / 0.36);
+      const ch = state.characters && state.characters[sw.exitingId];
+      if (ch) {
+        ch.x = 152 + (96 - 152) * p;
+        ch.faceDir = -1;
+      }
+      sw.walkPhase += dt * 11;
+      sw.yOffset = -56 * p;
+      sw.scale = 1 - 0.12 * p;
+      sw.alpha = p < 0.45 ? 1 : Math.max(0, 1 - (p - 0.45) / 0.55);
+      if (p >= 1) {
+        plotCtx.moveCharacter(sw.exitingId, null);
+        sw.activeCharId = null;
+        sw.yOffset = 0;
+        sw.scale = 1;
+        sw.alpha = 1;
+        sw.clipLeftX = null;
+        sw.phase = 'close_after_exit';
+        sw.timer = 0;
+        plotCtx.syncHud();
+      }
+    } else if (sw.phase === 'close_after_exit') {
+      plot.d8DoorOpen = Math.max(0, (plot.d8DoorOpen || 0) - dt * 3.2);
+      if (plot.d8DoorOpen <= 0) {
+        plot.d8DoorOpen = 0;
+        sw.phase = 'gap_pause';
+        sw.timer = 0;
+      }
+    } else if (sw.phase === 'gap_pause') {
+      sw.timer += dt;
+      if (sw.timer >= 0.65) {
+        plotCtx.audio.playDoor();
+        sw.phase = 'open_for_enter';
+        sw.timer = 0;
+      }
+    } else if (sw.phase === 'open_for_enter') {
+      plot.d8DoorOpen = Math.min(1, (plot.d8DoorOpen || 0) + dt * 3.2);
+      if (plot.d8DoorOpen >= 1) {
+        plotCtx.moveCharacter(sw.enteringId, 'classroom', { x: 96, faceDir: 1, pose: 'idle' });
+        sw.phase = 'step_in';
+        sw.timer = 0;
+        sw.activeCharId = sw.enteringId;
+        sw.walkPhase = 0;
+        sw.yOffset = -56;
+        sw.scale = 0.88;
+        sw.alpha = 0;
+        sw.clipLeftX = 48;
+        plotCtx.syncHud();
+      }
+    } else if (sw.phase === 'step_in') {
+      sw.timer += dt;
+      const p = Math.min(1, sw.timer / 0.36);
+      const ch = state.characters && state.characters[sw.enteringId];
+      if (ch) {
+        ch.x = 96 + (156 - 96) * p;
+        ch.faceDir = 1;
+      }
+      sw.walkPhase += dt * 11;
+      sw.yOffset = -56 * (1 - p);
+      sw.scale = 0.88 + 0.12 * p;
+      sw.alpha = Math.min(1, p / 0.5);
+      if (p >= 1) {
+        sw.activeCharId = null;
+        sw.yOffset = 0;
+        sw.scale = 1;
+        sw.alpha = 1;
+        sw.clipLeftX = null;
+        sw.phase = 'walk_to_spot';
+        const cb = sw.onComplete;
         PH.startNpcWalk(plotCtx, {
-          tag: 'meng_return_for_lunch',
-          charId: 'teacher',
-          room: 'classroom',
-          startX: 120,
+          tag: sw.enterTag,
+          charId: sw.enteringId,
+          startX: 156,
           targetX: 985,
           speed: 330,
           surface: 'wood',
@@ -94,18 +169,59 @@
           faceDir: 1,
           walkPose: 'idle',
           arriveFaceDir: -1,
-          arrivePose: 'idle',
+          arrivePose: sw.arrivePose,
           onArrive: function () {
-            plotCtx.state.plot.stage = 'lunch_time';
-            plotCtx.audio.playSchoolBell();
-            plotCtx.syncHud();
-            plotCtx.startDialogue(D.mengStartLunch);
+            plot.d8DoorOpen = 0;
+            plot.d8Swap = null;
+            if (typeof cb === 'function') cb();
           }
         });
         plotCtx.syncHud();
       }
+    } else if (sw.phase === 'walk_to_spot') {
+      const ch = state.characters && state.characters[sw.enteringId];
+      if (ch && ch.x >= 170) {
+        plot.d8DoorOpen = Math.max(0, (plot.d8DoorOpen || 0) - dt * 3.2);
+      }
+    }
+    return true;
+  }
+
+  function startD8SwapToArt(plotCtx) {
+    const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
+    startD8TeacherSwap(plotCtx, {
+      lydiaFaceDir: 1,
+      exitTag: 'meng_exit_for_art',
+      enterTag: 'sarah_enter_for_art',
+      exitingId: 'teacher',
+      enteringId: 'sarah',
+      arrivePose: 'wave',
+      onComplete: function () {
+        plotCtx.state.plot.stage = 'art_class';
+        plotCtx.syncHud();
+        plotCtx.startDialogue(D.sarahStartArt, function () {
+          const s = plotCtx.state.characters && plotCtx.state.characters.sarah;
+          if (s) s.pose = 'idle';
+        });
+      }
     });
-    plotCtx.syncHud();
+  }
+
+  function startD8SwapToLunch(plotCtx) {
+    const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
+    startD8TeacherSwap(plotCtx, {
+      exitTag: 'sarah_exit_for_lunch',
+      enterTag: 'meng_return_for_lunch',
+      exitingId: 'sarah',
+      enteringId: 'teacher',
+      arrivePose: 'idle',
+      onComplete: function () {
+        plotCtx.state.plot.stage = 'lunch_time';
+        plotCtx.audio.playSchoolBell();
+        plotCtx.syncHud();
+        plotCtx.startDialogue(D.mengStartLunch);
+      }
+    });
   }
 
   function maybeFinishPutAway(plotCtx) {
@@ -176,11 +292,11 @@
     const teacher = plotCtx.state.characters && plotCtx.state.characters.teacher;
     if (teacher) teacher.pose = 'happy';
     window.LydiaGame.Content.PlotHelpers.startCarEnding(plotCtx, {
-      targetX: 290,
+      targetX: 232,
       faceDir: -1,
       initialHeadlights: true,
-      puffOriginX: 110,
-      puffY: 560,
+      puffOriginX: 20,
+      puffY: 558,
       onCarOffset: function (st, offsetX) {
         st.plot.carOffsetX = offsetX;
       }
@@ -206,7 +322,7 @@
           room: 'dropoff',
           onlyInRoom: 'dropoff',
           startX: 1090,
-          targetX: 585,
+          targetX: 745,
           speed: 250,
           surface: 'concrete',
           phaseRate: 10,
@@ -249,7 +365,7 @@
       cardClass: 'level-card-l2'
     },
     initialRoom: 'dropoff',
-    initialSpawnX: 320,
+    initialSpawnX: 300,
     get rooms() {
       return window.LydiaGame.Content.Level2Rooms.rooms;
     },
@@ -262,7 +378,7 @@
     createInitialCharacters: function () {
       return {
         mom: { room: 'dropoff' },
-        teacher: { room: 'dropoff', x: 585, faceDir: -1, pose: 'wave' },
+        teacher: { room: 'dropoff', x: 745, faceDir: -1, pose: 'wave' },
         sarah: { room: null, x: 985, faceDir: -1, pose: 'idle' },
         sonali: { room: 'classroom_d7', x: 985, faceDir: -1 },
         sherry: { room: 'classroom_d7', x: 415 },
@@ -304,6 +420,8 @@
         enteredD7: false,
         enteredD8: false,
         npcWalk: null,
+        d8DoorOpen: 0,
+        d8Swap: null,
         dropoffCarVisible: true,
         dropoffCarDeparting: false,
         dropoffCheckedThisVisit: false,
@@ -371,7 +489,7 @@
       const a = state.lydia.animState;
       const w = state.plot.npcWalk;
       const blockingWalk = Boolean(w && w.tag !== 'teacher_to_d8');
-      return a === 'eat' || a === 'slide' || a === 'swing' || blockingWalk;
+      return a === 'eat' || a === 'slide' || a === 'swing' || blockingWalk || Boolean(state.plot.d8Swap);
     },
     onStart: function (plotCtx) {
       const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
@@ -674,6 +792,7 @@
       }
 
       PH.stepNpcWalk(plotCtx, dt);
+      stepD8TeacherSwap(plotCtx, dt);
       return false;
     },
     onPostMove: function (plotCtx) {
@@ -684,7 +803,7 @@
         !state.plot.dropoffCheckedThisVisit &&
         !state.lydia.pendingAction &&
         !state.dialogue.blocking &&
-        state.lydia.x <= 515,
+        state.lydia.x <= 645,
         function () { triggerDismissalCheck(plotCtx); }
       );
     }

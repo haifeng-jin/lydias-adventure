@@ -301,9 +301,9 @@
     if (carVisible) {
       const bouncing = state.ending.stage === 'driveAway' || plot.dropoffCarDeparting;
       Props.drawFamilyCar(ctx, {
-        x: 110,
+        x: 26,
         y: 542,
-        scale: 0.92,
+        scale: 1,
         offsetX: plot.carOffsetX || 0,
         doorOpen: state.ending.doorOpen || 0,
         headlightsOn: Boolean(state.ending.headlightsOn) || tod === 'sunset',
@@ -322,7 +322,7 @@
       const tc = state.characters && state.characters.teacher;
       const w = plot.npcWalk;
       const walking = Boolean(w && w.charId === 'teacher' && w.tag === 'teacher_to_car');
-      const tx = tc && tc.x != null ? tc.x : 585;
+      const tx = tc && tc.x != null ? tc.x : 745;
       const tPose = walking ? 'idle' : ((tc && tc.pose) || 'wave');
       Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, -1, tPose, t, {
         state: state,
@@ -689,8 +689,8 @@
     P.drawCeilingLamp(ctx, 460, 36, '#e8b974');
     P.drawCeilingLamp(ctx, 920, 36, '#e8b974');
 
-    // Left hallway door
-    Props.drawInteriorDoor(ctx, 36, 220, 128, 302, '#e07a5f', 'right');
+    // Left hallway door (animated open/close during D8 teacher swap)
+    Props.drawInteriorDoor(ctx, 36, 220, 128, 302, '#e07a5f', 'right', plot.d8DoorOpen || 0);
     P.drawDirectionSign(ctx, 102, 184, '← 走廊', '#c98c24', t);
 
     // Tall clipped sunlit classroom window reflecting time-of-day!
@@ -845,30 +845,43 @@
     // D8 Teachers (Ms. Meng & Ms. Sarah, single-location check via World registry)
     const Skel = window.LydiaGame.Skeleton;
     const nw = plot.npcWalk;
-    if (!World || !state.characters ? true : World.isCharacterInRoom(state, 'teacher', 'classroom')) {
-      const tc = state.characters && state.characters.teacher;
-      const tWalk = Boolean(nw && nw.charId === 'teacher' && (nw.tag === 'meng_exit_for_art' || nw.tag === 'meng_return_for_lunch'));
-      const tx = tc && tc.x != null ? tc.x : 985;
-      const tFace = tWalk ? tc.faceDir : -1;
-      Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, tFace, 'idle', t, {
+    function drawD8Teacher(charId, drawFn, txDefault, poseDefault, walkTagA, walkTagB) {
+      const tc = state.characters && state.characters[charId];
+      const sw = plot.d8Swap;
+      const inStep = Boolean(sw && sw.activeCharId === charId);
+      const tWalk = Boolean(inStep || (nw && nw.charId === charId && (nw.tag === walkTagA || nw.tag === walkTagB)));
+      const tx = tc && tc.x != null ? tc.x : txDefault;
+      const tFace = tWalk ? (tc ? tc.faceDir : -1) : -1;
+      const drawOpts = {
         state: state,
         walking: tWalk,
-        walkPhase: tWalk ? nw.walkPhase : 0,
-        speech: Skel ? Skel.getSpeakerSpeech(state, 'teacher') : null
-      });
+        walkPhase: inStep ? sw.walkPhase : (tWalk ? nw.walkPhase : 0),
+        speech: Skel ? Skel.getSpeakerSpeech(state, charId) : null
+      };
+      if (inStep) {
+        const s = sw.scale != null ? sw.scale : 1;
+        ctx.save();
+        if (sw.clipLeftX != null) {
+          ctx.beginPath();
+          ctx.rect(sw.clipLeftX, 0, WIDTH - sw.clipLeftX, C.HEIGHT);
+          ctx.clip();
+        }
+        ctx.globalAlpha = sw.alpha != null ? sw.alpha : 1;
+        ctx.translate(tx, C.WALK_Y + (sw.yOffset || 0));
+        ctx.scale(s, s);
+        drawFn(ctx, 0, 0, tFace, 'idle', t, drawOpts);
+        ctx.restore();
+      } else {
+        drawFn(ctx, tx, C.WALK_Y, tFace, tWalk ? 'idle' : poseDefault, t, drawOpts);
+      }
+    }
+    if (!World || !state.characters ? true : World.isCharacterInRoom(state, 'teacher', 'classroom')) {
+      drawD8Teacher('teacher', Chars.drawTeacherMeng, 985, 'idle', 'meng_exit_for_art', 'meng_return_for_lunch');
     }
     if (sarahInD8) {
       const sc = state.characters && state.characters.sarah;
-      const sWalk = Boolean(nw && nw.charId === 'sarah' && (nw.tag === 'sarah_enter_for_art' || nw.tag === 'sarah_exit_for_lunch'));
-      const sx = sc && sc.x != null ? sc.x : 985;
-      const sFace = sWalk ? sc.faceDir : -1;
-      const sPose = sWalk ? 'idle' : (plot.stage === 'art_class' && plot.holding.artwork ? 'wave' : ((sc && sc.pose) || 'idle'));
-      Chars.drawMsSarah(ctx, sx, C.WALK_Y, sFace, sPose, t, {
-        state: state,
-        walking: sWalk,
-        walkPhase: sWalk ? nw.walkPhase : 0,
-        speech: Skel ? Skel.getSpeakerSpeech(state, 'sarah') : null
-      });
+      const sPose = plot.stage === 'art_class' && plot.holding.artwork ? 'wave' : ((sc && sc.pose) || 'idle');
+      drawD8Teacher('sarah', Chars.drawMsSarah, 985, sPose, 'sarah_enter_for_art', 'sarah_exit_for_lunch');
     }
 
     // Right door to Playground (closed until playground / pack_up)

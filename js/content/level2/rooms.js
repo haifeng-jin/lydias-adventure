@@ -30,8 +30,8 @@
           type: 'npc',
           label: 'Ms. Meng',
           actionVerb: '说话',
-          rect: { x: 525, y: 270, w: 120, h: 325 },
-          walkTargetX: 465,
+          rect: { x: 685, y: 270, w: 120, h: 325 },
+          walkTargetX: 635,
           faceDir: 1,
           charInRoom: ['teacher', 'dropoff'],
           visible: function (state) {
@@ -43,8 +43,8 @@
           type: 'npc',
           label: '妈妈的车',
           actionVerb: '回家',
-          rect: { x: 110, y: 345, w: 390, h: 245 },
-          walkTargetX: 460,
+          rect: { x: 26, y: 312, w: 568, h: 288 },
+          walkTargetX: 630,
           faceDir: -1,
           charInRoom: ['mom', 'dropoff'],
           visible: function (state) {
@@ -416,7 +416,7 @@
           faceDir: 1,
           charInRoom: ['teacher', 'classroom'],
           visible: function (state) {
-            return !state.plot.npcWalk || state.plot.npcWalk.charId !== 'teacher';
+            return !state.plot.d8Swap && (!state.plot.npcWalk || state.plot.npcWalk.charId !== 'teacher');
           }
         },
         {
@@ -429,7 +429,7 @@
           faceDir: 1,
           charInRoom: ['sarah', 'classroom'],
           visible: function (state) {
-            return !state.plot.npcWalk || state.plot.npcWalk.charId !== 'sarah';
+            return !state.plot.d8Swap && (!state.plot.npcWalk || state.plot.npcWalk.charId !== 'sarah');
           }
         },
         {

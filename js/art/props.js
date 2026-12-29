@@ -430,263 +430,92 @@
     ctx.restore();
   }
 
-  function drawCarWheel(ctx, x, y, angle) {
+  function drawCarWheel(ctx, x, y, angle, radius) {
     const INK = window.LydiaGame.Constants.INK;
+    const r = radius || 44;
+    const rimR = r * 0.66;
+    const hubR = r * 0.20;
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.fillStyle = '#312f38';
+    ctx.rotate(angle || 0);
+    // Tire rubber
+    ctx.fillStyle = '#2a2c34';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
-    ctx.arc(0, 0, 36, 0, Math.PI * 2);
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#e8e4dc';
-    ctx.beginPath();
-    ctx.arc(0, 0, 20, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#8b95a0';
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2;
-      ctx.beginPath();
-      ctx.arc(Math.cos(a) * 10, Math.sin(a) * 10, 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = '#5c6670';
-    ctx.beginPath();
-    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawPassengerLydia(ctx, x, y) {
-    const INK = window.LydiaGame.Constants.INK;
-    ctx.save();
-    ctx.translate(x, y);
-    // Flowing dark back hair (behind shoulders & head, soft half-up crown — NO twin buns)
-    ctx.fillStyle = '#281f24';
-    ctx.strokeStyle = INK;
+    // Subtle dark sidewall ring
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(0, 4, 21, 22, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(-2, -21, 16, 7.5, -0.08, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    // Pastel lavender-pink crewneck sweatshirt shoulders
-    ctx.fillStyle = '#edd8ee';
-    ctx.beginPath();
-    ctx.ellipse(0, 26, 22, 14, 0, Math.PI, 0);
-    ctx.fill();
-    ctx.stroke();
-    // Ribbed collar & inner rim
-    ctx.fillStyle = '#e0c2e5';
-    ctx.beginPath();
-    ctx.ellipse(0, 14, 9.5, 4.4, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#faf3fa';
-    ctx.beginPath();
-    ctx.ellipse(0, 13.6, 6.4, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Tiny hint of fuzzy lavender bunny ears + sky-blue bow peeking near chest
-    ctx.fillStyle = '#b798c4';
-    ctx.beginPath();
-    ctx.ellipse(-2.5, 22.5, 2.2, 4.2, -0.2, 0, Math.PI * 2);
-    ctx.ellipse(3.0, 23.0, 2.1, 4.0, 0.25, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#7ab8df';
-    ctx.beginPath();
-    ctx.ellipse(2.6, 22.4, 2.6, 1.5, 0.2, 0, Math.PI * 2);
-    ctx.fill();
-    // Face
-    ctx.fillStyle = '#ffe2cb';
+    // Dark brake cavity behind alloy spokes
+    ctx.fillStyle = '#3e4652';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.ellipse(0, -3.5, 17.8, 16.5, 0, 0, Math.PI * 2);
+    ctx.arc(0, 0, rimR, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Unified top hair cap + silky straight blunt dark bangs (zero gap!)
-    ctx.fillStyle = '#281f24';
+    // Subtle brake disc sheen inside cavity
+    ctx.fillStyle = '#5f6875';
     ctx.beginPath();
-    ctx.arc(0, -10.2, 20.6, Math.PI - 0.12, 0.12, false);
-    ctx.quadraticCurveTo(13, -7.8, 7, -8.2);
-    ctx.quadraticCurveTo(6.2, -10.4, 5.4, -8.2);
-    ctx.quadraticCurveTo(0, -7.9, -4.2, -8.2);
-    ctx.quadraticCurveTo(-5.0, -10.4, -5.8, -8.2);
-    ctx.quadraticCurveTo(-13, -7.8, -20.5, -7.8);
-    ctx.closePath();
+    ctx.arc(0, 0, r * 0.40, 0, Math.PI * 2);
     ctx.fill();
-    // Glossy highlight arc across bangs
-    ctx.strokeStyle = '#554652';
-    ctx.lineWidth = 2.1;
+    // 5-spoke split Mazda alloy spokes (metallic silver)
+    ctx.strokeStyle = '#d3dbe4';
     ctx.lineCap = 'round';
+    ctx.lineWidth = 4.2;
+    for (let i = 0; i < 5; i++) {
+      const baseA = (i * Math.PI * 2) / 5;
+      [-0.14, 0.14].forEach(function (off) {
+        const a = baseA + off;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (hubR * 0.9), Math.sin(a) * (hubR * 0.9));
+        ctx.lineTo(Math.cos(a) * (rimR - 1.5), Math.sin(a) * (rimR - 1.5));
+        ctx.stroke();
+      });
+    }
+    // Outer metallic rim ring
+    ctx.strokeStyle = '#cfd6df';
+    ctx.lineWidth = 3.2;
     ctx.beginPath();
-    ctx.moveTo(-9, -15.2);
-    ctx.quadraticCurveTo(0, -17.0, 9.5, -15.0);
+    ctx.arc(0, 0, rimR - 1, 0, Math.PI * 2);
     ctx.stroke();
-    window.LydiaGame.Art.Rig2D.drawStorybookFace(ctx, {
-      brows: {
-        color: '#3b2b2f', lw: 1.2,
-        curves: [[-8.8, -6.5, -5.8, -7.6, -3.2, -6.6], [3.2, -6.6, 5.8, -7.6, 8.8, -6.5]]
-      },
-      blush: { color: 'rgba(236, 172, 154, 0.27)', ovals: [[-8.6, 1.5, 2.8, 1.7], [8.6, 1.5, 2.8, 1.7]] },
-      eyes: {
-        color: '#241b20', closed: false, centers: [[-5.6, -2.5, -0.05], [5.6, -2.5, 0.05]],
-        rx: 2.5, ry: 1.9, catchlightR: 0.85, catchOffsetX: 0.7, catchOffsetY: -0.6
-      },
-      nose: { color: '#d39a82', lw: 1.1, x: 0, y: 0.2, r: 1.3 },
-      mouth: {
-        x: 0, y: 3.7, style: 'smile', open: 0, color: '#b86b64',
-        opts: { closedCurve: 'quad', smileLw: 1.55, smileHalfW: 3.2, smileTopY: -0.1, smileSag: 1.5 }
-      }
-    });
-    ctx.restore();
-  }
-
-  function drawDriverMom(ctx, x, y, t, momSpeech, state) {
-    const INK = window.LydiaGame.Constants.INK;
-    const P = window.LydiaGame.Art.Primitives;
-    const Rig2D = window.LydiaGame.Art.Rig2D;
-    const Skel = window.LydiaGame.Skeleton;
-    const speech = momSpeech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Skel.getBreathing(t || 0, 1.1);
-    const talk = Skel.getTalkingMotion(speech, t || 0, 1.5);
-    const headAngle = Skel.resolvePose(
-      state,
-      'driver_mom',
-      speech.talking ? 'talk' : 'idle',
-      { headAngle: breath.headTilt * 0.7 + talk.headNod * 0.7 },
-      { t: t || 0, duration: speech.talking ? 0.34 : 0.4 }
-    ).headAngle;
-    ctx.save();
-    ctx.translate(x, y);
-    // Steering wheel & dash in front of Mom
-    ctx.strokeStyle = '#312f38';
-    ctx.lineWidth = 4.5;
-    ctx.beginPath();
-    ctx.ellipse(38, 16, 6, 17, -0.35, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(42, 18);
-    ctx.lineTo(54, 24);
-    ctx.stroke();
-
-    ctx.translate(0, breath.chestRise * 0.55);
-
-    // Crisp white zipped hoodie shoulders + very pale lavender crossbody strap
-    ctx.fillStyle = '#f8f6f2';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.ellipse(-2, 28, 25, 16, 0, Math.PI, 0);
-    ctx.fill();
+    ctx.arc(0, 0, rimR + 0.5, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(-6, 13);
-    ctx.lineTo(7, 13);
-    ctx.lineTo(2, 27);
-    ctx.closePath();
-    ctx.fill();
-    // Silver zipper peek
-    ctx.strokeStyle = '#c8ccca';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(2, 23);
-    ctx.lineTo(2, 31);
-    ctx.stroke();
-    // Very pale lavender crossbody strap across shoulder
-    P.strokeOutlinedPath(ctx, function () {
-      ctx.beginPath();
-      ctx.moveTo(9, 15);
-      ctx.lineTo(-14, 29);
-    }, '#efe6f4', 4.6, INK, 7.4, 'round');
-
-    // Head group with subtle breathing & talking nod
-    ctx.save();
-    ctx.translate(0, 10 + breath.headBob * 0.5);
-    ctx.rotate(headAngle);
-    ctx.translate(0, -10);
-
-    // Warm wavy chestnut-brown flowing hair behind neck/head
-    ctx.fillStyle = '#5a3a2c';
+    // Center gunmetal cap & silver ring
+    ctx.fillStyle = '#4c5562';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.9;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.ellipse(-10, -1, 17, 26, 0.12, 0, Math.PI * 2);
+    ctx.arc(0, 0, hubR, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.strokeStyle = '#c5cdd6';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.arc(-2, -13, 21, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(0, 0, hubR * 0.56, 0, Math.PI * 2);
     ctx.stroke();
-
-    // Neck + Face (warm 3/4 view looking right)
-    ctx.fillStyle = '#fde0c8';
-    ctx.fillRect(-5, 6, 10, 10);
-    ctx.beginPath();
-    ctx.ellipse(4, -7, 17.2, 18.0, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Parted wavy chestnut top hair sweeping outward (zero gap!)
-    ctx.fillStyle = '#684433';
-    ctx.beginPath();
-    ctx.arc(-2, -13, 20.6, Math.PI - 0.14, 0.08, false);
-    ctx.quadraticCurveTo(14, -18, 4, -20);
-    ctx.quadraticCurveTo(-8, -17, -14, 4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#895e47';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(-12, -20);
-    ctx.quadraticCurveTo(-4, -26, 6, -24);
-    ctx.stroke();
-
-    // Delicate eyebrow, soft peach blush, smiling eye, olive-taupe glasses & lip-synced mouth
-    ctx.strokeStyle = '#5a3f32';
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(6.5, -14.5);
-    ctx.quadraticCurveTo(10.5, -16, 14.5, -14.5);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(235, 168, 150, 0.28)';
-    ctx.beginPath();
-    ctx.ellipse(10.5, -1.0, 3.6, 2.0, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#2a201f';
-    ctx.beginPath();
-    ctx.arc(10.5, -8.8, 2.2, 0, Math.PI * 2);
-    ctx.fill();
-    // Olive-taupe rounded-square glasses frame
-    ctx.strokeStyle = '#878362';
-    ctx.lineWidth = 1.8;
-    P.roundedRect(ctx, 4.2, -13.6, 12.2, 10.6, 4.2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(4.2, -9.2);
-    ctx.lineTo(-4.0, -8.5);
-    ctx.stroke();
-    Rig2D.drawExpressiveMouth(ctx, 11, -1.5, 'smile', speech.mouthOpen, '#b86258');
-    ctx.restore();
     ctx.restore();
   }
 
   function drawFamilyCar(ctx, opts) {
-    const INK = window.LydiaGame.Constants.INK;
+    const C = window.LydiaGame.Constants;
+    const INK = C.INK;
     const P = window.LydiaGame.Art.Primitives;
+    const Chars = window.LydiaGame.Art.Characters;
     const baseX = opts.x;
     const baseY = opts.y;
     const scale = opts.scale || 1;
     const offsetX = opts.offsetX || 0;
-    const doorOpen = opts.doorOpen || 0;
+    const doorOpen = Math.max(0, Math.min(1, opts.doorOpen || 0));
     const headlightsOn = Boolean(opts.headlightsOn);
     const showMom = Boolean(opts.showMom);
     const lydiaInCar = Boolean(opts.lydiaInCar);
@@ -695,21 +524,95 @@
 
     const x = baseX + offsetX;
     const bounce = bouncing ? Math.sin(t * 26) * 1.8 : 0;
-    const wheelAngle = offsetX * 0.042;
+    const wheelAngle = offsetX * 0.036;
+
+    // Deep Crystal Blue Mica Mazda CX-30 palette
+    const bodyMain = '#1d3557';
+    const bodyLight = '#2e4f7d';
+    const bodyDeep = '#13233b';
+    const cladding = '#252a33';
+    const claddingHi = '#39404d';
+    const chrome = '#dce4ec';
+    const chromeHi = '#eef4fa';
+
+    const traceBody = function () {
+      ctx.beginPath();
+      // Rear bumper bottom left -> sleekly raked CX-30 hatch -> integrated spoiler -> arched coupe-SUV roofline
+      ctx.moveTo(16, 16);
+      ctx.quadraticCurveTo(4, 10, 4, -22);
+      ctx.lineTo(8, -72);
+      ctx.quadraticCurveTo(10, -96, 26, -118);
+      ctx.bezierCurveTo(44, -148, 72, -184, 98, -206);
+      ctx.lineTo(84, -210);
+      ctx.quadraticCurveTo(96, -220, 126, -218);
+      ctx.quadraticCurveTo(256, -228, 366, -216);
+      // Fast-raked windshield A-pillar -> sleek long Mazda hood -> pointed Kodo nose
+      ctx.quadraticCurveTo(378, -214, 392, -192);
+      ctx.lineTo(448, -104);
+      ctx.bezierCurveTo(494, -100, 534, -90, 554, -76);
+      ctx.quadraticCurveTo(566, -66, 568, -36);
+      ctx.lineTo(566, -10);
+      ctx.quadraticCurveTo(564, 14, 546, 16);
+      ctx.lineTo(16, 16);
+      ctx.closePath();
+    };
+
+    const traceFrontWindow = function () {
+      ctx.beginPath();
+      ctx.moveTo(296, -210);
+      ctx.quadraticCurveTo(334, -212, 368, -208);
+      ctx.quadraticCurveTo(378, -206, 388, -190);
+      ctx.lineTo(442, -106);
+      ctx.lineTo(296, -106);
+      ctx.closePath();
+    };
+
+    const traceRearQuarterWindow = function () {
+      ctx.beginPath();
+      ctx.moveTo(76, -116);
+      ctx.bezierCurveTo(94, -150, 114, -182, 134, -198);
+      ctx.lineTo(148, -202);
+      ctx.lineTo(132, -106);
+      ctx.lineTo(80, -106);
+      ctx.quadraticCurveTo(72, -106, 76, -116);
+      ctx.closePath();
+    };
+
+    const traceRearDoorOuter = function () {
+      ctx.beginPath();
+      ctx.moveTo(286, -220);
+      ctx.quadraticCurveTo(214, -222, 152, -214);
+      ctx.lineTo(134, -106);
+      ctx.lineTo(132, -42);
+      ctx.quadraticCurveTo(142, -32, 154, -18);
+      ctx.quadraticCurveTo(162, -4, 162, 16);
+      ctx.lineTo(286, 16);
+      ctx.closePath();
+    };
+
+    const traceRearDoorWindow = function () {
+      ctx.beginPath();
+      ctx.moveTo(160, -205);
+      ctx.quadraticCurveTo(216, -211, 276, -210);
+      ctx.lineTo(276, -106);
+      ctx.lineTo(144, -106);
+      ctx.quadraticCurveTo(148, -158, 160, -205);
+      ctx.closePath();
+    };
 
     ctx.save();
-    P.drawShadowEllipse(ctx, x + 215 * scale, baseY + 46 * scale, 224 * scale, 18 * scale, 0.25);
+    P.drawShadowEllipse(ctx, x + 284 * scale, baseY + 52 * scale, 286 * scale, 18 * scale, 0.25);
 
     if (headlightsOn) {
-      const grad = ctx.createLinearGradient(x + 426 * scale, baseY - 20 * scale, x + 660 * scale, baseY + 34 * scale);
-      grad.addColorStop(0, 'rgba(255, 244, 175, 0.6)');
+      const grad = ctx.createLinearGradient(x + 544 * scale, baseY - 46 * scale, x + 780 * scale, baseY + 28 * scale);
+      grad.addColorStop(0, 'rgba(255, 244, 175, 0.62)');
       grad.addColorStop(1, 'rgba(255, 244, 175, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(x + 426 * scale, baseY - 34 * scale);
-      ctx.lineTo(x + 660 * scale, baseY - 62 * scale);
-      ctx.lineTo(x + 660 * scale, baseY + 60 * scale);
-      ctx.lineTo(x + 426 * scale, baseY + 2 * scale);
+      ctx.moveTo(x + 544 * scale, baseY - 62 * scale);
+      ctx.lineTo(x + 780 * scale, baseY - 90 * scale);
+      ctx.lineTo(x + 780 * scale, baseY + 62 * scale);
+      ctx.lineTo(x + 544 * scale, baseY - 26 * scale);
       ctx.closePath();
       ctx.fill();
     }
@@ -717,138 +620,564 @@
     ctx.translate(x, baseY + bounce);
     ctx.scale(scale, scale);
 
-    // Body silhouette
-    ctx.fillStyle = '#4e798d';
+    // Shark-fin antenna on roof (NO boxy roof rack)
+    ctx.fillStyle = bodyMain;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(22, -48);
-    ctx.lineTo(68, -142);
-    ctx.quadraticCurveTo(84, -172, 128, -172);
-    ctx.lineTo(258, -172);
-    ctx.quadraticCurveTo(298, -172, 326, -134);
-    ctx.lineTo(368, -76);
-    ctx.lineTo(418, -68);
-    ctx.quadraticCurveTo(442, -62, 444, -36);
-    ctx.lineTo(444, 6);
-    ctx.quadraticCurveTo(442, 24, 418, 24);
-    ctx.lineTo(28, 24);
-    ctx.quadraticCurveTo(6, 22, 6, -4);
-    ctx.lineTo(6, -34);
-    ctx.quadraticCurveTo(6, -46, 22, -48);
+    ctx.moveTo(122, -217);
+    ctx.quadraticCurveTo(136, -234, 148, -230);
+    ctx.lineTo(154, -215);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Upper soft gloss highlight along hood/roof
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    // Main Deep Crystal Blue Mica body
+    ctx.fillStyle = bodyMain;
+    traceBody();
+    ctx.fill();
+
+    // Clipped Kodo sculpted side light reflections + dark-charcoal CX-30 lower cladding
+    ctx.save();
+    traceBody();
+    ctx.clip();
+
+    // Soft upper shoulder highlight
+    const bodyGrad = ctx.createLinearGradient(0, -228, 0, 18);
+    bodyGrad.addColorStop(0, bodyLight);
+    bodyGrad.addColorStop(0.28, bodyMain);
+    bodyGrad.addColorStop(0.62, '#24416b');
+    bodyGrad.addColorStop(0.82, bodyDeep);
+    bodyGrad.addColorStop(1, cladding);
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(0, -230, 570, 250);
+
+    // Signature Kodo S-curve specular sheen along doors & hood
+    ctx.strokeStyle = 'rgba(205, 228, 255, 0.28)';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(96, -217);
+    ctx.lineTo(352, -218);
+    ctx.moveTo(458, -94);
+    ctx.quadraticCurveTo(506, -88, 542, -76);
+    ctx.stroke();
+
+    // Soft sculpted lower Kodo reflection dip across doors
+    ctx.fillStyle = 'rgba(13, 24, 42, 0.34)';
+    ctx.beginPath();
+    ctx.moveTo(116, -64);
+    ctx.bezierCurveTo(210, -34, 326, -34, 418, -72);
+    ctx.lineTo(426, -22);
+    ctx.lineTo(120, -18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(205, 228, 255, 0.16)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(118, -66);
+    ctx.bezierCurveTo(212, -38, 328, -38, 420, -74);
+    ctx.stroke();
+
+    // Signature Mazda CX-30 thick dark-charcoal lower cladding & bumper wraps
+    ctx.fillStyle = cladding;
+    ctx.fillRect(0, -12, 572, 32);
+    ctx.beginPath();
+    ctx.moveTo(0, -38);
+    ctx.lineTo(46, -30);
+    ctx.lineTo(54, 18);
+    ctx.lineTo(0, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(526, -26);
+    ctx.lineTo(572, -32);
+    ctx.lineTo(572, 18);
+    ctx.lineTo(520, 18);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle cladding top bevel
+    ctx.strokeStyle = claddingHi;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(46, -12);
+    ctx.lineTo(526, -12);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Bold CX-30 rounded wheel-arch cladding collars
+    [104, 460].forEach(function (wx) {
+      ctx.fillStyle = cladding;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(wx, 14, 58, Math.PI, 0, false);
+      ctx.lineTo(wx + 58, 16);
+      ctx.lineTo(wx - 58, 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Dark inner wheel well
+      ctx.fillStyle = '#14171d';
+      ctx.beginPath();
+      ctx.arc(wx, 14, 47, Math.PI, 0, false);
+      ctx.lineTo(wx + 47, 16);
+      ctx.lineTo(wx - 47, 16);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Body outer outline
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 3;
+    traceBody();
+    ctx.stroke();
+
+    // Rear quarter dark-tinted C-pillar window
+    P.drawClippedShape(ctx, traceRearQuarterWindow, '#384c63', null, 0, null);
+    ctx.save();
+    traceRearQuarterWindow();
+    ctx.clip();
+    ctx.fillStyle = '#202b3a';
+    ctx.fillRect(72, -212, 66, 20);
+    ctx.restore();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    traceRearQuarterWindow();
+    ctx.stroke();
+
+    // Front window cabin backdrop + REAL unscaled Mom (no steering wheel!)
+    P.drawClippedShape(ctx, traceFrontWindow, '#b8d8e8', null, 0, null);
+    ctx.save();
+    traceFrontWindow();
+    ctx.clip();
+    // Dark cabin headliner strip & seatback behind Mom
+    ctx.fillStyle = '#263242';
+    ctx.fillRect(292, -214, 160, 14);
+    P.fillStrokeRounded(ctx, 300, -190, 26, 90, 10, '#2c3340', '#1d222b', 1.8);
+    if (showMom && Chars && typeof Chars.drawMom === 'function') {
+      ctx.save();
+      ctx.translate(352, 82);
+      Chars.drawMom(ctx, 0, 0, 1, 'idle', t, {
+        state: opts.state,
+        speech: opts.momSpeech,
+        charId: 'driver_mom'
+      });
+      ctx.restore();
+    }
+    // Subtle translucent front glass sheen & white glare
+    ctx.fillStyle = 'rgba(199, 232, 245, 0.16)';
+    ctx.fillRect(292, -214, 160, 112);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
     ctx.lineWidth = 5;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(110, -162);
-    ctx.lineTo(264, -162);
-    ctx.moveTo(364, -66);
-    ctx.lineTo(418, -58);
+    ctx.moveTo(318, -198);
+    ctx.lineTo(342, -124);
+    ctx.moveTo(392, -198);
+    ctx.lineTo(414, -138);
     ctx.stroke();
-
-    // Accent stripe & bumper
-    ctx.fillStyle = '#6c9cb0';
-    ctx.fillRect(14, -22, 422, 24);
-    P.fillStrokeRounded(ctx, 2, 2, 32, 14, 6, '#394c59', INK, 1.8);
-    P.fillStrokeRounded(ctx, 414, 2, 34, 14, 6, '#394c59', INK, 1.8);
-
-    // Rear window
-    P.fillStrokeRounded(ctx, 84, -152, 114, 72, 14, '#c7e8f5', INK, 2.4);
-    // Front window + clipped driver Mom
-    const traceFrontWindow = function () {
-      ctx.beginPath();
-      ctx.moveTo(212, -152);
-      ctx.lineTo(276, -152);
-      ctx.quadraticCurveTo(296, -152, 314, -126);
-      ctx.lineTo(342, -80);
-      ctx.lineTo(212, -80);
-      ctx.closePath();
-    };
-    P.drawClippedShape(ctx, traceFrontWindow, '#c7e8f5', null, 0, null);
-    traceFrontWindow();
+    ctx.restore();
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
+    traceFrontWindow();
     ctx.stroke();
 
-    if (lydiaInCar) {
+    // Rear cabin aperture behind the swinging full-height rear door
+    ctx.save();
+    traceRearDoorOuter();
+    ctx.clip();
+    // Dark cozy interior cabin cavity
+    ctx.fillStyle = '#1b2330';
+    ctx.fillRect(122, -226, 170, 248);
+    // Upper far-side window glow visible through doorway/open glass
+    ctx.fillStyle = '#b4d4e6';
+    ctx.fillRect(126, -212, 160, 106);
+    // Dark interior headliner band
+    ctx.fillStyle = '#1f2836';
+    ctx.fillRect(126, -226, 160, 18);
+    // Rear seatback & headrest
+    P.fillStrokeRounded(ctx, 152, -184, 28, 34, 8, '#323947', '#1d222b', 1.8);
+    P.fillStrokeRounded(ctx, 144, -150, 38, 122, 12, '#323947', '#1d222b', 2);
+    // Subtle dark floor/sill step
+    ctx.fillStyle = '#252a33';
+    ctx.fillRect(122, 0, 170, 20);
+
+    // REAL unscaled Lydia inside rear cabin (clipped behind rear seat cushion so she sits snugly!)
+    if (lydiaInCar && Chars && typeof Chars.drawLydia === 'function') {
+      const passengerState = {
+        phase: 'playing',
+        pointer: { active: false },
+        lydia: {
+          x: 0,
+          y: C.WALK_Y,
+          faceDir: 1,
+          animState: 'idle',
+          walkPhase: 0,
+          animTimer: 0,
+          motion: { speedNorm: 0, lean: 0, hairLag: 0, skirtSway: 0 }
+        },
+        speech: opts.state && opts.state.speech
+          ? opts.state.speech
+          : { speaker: null, talking: false, mouthOpen: 0, energy: 0, phase: 0 },
+        skeleton: null
+      };
       ctx.save();
-      P.roundedRect(ctx, 84, -152, 114, 72, 14);
+      ctx.beginPath();
+      ctx.rect(128, -214, 156, 174);
       ctx.clip();
-      drawPassengerLydia(ctx, 142, -104);
-      ctx.restore();
-    }
-    if (showMom) {
-      ctx.save();
-      traceFrontWindow();
-      ctx.clip();
-      drawDriverMom(ctx, 260, -104, t, opts.momSpeech, opts.state);
+      ctx.translate(212, -580);
+      Chars.drawLydia(ctx, passengerState, t, {});
       ctx.restore();
     }
 
-    // Window glare
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
+    // Rear seat cushion & lower sill rim slightly overlapping legs
+    P.fillStrokeRounded(ctx, 146, -48, 98, 28, 10, '#2c3340', '#1d222b', 2);
+    ctx.fillStyle = '#202630';
+    ctx.fillRect(146, -24, 98, 24);
+    ctx.fillStyle = cladding;
+    ctx.fillRect(126, -8, 164, 24);
+    ctx.restore();
+
+    // Inner cabin doorway outline when door is open
+    if (doorOpen > 0.02) {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.6;
+      traceRearDoorOuter();
+      ctx.stroke();
+      // Subtle shadow beneath swinging door on sill/ground
+      ctx.fillStyle = 'rgba(10, 16, 26, ' + (0.28 * doorOpen).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.moveTo(286, 16);
+      ctx.lineTo(286 - 132 * (1 - doorOpen * 0.68), 22 + 8 * doorOpen);
+      ctx.lineTo(286 - 132 * (1 - doorOpen * 0.68), 16);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // FULL-HEIGHT swinging rear door assembly (upper frame + glass + lower panel + cladding + handle)
+    ctx.save();
+    if (doorOpen > 0.01) {
+      ctx.translate(286, 0);
+      ctx.scale(1 - doorOpen * 0.68, 1 + doorOpen * 0.02);
+      ctx.translate(-286, 0);
+    }
+
+    // Solid door metal shell WITH transparent window cutout (evenodd)
+    const traceDoorMetal = function () {
+      ctx.beginPath();
+      ctx.moveTo(286, -220);
+      ctx.quadraticCurveTo(214, -222, 152, -214);
+      ctx.lineTo(134, -106);
+      ctx.lineTo(132, -42);
+      ctx.quadraticCurveTo(142, -32, 154, -18);
+      ctx.quadraticCurveTo(162, -4, 162, 16);
+      ctx.lineTo(286, 16);
+      ctx.closePath();
+      // Window hole (inner cutout)
+      ctx.moveTo(160, -205);
+      ctx.quadraticCurveTo(216, -211, 276, -210);
+      ctx.lineTo(276, -106);
+      ctx.lineTo(144, -106);
+      ctx.quadraticCurveTo(148, -158, 160, -205);
+      ctx.closePath();
+    };
+    const doorGrad = ctx.createLinearGradient(0, -224, 0, 18);
+    doorGrad.addColorStop(0, bodyLight);
+    doorGrad.addColorStop(0.28, bodyMain);
+    doorGrad.addColorStop(0.62, '#24416b');
+    doorGrad.addColorStop(0.84, bodyDeep);
+    doorGrad.addColorStop(1, cladding);
+    ctx.fillStyle = doorGrad;
+    traceDoorMetal();
+    ctx.fill('evenodd');
+
+    // Clipped Kodo door reflections & lower dark-charcoal cladding on the swinging door
+    ctx.save();
+    traceRearDoorOuter();
+    ctx.clip();
+    // Upper roof rail sheen
+    ctx.strokeStyle = 'rgba(205, 228, 255, 0.28)';
     ctx.lineWidth = 5;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(100, -138);
-    ctx.lineTo(120, -100);
-    ctx.moveTo(226, -138);
-    ctx.lineTo(246, -100);
+    ctx.moveTo(156, -212);
+    ctx.quadraticCurveTo(216, -217, 280, -215);
+    ctx.stroke();
+    // Lower Kodo contour dip matching body seamlessly when closed
+    ctx.fillStyle = 'rgba(13, 24, 42, 0.34)';
+    ctx.beginPath();
+    ctx.moveTo(126, -62);
+    ctx.bezierCurveTo(190, -40, 240, -34, 288, -36);
+    ctx.lineTo(288, -18);
+    ctx.lineTo(126, -18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(205, 228, 255, 0.16)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(126, -64);
+    ctx.bezierCurveTo(190, -42, 240, -36, 288, -38);
+    ctx.stroke();
+    // Signature dark-charcoal CX-30 lower door cladding
+    ctx.fillStyle = cladding;
+    ctx.fillRect(126, -12, 162, 30);
+    ctx.strokeStyle = claddingHi;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(156, -12);
+    ctx.lineTo(286, -12);
+    ctx.stroke();
+    ctx.restore();
+
+    // Translucent swinging rear window glass + glare streaks
+    ctx.save();
+    traceRearDoorWindow();
+    ctx.clip();
+    ctx.fillStyle = 'rgba(199, 232, 245, ' + (0.18 + doorOpen * 0.20).toFixed(3) + ')';
+    ctx.fillRect(130, -216, 154, 114);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(160, -198);
+    ctx.lineTo(182, -124);
+    ctx.moveTo(186, -198);
+    ctx.lineTo(198, -158);
+    ctx.stroke();
+    ctx.restore();
+
+    // Outer door & inner window crisp outlines
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = doorOpen > 0.02 ? 2.6 : 2.1;
+    traceRearDoorOuter();
+    ctx.stroke();
+    ctx.lineWidth = 2.2;
+    traceRearDoorWindow();
     ctx.stroke();
 
-    // Roof rack & side mirror
-    P.fillStrokeRounded(ctx, 108, -182, 152, 10, 5, '#fbf5e8', INK, 2);
-    P.fillStrokeRounded(ctx, 326, -86, 18, 12, 5, '#4e798d', INK, 2);
+    // Upswept Mazda CX-30 chrome window beltline trim
+    ctx.strokeStyle = chromeHi;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(136, -105);
+    ctx.lineTo(278, -105);
+    ctx.stroke();
 
-    // Door seam / swing-open animation
-    if (doorOpen > 0.02) {
-      P.fillStrokeRounded(ctx, 90, -76, 112, 92, 8, '#283642', INK, 2.2);
-      ctx.save();
-      ctx.translate(92, -30);
-      ctx.scale(1 - doorOpen * 0.62, 1);
-      P.fillStrokeRounded(ctx, 0, -44, 108, 90, 10, '#5a889d', INK, 2.6);
-      P.fillStrokeRounded(ctx, 16, -24, 24, 8, 4, '#fbf5e8', INK, 1.8);
-      ctx.restore();
-    } else {
-      ctx.strokeStyle = 'rgba(38, 28, 34, 0.45)';
+    // Flush body-colored rear door handle
+    P.fillStrokeRounded(ctx, 150, -88, 30, 9, 4.5, bodyLight, INK, 1.8);
+    ctx.fillStyle = 'rgba(235, 244, 255, 0.35)';
+    ctx.fillRect(154, -86, 22, 2.2);
+
+    // 3D inner door thickness rim along rear latch edge when swinging open
+    if (doorOpen > 0.05) {
+      const edgeW = 7 + doorOpen * 6;
+      ctx.fillStyle = '#14253d';
+      ctx.strokeStyle = INK;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(205, -76);
-      ctx.lineTo(205, 16);
+      ctx.moveTo(152, -214);
+      ctx.lineTo(152 - edgeW, -212);
+      ctx.lineTo(134 - edgeW, -106);
+      ctx.lineTo(132 - edgeW, -42);
+      ctx.quadraticCurveTo(142 - edgeW, -32, 154 - edgeW, -18);
+      ctx.lineTo(162 - edgeW, 16);
+      ctx.lineTo(162, 16);
+      ctx.quadraticCurveTo(162, -4, 154, -18);
+      ctx.quadraticCurveTo(142, -32, 132, -42);
+      ctx.lineTo(134, -106);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
-      P.fillStrokeRounded(ctx, 160, -56, 26, 8, 4, '#fbf5e8', INK, 1.8);
-      P.fillStrokeRounded(ctx, 272, -56, 26, 8, 4, '#fbf5e8', INK, 1.8);
     }
+    ctx.restore();
 
-    // Headlight & taillight
-    P.fillStrokeRounded(ctx, 418, -36, 26, 20, 8, headlightsOn ? '#fff29c' : '#e8eef2', INK, 2);
-    P.fillStrokeRounded(ctx, 4, -36, 16, 22, 6, '#e06d53', INK, 2);
+    // Gloss-black B-pillar & C-pillar divider trims
+    P.fillStrokeRounded(ctx, 276, -212, 20, 108, 2, '#1f252e', INK, 1.8);
+    ctx.strokeStyle = chrome;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(76, -106);
+    ctx.lineTo(132, -105);
+    ctx.moveTo(294, -105);
+    ctx.lineTo(442, -105);
+    ctx.stroke();
 
-    drawCarWheel(ctx, 98, 22, wheelAngle);
-    drawCarWheel(ctx, 348, 22, wheelAngle);
+    // Front door shut line & flush front handle
+    ctx.strokeStyle = 'rgba(15, 22, 34, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(286, -104);
+    ctx.lineTo(286, 16);
+    ctx.moveTo(434, -104);
+    ctx.quadraticCurveTo(432, -52, 412, -24);
+    ctx.stroke();
+    P.fillStrokeRounded(ctx, 308, -88, 32, 9, 4.5, bodyLight, INK, 1.8);
+    ctx.fillStyle = 'rgba(235, 244, 255, 0.35)';
+    ctx.fillRect(312, -86, 24, 2.2);
+
+    // Side mirror mounted cleanly on front door
+    ctx.fillStyle = '#1b2028';
+    ctx.fillRect(422, -106, 8, 12);
+    P.fillStrokeRounded(ctx, 412, -118, 28, 16, 7, bodyLight, INK, 2);
+    ctx.fillStyle = 'rgba(235, 244, 255, 0.45)';
+    ctx.fillRect(418, -114, 14, 3);
+
+    // Slim horizontal LED taillight (rear)
+    P.fillStrokeRounded(ctx, 6, -96, 52, 18, 7, '#b53238', INK, 2);
+    ctx.fillStyle = '#ff6b6b';
+    ctx.beginPath();
+    ctx.ellipse(24, -87, 13, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sharp slim LED headlight & Mazda Signature Wing grille (front)
+    P.fillStrokeRounded(ctx, 514, -76, 46, 18, 8, headlightsOn ? '#fff3a8' : '#d8e6f2', INK, 2);
+    if (headlightsOn) {
+      ctx.fillStyle = '#fffbe0';
+      ctx.beginPath();
+      ctx.ellipse(542, -67, 14, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Dark mesh grille edge & bright chrome Signature Wing sweeping under headlight
+    ctx.fillStyle = '#1f252e';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(558, -56);
+    ctx.lineTo(568, -42);
+    ctx.lineTo(566, -18);
+    ctx.lineTo(552, -20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = chromeHi;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(516, -57);
+    ctx.quadraticCurveTo(544, -56, 560, -48);
+    ctx.stroke();
+
+    // Larger Mazda 5-spoke split alloy wheels (bottom at y = 14 + 44 = 58!)
+    drawCarWheel(ctx, 104, 14, wheelAngle, 44);
+    drawCarWheel(ctx, 460, 14, wheelAngle, 44);
     ctx.restore();
   }
 
-  function drawInteriorDoor(ctx, x, y, w, h, color, knobSide) {
+  function drawInteriorDoor(ctx, x, y, w, h, color, knobSide, doorOpen) {
     const innerPad = 12;
     const dw = w - innerPad * 2;
     const dh = h - innerPad;
-    drawDoorShell(ctx, {
-      frameX: x, frameY: y, frameW: w, frameH: h, frameFill: '#fff7ec',
-      slabX: x + innerPad, slabY: y + innerPad, slabW: dw, slabH: dh, slabR: 7, color: color, slabLw: 2.2,
-      winX: x + innerPad + 14, winY: y + innerPad + 22, winW: dw - 28, winH: 78, winR: 6, winFill: '#e0f0f6', winLw: 1.9,
-      glareColor: 'rgba(255, 255, 255, 0.65)', glareW: 3.5,
-      glare: [x + innerPad + 26, y + innerPad + 36, x + innerPad + 44, y + innerPad + 82],
-      panelX: x + innerPad + 14, panelY: y + innerPad + 122, panelW: dw - 28, panelH: dh - 144,
-      panelStroke: 'rgba(0, 0, 0, 0.22)',
-      knobX: knobSide === 'left' ? x + innerPad + 18 : x + w - innerPad - 18,
-      knobY: y + innerPad + 142, knobR: 7.5
-    });
+    const open = Math.max(0, Math.min(1, doorOpen || 0));
+    if (open <= 0.01) {
+      drawDoorShell(ctx, {
+        frameX: x, frameY: y, frameW: w, frameH: h, frameFill: '#fff7ec',
+        slabX: x + innerPad, slabY: y + innerPad, slabW: dw, slabH: dh, slabR: 7, color: color, slabLw: 2.2,
+        winX: x + innerPad + 14, winY: y + innerPad + 22, winW: dw - 28, winH: 78, winR: 6, winFill: '#e0f0f6', winLw: 1.9,
+        glareColor: 'rgba(255, 255, 255, 0.65)', glareW: 3.5,
+        glare: [x + innerPad + 26, y + innerPad + 36, x + innerPad + 44, y + innerPad + 82],
+        panelX: x + innerPad + 14, panelY: y + innerPad + 122, panelW: dw - 28, panelH: dh - 144,
+        panelStroke: 'rgba(0, 0, 0, 0.22)',
+        knobX: knobSide === 'left' ? x + innerPad + 18 : x + w - innerPad - 18,
+        knobY: y + innerPad + 142, knobR: 7.5
+      });
+      return;
+    }
+
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const sx = x + innerPad;
+    const sy = y + innerPad;
+
+    // Outer doorframe
+    P.fillStrokeRounded(ctx, x, y, w, h, 12, '#fff7ec', INK, 2.6);
+
+    // Sunlit D-corridor interior doorway opening
+    ctx.save();
+    P.roundedRect(ctx, sx, sy, dw, dh, 4);
+    ctx.clip();
+    // Warm sunlit hallway upper wall
+    ctx.fillStyle = '#ede2cc';
+    ctx.fillRect(sx, sy, dw, dh);
+    // Cool corridor wainscoting & subtle dado rail
+    ctx.fillStyle = '#d4dfe4';
+    ctx.fillRect(sx, sy + dh * 0.56, dw, dh * 0.44);
+    ctx.fillStyle = '#b9c8cf';
+    ctx.fillRect(sx, sy + dh * 0.56, dw, 4);
+    // Warm floor threshold
+    ctx.fillStyle = '#d8c2a0';
+    ctx.fillRect(sx, sy + dh - 36, dw, 36);
+    // Soft interior depth shadow along top & hinge edge
+    const depthGrad = ctx.createLinearGradient(sx, sy, sx + dw * 0.65, sy);
+    depthGrad.addColorStop(0, 'rgba(62, 48, 40, 0.30)');
+    depthGrad.addColorStop(1, 'rgba(62, 48, 40, 0.04)');
+    ctx.fillStyle = depthGrad;
+    ctx.fillRect(sx, sy, dw, dh);
+    const topGrad = ctx.createLinearGradient(sx, sy, sx, sy + 42);
+    topGrad.addColorStop(0, 'rgba(62, 48, 40, 0.25)');
+    topGrad.addColorStop(1, 'rgba(62, 48, 40, 0)');
+    ctx.fillStyle = topGrad;
+    ctx.fillRect(sx, sy, dw, 42);
+    ctx.restore();
+    P.roundedRect(ctx, sx, sy, dw, dh, 4);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Subtle warm hallway light spill onto classroom floor below threshold
+    ctx.fillStyle = 'rgba(255, 245, 214, ' + (0.22 * open).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.moveTo(sx, sy + dh);
+    ctx.lineTo(sx + dw, sy + dh);
+    ctx.lineTo(sx + dw + 46 * open, sy + dh + 58);
+    ctx.lineTo(sx - 12 * open, sy + dh + 58);
+    ctx.closePath();
+    ctx.fill();
+
+    // Hinged swinging door slab pivoted at hinge edge
+    const hingeLeft = knobSide !== 'left';
+    const hingeX = hingeLeft ? sx : sx + dw;
+    ctx.save();
+    ctx.translate(hingeX, sy);
+    ctx.scale(1 - open * 0.72, 1);
+    ctx.translate(-hingeX, -sy);
+
+    P.fillStrokeRounded(ctx, sx, sy, dw, dh, 7, color, INK, 2.2);
+    P.fillStrokeRounded(ctx, sx + 14, sy + 22, dw - 28, 78, 6, '#e0f0f6', INK, 1.9);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(sx + 26, sy + 36);
+    ctx.lineTo(sx + 44, sy + 82);
+    ctx.stroke();
+    P.fillStrokeRounded(ctx, sx + 14, sy + 122, dw - 28, dh - 144, 6, 'rgba(0, 0, 0, 0.08)', 'rgba(0, 0, 0, 0.22)', 1.8);
+    ctx.fillStyle = '#f2b84b';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(hingeLeft ? sx + dw - 18 : sx + 18, sy + 142, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Shaded 3D wooden edge strip along the free (knob-side) edge
+    const edgeW = 7;
+    ctx.fillStyle = 'rgba(42, 28, 22, 0.35)';
+    if (hingeLeft) {
+      ctx.fillRect(sx + dw - edgeW, sy + 2, edgeW, dh - 4);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(sx + dw - edgeW, sy + 2, edgeW, dh - 4);
+    } else {
+      ctx.fillRect(sx, sy + 2, edgeW, dh - 4);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(sx, sy + 2, edgeW, dh - 4);
+    }
+    ctx.restore();
   }
 
   function drawDoorWindowIcon(ctx, cx, cy, iconType) {

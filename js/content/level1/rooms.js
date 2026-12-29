@@ -143,7 +143,7 @@
       name: '一楼 · 车库',
       shortName: '车库',
       surface: 'concrete',
-      walkBounds: { minX: 145, maxX: 610 },
+      walkBounds: { minX: 145, maxX: 550 },
       defaultSpawnX: 180,
       hotspots: [
         {
@@ -172,8 +172,8 @@
           type: 'npc',
           label: '妈妈',
           actionVerb: '说话',
-          rect: { x: 618, y: 310, w: 108, h: 290 },
-          walkTargetX: 560,
+          rect: { x: 558, y: 310, w: 108, h: 290 },
+          walkTargetX: 505,
           faceDir: 1,
           charInRoom: ['mom', 'garage']
         },
@@ -182,8 +182,8 @@
           type: 'npc',
           label: '家里的汽车',
           actionVerb: '上车',
-          rect: { x: 766, y: 360, w: 452, h: 230 },
-          walkTargetX: 560,
+          rect: { x: 696, y: 318, w: 568, h: 288 },
+          walkTargetX: 505,
           faceDir: 1
         }
       ]

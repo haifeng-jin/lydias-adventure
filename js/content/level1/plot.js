@@ -7,11 +7,11 @@
     const PH = window.LydiaGame.Content.PlotHelpers;
     plotCtx.state.plot.momPose = 'happy';
     PH.startCarEnding(plotCtx, {
-      targetX: 895,
+      targetX: 890,
       faceDir: 1,
       initialHeadlights: false,
-      puffOriginX: 768 - 6,
-      puffY: 566,
+      puffOriginX: 690,
+      puffY: 564,
       passiveLine: D.boardingPassive
     });
   }
@@ -63,7 +63,7 @@
     },
     createInitialCharacters: function () {
       return {
-        mom: { room: 'garage', x: 672, faceDir: -1, pose: 'idle' }
+        mom: { room: 'garage', x: 612, faceDir: -1, pose: 'idle' }
       };
     },
     getMainTask: function (state) {
@@ -159,7 +159,7 @@
         !state.plot.garageCheckedThisVisit &&
         !state.lydia.pendingAction &&
         !state.dialogue.blocking &&
-        state.lydia.x >= 535,
+        state.lydia.x >= 485,
         function () { triggerMomCheck(plotCtx); }
       );
     }

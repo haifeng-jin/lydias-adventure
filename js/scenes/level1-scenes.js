@@ -855,28 +855,32 @@
 
     // Mom standing beside car before boarding (single-location check via World registry)
     const World = window.LydiaGame.World;
+    const Skel = window.LydiaGame.Skeleton;
     const momAtGarage = !World || !state.characters ? true : World.isCharacterInRoom(state, 'mom', 'garage');
+    const momChar = state.characters && state.characters.mom;
+    const momX = momChar && momChar.x != null ? momChar.x : 612;
+    const momSpeech = Skel ? Skel.getSpeakerSpeech(state, 'mom') : null;
     const ending = state.ending || {};
     const momInCar =
       (state.phase === 'ending' && (ending.stage === 'boardCar' || ending.stage === 'driveAway')) ||
       state.phase === 'complete';
     if (momAtGarage && !momInCar) {
-      const Skel = window.LydiaGame.Skeleton;
-      Chars.drawMom(ctx, 672, C.WALK_Y, -1, plot.momPose || 'idle', t, {
+      Chars.drawMom(ctx, momX, C.WALK_Y, -1, plot.momPose || 'idle', t, {
         state: state,
-        speech: Skel ? Skel.getSpeakerSpeech(state, 'mom') : null
+        speech: momSpeech
       });
     }
 
-    // Family car
+    // Family car (dark blue Mazda CX-30)
     Props.drawFamilyCar(ctx, {
-      x: 768,
+      x: 696,
       y: 548,
       scale: 1,
       offsetX: ending.carOffsetX || 0,
       doorOpen: ending.doorOpen || 0,
       headlightsOn: Boolean(ending.headlightsOn),
       showMom: momInCar,
+      momSpeech: momSpeech,
       state: state,
       lydiaInCar: state.lydia.animState === 'inCar' || state.phase === 'complete',
       t: t,

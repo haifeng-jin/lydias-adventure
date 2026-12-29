@@ -223,10 +223,10 @@ __SCRIPT_TAGS__
 
       P.fillStrokeRounded(ctx, 56, 314, 448, 352, 16, '#eef5f8', '#b8cdd8', 2);
       Props.drawFamilyCar(ctx, {
-        x: 78, y: 558, scale: 0.9, offsetX: 0, doorOpen: 0, headlightsOn: true,
+        x: 70, y: 566, scale: 0.72, offsetX: 0, doorOpen: 0, headlightsOn: true,
         showMom: true, lydiaInCar: true, t: t, bouncing: false
       });
-      drawCardLabel(280, 646, '家里的汽车（妈妈驾驶 + Lydia 乘车）');
+      drawCardLabel(280, 646, '家里的汽车（Mazda CX-30 · 妈妈驾驶 + Lydia 乘车）');
 
       P.fillStrokeRounded(ctx, 524, 314, 386, 352, 16, '#eff7ee', '#b5cfb4', 2);
       ctx.save();
@@ -365,14 +365,14 @@ __SCRIPT_TAGS__
       drawCardLabel(790, floorY2 + 30, 'Ms. Sonali（说话中）');
 
       ctx.save();
-      ctx.translate(920, 598);
-      ctx.scale(0.68, 0.68);
+      ctx.translate(918, 608);
+      ctx.scale(0.56, 0.56);
       Props.drawFamilyCar(ctx, {
         x: 0, y: 0, scale: 1, offsetX: 0, doorOpen: 0, headlightsOn: false,
         showMom: true, momSpeech: fakeSpeech('mom'), lydiaInCar: false, t: t, bouncing: false
       });
       ctx.restore();
-      drawCardLabel(1080, floorY2 + 30, '车内妈妈（说话中）');
+      drawCardLabel(1078, floorY2 + 30, '车内妈妈（说话中）');
     }
 
     function renderPoseTransitionsGallery() {
@@ -459,7 +459,7 @@ __SCRIPT_TAGS__
         G.StageRenderer.render(ctx, G.Content.Level1, st, t);
       },
       l2_dropoff_morning: function () {
-        const st = baseState(2, 'dropoff', 465, 1, { stage: 'maze', dropoffCarVisible: true });
+        const st = baseState(2, 'dropoff', 635, 1, { stage: 'maze', dropoffCarVisible: true });
         G.StageRenderer.render(ctx, G.Content.Level2, st, t);
       },
       l2_courtyard: function () {
@@ -522,7 +522,7 @@ __SCRIPT_TAGS__
         G.StageRenderer.render(ctx, G.Content.Level2, st, t);
       },
       l2_dropoff_sunset: function () {
-        const st = baseState(2, 'dropoff', 465, -1, {
+        const st = baseState(2, 'dropoff', 655, -1, {
           stage: 'pack_up',
           holding: { backpack: true, lunch: true, paper: false, crayons: false, artwork: true, ball: false },
           dropoffCarVisible: true
