@@ -43,6 +43,7 @@
     const P = window.LydiaGame.Art.Primitives;
     const Props = window.LydiaGame.Art.Props;
     const Rig2D = window.LydiaGame.Art.Rig2D;
+    const Skel = window.LydiaGame.Skeleton;
 
     const lydia = state.lydia;
     if (lydia.animState === 'inCar' || state.phase === 'complete') return;
@@ -55,9 +56,9 @@
     const sliding = lydia.animState === 'slide';
     const swinging = lydia.animState === 'swing';
 
-    const speech = Rig2D.getSpeakerSpeech(state, 'lydia');
-    const breath = Rig2D.getBreathing(t, 0.2);
-    const talk = Rig2D.getTalkingMotion(speech, t, 0.4);
+    const speech = Skel.getSpeakerSpeech(state, 'lydia');
+    const breath = Skel.getBreathing(t, 0.2);
+    const talk = Skel.getTalkingMotion(speech, t, 0.4);
     const motion = lydia.motion || { speedNorm: 0, lean: 0, hairLag: 0, skirtSway: 0 };
 
     const dirSign = lydia.faceDir >= 0 ? 1 : -1;
@@ -72,28 +73,25 @@
     const blink = (t % 3.4) > 3.26;
     const swingAng = Math.sin(t * 5.2) * 0.42;
 
-    // 1. Pelvis vertical motion (standing legs relaxed & straight; walk/pickup crouch bend smoothly!)
-    let pelvisDrop = breath.chestRise * 0.28 + talk.torsoBounce * 0.3;
+    // 1. Target pelvis vertical motion (standing legs relaxed & straight; walk/pickup crouch bend smoothly!)
+    let targetPelvisDrop = breath.chestRise * 0.28 + talk.torsoBounce * 0.3;
     if (walking) {
-      // Slight crouch on contact (phase ~0/PI), lift on passing (phase ~PI/2)
-      pelvisDrop = 2.8 - Math.sin(Math.abs(Math.sin(lydia.walkPhase)) * Math.PI * 0.5) * 6.5;
+      targetPelvisDrop = 2.8 - Math.sin(Math.abs(Math.sin(lydia.walkPhase)) * Math.PI * 0.5) * 6.5;
     } else if (picking) {
       const p = Math.max(0, Math.min(1, lydia.animTimer / 0.48));
-      pelvisDrop = 1.0 + Math.sin(p * Math.PI) * 14;
+      targetPelvisDrop = 1.0 + Math.sin(p * Math.PI) * 14;
     } else if (happy) {
-      pelvisDrop = -Math.abs(Math.sin(t * 7)) * 9;
+      targetPelvisDrop = -Math.abs(Math.sin(t * 7)) * 9;
     } else if (sliding || swinging) {
-      pelvisDrop = 0;
+      targetPelvisDrop = 0;
     }
 
-    const hipY = -64 + pelvisDrop;
-
-    // 2. Foot targets (far leg +6 directly under hip when standing, near leg -6)
+    // 2. Target foot positions (far leg +6 directly under hip when standing, near leg -6)
     const groundY = -10;
     const strideLen = 20;
     const liftHeight = 13;
-    const farFoot = walking
-      ? Rig2D.computeWalkFootTarget(lydia.walkPhase, strideLen, liftHeight, groundY)
+    const targetFarFoot = walking
+      ? Skel.computeWalkFootTarget(lydia.walkPhase, strideLen, liftHeight, groundY)
       : sliding
       ? { x: 22, y: -26, footAngle: 0.22 }
       : swinging
@@ -102,8 +100,8 @@
       ? { x: 6, y: groundY - Math.abs(Math.sin(t * 7)) * 6, footAngle: 0.08 }
       : { x: 6, y: groundY, footAngle: 0 };
 
-    const nearFoot = walking
-      ? Rig2D.computeWalkFootTarget(lydia.walkPhase + Math.PI, strideLen, liftHeight, groundY)
+    const targetNearFoot = walking
+      ? Skel.computeWalkFootTarget(lydia.walkPhase + Math.PI, strideLen, liftHeight, groundY)
       : sliding
       ? { x: 15, y: -23, footAngle: 0.2 }
       : swinging
@@ -111,9 +109,6 @@
       : happy
       ? { x: -6, y: groundY - Math.abs(Math.sin(t * 7)) * 6, footAngle: -0.04 }
       : { x: -6, y: groundY, footAngle: 0 };
-
-    const farLegIK = Rig2D.solveTwoBoneIK(6, hipY, farFoot.x, farFoot.y, 27.2, 27.2, 1);
-    const nearLegIK = Rig2D.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 27.2, 27.2, 1);
 
     // Subtle cursor look-tracking when idle
     let lookX = 0;
@@ -125,6 +120,114 @@
       lookX = Math.max(-1.7, Math.min(1.7, (pdx / dist) * 1.9));
       lookY = Math.max(-1.1, Math.min(1.1, (pdy / dist) * 1.2));
     }
+
+    // 3. Target torso, head & arm kinematics in torso-local coords
+    const targetTorsoTilt = motion.lean + talk.torsoLean + (picking ? 0.16 : 0) + (eating ? 0.05 : 0);
+    const targetHeadAngle = breath.headTilt + talk.headNod + lookY * 0.03;
+    const armSwing = walking ? -Math.cos(lydia.walkPhase) : 0;
+
+    let farHandTarget = { x: 20 + breath.armDrift * 12, y: -27, bendDir: -1 };
+    if (swinging) {
+      farHandTarget = { x: 14, y: -96, bendDir: -1 };
+    } else if (sliding) {
+      farHandTarget = { x: 30, y: -96, bendDir: -1 };
+    } else if (happy && !items.artwork) {
+      farHandTarget = { x: 30, y: -96 + Math.sin(t * 9) * 4, bendDir: -1 };
+    } else if (walking) {
+      farHandTarget = { x: 14 - armSwing * 18, y: -26 - Math.max(0, -armSwing) * 8, bendDir: -1 };
+    } else if (speech.talking) {
+      farHandTarget = {
+        x: 26 + Math.sin(speech.phase * 5.2) * 4 * speech.energy,
+        y: -44 - talk.elbowFlex * 9 + talk.gestureWave * 0.65,
+        bendDir: -1
+      };
+    } else if (picking) {
+      farHandTarget = { x: 24, y: -38, bendDir: -1 };
+    }
+
+    let nearHandTarget = { x: -16 + breath.armDrift * 10, y: -25, bendDir: -1 };
+    if (swinging) {
+      nearHandTarget = { x: -4, y: -96, bendDir: -1 };
+    } else if (sliding) {
+      nearHandTarget = { x: -34, y: -94, bendDir: 1 };
+    } else if (picking) {
+      nearHandTarget = { x: 24, y: -14, bendDir: -1 };
+    } else if (eating) {
+      nearHandTarget = { x: 14, y: -66 + Math.sin(t * 9) * 3.5, bendDir: -1 };
+    } else if (items.artwork) {
+      nearHandTarget = { x: 22, y: -48 + (happy ? Math.sin(t * 7) * -5 : breath.chestRise * 0.4), bendDir: -1 };
+    } else if (happy) {
+      nearHandTarget = { x: -26, y: -96 + Math.sin(t * 9) * 4, bendDir: 1 };
+    } else if (items.lunch || items.ball || items.paper || items.crayons) {
+      nearHandTarget = { x: 11 + armSwing * 4, y: -28 + (walking ? Math.abs(armSwing) * -3 : breath.chestRise * 0.35), bendDir: -1 };
+    } else if (speech.talking) {
+      nearHandTarget = {
+        x: 4 + talk.elbowFlex * 8,
+        y: -46 - talk.elbowFlex * 8 - talk.gestureWave * 0.65,
+        bendDir: -1
+      };
+    } else if (walking) {
+      nearHandTarget = { x: -12 + armSwing * 20, y: -26 - Math.max(0, armSwing) * 9, bendDir: -1 };
+    }
+
+    // 4. Smooth engine-level pose transition (idle <-> talk <-> walk <-> happy <-> pickup)
+    const carryProp = Boolean(items.lunch || items.ball || items.paper || items.crayons);
+    let poseKey = 'idle';
+    let transDur = 0.38;
+    if (swinging) {
+      poseKey = 'swing';
+    } else if (sliding) {
+      poseKey = 'slide';
+    } else if (picking) {
+      poseKey = 'pickup';
+      transDur = 0.18;
+    } else if (eating) {
+      poseKey = 'eat';
+      transDur = 0.32;
+    } else if (happy && items.artwork) {
+      poseKey = 'happy_art';
+      transDur = 0.32;
+    } else if (happy) {
+      poseKey = 'happy';
+      transDur = 0.32;
+    } else if (walking && carryProp) {
+      poseKey = 'walk_carry';
+      transDur = 0.2;
+    } else if (walking) {
+      poseKey = 'walk';
+      transDur = 0.2;
+    } else if (speech.talking) {
+      poseKey = 'talk';
+      transDur = 0.34;
+    } else if (items.artwork) {
+      poseKey = 'idle_art';
+      transDur = 0.38;
+    } else if (carryProp) {
+      poseKey = 'idle_carry';
+      transDur = 0.38;
+    }
+
+    const pose = Skel.resolvePose(
+      state,
+      'lydia',
+      poseKey,
+      {
+        pelvisDrop: targetPelvisDrop,
+        torsoTilt: targetTorsoTilt,
+        headAngle: targetHeadAngle,
+        farFoot: targetFarFoot,
+        nearFoot: targetNearFoot,
+        farHand: farHandTarget,
+        nearHand: nearHandTarget
+      },
+      { t: t, duration: transDur, snap: sliding || swinging }
+    );
+
+    const hipY = -64 + pose.pelvisDrop;
+    const farFoot = pose.farFoot;
+    const nearFoot = pose.nearFoot;
+    const farLegIK = Skel.solveTwoBoneIK(6, hipY, farFoot.x, farFoot.y, 27.2, 27.2, 1);
+    const nearLegIK = Skel.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 27.2, 27.2, 1);
 
     ctx.save();
     if (!sliding && !swinging) {
@@ -145,11 +248,10 @@
     drawLegWithSock(ctx, 6, hipY, farLegIK, farFoot.footAngle, '#f0cbb0', '#e3b89a', '#efe8dc', '#c94d3a', INK, 7.2, 6.2, 5.6);
     drawLegWithSock(ctx, -6, hipY, nearLegIK, nearFoot.footAngle, '#ffe0c7', '#f0cab0', '#fffdf8', '#e06d53', INK, 7.2, 6.2, 5.6);
 
-    // 3. Torso Frame (pivots cleanly at pelvis with walk lean + talk lean + pickup crouch tilt)
-    const torsoTilt = motion.lean + talk.torsoLean + (picking ? 0.16 : 0) + (eating ? 0.05 : 0);
+    // Torso Frame (pivots cleanly at pelvis with smoothly transitioned lean)
     ctx.save();
     ctx.translate(0, hipY);
-    ctx.rotate(torsoTilt);
+    ctx.rotate(pose.torsoTilt);
 
     // Backpack worn behind torso with gentle spring bounce
     if (items.backpack && !sliding && !swinging) {
@@ -162,32 +264,9 @@
 
     // Arm kinematics in torso-local coords (shoulder around y = -62)
     const shY = -62 + breath.shoulderLift + (walking ? Math.sin(lydia.walkPhase * 2) * 1.2 : 0);
-    const armSwing = walking ? -Math.cos(lydia.walkPhase) : 0;
-    const armL1 = 19;
-    const armL2 = 18;
 
-    // Far arm (+14) target — BEHIND torso
-    let farHand = { x: 20 + breath.armDrift * 12, y: -27 };
-    let farBendDir = -1;
-    if (swinging) {
-      farHand = { x: 14, y: -96 };
-    } else if (sliding) {
-      farHand = { x: 30, y: -96 };
-    } else if (happy && !items.artwork) {
-      farHand = { x: 30, y: -96 + Math.sin(t * 9) * 4 };
-      farBendDir = -1;
-    } else if (walking) {
-      farHand = { x: 14 - armSwing * 18, y: -26 - Math.max(0, -armSwing) * 8 };
-    } else if (speech.talking) {
-      farHand = {
-        x: 26 + Math.sin(speech.phase * 5.2) * 4 * speech.energy,
-        y: -44 - talk.elbowFlex * 9 + talk.gestureWave * 0.65
-      };
-    } else if (picking) {
-      farHand = { x: 24, y: -38 };
-    }
-
-    const farArmIK = Rig2D.solveTwoBoneIK(14, shY, farHand.x, farHand.y, 18.5, 18.5, farBendDir);
+    // Far arm (+14) — BEHIND torso
+    const farArmIK = Skel.solveLimbTarget(14, shY, pose.farHand, 18.5, 18.5, -1);
     Rig2D.drawJointedLimb(ctx, 14, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 6.2, 5.4, 4.9, '#d45c43', '#be4d37', INK, 2.0);
     drawHand(ctx, farArmIK.endX, farArmIK.endY, 6.2, '#f3cfb4', INK);
 
@@ -270,35 +349,8 @@
     }
     ctx.restore();
 
-    // Near arm (-14) target — IN FRONT OF torso (+ carried props!)
-    let nearHand = { x: -16 + breath.armDrift * 10, y: -25 };
-    let nearBendDir = -1;
-    if (swinging) {
-      nearHand = { x: -4, y: -96 };
-    } else if (sliding) {
-      nearHand = { x: -34, y: -94 };
-      nearBendDir = 1;
-    } else if (picking) {
-      nearHand = { x: 24, y: -14 };
-    } else if (eating) {
-      nearHand = { x: 14, y: -66 + Math.sin(t * 9) * 3.5 };
-    } else if (items.artwork) {
-      nearHand = { x: 22, y: -48 + (happy ? Math.sin(t * 7) * -5 : breath.chestRise * 0.4) };
-    } else if (happy) {
-      nearHand = { x: -26, y: -96 + Math.sin(t * 9) * 4 };
-      nearBendDir = 1;
-    } else if (items.lunch || items.ball || items.paper || items.crayons) {
-      nearHand = { x: 11 + armSwing * 4, y: -28 + (walking ? Math.abs(armSwing) * -3 : breath.chestRise * 0.35) };
-    } else if (speech.talking) {
-      nearHand = {
-        x: 4 + talk.elbowFlex * 8,
-        y: -46 - talk.elbowFlex * 8 - talk.gestureWave * 0.65
-      };
-    } else if (walking) {
-      nearHand = { x: -12 + armSwing * 20, y: -26 - Math.max(0, armSwing) * 9 };
-    }
-
-    const nearArmIK = Rig2D.solveTwoBoneIK(-14, shY, nearHand.x, nearHand.y, 18.5, 18.5, nearBendDir);
+    // Near arm (-14) — IN FRONT OF torso (+ carried props!)
+    const nearArmIK = Skel.solveLimbTarget(-14, shY, pose.nearHand, 18.5, 18.5, -1);
     Rig2D.drawJointedLimb(ctx, -14, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.2, 5.4, 4.9, '#e06d53', '#c85841', INK, 2.0);
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 6.3, '#ffe0c7', INK);
 
@@ -338,9 +390,9 @@
       P.fillStrokeRounded(ctx, hx - 4, hy - 8, 22, 26, 2, '#fffdf8', INK, 1.6);
     }
 
-    // 4. Neck & Head (pivots gently with breathing, talking nod & cursor look!)
+    // 4. Neck & Head (pivots gently with smoothly transitioned angle!)
     const headPivotY = -78 + breath.headBob;
-    const headAngle = breath.headTilt + talk.headNod + lookY * 0.03;
+    const headAngle = pose.headAngle;
     ctx.save();
     ctx.translate(0, headPivotY);
     ctx.rotate(headAngle);
@@ -449,11 +501,44 @@
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
     const Rig2D = window.LydiaGame.Art.Rig2D;
+    const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Rig2D.getBreathing(t, 1.1);
-    const talk = Rig2D.getTalkingMotion(speech, t, 1.5);
+    const breath = Skel.getBreathing(t, 1.1);
+    const talk = Skel.getTalkingMotion(speech, t, 1.5);
     const blink = (t % 4.1) > 3.96;
+
+    const shY = -190 + breath.shoulderLift * 0.6;
+    let farHandTarget = { x: 26 + breath.armDrift * 14, y: -136, bendDir: -1 };
+    if (pose === 'remind') {
+      farHandTarget = { x: 58, y: -158 + Math.sin(t * 4) * 5, bendDir: -1 };
+    } else if (pose === 'happy' || pose === 'wave') {
+      farHandTarget = { x: 56 + Math.sin(t * 6) * 8, y: -236, bendDir: -1 };
+    } else if (speech.talking) {
+      farHandTarget = { x: 48, y: -162 - talk.elbowFlex * 12 + talk.gestureWave * 0.8, bendDir: -1 };
+    }
+
+    let nearHandTarget = { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
+    if (pose === 'happy') {
+      nearHandTarget = { x: -34, y: -144, bendDir: -1 };
+    } else if (speech.talking) {
+      nearHandTarget = { x: 2 + talk.elbowFlex * 8, y: -156 - talk.gestureWave * 0.55, bendDir: -1 };
+    }
+
+    const poseKey = (pose || 'idle') + (speech.talking ? '_talk' : '');
+    const resolved = Skel.resolvePose(
+      o.state,
+      o.charId || 'mom',
+      poseKey,
+      {
+        upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65,
+        torsoTilt: talk.torsoLean * 0.8,
+        headAngle: breath.headTilt + talk.headNod,
+        farHand: farHandTarget,
+        nearHand: nearHandTarget
+      },
+      { t: t, duration: speech.talking ? 0.34 : 0.4 }
+    );
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 38, 10, 0.24);
@@ -467,10 +552,9 @@
     P.fillStrokeRounded(ctx, -20, -14, 26, 14, 7, '#8c5342', INK, 2.1);
 
     // Breathing + talking upper body frame
-    const upperOffsetY = breath.chestRise + talk.torsoBounce * 0.65;
     ctx.save();
-    ctx.translate(0, -104 + upperOffsetY);
-    ctx.rotate(talk.torsoLean * 0.8);
+    ctx.translate(0, -104 + resolved.upperOffsetY);
+    ctx.rotate(resolved.torsoTilt);
     ctx.translate(0, 104);
 
     // Back shoulder-length flowing hair
@@ -483,16 +567,7 @@
     ctx.stroke();
 
     // Far/leading arm (+18) with 2-bone IK — BEHIND torso
-    const shY = -190 + breath.shoulderLift * 0.6;
-    let farHand = { x: 26 + breath.armDrift * 14, y: -136 };
-    if (pose === 'remind') {
-      farHand = { x: 58, y: -158 + Math.sin(t * 4) * 5 };
-    } else if (pose === 'happy' || pose === 'wave') {
-      farHand = { x: 56 + Math.sin(t * 6) * 8, y: -236 };
-    } else if (speech.talking) {
-      farHand = { x: 48, y: -162 - talk.elbowFlex * 12 + talk.gestureWave * 0.8 };
-    }
-    const farArmIK = Rig2D.solveTwoBoneIK(18, shY, farHand.x, farHand.y, 28, 27, -1);
+    const farArmIK = Skel.solveLimbTarget(18, shY, resolved.farHand, 28, 27, -1);
     Rig2D.drawJointedLimb(ctx, 18, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 7.6, 6.8, 6.1, '#628e77', '#527c66', INK, 2.1);
     drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.2, '#f4d3b8', INK);
     if (pose === 'remind') {
@@ -519,20 +594,14 @@
     ctx.restore();
 
     // Near/viewer-side arm (-18) with 2-bone IK — IN FRONT OF torso
-    let nearHand = { x: -24 - breath.armDrift * 10, y: -136 };
-    if (pose === 'happy') {
-      nearHand = { x: -34, y: -144 };
-    } else if (speech.talking) {
-      nearHand = { x: 2 + talk.elbowFlex * 8, y: -156 - talk.gestureWave * 0.55 };
-    }
-    const nearArmIK = Rig2D.solveTwoBoneIK(-18, shY, nearHand.x, nearHand.y, 28, 27, -1);
+    const nearArmIK = Skel.solveLimbTarget(-18, shY, resolved.nearHand, 28, 27, -1);
     Rig2D.drawJointedLimb(ctx, -18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.6, 6.8, 6.1, '#6f9e85', '#5a886f', INK, 2.1);
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.2, '#fde0c8', INK);
 
     // Head with breathing delay & conversational nod
     ctx.save();
     ctx.translate(0, -214 + breath.headBob);
-    ctx.rotate(breath.headTilt + talk.headNod);
+    ctx.rotate(resolved.headAngle);
     ctx.translate(0, 214);
 
     P.fillStrokeRounded(ctx, -7, -225, 14, 19, 5, '#fde0c8', INK, 1.9);
@@ -590,13 +659,58 @@
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
     const Rig2D = window.LydiaGame.Art.Rig2D;
+    const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
     const walking = Boolean(o.walking);
     const walkPhase = o.walkPhase || 0;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Rig2D.getBreathing(t, 2.3);
-    const talk = Rig2D.getTalkingMotion(speech, t, 2.1);
+    const breath = Skel.getBreathing(t, 2.3);
+    const talk = Skel.getTalkingMotion(speech, t, 2.1);
     const blink = (t % 4.4) > 4.26;
+
+    const targetPelvisDrop = walking ? 2.5 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
+    const targetFarFoot = walking
+      ? Skel.computeWalkFootTarget(walkPhase, 22, 13, -10)
+      : { x: 6, y: -10, footAngle: 0 };
+    const targetNearFoot = walking
+      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 22, 13, -10)
+      : { x: -6, y: -10, footAngle: 0 };
+
+    const armSwing = walking ? -Math.cos(walkPhase) : 0;
+    const shY = -188 + breath.shoulderLift * 0.6;
+    let farHandTarget = { x: 28 + breath.armDrift * 14, y: -136, bendDir: -1 };
+    if (walking) {
+      farHandTarget = { x: 20 - armSwing * 20, y: -134, bendDir: -1 };
+    } else if (pose === 'wave' || pose === 'happy') {
+      farHandTarget = { x: 60 + Math.sin(t * 6) * 8, y: -232, bendDir: -1 };
+    } else if (speech.talking) {
+      farHandTarget = { x: 52, y: -164 - talk.elbowFlex * 12 + talk.gestureWave * 0.8, bendDir: -1 };
+    }
+
+    let nearHandTarget = { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
+    if (walking) {
+      nearHandTarget = { x: -20 + armSwing * 20, y: -134, bendDir: -1 };
+    } else if (speech.talking) {
+      nearHandTarget = { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55, bendDir: -1 };
+    }
+
+    const poseKey = (walking ? 'walk' : (pose || 'idle')) + (speech.talking ? '_talk' : '');
+    const resolved = Skel.resolvePose(
+      o.state,
+      o.charId || 'teacher',
+      poseKey,
+      {
+        pelvisDrop: targetPelvisDrop,
+        upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65 + targetPelvisDrop,
+        torsoTilt: talk.torsoLean * 0.8 + (walking ? 0.04 : 0),
+        headAngle: breath.headTilt + talk.headNod,
+        farFoot: targetFarFoot,
+        nearFoot: targetNearFoot,
+        farHand: farHandTarget,
+        nearHand: nearHandTarget
+      },
+      { t: t, duration: walking ? 0.22 : speech.talking ? 0.34 : 0.4 }
+    );
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 36, 10, 0.24);
@@ -604,17 +718,9 @@
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
     // Legs: straight relaxed stance when standing still; real 2-bone IK stride when walking!
-    const pelvisDrop = walking ? 2.5 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
-    const hipY = -104 + pelvisDrop;
-    const farFoot = walking
-      ? Rig2D.computeWalkFootTarget(walkPhase, 22, 13, -10)
-      : { x: 6, y: -10, footAngle: 0 };
-    const nearFoot = walking
-      ? Rig2D.computeWalkFootTarget(walkPhase + Math.PI, 22, 13, -10)
-      : { x: -6, y: -10, footAngle: 0 };
-
-    const farLegIK = Rig2D.solveTwoBoneIK(6, hipY, farFoot.x, farFoot.y, 47.2, 47.2, 1);
-    const nearLegIK = Rig2D.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 47.2, 47.2, 1);
+    const hipY = -104 + resolved.pelvisDrop;
+    const farLegIK = Skel.solveTwoBoneIK(6, hipY, resolved.farFoot.x, resolved.farFoot.y, 47.2, 47.2, 1);
+    const nearLegIK = Skel.solveTwoBoneIK(-6, hipY, resolved.nearFoot.x, resolved.nearFoot.y, 47.2, 47.2, 1);
 
     Rig2D.drawJointedLimb(ctx, 6, hipY, farLegIK.midX, farLegIK.midY, farLegIK.endX, farLegIK.endY, 7.6, 6.8, 6.2, '#eac9b0', '#dbb598', INK, 2.1);
     P.fillStrokeRounded(ctx, farLegIK.endX - 9, farLegIK.endY - 2, 24, 14, 7, '#4f6285', INK, 2.1);
@@ -622,24 +728,13 @@
     P.fillStrokeRounded(ctx, nearLegIK.endX - 9, nearLegIK.endY - 2, 24, 14, 7, '#5a6e94', INK, 2.1);
 
     // Upper body with breathing, walk bob & talking tilt
-    const upperOffsetY = breath.chestRise + talk.torsoBounce * 0.65 + pelvisDrop;
-    const armSwing = walking ? -Math.cos(walkPhase) : 0;
     ctx.save();
-    ctx.translate(0, -104 + upperOffsetY);
-    ctx.rotate(talk.torsoLean * 0.8 + (walking ? 0.04 : 0));
+    ctx.translate(0, -104 + resolved.upperOffsetY);
+    ctx.rotate(resolved.torsoTilt);
     ctx.translate(0, 104);
 
     // Far/leading arm (+22) with 2-bone IK — BEHIND torso
-    const shY = -188 + breath.shoulderLift * 0.6;
-    let farHand = { x: 28 + breath.armDrift * 14, y: -136 };
-    if (walking) {
-      farHand = { x: 20 - armSwing * 20, y: -134 };
-    } else if (pose === 'wave' || pose === 'happy') {
-      farHand = { x: 60 + Math.sin(t * 6) * 8, y: -232 };
-    } else if (speech.talking) {
-      farHand = { x: 52, y: -164 - talk.elbowFlex * 12 + talk.gestureWave * 0.8 };
-    }
-    const farArmIK = Rig2D.solveTwoBoneIK(22, shY, farHand.x, farHand.y, 28, 27, -1);
+    const farArmIK = Skel.solveLimbTarget(22, shY, resolved.farHand, 28, 27, -1);
     Rig2D.drawJointedLimb(ctx, 22, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 7.6, 6.8, 6.0, '#efe3cb', '#ded1b8', INK, 2.1);
     drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.2, '#f3d2b6', INK);
 
@@ -676,20 +771,14 @@
     ctx.restore();
 
     // Near/viewer-side arm (-22) with 2-bone IK — IN FRONT OF torso
-    let nearHand = { x: -24 - breath.armDrift * 10, y: -136 };
-    if (walking) {
-      nearHand = { x: -20 + armSwing * 20, y: -134 };
-    } else if (speech.talking) {
-      nearHand = { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55 };
-    }
-    const nearArmIK = Rig2D.solveTwoBoneIK(-22, shY, nearHand.x, nearHand.y, 28, 27, -1);
+    const nearArmIK = Skel.solveLimbTarget(-22, shY, resolved.nearHand, 28, 27, -1);
     Rig2D.drawJointedLimb(ctx, -22, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.6, 6.8, 6.0, '#fbf1dc', '#e8dcc2', INK, 2.1);
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.2, '#fde0c8', INK);
 
     // Head with breathing delay & conversational nod
     ctx.save();
     ctx.translate(0, -214 + breath.headBob);
-    ctx.rotate(breath.headTilt + talk.headNod);
+    ctx.rotate(resolved.headAngle);
     ctx.translate(0, 214);
 
     P.fillStrokeRounded(ctx, -7, -224, 14, 18, 5, '#fde0c8', INK, 1.9);
@@ -767,11 +856,34 @@
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
     const Rig2D = window.LydiaGame.Art.Rig2D;
+    const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Rig2D.getBreathing(t, 3.1);
-    const talk = Rig2D.getTalkingMotion(speech, t, 3.0);
+    const breath = Skel.getBreathing(t, 3.1);
+    const talk = Skel.getTalkingMotion(speech, t, 3.0);
     const blink = (t % 4.6) > 4.46;
+
+    const shY = -188 + breath.shoulderLift * 0.6;
+    const farHandTarget = speech.talking
+      ? { x: 54, y: -168 - talk.elbowFlex * 12 + talk.gestureWave * 0.8, bendDir: -1 }
+      : { x: 60 + Math.sin(t * 5.2) * 7, y: -230, bendDir: -1 };
+    const nearHandTarget = speech.talking
+      ? { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55, bendDir: -1 }
+      : { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
+
+    const resolved = Skel.resolvePose(
+      o.state,
+      o.charId || 'sonali',
+      speech.talking ? 'talk' : 'wave',
+      {
+        upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65,
+        torsoTilt: talk.torsoLean * 0.8,
+        headAngle: breath.headTilt + talk.headNod,
+        farHand: farHandTarget,
+        nearHand: nearHandTarget
+      },
+      { t: t, duration: speech.talking ? 0.36 : 0.42 }
+    );
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 36, 10, 0.24);
@@ -784,10 +896,9 @@
     P.fillStrokeRounded(ctx, -17, -104, 15, 92, 7, '#c6895f', INK, 2.1);
     P.fillStrokeRounded(ctx, -18, -14, 24, 14, 7, '#6b3e5b', INK, 2.1);
 
-    const upperOffsetY = breath.chestRise + talk.torsoBounce * 0.65;
     ctx.save();
-    ctx.translate(0, -104 + upperOffsetY);
-    ctx.rotate(talk.torsoLean * 0.8);
+    ctx.translate(0, -104 + resolved.upperOffsetY);
+    ctx.rotate(resolved.torsoTilt);
     ctx.translate(0, 104);
 
     // Long wavy dark hair flowing behind shoulders
@@ -800,12 +911,7 @@
     ctx.stroke();
 
     // Far/leading waving arm (+22) with 2-bone IK — BEHIND torso
-    const shY = -188 + breath.shoulderLift * 0.6;
-    let farHand = { x: 60 + Math.sin(t * 5.2) * 7, y: -230 };
-    if (speech.talking) {
-      farHand = { x: 54, y: -168 - talk.elbowFlex * 12 + talk.gestureWave * 0.8 };
-    }
-    const farArmIK = Rig2D.solveTwoBoneIK(22, shY, farHand.x, farHand.y, 28, 27, -1);
+    const farArmIK = Skel.solveLimbTarget(22, shY, resolved.farHand, 28, 27, -1);
     Rig2D.drawJointedLimb(ctx, 22, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 7.6, 6.8, 6.0, '#8a4f73', '#754161', INK, 2.1);
     drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.2, '#b97e55', INK);
 
@@ -839,18 +945,14 @@
     ctx.restore();
 
     // Near/viewer-side arm (-22) with 2-bone IK — IN FRONT OF torso
-    let nearHand = { x: -24 - breath.armDrift * 10, y: -136 };
-    if (speech.talking) {
-      nearHand = { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55 };
-    }
-    const nearArmIK = Rig2D.solveTwoBoneIK(-22, shY, nearHand.x, nearHand.y, 28, 27, -1);
+    const nearArmIK = Skel.solveLimbTarget(-22, shY, resolved.nearHand, 28, 27, -1);
     Rig2D.drawJointedLimb(ctx, -22, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.6, 6.8, 6.0, '#9b5b82', '#844b6d', INK, 2.1);
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.2, '#c6895f', INK);
 
     // Head with breathing delay & conversational nod
     ctx.save();
     ctx.translate(0, -214 + breath.headBob);
-    ctx.rotate(breath.headTilt + talk.headNod);
+    ctx.rotate(resolved.headAngle);
     ctx.translate(0, 214);
 
     P.fillStrokeRounded(ctx, -7, -224, 14, 18, 5, '#c6895f', INK, 1.9);
@@ -910,11 +1012,36 @@
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
     const Rig2D = window.LydiaGame.Art.Rig2D;
+    const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Rig2D.getBreathing(t, 4.0);
-    const talk = Rig2D.getTalkingMotion(speech, t, 3.8);
+    const breath = Skel.getBreathing(t, 4.0);
+    const talk = Skel.getTalkingMotion(speech, t, 3.8);
     const blink = (t % 3.8) > 3.66;
+
+    const shY = -114 + breath.shoulderLift * 0.6;
+    const leftHandTarget = speech.talking
+      ? { x: -46 + Math.sin(speech.phase * 6.5) * 6, y: -136 - talk.elbowFlex * 8, bendDir: 1 }
+      : { x: -46 + Math.sin(t * 5.2) * 6, y: -146, bendDir: 1 };
+    const rightHandTarget = {
+      x: 30,
+      y: -82 + breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 6 : 0),
+      bendDir: -1
+    };
+
+    const resolved = Skel.resolvePose(
+      o.state,
+      o.charId || 'yuanyuan',
+      speech.talking ? 'talk' : 'idle',
+      {
+        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65,
+        torsoTilt: talk.torsoLean * 0.8,
+        headAngle: breath.headTilt + talk.headNod,
+        leftHand: leftHandTarget,
+        rightHand: rightHandTarget
+      },
+      { t: t, duration: speech.talking ? 0.34 : 0.4 }
+    );
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
@@ -926,10 +1053,9 @@
     P.fillStrokeRounded(ctx, -16, -14, 20, 14, 6, '#3d8c84', INK, 2);
     P.fillStrokeRounded(ctx, 2, -14, 20, 14, 6, '#3d8c84', INK, 2);
 
-    const upperOffsetY = breath.chestRise * 0.78 + talk.torsoBounce * 0.65;
     ctx.save();
-    ctx.translate(0, -58 + upperOffsetY);
-    ctx.rotate(talk.torsoLean * 0.8);
+    ctx.translate(0, -58 + resolved.upperOffsetY);
+    ctx.rotate(resolved.torsoTilt);
     ctx.translate(0, 58);
 
     // Cream pleated skirt + mint-teal sweater with breathing scale
@@ -953,24 +1079,19 @@
     ctx.restore();
 
     // Left waving arm (-20) with 2-bone IK
-    const shY = -114 + breath.shoulderLift * 0.6;
-    const waveHand = speech.talking
-      ? { x: -46 + Math.sin(speech.phase * 6.5) * 6, y: -136 - talk.elbowFlex * 8 }
-      : { x: -46 + Math.sin(t * 5.2) * 6, y: -146 };
-    const leftArmIK = Rig2D.solveTwoBoneIK(-20, shY, waveHand.x, waveHand.y, 19, 18, 1);
+    const leftArmIK = Skel.solveLimbTarget(-20, shY, resolved.leftHand, 19, 18, 1);
     Rig2D.drawJointedLimb(ctx, -20, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 6.0, 5.2, 4.7, '#5fb3a9', '#4d9b92', INK, 2.0);
     drawHand(ctx, leftArmIK.endX, leftArmIK.endY, 6.2, '#ffe0c7', INK);
 
     // Right arm (+20) holding wooden toy block with 2-bone IK
-    const blockHand = { x: 30, y: -82 + breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 6 : 0) };
-    const rightArmIK = Rig2D.solveTwoBoneIK(20, shY, blockHand.x, blockHand.y, 19, 18, -1);
+    const rightArmIK = Skel.solveLimbTarget(20, shY, resolved.rightHand, 19, 18, -1);
     Rig2D.drawJointedLimb(ctx, 20, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.0, 5.2, 4.7, '#5fb3a9', '#4d9b92', INK, 2.0);
     P.fillStrokeRounded(ctx, rightArmIK.endX - 9, rightArmIK.endY - 9, 20, 20, 3, '#f2b84b', INK, 1.8);
 
     // Head with breathing delay & talking nod
     ctx.save();
     ctx.translate(0, -134 + breath.headBob);
-    ctx.rotate(breath.headTilt + talk.headNod);
+    ctx.rotate(resolved.headAngle);
     ctx.translate(0, 134);
 
     P.fillStrokeRounded(ctx, -6, -138, 12, 12, 4, '#ffe0c7', INK, 1.8);
@@ -1047,11 +1168,29 @@
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
     const Rig2D = window.LydiaGame.Art.Rig2D;
+    const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Rig2D.getBreathing(t, 5.2);
-    const talk = Rig2D.getTalkingMotion(speech, t, 4.9);
+    const breath = Skel.getBreathing(t, 5.2);
+    const talk = Skel.getTalkingMotion(speech, t, 4.9);
     const blink = (t % 4.1) > 3.96;
+
+    const bookLiftTarget = breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 5 : 0);
+    const shY = -112 + breath.shoulderLift * 0.6;
+    const resolved = Skel.resolvePose(
+      o.state,
+      o.charId || 'joyce',
+      speech.talking ? 'talk' : 'idle',
+      {
+        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65,
+        torsoTilt: talk.torsoLean * 0.75,
+        headAngle: breath.headTilt + talk.headNod,
+        bookLift: bookLiftTarget,
+        leftHand: { x: -19, y: -84 + bookLiftTarget, bendDir: 1 },
+        rightHand: { x: 19, y: -84 + bookLiftTarget, bendDir: -1 }
+      },
+      { t: t, duration: speech.talking ? 0.34 : 0.4 }
+    );
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
@@ -1063,10 +1202,9 @@
     P.fillStrokeRounded(ctx, -16, -14, 20, 14, 6, '#7b66a8', INK, 2);
     P.fillStrokeRounded(ctx, 2, -14, 20, 14, 6, '#7b66a8', INK, 2);
 
-    const upperOffsetY = breath.chestRise * 0.78 + talk.torsoBounce * 0.65;
     ctx.save();
-    ctx.translate(0, -58 + upperOffsetY);
-    ctx.rotate(talk.torsoLean * 0.75);
+    ctx.translate(0, -58 + resolved.upperOffsetY);
+    ctx.rotate(resolved.torsoTilt);
     ctx.translate(0, 58);
 
     // Lavender sweater dress with breathing expansion
@@ -1088,11 +1226,10 @@
     P.fillStrokeRounded(ctx, -10, -126, 20, 10, 4, '#fffdf8', INK, 1.5);
     ctx.restore();
 
-    // Bent 2-bone IK arms holding open picture book (moves gently with breathing & talking!)
-    const bookLift = breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 5 : 0);
-    const shY = -112 + breath.shoulderLift * 0.6;
-    const leftArmIK = Rig2D.solveTwoBoneIK(-22, shY, -19, -84 + bookLift, 17, 16, 1);
-    const rightArmIK = Rig2D.solveTwoBoneIK(22, shY, 19, -84 + bookLift, 17, 16, -1);
+    // Bent 2-bone IK arms holding open picture book (moves smoothly with breathing & talking!)
+    const bookLift = resolved.bookLift;
+    const leftArmIK = Skel.solveLimbTarget(-22, shY, resolved.leftHand, 17, 16, 1);
+    const rightArmIK = Skel.solveLimbTarget(22, shY, resolved.rightHand, 17, 16, -1);
     Rig2D.drawJointedLimb(ctx, -22, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 5.8, 5.0, 4.6, '#9e8ac7', '#8672b0', INK, 2.0);
     Rig2D.drawJointedLimb(ctx, 22, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 5.8, 5.0, 4.6, '#9e8ac7', '#8672b0', INK, 2.0);
     P.fillStrokeRounded(ctx, -22, -96 + bookLift, 44, 24, 3, '#fffdf8', INK, 2);
@@ -1106,7 +1243,7 @@
     // Head with breathing delay & conversational nod
     ctx.save();
     ctx.translate(0, -134 + breath.headBob);
-    ctx.rotate(breath.headTilt + talk.headNod);
+    ctx.rotate(resolved.headAngle);
     ctx.translate(0, 134);
 
     P.fillStrokeRounded(ctx, -6, -138, 12, 12, 4, '#ffe0c7', INK, 1.8);
@@ -1181,15 +1318,43 @@
     const P = window.LydiaGame.Art.Primitives;
     const Props = window.LydiaGame.Art.Props;
     const Rig2D = window.LydiaGame.Art.Rig2D;
+    const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Rig2D.getBreathing(t, 6.1);
-    const talk = Rig2D.getTalkingMotion(speech, t, 5.7);
-    const hop = helped ? -Math.abs(Math.sin(t * 5.2)) * 7 : 0;
+    const breath = Skel.getBreathing(t, 6.1);
+    const talk = Skel.getTalkingMotion(speech, t, 5.7);
+
+    const shY = -112 + breath.shoulderLift * 0.6;
+    let farHandTarget = { x: -38, y: -88 + Math.sin(t * 3) * 4, bendDir: 1 };
+    if (helped) {
+      farHandTarget = { x: -46 + Math.sin(t * 7) * 6, y: -144, bendDir: 1 };
+    } else if (speech.talking) {
+      farHandTarget = { x: -44, y: -116 - talk.elbowFlex * 10 + talk.gestureWave * 0.7, bendDir: 1 };
+    }
+    let nearHandTarget = { x: 24 + breath.armDrift * 10, y: -78, bendDir: -1 };
+    if (speech.talking) {
+      nearHandTarget = { x: 28, y: -96 - talk.gestureWave * 0.5, bendDir: -1 };
+    }
+
+    const poseKey = (helped ? 'helped' : 'worried') + (speech.talking ? '_talk' : '');
+    const resolved = Skel.resolvePose(
+      o.state,
+      o.charId || 'friend',
+      poseKey,
+      {
+        hop: helped ? -Math.abs(Math.sin(t * 5.2)) * 7 : 0,
+        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65,
+        torsoTilt: talk.torsoLean * 0.8,
+        headAngle: breath.headTilt + talk.headNod,
+        farHand: farHandTarget,
+        nearHand: nearHandTarget
+      },
+      { t: t, duration: speech.talking ? 0.34 : 0.4 }
+    );
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
-    ctx.translate(x, y + hop);
+    ctx.translate(x, y + resolved.hop);
 
     // Planted legs & sneakers
     P.fillStrokeRounded(ctx, -14, -58, 12, 46, 5, '#4c6c8a', INK, 2.1);
@@ -1197,21 +1362,13 @@
     P.fillStrokeRounded(ctx, -16, -14, 20, 14, 6, '#f2b84b', INK, 2);
     P.fillStrokeRounded(ctx, 2, -14, 20, 14, 6, '#f2b84b', INK, 2);
 
-    const upperOffsetY = breath.chestRise * 0.78 + talk.torsoBounce * 0.65;
     ctx.save();
-    ctx.translate(0, -58 + upperOffsetY);
-    ctx.rotate(talk.torsoLean * 0.8);
+    ctx.translate(0, -58 + resolved.upperOffsetY);
+    ctx.rotate(resolved.torsoTilt);
     ctx.translate(0, 58);
 
     // Far/leading waving arm (-20) with 2-bone IK — BEHIND torso
-    const shY = -112 + breath.shoulderLift * 0.6;
-    let farHand = { x: -38, y: -88 + Math.sin(t * 3) * 4 };
-    if (helped) {
-      farHand = { x: -46 + Math.sin(t * 7) * 6, y: -144 };
-    } else if (speech.talking) {
-      farHand = { x: -44, y: -116 - talk.elbowFlex * 10 + talk.gestureWave * 0.7 };
-    }
-    const farArmIK = Rig2D.solveTwoBoneIK(-20, shY, farHand.x, farHand.y, 19, 18, 1);
+    const farArmIK = Skel.solveLimbTarget(-20, shY, resolved.farHand, 19, 18, 1);
     Rig2D.drawJointedLimb(ctx, -20, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 6.0, 5.2, 4.7, '#e8c266', '#d6b054', INK, 2.0);
     drawHand(ctx, farArmIK.endX, farArmIK.endY, 6.0, '#f3cfb4', INK);
 
@@ -1227,11 +1384,7 @@
     ctx.restore();
 
     // Near/viewer-side arm (+18) with 2-bone IK — IN FRONT OF torso
-    let nearHand = { x: 24 + breath.armDrift * 10, y: -78 };
-    if (speech.talking) {
-      nearHand = { x: 28, y: -96 - talk.gestureWave * 0.5 };
-    }
-    const nearArmIK = Rig2D.solveTwoBoneIK(18, shY, nearHand.x, nearHand.y, 19, 18, -1);
+    const nearArmIK = Skel.solveLimbTarget(18, shY, resolved.nearHand, 19, 18, -1);
     Rig2D.drawJointedLimb(ctx, 18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.0, 5.2, 4.7, '#f6d27a', '#e2bc61', INK, 2.0);
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 6.0, '#ffe0c7', INK);
 
@@ -1242,7 +1395,7 @@
     // Head with breathing delay & conversational nod
     ctx.save();
     ctx.translate(0, -132 + breath.headBob);
-    ctx.rotate(breath.headTilt + talk.headNod);
+    ctx.rotate(resolved.headAngle);
     ctx.translate(0, 132);
 
     P.fillStrokeRounded(ctx, -6, -135, 12, 12, 4, '#ffe0c7', INK, 1.8);

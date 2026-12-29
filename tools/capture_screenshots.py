@@ -36,6 +36,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
   <canvas id="shot-canvas" width="1280" height="720"></canvas>
 
   <script src="js/engine/constants.js"></script>
+  <script src="js/engine/skeleton.js"></script>
   <script src="js/engine/audio.js"></script>
   <script src="js/engine/dialogue.js"></script>
   <script src="js/engine/stage-renderer.js"></script>
@@ -441,6 +442,100 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
       drawCardLabel(1050, floorY2 + 30, '车内妈妈（说话中）');
     }
 
+    function renderPoseTransitionsGallery() {
+      drawStudioHeader(
+        '骨骼姿态平滑过渡 · Smooth Pose-to-Pose Transitions (Skeleton Engine)',
+        '由引擎级 Skeleton.resolvePose 驱动：站立 → 说话 / 提醒 / 挥手 平滑插值，零瞬间跳变'
+      );
+
+      const drawFloor = function (y) {
+        ctx.strokeStyle = 'rgba(130, 108, 90, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(60, y + 8);
+        ctx.lineTo(1220, y + 8);
+        ctx.stroke();
+      };
+
+      const floorY1 = 335;
+      drawFloor(floorY1);
+
+      // Row 1: Lydia idle -> talking across 5 real stepped frames
+      const stL = baseState(1, 'bedroom', 0, 1, {}, { animState: 'idle' });
+      const lydiaFrames = [
+        { x: 165, t: 1.00, talking: false, mouth: 0.0, label: '0% · 待机' },
+        { x: 402, t: 1.085, talking: true, mouth: 0.35, label: '25% · 起手' },
+        { x: 640, t: 1.17, talking: true, mouth: 0.65, label: '50% · 过渡中' },
+        { x: 878, t: 1.255, talking: true, mouth: 0.72, label: '75% · 到位前' },
+        { x: 1115, t: 1.36, talking: true, mouth: 0.68, label: '100% · 说话中' }
+      ];
+      lydiaFrames.forEach(function (f) {
+        stL.lydia.x = f.x;
+        stL.speech = f.talking
+          ? { speaker: 'lydia', talking: true, mouthOpen: f.mouth, energy: 0.88, phase: f.t }
+          : { speaker: null, talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+        ctx.save();
+        ctx.translate(0, floorY1 - C.WALK_Y);
+        Chars.drawLydia(ctx, stL, f.t, { backpack: true });
+        ctx.restore();
+        drawCardLabel(f.x, floorY1 + 30, 'Lydia · ' + f.label);
+      });
+
+      const floorY2 = 648;
+      drawFloor(floorY2);
+
+      // Subtle divider between Mom and Ms. Sonali sequences
+      ctx.strokeStyle = 'rgba(130, 108, 90, 0.22)';
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(640, 412);
+      ctx.lineTo(640, floorY2 + 38);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const drawAdult = function (x, fn) {
+        ctx.save();
+        ctx.translate(x, floorY2);
+        ctx.scale(0.82, 0.82);
+        fn();
+        ctx.restore();
+      };
+
+      // Row 2 Left: Mom idle -> remind + talking
+      const stMom = baseState(1, 'garage', 0, -1);
+      const momFrames = [
+        { x: 150, t: 1.00, pose: 'idle', talking: false, mouth: 0.0, label: '0% 待机' },
+        { x: 340, t: 1.17, pose: 'remind', talking: true, mouth: 0.55, label: '50% 抬手过渡' },
+        { x: 530, t: 1.40, pose: 'remind', talking: true, mouth: 0.72, label: '100% 提醒说话' }
+      ];
+      momFrames.forEach(function (f) {
+        const sp = f.talking
+          ? { speaker: 'mom', talking: true, mouthOpen: f.mouth, energy: 0.9, phase: f.t }
+          : { speaker: null, talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+        drawAdult(f.x, function () {
+          Chars.drawMom(ctx, 0, 0, -1, f.pose, f.t, { state: stMom, speech: sp });
+        });
+        drawCardLabel(f.x, floorY2 + 28, '妈妈 · ' + f.label);
+      });
+
+      // Row 2 Right: Ms. Sonali wave -> talking
+      const stSonali = baseState(2, 'classroom_d7', 0, -1);
+      const sonaliFrames = [
+        { x: 750, t: 1.00, talking: false, mouth: 0.0, label: '0% 挥手' },
+        { x: 940, t: 1.18, talking: true, mouth: 0.55, label: '50% 落手' },
+        { x: 1130, t: 1.42, talking: true, mouth: 0.72, label: '100% 说话' }
+      ];
+      sonaliFrames.forEach(function (f) {
+        const sp = f.talking
+          ? { speaker: 'sonali', talking: true, mouthOpen: f.mouth, energy: 0.88, phase: f.t }
+          : { speaker: null, talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+        drawAdult(f.x, function () {
+          Chars.drawMsSonali(ctx, 0, 0, -1, f.t, { state: stSonali, speech: sp });
+        });
+        drawCardLabel(f.x, floorY2 + 28, 'Ms. Sonali · ' + f.label);
+      });
+    }
+
     const SCENES = {
       l1_bedroom: function () {
         const st = baseState(1, 'bedroom', 350, 1);
@@ -532,6 +627,7 @@ SHOT_HARNESS_HTML = r"""<!DOCTYPE html>
       gallery_lydia_poses: renderLydiaPosesGallery,
       gallery_lydia_ik_walk: renderLydiaIkWalkGallery,
       gallery_talking: renderTalkingGallery,
+      gallery_pose_transitions: renderPoseTransitionsGallery,
       gallery_props: renderPropsGallery
     };
 
@@ -637,6 +733,7 @@ def main():
         "gallery_lydia_poses",
         "gallery_lydia_ik_walk",
         "gallery_talking",
+        "gallery_pose_transitions",
         "gallery_props",
     ]
     ui_shots = ["ui_start"]

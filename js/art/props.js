@@ -443,12 +443,22 @@
     ctx.restore();
   }
 
-  function drawDriverMom(ctx, x, y, t, momSpeech) {
+  function drawDriverMom(ctx, x, y, t, momSpeech, state) {
     const INK = window.LydiaGame.Constants.INK;
     const Rig2D = window.LydiaGame.Art.Rig2D;
+    const Skel = window.LydiaGame.Skeleton;
     const speech = momSpeech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Rig2D ? Rig2D.getBreathing(t || 0, 1.1) : { chestRise: 0, headBob: 0, headTilt: 0 };
-    const talk = Rig2D ? Rig2D.getTalkingMotion(speech, t || 0, 1.5) : { headNod: 0 };
+    const breath = Skel ? Skel.getBreathing(t || 0, 1.1) : { chestRise: 0, headBob: 0, headTilt: 0 };
+    const talk = Skel ? Skel.getTalkingMotion(speech, t || 0, 1.5) : { headNod: 0 };
+    const headAngle = Skel
+      ? Skel.resolvePose(
+          state,
+          'driver_mom',
+          speech.talking ? 'talk' : 'idle',
+          { headAngle: breath.headTilt * 0.7 + talk.headNod * 0.7 },
+          { t: t || 0, duration: speech.talking ? 0.34 : 0.4 }
+        ).headAngle
+      : breath.headTilt * 0.7 + talk.headNod * 0.7;
     ctx.save();
     ctx.translate(x, y);
     // Steering wheel & dash in front of Mom
@@ -483,7 +493,7 @@
     // Head group with subtle breathing & talking nod
     ctx.save();
     ctx.translate(0, 10 + breath.headBob * 0.5);
-    ctx.rotate(breath.headTilt * 0.7 + talk.headNod * 0.7);
+    ctx.rotate(headAngle);
     ctx.translate(0, -10);
 
     // Flowing hair behind neck/head (NOT wrapping under chin!)
@@ -647,7 +657,7 @@
       ctx.lineTo(212, -80);
       ctx.closePath();
       ctx.clip();
-      drawDriverMom(ctx, 260, -104, t, opts.momSpeech);
+      drawDriverMom(ctx, 260, -104, t, opts.momSpeech, opts.state);
       ctx.restore();
     }
 

@@ -75,6 +75,7 @@
         energy: 0,
         phase: 0
       },
+      skeleton: window.LydiaGame.Skeleton ? window.LydiaGame.Skeleton.createPoseStore() : { entries: {} },
       pointer: {
         x: C.WIDTH / 2,
         y: C.HEIGHT * 0.55,
@@ -596,6 +597,9 @@
         state.lydia.faceDir = tr.targetFaceDir;
         state.lydia.animState = 'idle';
         state.lydia.pendingAction = null;
+        if (window.LydiaGame.Skeleton) {
+          window.LydiaGame.Skeleton.resetPoseStore(state);
+        }
         state.stats.roomChanges += 1;
         if (typeof lv.onEnterRoom === 'function') {
           lv.onEnterRoom(plotCtx, tr.targetRoom, 'midpoint');

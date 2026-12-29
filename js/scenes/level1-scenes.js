@@ -855,9 +855,10 @@
       (state.phase === 'ending' && (ending.stage === 'boardCar' || ending.stage === 'driveAway')) ||
       state.phase === 'complete';
     if (!momInCar) {
-      const Rig2D = window.LydiaGame.Art.Rig2D;
+      const Skel = window.LydiaGame.Skeleton;
       Chars.drawMom(ctx, 672, C.WALK_Y, -1, plot.momPose || 'idle', t, {
-        speech: Rig2D ? Rig2D.getSpeakerSpeech(state, 'mom') : null
+        state: state,
+        speech: Skel ? Skel.getSpeakerSpeech(state, 'mom') : null
       });
     }
 
@@ -870,6 +871,7 @@
       doorOpen: ending.doorOpen || 0,
       headlightsOn: Boolean(ending.headlightsOn),
       showMom: momInCar,
+      state: state,
       lydiaInCar: state.lydia.animState === 'inCar' || state.phase === 'complete',
       t: t,
       bouncing: ending.stage === 'driveAway'

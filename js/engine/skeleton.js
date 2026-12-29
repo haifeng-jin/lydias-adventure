@@ -1,0 +1,344 @@
+(function () {
+  window.LydiaGame = window.LydiaGame || {};
+
+  const DEFAULT_TRANSITION_DURATION = 0.34;
+  const TWO_PI = Math.PI * 2;
+
+  function clamp01(v) {
+    return v <= 0 ? 0 : v >= 1 ? 1 : v;
+  }
+
+  function lerp(a, b, u) {
+    return a + (b - a) * u;
+  }
+
+  function lerpAngle(a, b, u) {
+    const diff = ((b - a + Math.PI * 3) % TWO_PI) - Math.PI;
+    return a + diff * u;
+  }
+
+  const EASING = {
+    linear: function (u) {
+      return clamp01(u);
+    },
+    smoothstep: function (u) {
+      const t = clamp01(u);
+      return t * t * (3 - 2 * t);
+    },
+    easeOutCubic: function (u) {
+      const t = clamp01(u);
+      return 1 - Math.pow(1 - t, 3);
+    },
+    easeInOutCubic: function (u) {
+      const t = clamp01(u);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+  };
+
+  /**
+   * Analytical law-of-cosines 2-bone IK solver in Canvas coords (+x forward, +y down).
+   * bendDir >= 0: knee bends FORWARD (+x)
+   * bendDir <  0: elbow bends BACKWARD (-x)
+   */
+  function solveTwoBoneIK(rootX, rootY, targetX, targetY, L1, L2, bendDir) {
+    const dx = targetX - rootX;
+    const dy = targetY - rootY;
+    const rawD = Math.hypot(dx, dy);
+    const minD = Math.abs(L1 - L2) + 0.5;
+    const maxD = L1 + L2 - 0.5;
+    const d = Math.max(minD, Math.min(maxD, rawD || minD));
+    const baseAng = Math.atan2(dy, dx);
+    const cosA = Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)));
+    const alpha = Math.acos(cosA);
+    const ang1 = bendDir >= 0 ? baseAng - alpha : baseAng + alpha;
+    const midX = rootX + Math.cos(ang1) * L1;
+    const midY = rootY + Math.sin(ang1) * L1;
+    const ang2 = Math.atan2(targetY - midY, targetX - midX);
+    const endX = midX + Math.cos(ang2) * L2;
+    const endY = midY + Math.sin(ang2) * L2;
+    return { midX: midX, midY: midY, endX: endX, endY: endY, ang1: ang1, ang2: ang2 };
+  }
+
+  /**
+   * Solve a limb target object ({ x, y, bendDir }). When blending across a bendDir
+   * sign flip, interpolates joint angles via FK to keep exact bone lengths with zero pop.
+   */
+  function solveLimbTarget(rootX, rootY, target, L1, L2, defaultBendDir) {
+    if (target && target._fkBlend) {
+      const b = target._fkBlend;
+      const fromBend = b.from.bendDir != null ? b.from.bendDir : defaultBendDir;
+      const toBend = b.to.bendDir != null ? b.to.bendDir : defaultBendDir;
+      const ikFrom = solveTwoBoneIK(rootX, rootY, b.from.x, b.from.y, L1, L2, fromBend);
+      const ikTo = solveTwoBoneIK(rootX, rootY, b.to.x, b.to.y, L1, L2, toBend);
+      const ang1 = lerpAngle(ikFrom.ang1, ikTo.ang1, b.alpha);
+      const ang2 = lerpAngle(ikFrom.ang2, ikTo.ang2, b.alpha);
+      const midX = rootX + Math.cos(ang1) * L1;
+      const midY = rootY + Math.sin(ang1) * L1;
+      const endX = midX + Math.cos(ang2) * L2;
+      const endY = midY + Math.sin(ang2) * L2;
+      return { midX: midX, midY: midY, endX: endX, endY: endY, ang1: ang1, ang2: ang2 };
+    }
+    const bendDir = target && target.bendDir != null ? target.bendDir : defaultBendDir;
+    return solveTwoBoneIK(rootX, rootY, target.x, target.y, L1, L2, bendDir);
+  }
+
+  /**
+   * Realistic stance/swing foot trajectory for a single walking leg.
+   * Swing half (0..PI): arches forward off the ground.
+   * Stance half (PI..2PI): planted linearly front -> back at groundY.
+   */
+  function computeWalkFootTarget(phase, strideLen, liftHeight, groundY) {
+    const u = ((phase % TWO_PI) + TWO_PI) % TWO_PI;
+    if (u < Math.PI) {
+      const s = u / Math.PI;
+      return {
+        x: -strideLen + s * 2 * strideLen,
+        y: groundY - Math.sin(s * Math.PI) * liftHeight,
+        footAngle: Math.sin(s * Math.PI * 2) * 0.16
+      };
+    }
+    const s = (u - Math.PI) / Math.PI;
+    return {
+      x: strideLen - s * 2 * strideLen,
+      y: groundY,
+      footAngle: 0
+    };
+  }
+
+  /**
+   * Multi-harmonic organic breathing (slightly slower exhale than inhale, ~3.0s period).
+   */
+  function getBreathing(t, seed) {
+    const s = seed || 0;
+    const raw = 0.5 + 0.5 * Math.sin(t * 2.1 + s);
+    const breath = Math.pow(raw, 1.35);
+    const delayed = Math.pow(0.5 + 0.5 * Math.sin(t * 2.1 + s - 0.45), 1.35);
+    return {
+      breath: breath,
+      chestRise: -2.6 * breath,
+      shoulderLift: -1.8 * breath,
+      chestScaleX: 1 + 0.022 * breath,
+      chestScaleY: 1 + 0.018 * breath,
+      headBob: -1.3 * delayed,
+      headTilt: Math.sin(t * 1.05 + s * 1.7) * 0.026,
+      armDrift: (breath - 0.5) * 0.07
+    };
+  }
+
+  /**
+   * Null-safe reader for active speaker speech & lip-sync state.
+   */
+  function getSpeakerSpeech(state, speakerId) {
+    if (
+      state &&
+      state.speech &&
+      state.speech.speaker === speakerId &&
+      (state.speech.talking || state.speech.mouthOpen > 0.02)
+    ) {
+      return {
+        talking: Boolean(state.speech.talking),
+        mouthOpen: state.speech.mouthOpen || 0,
+        energy: state.speech.energy || 0,
+        phase: state.speech.phase || 0
+      };
+    }
+    return { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+  }
+
+  /**
+   * Expressive conversational body language driven by speech energy & mouth openness.
+   */
+  function getTalkingMotion(speech, t, seed) {
+    if (!speech || (!speech.talking && speech.mouthOpen <= 0.02)) {
+      return { headNod: 0, torsoBounce: 0, torsoLean: 0, gestureWave: 0, elbowFlex: 0 };
+    }
+    const e = speech.energy || 0;
+    const mo = speech.mouthOpen || 0;
+    const s = seed || 0;
+    const p = speech.phase || t;
+    return {
+      headNod: (Math.sin(p * 6.8 + s) * 0.045 + mo * 0.032) * e,
+      torsoBounce: -(Math.abs(Math.sin(p * 5.2 + s * 0.7)) * 2.2) * e,
+      torsoLean: Math.sin(p * 3.1 + s) * 0.028 * e,
+      gestureWave: Math.sin(p * 7.4 + s * 1.3) * 8.5 * e,
+      elbowFlex: (0.45 + 0.55 * Math.sin(p * 5.6 + s)) * e
+    };
+  }
+
+  function isPlainObject(v) {
+    return v !== null && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  function clonePose(pose) {
+    if (!isPlainObject(pose)) return pose;
+    const out = {};
+    const keys = Object.keys(pose);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (k.charAt(0) === '_') continue;
+      const val = pose[k];
+      if (isPlainObject(val)) {
+        out[k] = clonePose(val);
+      } else {
+        out[k] = val;
+      }
+    }
+    return out;
+  }
+
+  function blendPose(fromPose, toPose, alpha) {
+    const out = {};
+    const keys = Object.keys(toPose);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (k.charAt(0) === '_') continue;
+      const toVal = toPose[k];
+      const fromVal = fromPose ? fromPose[k] : undefined;
+
+      if (typeof toVal === 'number' && typeof fromVal === 'number') {
+        out[k] = lerp(fromVal, toVal, alpha);
+      } else if (isPlainObject(toVal) && isPlainObject(fromVal)) {
+        const sub = {};
+        const subKeys = Object.keys(toVal);
+        for (let j = 0; j < subKeys.length; j++) {
+          const sk = subKeys[j];
+          if (sk.charAt(0) === '_') continue;
+          const sTo = toVal[sk];
+          const sFrom = fromVal[sk];
+          if (sk === 'bendDir') {
+            sub[sk] = sTo;
+          } else if (typeof sTo === 'number' && typeof sFrom === 'number') {
+            sub[sk] = lerp(sFrom, sTo, alpha);
+          } else {
+            sub[sk] = sTo;
+          }
+        }
+        if (
+          fromVal.bendDir != null &&
+          toVal.bendDir != null &&
+          fromVal.bendDir !== toVal.bendDir &&
+          alpha > 0.001 &&
+          alpha < 0.999
+        ) {
+          sub._fkBlend = {
+            from: clonePose(fromVal),
+            to: clonePose(toVal),
+            alpha: alpha
+          };
+        }
+        out[k] = sub;
+      } else {
+        out[k] = isPlainObject(toVal) ? clonePose(toVal) : toVal;
+      }
+    }
+    return out;
+  }
+
+  function createPoseStore() {
+    return { entries: {} };
+  }
+
+  function resetPoseStore(state) {
+    if (!state) return;
+    state.skeleton = createPoseStore();
+  }
+
+  /**
+   * General interrupt-safe pose-to-pose transition resolver for any character skeleton.
+   * Smoothly blends numeric bone values and nested joint targets ({ x, y, bendDir, footAngle })
+   * across a configurable duration & easing curve whenever poseKey changes.
+   */
+  function resolvePose(state, charId, poseKey, targetPose, options) {
+    const opts = options || {};
+    const t = opts.t || 0;
+    const duration = opts.duration != null ? opts.duration : DEFAULT_TRANSITION_DURATION;
+    const easeName = opts.ease || 'easeInOutCubic';
+    const snap = Boolean(opts.snap);
+
+    if (!state || !charId) {
+      return targetPose;
+    }
+
+    if (!state.skeleton) {
+      state.skeleton = createPoseStore();
+    }
+    if (!state.skeleton.entries) {
+      state.skeleton.entries = {};
+    }
+
+    if (snap) {
+      state.skeleton.entries[charId] = {
+        poseKey: poseKey,
+        fromPose: clonePose(targetPose),
+        currentPose: clonePose(targetPose),
+        startTime: t,
+        duration: 0,
+        ease: easeName,
+        lastTime: t,
+        progress: 1
+      };
+      return targetPose;
+    }
+
+    let entry = state.skeleton.entries[charId];
+    if (!entry || t < entry.lastTime - 0.001 || (t - entry.lastTime) > 0.6) {
+      entry = {
+        poseKey: poseKey,
+        fromPose: clonePose(targetPose),
+        currentPose: clonePose(targetPose),
+        startTime: t,
+        duration: 0,
+        ease: easeName,
+        lastTime: t,
+        progress: 1
+      };
+      state.skeleton.entries[charId] = entry;
+      return targetPose;
+    }
+
+    if (entry.poseKey !== poseKey) {
+      entry.fromPose = clonePose(entry.currentPose);
+      entry.poseKey = poseKey;
+      entry.startTime = t;
+      entry.duration = Math.max(0.01, duration);
+      entry.ease = easeName;
+    }
+
+    const elapsed = Math.max(0, t - entry.startTime);
+    const rawU = entry.duration > 0 ? clamp01(elapsed / entry.duration) : 1;
+    const easeFn = EASING[entry.ease] || EASING.easeInOutCubic;
+    const alpha = easeFn(rawU);
+
+    const resolved = rawU >= 1 ? targetPose : blendPose(entry.fromPose, targetPose, alpha);
+    entry.currentPose = clonePose(resolved);
+    entry.lastTime = t;
+    entry.progress = rawU;
+    return resolved;
+  }
+
+  function getTransitionProgress(state, charId) {
+    if (!state || !state.skeleton || !state.skeleton.entries) return 1;
+    const entry = state.skeleton.entries[charId];
+    return entry ? entry.progress : 1;
+  }
+
+  window.LydiaGame.Skeleton = {
+    DEFAULT_TRANSITION_DURATION: DEFAULT_TRANSITION_DURATION,
+    clamp01: clamp01,
+    lerp: lerp,
+    lerpAngle: lerpAngle,
+    EASING: EASING,
+    solveTwoBoneIK: solveTwoBoneIK,
+    solveLimbTarget: solveLimbTarget,
+    computeWalkFootTarget: computeWalkFootTarget,
+    getBreathing: getBreathing,
+    getSpeakerSpeech: getSpeakerSpeech,
+    getTalkingMotion: getTalkingMotion,
+    clonePose: clonePose,
+    blendPose: blendPose,
+    createPoseStore: createPoseStore,
+    resetPoseStore: resetPoseStore,
+    resolvePose: resolvePose,
+    getTransitionProgress: getTransitionProgress
+  };
+})();
