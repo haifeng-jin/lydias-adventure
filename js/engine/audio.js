@@ -5,100 +5,75 @@
   let muted = false;
   let footstepAlt = 0;
 
-  // Preloaded Gemini TTS voice clips for Level 1 & Level 2
-  const VOICE_SOURCES = {
-    // Level 1 (21 clips)
-    lydiaOpening: 'audio/lydia-opening.wav',
-    lydiaBedBunny: 'audio/lydia-bed-bunny.wav',
-    lydiaAlarmClock: 'audio/lydia-alarm-clock.wav',
-    lydiaWindow: 'audio/lydia-window.wav',
-    lydiaFridgeBeforeLunch: 'audio/lydia-fridge-before-lunch.wav',
-    lydiaFridgeAfterLunch: 'audio/lydia-fridge-after-lunch.wav',
-    lydiaWallClock: 'audio/lydia-wall-clock.wav',
-    lydiaScooter: 'audio/lydia-scooter.wav',
-    lydiaPickupBackpackOnly: 'audio/lydia-pickup-backpack-only.wav',
-    lydiaPickupBackpackAll: 'audio/lydia-pickup-backpack-all.wav',
-    lydiaPickupLunchOnly: 'audio/lydia-pickup-lunch-only.wav',
-    lydiaPickupLunchAll: 'audio/lydia-pickup-lunch-all.wav',
-    lydiaMissingBoth: 'audio/lydia-missing-both.wav',
-    lydiaMissingBackpack: 'audio/lydia-missing-backpack.wav',
-    lydiaMissingLunch: 'audio/lydia-missing-lunch.wav',
-    lydiaReady: 'audio/lydia-ready.wav',
-    lydiaBoarding: 'audio/lydia-boarding.wav',
-    momMissingBoth: 'audio/mom-missing-both.wav',
-    momMissingBackpack: 'audio/mom-missing-backpack.wav',
-    momMissingLunch: 'audio/mom-missing-lunch.wav',
-    momReady: 'audio/mom-ready.wav',
-    // Level 2 (39 clips)
-    l2MomDropoff: 'audio/l2-mom-dropoff.wav',
-    l2TeacherGreet: 'audio/l2-teacher-greet.wav',
-    l2LydiaDropoff: 'audio/l2-lydia-dropoff.wav',
-    l2SignHint: 'audio/l2-sign-hint.wav',
-    l2DoorC4: 'audio/l2-door-c4.wav',
-    l2DoorC5: 'audio/l2-door-c5.wav',
-    l2DoorD6: 'audio/l2-door-d6.wav',
-    l2SonaliNotYourClass: 'audio/l2-sonali-not-your-class.wav',
-    l2LydiaReplySonali: 'audio/l2-lydia-reply-sonali.wav',
-    l2LydiaToYuanYuan: 'audio/l2-lydia-to-yuanyuan.wav',
-    l2YuanYuanReply: 'audio/l2-yuanyuan-reply.wav',
-    l2LydiaToJoyce: 'audio/l2-lydia-to-joyce.wav',
-    l2JoyceReply: 'audio/l2-joyce-reply.wav',
-    l2D7ClosedPlayground: 'audio/l2-d7-closed-playground.wav',
-    l2PgLydiaToYuanYuan: 'audio/l2-pg-lydia-to-yuanyuan.wav',
-    l2PgYuanYuanReply: 'audio/l2-pg-yuanyuan-reply.wav',
-    l2PgLydiaToJoyce: 'audio/l2-pg-lydia-to-joyce.wav',
-    l2PgJoyceReply: 'audio/l2-pg-joyce-reply.wav',
-    l2Flowerbed: 'audio/l2-flowerbed.wav',
-    l2TeacherWelcomeD8: 'audio/l2-teacher-welcome-d8.wav',
-    l2PutBackpack: 'audio/l2-put-backpack.wav',
-    l2PutLunch: 'audio/l2-put-lunch.wav',
-    l2NeedPutAway: 'audio/l2-need-put-away.wav',
-    l2TeacherStartArt: 'audio/l2-teacher-start-art.wav',
-    l2GetPaper: 'audio/l2-get-paper.wav',
-    l2GetCrayons: 'audio/l2-get-crayons.wav',
-    l2NeedArtSupplies: 'audio/l2-need-art-supplies.wav',
-    l2FinishDrawing: 'audio/l2-finish-drawing.wav',
-    l2TeacherPraiseArtLunch: 'audio/l2-teacher-praise-art-lunch.wav',
-    l2TakeLunchToEat: 'audio/l2-take-lunch-to-eat.wav',
-    l2NeedLunchFirst: 'audio/l2-need-lunch-first.wav',
-    l2EatingLunch: 'audio/l2-eating-lunch.wav',
-    l2TeacherGoPlayground: 'audio/l2-teacher-go-playground.wav',
-    l2PlaySlide: 'audio/l2-play-slide.wav',
-    l2PlaySwing: 'audio/l2-play-swing.wav',
-    l2PlaySandbox: 'audio/l2-play-sandbox.wav',
-    l2FriendAskBall: 'audio/l2-friend-ask-ball.wav',
-    l2FoundBall: 'audio/l2-found-ball.wav',
-    l2FriendThanks: 'audio/l2-friend-thanks.wav',
-    l2PackBackpack: 'audio/l2-pack-backpack.wav',
-    l2PackLunchbox: 'audio/l2-pack-lunchbox.wav',
-    l2PackArtwork: 'audio/l2-pack-artwork.wav',
-    l2TeacherStillSchool: 'audio/l2-teacher-still-school.wav',
-    l2TeacherMissingItems: 'audio/l2-teacher-missing-items.wav',
-    l2LydiaGoBackPack: 'audio/l2-lydia-go-back-pack.wav',
-    l2TeacherGoodbye: 'audio/l2-teacher-goodbye.wav',
-    l2MomPickup: 'audio/l2-mom-pickup.wav',
-    l2LydiaGoHome: 'audio/l2-lydia-go-home.wav'
-  };
-  const voices = {};
+  const voiceSources = {};
+  const speakerCues = {};
+  const htmlVoices = {};
   const voiceBuffers = {};
   const voiceLoadPromises = {};
+
   let activeSource = null;
   let activeAudioEl = null;
   let activeAudioCleanup = null;
   let playToken = 0;
 
-  (function preloadVoices() {
-    if (typeof window.Audio !== 'function') return;
-    Object.keys(VOICE_SOURCES).forEach(function (key) {
-      try {
-        const audio = new window.Audio(VOICE_SOURCES[key]);
-        audio.preload = 'auto';
-        voices[key] = audio;
-      } catch (e) {
-        // Ignore environments without HTMLAudioElement
+  function registerVoices(map) {
+    if (!map) return;
+    Object.keys(map).forEach(function (key) {
+      voiceSources[key] = map[key];
+      if (typeof window.Audio === 'function' && !htmlVoices[key]) {
+        try {
+          const audio = new window.Audio(map[key]);
+          audio.preload = 'auto';
+          htmlVoices[key] = audio;
+        } catch (e) {
+          // Ignore environments without HTMLAudioElement
+        }
       }
     });
-  })();
+  }
+
+  function registerSpeakerCues(map) {
+    if (!map) return;
+    Object.keys(map).forEach(function (speaker) {
+      speakerCues[speaker] = map[speaker];
+    });
+  }
+
+  function getVoiceSources() {
+    return voiceSources;
+  }
+
+  function ensureContext() {
+    if (muted) return null;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function () {});
+      }
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function unlock() {
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function () {});
+      }
+    } catch (e) {
+      // Ignore audio errors on restricted devices
+    }
+  }
 
   function canUseWebAudioFetch() {
     return Boolean(
@@ -110,8 +85,8 @@
   }
 
   function loadVoiceBuffer(voiceId) {
-    if (!voiceId || !VOICE_SOURCES[voiceId]) {
-      return Promise.reject(new Error('Unknown voiceId'));
+    if (!voiceId || !voiceSources[voiceId]) {
+      return Promise.reject(new Error('Unknown voiceId: ' + voiceId));
     }
     if (voiceBuffers[voiceId]) {
       return Promise.resolve(voiceBuffers[voiceId]);
@@ -124,7 +99,7 @@
       return Promise.reject(new Error('No AudioContext'));
     }
     const p = window
-      .fetch(VOICE_SOURCES[voiceId])
+      .fetch(voiceSources[voiceId])
       .then(function (resp) {
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         return resp.arrayBuffer();
@@ -150,7 +125,7 @@
     if (!ensureContext()) return;
     for (let i = 0; i < voiceIds.length; i++) {
       const id = voiceIds[i];
-      if (id && VOICE_SOURCES[id] && !voiceBuffers[id]) {
+      if (id && voiceSources[id] && !voiceBuffers[id]) {
         loadVoiceBuffer(id).catch(function () {});
       }
     }
@@ -185,7 +160,7 @@
   }
 
   function playHtmlVoice(voiceId, safeDone, myToken) {
-    const audio = voices[voiceId];
+    const audio = htmlVoices[voiceId];
     if (!audio) {
       safeDone(false);
       return;
@@ -205,16 +180,12 @@
       }
     };
     const onEndedEvt = function () {
-      if (activeAudioEl === audio) {
-        activeAudioEl = null;
-      }
+      if (activeAudioEl === audio) activeAudioEl = null;
       cleanup();
       safeDone(true);
     };
     const onErrorEvt = function () {
-      if (activeAudioEl === audio) {
-        activeAudioEl = null;
-      }
+      if (activeAudioEl === audio) activeAudioEl = null;
       cleanup();
       safeDone(false);
     };
@@ -239,7 +210,7 @@
 
   function playVoice(voiceId, onEnded) {
     stopVoice();
-    if (muted || !voiceId || !VOICE_SOURCES[voiceId]) {
+    if (muted || !voiceId || !voiceSources[voiceId]) {
       return false;
     }
     const myToken = playToken;
@@ -267,9 +238,7 @@
             src.buffer = buf;
             src.connect(currentCtx.destination);
             src.onended = function () {
-              if (activeSource === src) {
-                activeSource = null;
-              }
+              if (activeSource === src) activeSource = null;
               safeDone(true);
             };
             activeSource = src;
@@ -285,38 +254,6 @@
 
     playHtmlVoice(voiceId, safeDone, myToken);
     return true;
-  }
-
-  function ensureContext() {
-    if (muted) return null;
-    try {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return null;
-        audioCtx = new Ctx();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(function () {});
-      }
-      return audioCtx;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function unlock() {
-    try {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        audioCtx = new Ctx();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(function () {});
-      }
-    } catch (e) {
-      // Ignore audio errors on restricted devices
-    }
   }
 
   function isMuted() {
@@ -359,8 +296,7 @@
   }
 
   function playFootstep(surface) {
-    const ctx = ensureContext();
-    if (!ctx) return;
+    if (!ensureContext()) return;
     footstepAlt = 1 - footstepAlt;
     const altBoost = footstepAlt ? 1.08 : 0.94;
     if (surface === 'tile') {
@@ -368,7 +304,6 @@
     } else if (surface === 'concrete') {
       playTone(210 * altBoost, 0, 0.06, 0.03, 'triangle', 105);
     } else {
-      // wood floor
       playTone(175 * altBoost, 0, 0.065, 0.038, 'sine', 90);
     }
   }
@@ -386,17 +321,27 @@
   }
 
   function playDialogueCue(speaker) {
-    if (speaker === 'mom') {
-      playTone(392.0, 0, 0.09, 0.035, 'sine', 440);
-    } else if (speaker === 'teacher') {
-      playTone(440.0, 0, 0.09, 0.035, 'sine', 493.88);
-    } else if (speaker === 'friend') {
-      playTone(587.33, 0, 0.08, 0.032, 'triangle', 659.25);
-    } else if (speaker === 'hint') {
-      playTone(587.33, 0, 0.08, 0.03, 'sine', 659.25);
-    } else {
-      playTone(523.25, 0, 0.075, 0.03, 'triangle', 587.33);
+    const cue = speakerCues[speaker];
+    if (cue) {
+      playTone(cue.freq, 0, cue.dur || 0.085, cue.vol || 0.032, cue.type || 'sine', cue.slideTo);
+      return;
     }
+    playTone(523.25, 0, 0.075, 0.03, 'triangle', 587.33);
+  }
+
+  function playHint() {
+    playTone(880.0, 0.0, 0.12, 0.055, 'sine');
+    playTone(1174.66, 0.09, 0.18, 0.05, 'sine');
+  }
+
+  function playCarStart() {
+    if (!ensureContext()) return;
+    playTone(92, 0.0, 0.42, 0.05, 'triangle', 128);
+    playTone(110, 0.18, 0.45, 0.04, 'sine', 146);
+    playTone(523.25, 0.38, 0.38, 0.065, 'triangle');
+    playTone(659.25, 0.48, 0.38, 0.065, 'triangle');
+    playTone(783.99, 0.58, 0.42, 0.07, 'sine');
+    playTone(1046.5, 0.72, 0.58, 0.075, 'sine');
   }
 
   function playSchoolBell() {
@@ -417,25 +362,10 @@
     playTone(659.25, 0.05, 0.5, 0.035, 'triangle', 220.0);
   }
 
-  function playHint() {
-    playTone(880.0, 0.0, 0.12, 0.055, 'sine');
-    playTone(1174.66, 0.09, 0.18, 0.05, 'sine');
-  }
-
-  function playCarStart() {
-    const ctx = ensureContext();
-    if (!ctx) return;
-    // Gentle warm purr
-    playTone(92, 0.0, 0.42, 0.05, 'triangle', 128);
-    playTone(110, 0.18, 0.45, 0.04, 'sine', 146);
-    // Cheerful departure chord
-    playTone(523.25, 0.38, 0.38, 0.065, 'triangle');
-    playTone(659.25, 0.48, 0.38, 0.065, 'triangle');
-    playTone(783.99, 0.58, 0.42, 0.07, 'sine');
-    playTone(1046.5, 0.72, 0.58, 0.075, 'sine');
-  }
-
   window.LydiaGame.Audio = {
+    registerVoices: registerVoices,
+    registerSpeakerCues: registerSpeakerCues,
+    getVoiceSources: getVoiceSources,
     unlock: unlock,
     isMuted: isMuted,
     toggleMute: toggleMute,

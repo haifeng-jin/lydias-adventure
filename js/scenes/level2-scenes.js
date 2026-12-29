@@ -1,0 +1,1012 @@
+(function () {
+  window.LydiaGame = window.LydiaGame || {};
+  window.LydiaGame.Scenes = window.LydiaGame.Scenes || {};
+
+  function getTimeOfDay(state) {
+    const stage = state.plot ? state.plot.stage : 'maze';
+    if (stage === 'pack_up') return 'sunset';
+    if (stage === 'playground') return 'afternoon';
+    if (stage === 'art_class' || stage === 'lunch_time') return 'noon';
+    return 'morning';
+  }
+
+  function drawSunlitArchExit(ctx, x, y, w, h, tod, t) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    P.fillStrokeRounded(ctx, x, y, w, h, 14, '#fff7ec', INK, 2.6);
+    const ix = x + 16;
+    const iy = y + 18;
+    const iw = w - 32;
+    const ih = h - 18;
+    ctx.save();
+    P.archPath(ctx, ix, iy, iw, ih, Math.min(46, iw / 2));
+    ctx.clip();
+    P.drawSkyAndClouds(ctx, ix, iy, iw, ih * 0.65, tod, t, { showSun: false });
+    ctx.fillStyle = tod === 'sunset' ? '#658b52' : '#5e9e66';
+    ctx.beginPath();
+    ctx.arc(ix + iw * 0.22, iy + ih * 0.56, 36, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(ix + iw * 0.82, iy + ih * 0.52, 40, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = tod === 'sunset' ? '#7ea368' : '#8ac57d';
+    ctx.fillRect(ix, iy + ih * 0.6, iw, ih * 0.4);
+    // Stone garden path leading outward
+    ctx.fillStyle = '#ddd3c0';
+    ctx.beginPath();
+    ctx.moveTo(ix + iw * 0.14, iy + ih);
+    ctx.lineTo(ix + iw * 0.36, iy + ih * 0.64);
+    ctx.lineTo(ix + iw * 0.64, iy + ih * 0.64);
+    ctx.lineTo(ix + iw * 0.86, iy + ih);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    P.archPath(ctx, ix, iy, iw, ih, Math.min(46, iw / 2));
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  }
+
+  function drawBulletinBoard(ctx, x, y, w, h) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    P.fillStrokeRounded(ctx, x, y, w, h, 8, '#b6835a', INK, 2.2);
+    P.fillStrokeRounded(ctx, x + 8, y + 8, w - 16, h - 16, 4, '#c99c6e', null);
+    // Cute pinned posters
+    P.fillStrokeRounded(ctx, x + 16, y + 16, 36, 44, 3, '#fffdf5', INK, 1.3);
+    ctx.fillStyle = '#e06d53';
+    ctx.beginPath();
+    ctx.arc(x + 34, y + 18, 3, 0, Math.PI * 2);
+    ctx.fill();
+    P.fillStrokeRounded(ctx, x + 60, y + 20, 42, 34, 3, '#d7ecfa', INK, 1.3);
+    ctx.fillStyle = '#f2b84b';
+    ctx.beginPath();
+    ctx.arc(x + 81, y + 22, 3, 0, Math.PI * 2);
+    ctx.fill();
+    if (w > 125) {
+      P.fillStrokeRounded(ctx, x + 108, y + 16, 32, 42, 3, '#fce6c2', INK, 1.3);
+      ctx.fillStyle = '#5fb3a9';
+      ctx.beginPath();
+      ctx.arc(x + 124, y + 18, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  /* -------------------------------------------------------------
+   * ROOM 1: Dropoff (School curb + gate + Mom's car + 孟老师)
+   * ----------------------------------------------------------- */
+  function drawDropoff(ctx, state, t) {
+    const C = window.LydiaGame.Constants;
+    const INK = C.INK;
+    const WIDTH = C.WIDTH;
+    const HEIGHT = C.HEIGHT;
+    const P = window.LydiaGame.Art.Primitives;
+    const Props = window.LydiaGame.Art.Props;
+    const Chars = window.LydiaGame.Art.Characters;
+    const tod = getTimeOfDay(state);
+    const pal = P.getSkyPalette(tod);
+    const plot = state.plot || {};
+
+    P.drawSkyAndClouds(ctx, 0, 0, WIDTH, 470, tod, t);
+
+    // Soft distant hills & trees
+    ctx.fillStyle = tod === 'sunset' ? '#7d9b67' : '#85be79';
+    ctx.fillRect(0, 395, WIDTH, 110);
+    ctx.fillStyle = tod === 'sunset' ? '#5e8152' : '#5e9d67';
+    [115, 295, 495, 965, 1215].forEach(function (tx, i) {
+      ctx.beginPath();
+      ctx.arc(tx, 358 - (i % 2) * 16, 62 + (i % 2) * 12, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.fillStyle = tod === 'sunset' ? '#749860' : '#74b378';
+    [135, 310, 515, 980].forEach(function (tx, i) {
+      ctx.beginPath();
+      ctx.arc(tx, 344 - (i % 2) * 14, 42, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // School building drawn BEHIND the brick fence so it grounds naturally!
+    // Flagpole left of building
+    ctx.strokeStyle = '#6c737d';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(575, 140);
+    ctx.lineTo(575, 340);
+    ctx.stroke();
+    ctx.fillStyle = '#e06d53';
+    ctx.beginPath();
+    ctx.moveTo(577, 145);
+    ctx.quadraticCurveTo(598, 140 + Math.sin(t * 3) * 4, 622, 152);
+    ctx.lineTo(577, 170);
+    ctx.closePath();
+    ctx.fill();
+
+    // Main school building facade
+    P.fillStrokeRounded(ctx, 636, 184, 368, 178, 6, '#f6e8d5', INK, 2.4);
+    ctx.fillStyle = '#c86c58';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(614, 188);
+    ctx.lineTo(820, 112);
+    ctx.lineTo(1026, 188);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Cute gable clock
+    ctx.fillStyle = '#fffdf8';
+    ctx.beginPath();
+    ctx.arc(820, 154, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(820, 154);
+    ctx.lineTo(820, 145);
+    ctx.moveTo(820, 154);
+    ctx.lineTo(827, 156);
+    ctx.stroke();
+    // Building windows with mullions
+    for (let i = 0; i < 4; i++) {
+      const bwx = 668 + i * 78;
+      P.fillStrokeRounded(ctx, bwx, 218, 48, 58, 6, tod === 'sunset' ? '#ffe099' : '#cfeaf7', INK, 2);
+      ctx.strokeStyle = '#fffaf0';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(bwx + 24, 220);
+      ctx.lineTo(bwx + 24, 274);
+      ctx.moveTo(bwx + 2, 248);
+      ctx.lineTo(bwx + 46, 248);
+      ctx.stroke();
+    }
+
+    // School brick fence drawn IN FRONT of building base
+    P.fillStrokeRounded(ctx, 0, 336, 1024, 146, 0, '#d98f75', INK, 2.4);
+    // Subtle brick courses
+    ctx.strokeStyle = 'rgba(130, 68, 50, 0.22)';
+    ctx.lineWidth = 1.4;
+    for (let by = 362; by < 480; by += 26) {
+      ctx.beginPath();
+      ctx.moveTo(0, by);
+      ctx.lineTo(1022, by);
+      ctx.stroke();
+      const off = ((by / 26) % 2) * 32;
+      for (let bx = off; bx < 1022; bx += 64) {
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx, by + 26);
+        ctx.stroke();
+      }
+    }
+    // Stone coping cap along top of fence
+    P.fillStrokeRounded(ctx, -4, 326, 1028, 16, 4, '#f5ede0', INK, 2.2);
+
+    // Grand entrance archway on right (matches hitbox {1030,215,205,380})
+    // Stone pillars + recessed campus garden view (NOT a flat green box!)
+    P.fillStrokeRounded(ctx, 1018, 210, 220, 274, 10, '#f5ede0', INK, 2.6);
+    const gx = 1044;
+    const gy = 226;
+    const gw = 168;
+    const gh = 258;
+    ctx.save();
+    P.archPath(ctx, gx, gy, gw, gh, 54);
+    ctx.clip();
+    P.drawSkyAndClouds(ctx, gx, gy, gw, gh * 0.62, tod, t, { showSun: false });
+    ctx.fillStyle = tod === 'sunset' ? '#638850' : '#5f9e66';
+    ctx.beginPath();
+    ctx.arc(gx + 34, gy + 150, 44, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(gx + 136, gy + 144, 48, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = tod === 'sunset' ? '#7fa468' : '#8cc27a';
+    ctx.fillRect(gx, gy + 156, gw, 110);
+    // Sunlit stone garden path curving into campus
+    ctx.fillStyle = '#e3d9c6';
+    ctx.beginPath();
+    ctx.moveTo(gx + 26, gy + gh);
+    ctx.quadraticCurveTo(gx + 64, gy + 196, gx + 76, gy + 158);
+    ctx.lineTo(gx + 102, gy + 158);
+    ctx.quadraticCurveTo(gx + 112, gy + 198, gx + 146, gy + gh);
+    ctx.closePath();
+    ctx.fill();
+    // Open dark wrought-iron gate leaves tucked along inner edges
+    ctx.strokeStyle = '#3c4552';
+    ctx.lineWidth = 3;
+    for (let bar = 0; bar < 3; bar++) {
+      ctx.beginPath();
+      ctx.moveTo(gx + 8 + bar * 9, gy + 102);
+      ctx.lineTo(gx + 8 + bar * 9, gy + gh);
+      ctx.moveTo(gx + gw - 8 - bar * 9, gy + 102);
+      ctx.lineTo(gx + gw - 8 - bar * 9, gy + gh);
+      ctx.stroke();
+    }
+    ctx.restore();
+    P.archPath(ctx, gx, gy, gw, gh, 54);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Cheerful school name plaque above gate
+    P.fillStrokeRounded(ctx, 1022, 166, 212, 48, 12, '#e06d53', INK, 2.6);
+    ctx.fillStyle = '#fffaf0';
+    ctx.font = '800 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('阳光小学', 1128, 191);
+    P.drawDirectionSign(ctx, 1128, 134, '进入校园 →', '#5a6e94', t);
+
+    // Sidewalk, curb & asphalt drop-off lane
+    ctx.fillStyle = '#e6ded0';
+    ctx.fillRect(0, 482, WIDTH, 90);
+    ctx.strokeStyle = 'rgba(110, 96, 80, 0.22)';
+    ctx.lineWidth = 1.6;
+    for (let sx = 0; sx < WIDTH; sx += 110) {
+      ctx.beginPath();
+      ctx.moveTo(sx, 482);
+      ctx.lineTo(sx - 18, 566);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#d9b54f';
+    ctx.fillRect(0, 566, WIDTH, 10);
+    ctx.fillStyle = '#6f7782';
+    ctx.fillRect(0, 576, WIDTH, HEIGHT - 576);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    for (let lx = 20; lx < WIDTH; lx += 120) {
+      ctx.fillRect(lx, 650, 62, 7);
+    }
+
+    // Diagonal light
+    P.drawSunbeam(ctx, 680, 0, 1160, 640, -180, pal.beam, pal.beamAlpha);
+
+    // Mom's car (present during drop-off & sunset pickup, Mom visible in driver seat)
+    const carVisible = plot.dropoffCarVisible || plot.stage === 'pack_up' || state.phase === 'ending';
+    if (carVisible) {
+      const bouncing = state.ending.stage === 'driveAway' || plot.dropoffCarDeparting;
+      Props.drawFamilyCar(ctx, {
+        x: 110,
+        y: 542,
+        scale: 0.92,
+        offsetX: plot.carOffsetX || 0,
+        doorOpen: state.ending.doorOpen || 0,
+        headlightsOn: Boolean(state.ending.headlightsOn) || tod === 'sunset',
+        showMom: true,
+        lydiaInCar: state.lydia.animState === 'inCar' || state.phase === 'complete',
+        t: t,
+        bouncing: bouncing
+      });
+    }
+
+    // 孟老师 waiting at gate
+    Chars.drawTeacherMeng(ctx, 585, C.WALK_Y, -1, plot.teacherPose || 'wave', t);
+    P.drawDustMotes(ctx, t, 460, 1180);
+  }
+
+  /* -------------------------------------------------------------
+   * ROOM 2: Courtyard (Big oak tree + signpost C <- | -> D)
+   * ----------------------------------------------------------- */
+  function drawCourtyard(ctx, state, t) {
+    const C = window.LydiaGame.Constants;
+    const INK = C.INK;
+    const WIDTH = C.WIDTH;
+    const HEIGHT = C.HEIGHT;
+    const P = window.LydiaGame.Art.Primitives;
+    const Props = window.LydiaGame.Art.Props;
+    const tod = getTimeOfDay(state);
+    const pal = P.getSkyPalette(tod);
+
+    P.drawSkyAndClouds(ctx, 0, 0, WIDTH, 470, tod, t);
+
+    // Grass courtyard backdrop
+    ctx.fillStyle = tod === 'sunset' ? '#81a46b' : '#8ac57d';
+    ctx.fillRect(0, 400, WIDTH, 140);
+
+    // Left sunlit garden entrance back to Dropoff (matches hitbox {30,225,155,370})
+    ctx.fillStyle = tod === 'sunset' ? '#608354' : '#5f9e66';
+    ctx.beginPath();
+    ctx.arc(72, 365, 58, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(158, 378, 46, 0, Math.PI * 2);
+    ctx.fill();
+    // Low brick campus wall & stone pillar framing left exit
+    P.fillStrokeRounded(ctx, -4, 402, 166, 98, 0, '#d98f75', INK, 2.2);
+    P.fillStrokeRounded(ctx, -4, 394, 170, 12, 3, '#f5ede0', INK, 2);
+    P.fillStrokeRounded(ctx, 152, 366, 36, 134, 6, '#f5ede0', INK, 2.2);
+
+    // C-wing school building neatly framing the C-wing Archway
+    P.fillStrokeRounded(ctx, 206, 212, 276, 288, 4, '#f3e5cf', INK, 2.4);
+    ctx.fillStyle = '#c86c58';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(188, 214);
+    ctx.lineTo(206, 154);
+    ctx.lineTo(482, 154);
+    ctx.lineTo(500, 214);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // FIXED C-wing Archway (flat bottom flush with walkway, matching hitbox {250,230,175,300})
+    ctx.save();
+    P.archPath(ctx, 250, 232, 175, 268, 86);
+    ctx.fillStyle = '#fff7ec';
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+
+    // Inner hallway corridor peek inside arch
+    P.archPath(ctx, 266, 250, 143, 250, 71);
+    ctx.clip();
+    ctx.fillStyle = '#d4e0ea';
+    ctx.fillRect(266, 250, 143, 200);
+    ctx.fillStyle = '#b7c7d6';
+    ctx.fillRect(266, 430, 143, 72);
+    // Warm inner hallway doorway hint
+    P.fillStrokeRounded(ctx, 304, 336, 66, 114, 6, '#8da7bd', INK, 1.8);
+    ctx.restore();
+    P.archPath(ctx, 266, 250, 143, 250, 71);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // C-wing sign plaque
+    P.fillStrokeRounded(ctx, 258, 184, 160, 38, 10, '#5a6e94', INK, 2.2);
+    ctx.fillStyle = '#fffaf0';
+    ctx.font = '800 18px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('← C 区走廊', 338, 204);
+
+    // Big Oak Tree right-center behind flowerbed
+    P.drawShadowEllipse(ctx, 885, 514, 134, 20, 0.2);
+    P.fillStrokeRounded(ctx, 848, 240, 74, 262, 14, '#8f6241', INK, 2.6);
+    // Bark texture lines
+    ctx.strokeStyle = 'rgba(59, 46, 53, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(868, 290);
+    ctx.lineTo(864, 465);
+    ctx.moveTo(898, 270);
+    ctx.lineTo(902, 445);
+    ctx.stroke();
+
+    // Multi-layered oak foliage canopy (zero spiderweb lines!)
+    const darkLeaf = tod === 'sunset' ? '#568049' : '#4a8a56';
+    const midLeaf = tod === 'sunset' ? '#6c9c56' : '#5fa068';
+    const lightLeaf = tod === 'sunset' ? '#88b46d' : '#7ec181';
+    ctx.fillStyle = INK;
+    [
+      [810, 222, 84],
+      [960, 226, 80],
+      [885, 166, 100],
+      [760, 270, 58],
+      [1015, 274, 56]
+    ].forEach(function (c) {
+      ctx.beginPath();
+      ctx.arc(c[0], c[1], c[2], 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.fillStyle = darkLeaf;
+    [
+      [810, 222, 81],
+      [960, 226, 77],
+      [885, 166, 97],
+      [760, 270, 55],
+      [1015, 274, 53]
+    ].forEach(function (c) {
+      ctx.beginPath();
+      ctx.arc(c[0], c[1], c[2], 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.fillStyle = midLeaf;
+    [
+      [816, 212, 68],
+      [952, 216, 64],
+      [885, 158, 82],
+      [770, 258, 42]
+    ].forEach(function (c) {
+      ctx.beginPath();
+      ctx.arc(c[0], c[1], c[2], 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.fillStyle = lightLeaf;
+    [
+      [854, 134, 44],
+      [924, 164, 38],
+      [796, 194, 34]
+    ].forEach(function (c) {
+      ctx.beginPath();
+      ctx.arc(c[0], c[1], c[2], 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Paved courtyard walkway
+    ctx.fillStyle = '#ddd3c0';
+    ctx.fillRect(0, 500, WIDTH, HEIGHT - 500);
+    ctx.strokeStyle = 'rgba(110, 96, 80, 0.25)';
+    ctx.lineWidth = 2;
+    for (let x = 0; x < WIDTH; x += 96) {
+      ctx.beginPath();
+      ctx.moveTo(x, 500);
+      ctx.lineTo(x - 30, HEIGHT);
+      ctx.stroke();
+    }
+
+    // Wooden Campus Signpost (matches hitbox {560,315,170,175})
+    Props.drawSignpost(ctx, 645, 522);
+
+    // Colorful Flowerbed (matches hitbox {790,410,190,130})
+    P.fillStrokeRounded(ctx, 788, 456, 194, 72, 18, '#c6986d', INK, 2.4);
+    P.fillStrokeRounded(ctx, 798, 464, 174, 52, 12, '#6a4b38', null);
+    const fColors = ['#f2b84b', '#e06d53', '#fff7d4', '#f49bb4'];
+    for (let i = 0; i < 7; i++) {
+      const fx = 816 + i * 23;
+      const fy = 452 - (i % 2) * 14 + Math.sin(t * 2.2 + i) * 1.8;
+      ctx.strokeStyle = '#509457';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(fx, 476);
+      ctx.lineTo(fx, fy);
+      ctx.stroke();
+      ctx.fillStyle = fColors[i % fColors.length];
+      ctx.beginPath();
+      ctx.arc(fx, fy, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#c98c24';
+      ctx.beginPath();
+      ctx.arc(fx, fy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    P.drawSunbeam(ctx, 640, 0, 1080, 620, -180, pal.beam, pal.beamAlpha);
+    P.drawDirectionSign(ctx, 108, 195, '← 回校道', '#c98c24', t);
+    P.drawDirectionSign(ctx, 1148, 195, 'D 区走廊 →', '#e06d53', t);
+    P.drawDustMotes(ctx, t, 360, 1120);
+  }
+
+  /* -------------------------------------------------------------
+   * ROOM 3 & 4: Corridors (West C-wing & East D-wing)
+   * ----------------------------------------------------------- */
+  function drawCorridorWest(ctx, state, t) {
+    const C = window.LydiaGame.Constants;
+    const INK = C.INK;
+    const WIDTH = C.WIDTH;
+    const P = window.LydiaGame.Art.Primitives;
+    const Props = window.LydiaGame.Art.Props;
+    const tod = getTimeOfDay(state);
+
+    // Soft blue-cream corridor wall + wainscoting + tile floor
+    ctx.fillStyle = '#dde7ef';
+    ctx.fillRect(0, 0, WIDTH, 520);
+    ctx.fillStyle = '#f5ede0';
+    ctx.fillRect(0, 385, WIDTH, 135);
+    ctx.strokeStyle = '#c9bfae';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 385);
+    ctx.lineTo(WIDTH, 385);
+    ctx.stroke();
+    P.drawTileFloor(ctx, 520, '#c9d7e2', '#b9cad7');
+
+    // Warm hallway ceiling lamps
+    P.drawCeilingLamp(ctx, 210, 38, '#7ca0b8');
+    P.drawCeilingLamp(ctx, 880, 38, '#7ca0b8');
+
+    // Wall bulletin board on left
+    drawBulletinBoard(ctx, 52, 260, 146, 98);
+
+    // Corridor banner
+    P.fillStrokeRounded(ctx, 405, 86, 250, 44, 14, '#5a6e94', INK, 2.2);
+    ctx.fillStyle = '#fffaf0';
+    ctx.font = '800 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('C 区走廊（图书/音乐）', 530, 109);
+
+    // Doors C4 & C5 with legible subtitles + window icons!
+    Props.drawSchoolDoor(ctx, 255, 235, 165, 290, 'C4', '图书角', '#7ca0b8', false, 'books');
+    Props.drawSchoolDoor(ctx, 600, 235, 165, 290, 'C5', '音乐室', '#a18ab5', false, 'music');
+
+    // Student lockers right of C5
+    P.fillStrokeRounded(ctx, 830, 315, 160, 206, 6, '#8eaab8', INK, 2.2);
+    for (let i = 0; i < 3; i++) {
+      const lx = 840 + i * 48;
+      P.fillStrokeRounded(ctx, lx, 326, 44, 184, 3, '#9db7c4', INK, 1.6);
+      // Vent slits & handle
+      ctx.strokeStyle = '#536c7a';
+      ctx.lineWidth = 1.6;
+      for (let v = 0; v < 3; v++) {
+        ctx.beginPath();
+        ctx.moveTo(lx + 10, 342 + v * 6);
+        ctx.lineTo(lx + 34, 342 + v * 6);
+        ctx.stroke();
+      }
+      P.fillStrokeRounded(ctx, lx + 30, 406, 6, 18, 2, '#fbf5e8', INK, 1.2);
+    }
+
+    // Sunlit archway exit back to Courtyard
+    drawSunlitArchExit(ctx, 1062, 218, 166, 304, tod, t);
+    P.drawDirectionSign(ctx, 1142, 184, '回中庭找 D 区 →', '#e06d53', t);
+  }
+
+  function drawCorridorEast(ctx, state, t) {
+    const C = window.LydiaGame.Constants;
+    const INK = C.INK;
+    const WIDTH = C.WIDTH;
+    const P = window.LydiaGame.Art.Primitives;
+    const Props = window.LydiaGame.Art.Props;
+    const tod = getTimeOfDay(state);
+    const plot = state.plot || {};
+
+    ctx.fillStyle = '#f2e8d4';
+    ctx.fillRect(0, 0, WIDTH, 520);
+    ctx.fillStyle = '#fbf4e6';
+    ctx.fillRect(0, 385, WIDTH, 135);
+    ctx.strokeStyle = '#d8cbb4';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 385);
+    ctx.lineTo(WIDTH, 385);
+    ctx.stroke();
+    P.drawTileFloor(ctx, 520, '#e0d6c2', '#d4c9b2');
+
+    P.drawCeilingLamp(ctx, 310, 38, '#e8b974');
+    P.drawCeilingLamp(ctx, 940, 38, '#e8b974');
+
+    P.fillStrokeRounded(ctx, 515, 84, 240, 44, 14, '#e06d53', INK, 2.2);
+    ctx.fillStyle = '#fffaf0';
+    ctx.font = '800 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('D 区走廊 · 找找 D8!', 635, 107);
+
+    // Sunlit archway exit left back to Courtyard
+    drawSunlitArchExit(ctx, 42, 218, 152, 304, tod, t);
+    P.drawDirectionSign(ctx, 118, 184, '← 回中庭', '#c98c24', t);
+
+    // Doors D6, D7, D8!
+    Props.drawSchoolDoor(ctx, 280, 235, 165, 290, 'D6', '科学室', '#7ab093', false, 'science');
+    const d7Closed = plot.stage === 'playground' || plot.stage === 'pack_up';
+    Props.drawSchoolDoor(
+      ctx,
+      585,
+      235,
+      165,
+      290,
+      'D7',
+      d7Closed ? '去操场啦' : 'Ms. Sonali',
+      d7Closed ? '#9aaab8' : '#86a7c4',
+      false,
+      'blocks'
+    );
+    if (plot.stage === 'maze') {
+      P.drawSparkles(ctx, 987, 360, 96, t);
+    }
+    Props.drawSchoolDoor(ctx, 895, 225, 185, 300, 'D8 ★', 'Lydia 的教室', '#e07a5f', true, 'sunflower');
+    P.drawDirectionSign(ctx, 988, 150, '进入 D8 →', '#e06d53', t);
+  }
+
+  /* -------------------------------------------------------------
+   * ROOM 4B: D7 Classroom (Ms. Sonali, Yuan Yuan & Joyce)
+   * ----------------------------------------------------------- */
+  function drawClassroomD7(ctx, state, t) {
+    const C = window.LydiaGame.Constants;
+    const INK = C.INK;
+    const WIDTH = C.WIDTH;
+    const P = window.LydiaGame.Art.Primitives;
+    const Props = window.LydiaGame.Art.Props;
+    const Chars = window.LydiaGame.Art.Characters;
+    const tod = getTimeOfDay(state);
+    const pal = P.getSkyPalette(tod);
+
+    // Warm lavender-cream walls + wood floor
+    ctx.fillStyle = '#f2eef7';
+    ctx.fillRect(0, 0, WIDTH, 520);
+    ctx.fillStyle = '#dfd8ea';
+    ctx.fillRect(0, 392, WIDTH, 128);
+    ctx.strokeStyle = '#c5bad6';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 392);
+    ctx.lineTo(WIDTH, 392);
+    ctx.stroke();
+    P.drawWoodFloor(ctx, 520);
+
+    P.drawCeilingLamp(ctx, 535, 34, '#b8a4d4');
+    P.drawCeilingLamp(ctx, 960, 34, '#b8a4d4');
+    P.drawBunting(ctx, 180, 1140, 68, 42);
+
+    // Left door back to D-wing corridor
+    Props.drawInteriorDoor(ctx, 36, 220, 128, 302, '#86a7c4', 'right');
+    P.drawDirectionSign(ctx, 102, 184, '← 走廊', '#c98c24', t);
+
+    // Clipped sunlit window (no overflowing clouds/sun!)
+    P.drawClippedWindow(ctx, 225, 126, 230, 142, tod, t, { crossBar: false });
+    P.drawSunbeam(ctx, 240, 140, 440, 620, -100, pal.beam, pal.beamAlpha);
+
+    // Whiteboard: D7 班 · Ms. Sonali
+    P.fillStrokeRounded(ctx, 560, 124, 300, 136, 8, '#ffffff', '#8f7058', 5);
+    P.fillStrokeRounded(ctx, 646, 258, 128, 10, 3, '#b6835a', INK, 1.6);
+    ctx.fillStyle = '#6c4d7a';
+    ctx.font = '800 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('D7 班 · Ms. Sonali', 710, 172);
+    ctx.font = '700 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#9b5b82';
+    ctx.fillText('积木与绘本教室', 710, 216);
+
+    // Grounded wooden bookshelf positioned cleanly between Yuan Yuan & Joyce (no floating / no label collision!)
+    P.drawShadowEllipse(ctx, 568, 524, 62, 9, 0.16);
+    P.fillStrokeRounded(ctx, 514, 314, 108, 206, 6, '#b6835a', INK, 2.2);
+    const bkCols = ['#e06d53', '#f2b84b', '#5fb3a9', '#9e8ac7', '#5d86ad'];
+    for (let r = 0; r < 3; r++) {
+      const sy = 326 + r * 62;
+      P.fillStrokeRounded(ctx, 522, sy, 92, 50, 4, '#875c3c', null);
+      for (let b = 0; b < 5; b++) {
+        const bh = 34 + ((r + b) % 3) * 5;
+        P.fillStrokeRounded(ctx, 528 + b * 16.5, sy + 48 - bh, 13, bh, 2, bkCols[(b + r) % bkCols.length], INK, 1.3);
+      }
+    }
+
+    // Play mat & wooden blocks around Yuan Yuan (x=415)
+    P.fillStrokeRounded(ctx, 290, 535, 224, 64, 18, '#a6d6cf', '#3d8c84', 2.4);
+    P.fillStrokeRounded(ctx, 466, 522, 26, 26, 4, '#e06d53', INK, 1.8);
+    P.fillStrokeRounded(ctx, 494, 530, 22, 22, 4, '#5d86ad', INK, 1.8);
+    P.fillStrokeRounded(ctx, 476, 500, 24, 24, 4, '#f2b84b', INK, 1.8);
+
+    // Cozy reading mat under Joyce (x=705)
+    ctx.save();
+    ctx.fillStyle = '#dfd1f0';
+    ctx.strokeStyle = '#9e8ac7';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.ellipse(705, 586, 86, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Characters: Yuan Yuan, Joyce, Ms. Sonali
+    Chars.drawYuanYuan(ctx, 415, C.WALK_Y, t);
+    P.drawDirectionSign(ctx, 415, 366, 'Yuan Yuan', '#3d8c84', t);
+
+    Chars.drawJoyce(ctx, 705, C.WALK_Y, t);
+    P.drawDirectionSign(ctx, 705, 366, 'Joyce', '#7b66a8', t);
+
+    Chars.drawMsSonali(ctx, 985, C.WALK_Y, -1, t);
+    P.drawDirectionSign(ctx, 985, 290, 'Ms. Sonali', '#9b5b82', t);
+
+    P.drawDustMotes(ctx, t, 220, 1080);
+  }
+
+  /* -------------------------------------------------------------
+   * ROOM 5: D8 Classroom
+   * ----------------------------------------------------------- */
+  function drawClassroom(ctx, state, t) {
+    const C = window.LydiaGame.Constants;
+    const INK = C.INK;
+    const WIDTH = C.WIDTH;
+    const P = window.LydiaGame.Art.Primitives;
+    const Props = window.LydiaGame.Art.Props;
+    const Chars = window.LydiaGame.Art.Characters;
+    const tod = getTimeOfDay(state);
+    const pal = P.getSkyPalette(tod);
+    const plot = state.plot || {};
+
+    // Cozy wall & sage wainscoting + wood floor
+    ctx.fillStyle = '#f8f0df';
+    ctx.fillRect(0, 0, WIDTH, 520);
+    ctx.fillStyle = '#d4e2d8';
+    ctx.fillRect(0, 392, WIDTH, 128);
+    ctx.strokeStyle = '#b4c9ba';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 392);
+    ctx.lineTo(WIDTH, 392);
+    ctx.stroke();
+    P.drawWoodFloor(ctx, 520);
+
+    P.drawCeilingLamp(ctx, 460, 36, '#e8b974');
+    P.drawCeilingLamp(ctx, 920, 36, '#e8b974');
+
+    // Left hallway door
+    Props.drawInteriorDoor(ctx, 36, 220, 128, 302, '#e07a5f', 'right');
+    P.drawDirectionSign(ctx, 102, 184, '← 走廊', '#c98c24', t);
+
+    // Tall clipped sunlit classroom window reflecting time-of-day!
+    P.drawClippedWindow(ctx, 215, 126, 225, 142, tod, t, { crossBar: false });
+    P.drawSunbeam(ctx, 230, 140, 420, 620, -100, pal.beam, pal.beamAlpha);
+
+    // Gallery corkboard + pinned Sunflower artwork (hitbox {520,150,115,120})
+    P.fillStrokeRounded(ctx, 488, 134, 180, 152, 8, '#c79c6e', INK, 2.4);
+    ctx.fillStyle = '#a3784f';
+    ctx.fillRect(500, 146, 156, 128);
+    ctx.fillStyle = '#fbf5e8';
+    ctx.font = '700 13px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('作品展示墙', 578, 160);
+    if (plot.wallHasArtwork) {
+      if (plot.stage === 'pack_up') {
+        P.drawSparkles(ctx, 578, 218, 52, t);
+      }
+      Props.drawSunflowerPainting(ctx, 578, 220, 0.96);
+    }
+
+    // Classroom Whiteboard
+    P.fillStrokeRounded(ctx, 688, 128, 230, 136, 8, '#ffffff', '#8f7058', 5);
+    P.fillStrokeRounded(ctx, 742, 262, 122, 10, 3, '#b6835a', INK, 1.6);
+    ctx.fillStyle = '#4a607a';
+    ctx.font = '800 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('D8 班 · 孟老师', 803, 174);
+    ctx.font = '700 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#e06d53';
+    const boardSub =
+      plot.stage === 'put_away'
+        ? '先放好书包和午饭'
+        : plot.stage === 'art_class'
+        ? '美术课：画太阳花'
+        : plot.stage === 'lunch_time'
+        ? '中午时间：吃午饭!'
+        : plot.stage === 'playground'
+        ? '操场时间：Playground'
+        : '放学啦：带齐物品回家';
+    ctx.fillText(boardSub, 803, 218);
+
+    // Cubby rack labeled Lydia (hitbox {185,315,135,245})
+    P.drawShadowEllipse(ctx, 252, 556, 68, 10, 0.16);
+    P.fillStrokeRounded(ctx, 186, 316, 132, 236, 8, '#c69368', INK, 2.5);
+    P.fillStrokeRounded(ctx, 198, 330, 108, 28, 6, '#fbf5e8', INK, 1.8);
+    ctx.fillStyle = INK;
+    ctx.font = '800 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('Lydia 储物格', 252, 344);
+    P.fillStrokeRounded(ctx, 202, 370, 100, 162, 6, '#966b48', INK, 2);
+    if ((plot.stage === 'put_away' && !plot.cubbyHasBackpack) || (plot.stage === 'pack_up' && plot.cubbyHasBackpack)) {
+      P.drawSparkles(ctx, 252, 450, 56, t);
+    }
+    if (plot.cubbyHasBackpack) {
+      Props.drawBackpack(ctx, 252, 466, 0.9);
+    }
+
+    // Lunch Shelf (hitbox {335,330,130,225})
+    P.drawShadowEllipse(ctx, 399, 556, 65, 10, 0.16);
+    P.fillStrokeRounded(ctx, 336, 332, 126, 220, 8, '#8cb8a0', INK, 2.5);
+    P.fillStrokeRounded(ctx, 348, 344, 102, 26, 6, '#fbf5e8', INK, 1.8);
+    ctx.fillStyle = INK;
+    ctx.font = '800 15px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText('午饭架', 399, 357);
+    P.fillStrokeRounded(ctx, 350, 384, 98, 146, 6, '#648f77', INK, 2);
+    const lunchGlow =
+      (plot.stage === 'put_away' && !plot.shelfHasLunch) ||
+      (plot.stage === 'lunch_time' && plot.shelfHasLunch && !plot.lunchEaten) ||
+      (plot.stage === 'pack_up' && plot.shelfHasLunch);
+    if (lunchGlow) {
+      P.drawSparkles(ctx, 399, 455, 52, t);
+    }
+    if (plot.shelfHasLunch) {
+      Props.drawLunchBox(ctx, 399, 460, 0.85);
+    }
+
+    // FIXED Wall-mounted floating art supply shelf (NO legs overlapping Lydia's desk!)
+    P.fillStrokeRounded(ctx, 482, 408, 226, 16, 5, '#c69368', INK, 2.2);
+    // Cute angled wall brackets
+    ctx.fillStyle = '#9a6e4a';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    [504, 672].forEach(function (bx) {
+      ctx.beginPath();
+      ctx.moveTo(bx, 424);
+      ctx.lineTo(bx + 14, 424);
+      ctx.lineTo(bx, 444);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Art paper stack (hitbox {485,345,105,90})
+    if (plot.stage === 'art_class' && !plot.holding.paper && !plot.holding.artwork && !plot.wallHasArtwork) {
+      P.drawSparkles(ctx, 538, 386, 44, t);
+      P.fillStrokeRounded(ctx, 502, 362, 70, 46, 4, '#fffdf8', INK, 2.2);
+      P.fillStrokeRounded(ctx, 510, 354, 70, 46, 4, '#ffffff', INK, 2.2);
+    }
+    // Crayon box (hitbox {605,345,100,90})
+    if (plot.stage === 'art_class' && !plot.holding.crayons && !plot.holding.artwork && !plot.wallHasArtwork) {
+      P.drawSparkles(ctx, 650, 386, 44, t);
+      P.fillStrokeRounded(ctx, 622, 368, 56, 40, 6, '#f2b84b', INK, 2.2);
+      ['#e06d53', '#6f9e85', '#5d86ad', '#d77fa1'].forEach(function (col, i) {
+        P.fillStrokeRounded(ctx, 628 + i * 11, 348, 9, 26, 2, col, INK, 1.5);
+      });
+    }
+
+    // Lydia's Art Desk & wooden student chair (hitbox {525,455,155,115})
+    P.drawShadowEllipse(ctx, 602, 576, 84, 11, 0.18);
+    // Wooden chair tucked neatly behind desk (backrest posts + wooden seat + legs)
+    P.fillStrokeRounded(ctx, 577, 456, 8, 112, 3, '#a9774d', INK, 1.8);
+    P.fillStrokeRounded(ctx, 621, 456, 8, 112, 3, '#a9774d', INK, 1.8);
+    P.fillStrokeRounded(ctx, 575, 458, 56, 20, 5, '#e8b974', INK, 1.9);
+    P.fillStrokeRounded(ctx, 573, 524, 60, 10, 4, '#d9ad82', INK, 1.8);
+    if (plot.stage === 'art_class' && plot.holding.paper && plot.holding.crayons && !plot.holding.artwork) {
+      P.drawSparkles(ctx, 602, 495, 58, t);
+    }
+    P.fillStrokeRounded(ctx, 526, 492, 152, 18, 6, '#d9ad82', INK, 2.2);
+    P.fillStrokeRounded(ctx, 540, 510, 14, 62, 3, '#a9774d', INK, 1.8);
+    P.fillStrokeRounded(ctx, 650, 510, 14, 62, 3, '#a9774d', INK, 1.8);
+
+    // Lunch Table with cheerful gingham tablecloth drape (hitbox {720,430,175,140})
+    P.drawShadowEllipse(ctx, 808, 578, 94, 12, 0.18);
+    if (plot.stage === 'lunch_time' && plot.holding.lunch) {
+      P.drawSparkles(ctx, 808, 468, 62, t);
+    }
+    P.fillStrokeRounded(ctx, 738, 504, 14, 70, 3, '#a9774d', INK, 1.9);
+    P.fillStrokeRounded(ctx, 864, 504, 14, 70, 3, '#a9774d', INK, 1.9);
+    P.fillStrokeRounded(ctx, 722, 480, 172, 24, 8, '#fff7ec', INK, 2.3);
+    // Warm coral checkered trim along tablecloth edge
+    ctx.save();
+    P.roundedRect(ctx, 722, 480, 172, 24, 8);
+    ctx.clip();
+    ctx.fillStyle = '#f2b8a2';
+    for (let cx = 722; cx < 896; cx += 24) {
+      ctx.fillRect(cx, 480, 12, 12);
+      ctx.fillRect(cx + 12, 492, 12, 12);
+    }
+    ctx.restore();
+    P.roundedRect(ctx, 722, 480, 172, 24, 8);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Sandwich & strawberry plate appear ONLY once Lydia starts eating her lunch!
+    if (state.lydia.animState === 'eat') {
+      Props.drawLunchBox(ctx, 756, 462, 0.56);
+      ctx.fillStyle = '#fffdf8';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(814, 478, 34, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      P.fillStrokeRounded(ctx, 790, 456, 28, 22, 4, '#f8e6b8', INK, 1.8);
+      ctx.fillStyle = '#e06d53';
+      ctx.beginPath();
+      ctx.arc(828, 469, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 孟老师 standing inside D8 (temporarily steps out to Playground, then walks back in!)
+    if (plot.teacherInD8) {
+      Chars.drawTeacherMeng(ctx, 985, C.WALK_Y, -1, plot.stage === 'art_class' && plot.holding.artwork ? 'wave' : 'idle', t);
+    }
+
+    // Right door to Playground (closed until playground / pack_up)
+    const pgOpen = plot.stage === 'playground' || plot.stage === 'pack_up';
+    if (pgOpen) {
+      drawSunlitArchExit(ctx, 1084, 218, 152, 304, tod, t);
+      P.drawDirectionSign(ctx, 1160, 184, '操场 →', '#6f9e85', t);
+    } else {
+      Props.drawInteriorDoor(ctx, 1084, 218, 152, 304, '#90a4b2', 'left');
+      P.fillStrokeRounded(ctx, 1106, 362, 108, 30, 8, '#fffaf0', INK, 1.8);
+      ctx.fillStyle = INK;
+      ctx.font = '700 13.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('午饭后开放', 1160, 377);
+    }
+
+    P.drawDustMotes(ctx, t, 220, 1050);
+  }
+
+  /* -------------------------------------------------------------
+   * ROOM 6: Playground
+   * ----------------------------------------------------------- */
+  function drawPlayground(ctx, state, t) {
+    const C = window.LydiaGame.Constants;
+    const INK = C.INK;
+    const WIDTH = C.WIDTH;
+    const HEIGHT = C.HEIGHT;
+    const P = window.LydiaGame.Art.Primitives;
+    const Props = window.LydiaGame.Art.Props;
+    const Chars = window.LydiaGame.Art.Characters;
+    const tod = getTimeOfDay(state);
+    const pal = P.getSkyPalette(tod);
+    const plot = state.plot || {};
+
+    P.drawSkyAndClouds(ctx, 0, 0, WIDTH, 470, tod, t);
+
+    // Soft distant treeline & meadow hills
+    ctx.fillStyle = tod === 'sunset' ? '#668854' : '#6bab6e';
+    [160, 380, 660, 920, 1160].forEach(function (tx, i) {
+      ctx.beginPath();
+      ctx.arc(tx, 430 - (i % 2) * 14, 72 + (i % 2) * 14, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Playground grass lawn
+    ctx.fillStyle = tod === 'sunset' ? '#81a46b' : '#85c27b';
+    ctx.fillRect(0, 445, WIDTH, 92);
+
+    // Charming white low picket fence along back lawn edge
+    ctx.fillStyle = '#fbf5e8';
+    ctx.strokeStyle = 'rgba(59, 46, 53, 0.35)';
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(160, 434, WIDTH - 160, 6);
+    ctx.fillRect(160, 452, WIDTH - 160, 6);
+    for (let px = 175; px < WIDTH; px += 34) {
+      P.fillStrokeRounded(ctx, px, 422, 12, 42, 4, '#fbf5e8', 'rgba(59, 46, 53, 0.35)', 1.2);
+    }
+
+    // Warm sunlit playground sandy-paved path
+    ctx.fillStyle = tod === 'sunset' ? '#d8b796' : '#e6d3b3';
+    ctx.fillRect(0, 535, WIDTH, HEIGHT - 535);
+    ctx.strokeStyle = 'rgba(130, 104, 76, 0.2)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 536);
+    ctx.lineTo(WIDTH, 536);
+    ctx.stroke();
+
+    // School wall edge & return door to D8 left (hitbox {30,220,135,375})
+    P.fillStrokeRounded(ctx, -6, 170, 180, 366, 4, '#f3e5cf', INK, 2.4);
+    Props.drawInteriorDoor(ctx, 32, 220, 132, 315, '#e07a5f', 'right');
+    P.drawDirectionSign(ctx, 98, 184, '← 回D8教室', '#e06d53', t);
+
+    // Upgraded Slide (hitbox {195,255,165,295})
+    Props.drawPlaygroundSlide(ctx, 195, 255);
+
+    // Upgraded Swing Set (pivot 560,268; hitbox {485,255,150,285})
+    const swingAng = state.lydia.animState === 'swing' ? Math.sin(t * 5.2) * 0.42 : Math.sin(t * 1.4) * 0.05;
+    Props.drawPlaygroundSwing(ctx, 560, 268, swingAng);
+
+    // Upgraded Sandbox with sandcastle & pennant flag (hitbox {655,465,140,105})
+    Props.drawSandbox(ctx, 656, 488, 138);
+
+    // Friends from D7: Yuan Yuan & Joyce on the playground during free play & dismissal!
+    if (plot.stage === 'playground' || plot.stage === 'pack_up') {
+      Chars.drawYuanYuan(ctx, 420, 584, t);
+      P.drawDirectionSign(ctx, 420, 355, 'Yuan Yuan', '#3d8c84', t);
+
+      Chars.drawJoyce(ctx, 852, 584, t);
+      P.drawDirectionSign(ctx, 852, 355, 'Joyce', '#7b66a8', t);
+    }
+
+    // Classmate (hitbox {915,360,90,225})
+    Chars.drawClassmate(ctx, 960, C.WALK_Y, plot.helpedFriend, t);
+
+    // 孟老师 walks out onto Playground at sunset dismissal, then walks back into D8!
+    if (plot.stage === 'pack_up' && plot.teacherOnPlayground) {
+      const walking = plot.teacherWalkingToPlayground || plot.teacherWalkingBackToD8;
+      const faceDir = plot.teacherWalkingBackToD8 ? -1 : 1;
+      const tBob = walking ? Math.abs(Math.sin(plot.teacherWalkPhase)) * -5 : 0;
+      Chars.drawTeacherMeng(ctx, plot.teacherPlaygroundX, C.WALK_Y + tBob, faceDir, walking ? 'idle' : 'wave', t);
+    }
+
+    // FIXED Lush Bush (NO spiderweb chord lines!) + peeking lost ball (hitbox {1045,410,130,140})
+    P.drawLushBush(ctx, 1110, 496, 1.0, tod);
+    if (!plot.holding.ball && !plot.helpedFriend) {
+      P.drawSparkles(ctx, 1105, 498, 42, t);
+      Props.drawBall(ctx, 1105, 504, 20);
+    }
+
+    P.drawSunbeam(ctx, 640, 0, 1180, 620, -180, pal.beam, pal.beamAlpha);
+    P.drawDustMotes(ctx, t, 260, 1180);
+  }
+
+  function render(ctx, state, t) {
+    if (state.currentRoom === 'courtyard') drawCourtyard(ctx, state, t);
+    else if (state.currentRoom === 'corridor_west') drawCorridorWest(ctx, state, t);
+    else if (state.currentRoom === 'corridor_east') drawCorridorEast(ctx, state, t);
+    else if (state.currentRoom === 'classroom_d7') drawClassroomD7(ctx, state, t);
+    else if (state.currentRoom === 'classroom') drawClassroom(ctx, state, t);
+    else if (state.currentRoom === 'playground') drawPlayground(ctx, state, t);
+    else drawDropoff(ctx, state, t);
+  }
+
+  window.LydiaGame.Scenes.Level2 = {
+    getTimeOfDay: getTimeOfDay,
+    render: render
+  };
+})();

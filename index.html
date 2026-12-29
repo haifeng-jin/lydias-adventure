@@ -92,11 +92,33 @@
     </section>
   </div>
 
-  <script src="js/audio.js"></script>
-  <script src="js/level1-data.js"></script>
-  <script src="js/level2-data.js"></script>
-  <script src="js/renderer.js"></script>
-  <script src="js/renderer-level2.js"></script>
-  <script src="js/game.js"></script>
+  <!-- Core Engine (plot-agnostic) -->
+  <script src="js/engine/constants.js"></script>
+  <script src="js/engine/audio.js"></script>
+  <script src="js/engine/dialogue.js"></script>
+  <script src="js/engine/stage-renderer.js"></script>
+  <script src="js/engine/game-engine.js"></script>
+
+  <!-- Shared Visual Art Library -->
+  <script src="js/art/primitives.js"></script>
+  <script src="js/art/props.js"></script>
+  <script src="js/art/characters.js"></script>
+  <script src="js/art/ui-icons.js"></script>
+
+  <!-- Pure Scene Renderers -->
+  <script src="js/scenes/level1-scenes.js"></script>
+  <script src="js/scenes/level2-scenes.js"></script>
+
+  <!-- Content: Characters, Voices, Dialogues, Rooms & Plots -->
+  <script src="js/content/characters-meta.js"></script>
+  <script src="js/content/level1/dialogues.js"></script>
+  <script src="js/content/level1/rooms.js"></script>
+  <script src="js/content/level1/plot.js"></script>
+  <script src="js/content/level2/dialogues.js"></script>
+  <script src="js/content/level2/rooms.js"></script>
+  <script src="js/content/level2/plot.js"></script>
+
+  <!-- Application Bootstrap -->
+  <script src="js/main.js"></script>
 </body>
 </html>

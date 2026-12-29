@@ -1,0 +1,338 @@
+(function () {
+  window.LydiaGame = window.LydiaGame || {};
+  window.LydiaGame.Content = window.LydiaGame.Content || {};
+
+  const dialogues = {
+    opening: [
+      {
+        speaker: 'mom',
+        text: 'Lydia，学校到啦！在学校要听孟老师的话，放学妈妈再来接你哦！',
+        voiceId: 'l2MomDropoff'
+      },
+      {
+        speaker: 'teacher',
+        text: 'Lydia 早安！妈妈路上小心呀。Lydia，顺着校园路牌往里走，找到我们的 D8 教室吧！',
+        voiceId: 'l2TeacherGreet'
+      },
+      {
+        speaker: 'lydia',
+        text: '好的孟老师！妈妈再见，我去找 D8 教室啦！',
+        voiceId: 'l2LydiaDropoff'
+      }
+    ],
+    teacherWelcomeD8: [
+      {
+        speaker: 'teacher',
+        text: '太棒啦 Lydia，你顺利找到 D8 教室了！先把小书包放进你的储物格，再把午饭放到午饭架上吧！',
+        voiceId: 'l2TeacherWelcomeD8'
+      }
+    ],
+    putBackpack: [
+      {
+        speaker: 'lydia',
+        text: '把小书包整齐放进写着我名字的储物格里啦！',
+        voiceId: 'l2PutBackpack'
+      }
+    ],
+    putLunch: [
+      {
+        speaker: 'lydia',
+        text: '把午饭便当放到午饭架上啦，中午再吃！',
+        voiceId: 'l2PutLunch'
+      }
+    ],
+    needPutAway: [
+      {
+        speaker: 'lydia',
+        text: '得先把书包和午饭放好，再开始上课哦！',
+        voiceId: 'l2NeedPutAway'
+      }
+    ],
+    teacherStartArt: [
+      {
+        speaker: 'teacher',
+        text: '书包和午饭都放好啦，真乖！现在上美术课，请你拿一张画纸和彩色蜡笔，在课桌上画一朵太阳花交给我吧！',
+        voiceId: 'l2TeacherStartArt'
+      }
+    ],
+    getPaper: [
+      {
+        speaker: 'lydia',
+        text: '拿到白白的画纸啦！再去拿彩色蜡笔就能画画了。',
+        voiceId: 'l2GetPaper'
+      }
+    ],
+    getCrayons: [
+      {
+        speaker: 'lydia',
+        text: '拿到彩色蜡笔啦！回课桌画出最漂亮的太阳花吧！',
+        voiceId: 'l2GetCrayons'
+      }
+    ],
+    needArtSupplies: [
+      {
+        speaker: 'lydia',
+        text: '画画还需要画纸和彩色蜡笔，先在教室里拿齐吧！',
+        voiceId: 'l2NeedArtSupplies'
+      }
+    ],
+    finishDrawing: [
+      {
+        speaker: 'lydia',
+        text: '哇，大太阳花画好啦！快拿给孟老师看看吧！',
+        voiceId: 'l2FinishDrawing'
+      }
+    ],
+    teacherPraiseArtLunch: [
+      {
+        speaker: 'teacher',
+        text: '画得太漂亮啦！我帮你贴到展示墙上。叮铃铃——中午到啦，快去午饭架拿上妈妈做的午饭，到餐桌吃午饭吧！',
+        voiceId: 'l2TeacherPraiseArtLunch'
+      }
+    ],
+    takeLunchToEat: [
+      {
+        speaker: 'lydia',
+        text: '拿到午饭啦！闻起来好香，快去餐桌开动吧！',
+        voiceId: 'l2TakeLunchToEat'
+      }
+    ],
+    needLunchFirst: [
+      {
+        speaker: 'lydia',
+        text: '先去午饭架把我的午饭拿过来，才能坐下吃午饭哦！',
+        voiceId: 'l2NeedLunchFirst'
+      }
+    ],
+    lunchComplete: [
+      {
+        speaker: 'lydia',
+        text: '嗯，妈妈做的三明治和草莓太好吃啦！吃饱饱的，有力气去玩咯！',
+        voiceId: 'l2EatingLunch'
+      },
+      {
+        speaker: 'teacher',
+        text: 'Lydia 吃得真香！现在是操场时间，右边通往操场的门打开啦，快去 Playground 玩吧！',
+        voiceId: 'l2TeacherGoPlayground'
+      }
+    ],
+    playSlide: [
+      {
+        speaker: 'lydia',
+        text: '嗖——滑滑梯太好玩啦！',
+        voiceId: 'l2PlaySlide'
+      }
+    ],
+    playSwing: [
+      {
+        speaker: 'lydia',
+        text: '秋千荡得好高呀，微风吹在脸上真舒服！',
+        voiceId: 'l2PlaySwing'
+      }
+    ],
+    playSandbox: [
+      {
+        speaker: 'lydia',
+        text: '我在沙坑里堆了一座漂漂亮亮的小城堡！',
+        voiceId: 'l2PlaySandbox'
+      }
+    ],
+    friendAskBall: [
+      {
+        speaker: 'friend',
+        text: 'Lydia，我的彩色小皮球滚进右边的灌木丛里啦，你能帮我捡回来吗？',
+        voiceId: 'l2FriendAskBall'
+      }
+    ],
+    foundBall: [
+      {
+        speaker: 'lydia',
+        text: '找到彩色小皮球啦！快还给小伙伴吧！',
+        voiceId: 'l2FoundBall'
+      }
+    ],
+    friendThanks: [
+      {
+        speaker: 'friend',
+        text: '太谢谢你啦 Lydia，你真是个热心的好朋友！',
+        voiceId: 'l2FriendThanks'
+      }
+    ],
+    packBackpack: [
+      {
+        speaker: 'lydia',
+        text: '背上小书包准备回家啦！',
+        voiceId: 'l2PackBackpack'
+      }
+    ],
+    packLunchbox: [
+      {
+        speaker: 'lydia',
+        text: '把吃得干干净净的午饭盒也带上回家！',
+        voiceId: 'l2PackLunchbox'
+      }
+    ],
+    packArtwork: [
+      {
+        speaker: 'lydia',
+        text: '拿上我画的大太阳花，待会儿要送给妈妈看！',
+        voiceId: 'l2PackArtwork'
+      }
+    ],
+    teacherStillSchool: [
+      {
+        speaker: 'teacher',
+        text: '还没放学呢 Lydia，先去教室和操场完成今天的活动吧！',
+        voiceId: 'l2TeacherStillSchool'
+      }
+    ],
+    missingDismissalItems: [
+      {
+        speaker: 'teacher',
+        text: 'Lydia 等一下哦，你还有东西落在 D8 教室里呢！记得把书包、午饭盒和太阳花画作都带齐，我们才能放学哦。',
+        voiceId: 'l2TeacherMissingItems'
+      },
+      {
+        speaker: 'lydia',
+        text: '哎呀，我这就回 D8 教室把落下的东西拿齐！',
+        voiceId: 'l2LydiaGoBackPack'
+      }
+    ],
+    readyToGoHome: [
+      {
+        speaker: 'teacher',
+        text: '东西都带齐啦！Lydia 今天找教室、画太阳花、乖乖吃午饭还帮了小伙伴，真棒！明天见哦！',
+        voiceId: 'l2TeacherGoodbye'
+      },
+      {
+        speaker: 'mom',
+        text: '哇，这朵太阳花画得真好看！快上车吧 Lydia，我们回家咯！',
+        voiceId: 'l2MomPickup'
+      },
+      {
+        speaker: 'lydia',
+        text: '孟老师再见！妈妈，我今天在学校玩得超级开心！',
+        voiceId: 'l2LydiaGoHome'
+      }
+    ],
+    sonaliWelcomeD7: [
+      {
+        speaker: 'sonali',
+        text: '早安 Lydia！我是 Ms. Sonali。欢迎来 D7 教室，不过这里不是你的班级哦，你应该去旁边的 D8 教室找孟老师！',
+        voiceId: 'l2SonaliNotYourClass'
+      },
+      {
+        speaker: 'lydia',
+        text: '谢谢 Ms. Sonali！那我和好朋友 Yuan Yuan 还有 Joyce 打个招呼，马上就去 D8 教室啦！',
+        voiceId: 'l2LydiaReplySonali'
+      }
+    ],
+    chatYuanYuan: [
+      {
+        speaker: 'lydia',
+        text: '嗨 Yuan Yuan！原来你在 D7 教室玩积木呀，我差点走错班啦！',
+        voiceId: 'l2LydiaToYuanYuan'
+      },
+      {
+        speaker: 'yuanyuan',
+        text: '嗨 Lydia！我是 Yuan Yuan，好开心见到你！快去旁边的 D8 教室吧，下课一起玩哦！',
+        voiceId: 'l2YuanYuanReply'
+      }
+    ],
+    chatJoyce: [
+      {
+        speaker: 'lydia',
+        text: '嗨 Joyce！早上好呀，你在 D7 教室看绘本呢！',
+        voiceId: 'l2LydiaToJoyce'
+      },
+      {
+        speaker: 'joyce',
+        text: '早上好 Lydia！我是 Joyce，你的 D8 教室就在隔壁哦，待会儿操场见！',
+        voiceId: 'l2JoyceReply'
+      }
+    ],
+    d7ClosedPlayground: [
+      {
+        speaker: 'lydia',
+        text: 'D7 教室的门关着呢，Ms. Sonali、Yuan Yuan 和 Joyce 都去操场玩啦！',
+        voiceId: 'l2D7ClosedPlayground'
+      }
+    ],
+    chatYuanYuanPlayground: [
+      {
+        speaker: 'lydia',
+        text: 'Yuan Yuan！你真的来操场啦，我们一起玩滑梯和秋千吧！',
+        voiceId: 'l2PgLydiaToYuanYuan'
+      },
+      {
+        speaker: 'yuanyuan',
+        text: '耶，Lydia！太棒啦，我是 Yuan Yuan，操场的阳光好暖和，我们一起玩个痛快！',
+        voiceId: 'l2PgYuanYuanReply'
+      }
+    ],
+    chatJoycePlayground: [
+      {
+        speaker: 'lydia',
+        text: 'Joyce！你也来操场玩啦，你看那个沙坑城堡好漂亮呀！',
+        voiceId: 'l2PgLydiaToJoyce'
+      },
+      {
+        speaker: 'joyce',
+        text: '嗨 Lydia！我是 Joyce，我们一起堆沙子、玩滑梯，今天在学校太开心啦！',
+        voiceId: 'l2PgJoyceReply'
+      }
+    ]
+  };
+
+  const inspect = {
+    campus_sign: {
+      speaker: 'lydia',
+      text: '路牌写着左边是 C 区，右边是 D 区走廊！我的 D8 教室一定在右边！',
+      voiceId: 'l2SignHint'
+    },
+    flowerbed: {
+      speaker: 'lydia',
+      text: '校园大树下面的小花开得真好看！',
+      voiceId: 'l2Flowerbed'
+    },
+    door_c4: {
+      speaker: 'lydia',
+      text: '这是 C4 图书角，里面有好多绘本呀！不过我的教室是 D8，得回中庭往右找。',
+      voiceId: 'l2DoorC4'
+    },
+    door_c5: {
+      speaker: 'lydia',
+      text: '这是 C5 音乐室，听到小钢琴的声音啦！我的教室是 D8 哦。',
+      voiceId: 'l2DoorC5'
+    },
+    door_d6: {
+      speaker: 'lydia',
+      text: '这是 D6 科学室，桌上有放大镜！继续往右找找 D8 吧。',
+      voiceId: 'l2DoorD6'
+    }
+  };
+
+  function getDismissalCheck(holding) {
+    if (holding.backpack && holding.lunch && holding.artwork) {
+      return {
+        outcome: 'ready',
+        lines: dialogues.readyToGoHome
+      };
+    }
+    return {
+      outcome: 'missing',
+      lines: dialogues.missingDismissalItems
+    };
+  }
+
+  function getInspect(hs) {
+    return (hs && inspect[hs.id]) || null;
+  }
+
+  window.LydiaGame.Content.Level2Dialogues = {
+    dialogues: dialogues,
+    inspect: inspect,
+    getDismissalCheck: getDismissalCheck,
+    getInspect: getInspect
+  };
+})();
