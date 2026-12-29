@@ -844,11 +844,44 @@
     ctx.translate(x, y);
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
-    // Planted legs (far leg +2 first, near leg -18 second)
-    P.fillStrokeRounded(ctx, 2, -108, 16, 98, 7, '#47627d', INK, 2.3);
-    P.fillStrokeRounded(ctx, 0, -14, 26, 14, 7, '#7c4839', INK, 2.1);
-    P.fillStrokeRounded(ctx, -18, -108, 16, 98, 7, '#4f6c89', INK, 2.3);
-    P.fillStrokeRounded(ctx, -20, -14, 26, 14, 7, '#8c5342', INK, 2.1);
+    // Colors inspired by real-life Mom photo + cozy Lululemon athleisure set
+    const hairMain = '#684433';
+    const hairDeep = '#4f3326';
+    const hairLight = '#895e47';
+    const setMain = '#7f9888';
+    const setFar = '#6d8576';
+    const setShade = '#667d6f';
+    const setRib = '#728b7b';
+    const bagBlack = '#35333a';
+    const bagStrap = '#2a282e';
+    const frameOlive = '#878362';
+    const skinNear = '#fde0c8';
+    const skinFar = '#f0cfb5';
+
+    // Planted legs: matching relaxed athleisure trousers + sporty sneakers (far leg +2 first, near leg -18 second)
+    // Far leg & sneaker
+    P.fillStrokeRounded(ctx, 2, -108, 17, 94, 7.5, setFar, INK, 2.2);
+    P.fillStrokeRounded(ctx, 2, -20, 17, 7, 3, '#617769', INK, 1.5);
+    P.fillStrokeRounded(ctx, -1, -14, 27, 14, 6.5, '#e6e2da', INK, 2.0);
+    ctx.fillStyle = '#9c9489';
+    ctx.fillRect(0, -4, 25, 4);
+    ctx.fillStyle = setFar;
+    ctx.fillRect(1, -12, 7, 6);
+    // Near leg & sneaker
+    P.fillStrokeRounded(ctx, -18, -108, 17, 94, 7.5, setMain, INK, 2.2);
+    P.fillStrokeRounded(ctx, -18, -20, 17, 7, 3, setRib, INK, 1.5);
+    P.fillStrokeRounded(ctx, -21, -14, 27, 14, 6.5, '#f6f3ec', INK, 2.0);
+    ctx.fillStyle = '#b0a79b';
+    ctx.fillRect(-20, -4, 25, 4);
+    ctx.fillStyle = setMain;
+    ctx.fillRect(-19, -12, 7, 6);
+    // Crisp sneaker lace accents
+    ctx.strokeStyle = '#c9c2b8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-6, -12); ctx.lineTo(0, -9);
+    ctx.moveTo(-2, -12); ctx.lineTo(3, -9);
+    ctx.stroke();
 
     // Breathing + talking upper body frame
     ctx.save();
@@ -856,19 +889,24 @@
     ctx.rotate(resolved.torsoTilt);
     ctx.translate(0, 104);
 
-    // Back shoulder-length flowing hair
-    ctx.fillStyle = '#3d2c31';
+    // Back wavy shoulder-length chestnut-brown hair
+    ctx.fillStyle = hairDeep;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.3;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.ellipse(-10, -234, 24, 34, 0.14, 0, Math.PI * 2);
+    ctx.moveTo(-24, -252);
+    ctx.bezierCurveTo(-36, -234, -36, -212, -31, -194);
+    ctx.quadraticCurveTo(-24, -180, -12, -184);
+    ctx.quadraticCurveTo(0, -180, 14, -186);
+    ctx.bezierCurveTo(28, -194, 30, -220, 22, -250);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     // Far/leading arm (+18) with 2-bone IK — BEHIND torso
     const farArmIK = Skel.solveLimbTarget(18, shY, resolved.farHand, 28, 27, -1);
-    Rig2D.drawJointedLimb(ctx, 18, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 7.6, 6.8, 6.1, '#628e77', '#527c66', INK, 2.1);
-    drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.2, '#f4d3b8', INK);
+    Rig2D.drawJointedLimb(ctx, 18, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 8.2, 7.2, 6.4, setFar, setShade, INK, 2.1);
+    drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.0, skinFar, INK);
     if (pose === 'remind') {
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2.2;
@@ -878,24 +916,139 @@
       ctx.stroke();
     }
 
-    // Torso: sage cardigan + cream tee with breathing expansion
+    // Torso: comfortable zipped hoodie + Lululemon Everywhere Belt Bag crossbody
     ctx.save();
     ctx.translate(0, -104);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
     ctx.translate(0, 104);
-    P.fillStrokeRounded(ctx, -28, -210, 56, 114, 18, '#6f9e85', INK, 2.5);
-    P.fillStrokeRounded(ctx, -12, -208, 24, 104, 6, '#fbf5e8', INK, 1.8);
-    ctx.fillStyle = '#c98c24';
+
+    // Draped relaxed hood behind shoulders/collar
+    ctx.fillStyle = setShade;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
-    ctx.arc(-16, -168, 3, 0, Math.PI * 2);
-    ctx.arc(-16, -146, 3, 0, Math.PI * 2);
+    ctx.ellipse(-6, -206, 26, 12, -0.1, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
+
+    // Main relaxed zipped hoodie body
+    P.fillStrokeRounded(ctx, -29, -208, 58, 108, 18, setMain, INK, 2.4);
+
+    ctx.save();
+    P.roundedRect(ctx, -29, -208, 58, 108, 18);
+    ctx.clip();
+    // Subtle cel-shade back edge & soft front sheen
+    ctx.fillStyle = setShade;
+    ctx.fillRect(-31, -208, 16, 110);
+    ctx.fillStyle = 'rgba(232, 244, 236, 0.22)';
+    ctx.fillRect(13, -204, 15, 76);
+    // Ribbed bottom hem cuff
+    ctx.fillStyle = setRib;
+    ctx.fillRect(-30, -111, 60, 12);
+    ctx.strokeStyle = 'rgba(58, 76, 65, 0.28)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-29, -111);
+    ctx.lineTo(29, -111);
+    ctx.stroke();
+    // Subtle kangaroo pocket curve along lower front
+    ctx.strokeStyle = 'rgba(58, 76, 65, 0.42)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-19, -142);
+    ctx.quadraticCurveTo(-17, -124, -4, -122);
+    ctx.moveTo(20, -142);
+    ctx.quadraticCurveTo(18, -124, 9, -122);
+    ctx.stroke();
+    ctx.restore();
+
+    // Cream inner tee peek at open collar V + full-length metallic silver zipper
+    ctx.fillStyle = '#fbf5e8';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-5, -208);
+    ctx.lineTo(13, -208);
+    ctx.lineTo(5, -191);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Silver zipper line + cute pull tab
+    ctx.strokeStyle = '#d7dad8';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(5, -191);
+    ctx.lineTo(5, -101);
+    ctx.stroke();
+    ctx.strokeStyle = '#7b807d';
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.moveTo(5, -191);
+    ctx.lineTo(5, -101);
+    ctx.stroke();
+    P.fillStrokeRounded(ctx, 2.5, -187, 5, 9, 2, '#e8ebea', '#565c58', 1.1);
+
+    // Hoodie drawstrings
+    ctx.strokeStyle = '#edf2ee';
+    ctx.lineWidth = 1.7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-1, -199); ctx.lineTo(-2, -175);
+    ctx.moveTo(10, -199); ctx.lineTo(11, -176);
+    ctx.stroke();
+
+    // Signature Lululemon Everywhere Belt Bag worn crossbody (clipped neatly to hoodie silhouette!)
+    ctx.save();
+    P.roundedRect(ctx, -29, -208, 58, 108, 18);
+    ctx.clip();
+    ctx.strokeStyle = bagStrap;
+    ctx.lineWidth = 8.4;
+    ctx.lineCap = 'butt';
+    ctx.beginPath();
+    ctx.moveTo(-22, -206);
+    ctx.lineTo(31, -138);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-20, -207);
+    ctx.lineTo(32, -140);
+    ctx.stroke();
+    ctx.restore();
+
+    // Sleek rectangular nylon pouch aligned naturally along the strap across her chest
+    ctx.save();
+    ctx.translate(4, -172);
+    ctx.rotate(0.72);
+    P.fillStrokeRounded(ctx, -18.5, -10.5, 37, 21, 7.5, bagBlack, INK, 1.9);
+    // Subtle nylon sheen & silver zipper line
+    ctx.fillStyle = '#4a4850';
+    ctx.beginPath();
+    ctx.ellipse(0, -5, 13, 2.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#c8ccce';
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(-13.5, -0.8);
+    ctx.lineTo(13.5, -0.8);
+    ctx.stroke();
+    // Tiny zipper pull + iconic subtle curved silver emblem badge on corner
+    ctx.fillStyle = '#e6e8ea';
+    ctx.fillRect(7.5, -3.2, 4.5, 4.8);
+    ctx.strokeStyle = '#f0f2f4';
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.arc(-9.5, 4.8, 2.6, Math.PI * 0.85, Math.PI * 0.15, false);
+    ctx.stroke();
+    ctx.restore();
+
     ctx.restore();
 
     // Near/viewer-side arm (-18) with 2-bone IK — IN FRONT OF torso
     const nearArmIK = Skel.solveLimbTarget(-18, shY, resolved.nearHand, 28, 27, -1);
-    Rig2D.drawJointedLimb(ctx, -18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.6, 6.8, 6.1, '#6f9e85', '#5a886f', INK, 2.1);
-    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.2, '#fde0c8', INK);
+    Rig2D.drawJointedLimb(ctx, -18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 8.2, 7.2, 6.4, setMain, setShade, INK, 2.1);
+    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.0, skinNear, INK);
 
     // Head with breathing delay & conversational nod
     ctx.save();
@@ -903,53 +1056,139 @@
     ctx.rotate(resolved.headAngle);
     ctx.translate(0, 214);
 
-    P.fillStrokeRounded(ctx, -7, -225, 14, 19, 5, '#fde0c8', INK, 1.9);
+    // Slender neck
+    P.fillStrokeRounded(ctx, -7, -225, 14, 19, 5, skinNear, INK, 1.9);
 
-    ctx.fillStyle = '#3d2c31';
+    // Full warm wavy chestnut hair volume behind head
+    ctx.fillStyle = hairMain;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.arc(-1, -254, 29, 0, Math.PI * 2);
+    ctx.ellipse(-1, -252, 31.5, 30.5, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#fde0c8';
+    // Soft side hair locks draping down around jaw/shoulders
     ctx.beginPath();
-    ctx.arc(4, -247, 25.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Seamless unified top hair cap + side-sweeping bangs
-    ctx.fillStyle = '#3d2c31';
-    ctx.beginPath();
-    ctx.arc(-1, -254, 28.2, Math.PI - 0.18, -0.08, false);
-    ctx.quadraticCurveTo(10, -251, -6, -254);
-    ctx.quadraticCurveTo(-16, -242, -22, -228);
+    ctx.moveTo(-26, -250);
+    ctx.bezierCurveTo(-36, -234, -32, -214, -22, -206);
+    ctx.quadraticCurveTo(-18, -216, -20, -236);
     ctx.closePath();
     ctx.fill();
+    ctx.stroke();
 
-    ctx.fillStyle = 'rgba(232, 136, 128, 0.36)';
+    // Soft warm oval face (matches Mom's sweet warm smile!)
+    ctx.fillStyle = skinNear;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
-    ctx.ellipse(-4.5, -239, 5.0, 3.1, 0, 0, Math.PI * 2);
-    ctx.ellipse(19.5, -239, 5.0, 3.1, 0, 0, Math.PI * 2);
+    ctx.ellipse(4, -247, 25.0, 26.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Graceful parted chestnut hair sweeping outward (NO blunt bangs, zero hairline gap!)
+    ctx.fillStyle = hairMain;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, -255, 29.8, Math.PI - 0.14, 0.08, false);
+    // Right front wave framing temple cleanly outside eye & glasses
+    ctx.quadraticCurveTo(28.5, -246, 26.2, -232);
+    ctx.quadraticCurveTo(22.0, -249, 12.0, -264);
+    // Gentle soft off-center part right at forehead peak
+    ctx.quadraticCurveTo(5.5, -267.5, -1.5, -264.5);
+    // Left sweeping wave framing near cheek cleanly
+    ctx.quadraticCurveTo(-15.5, -255, -23.5, -224);
+    ctx.quadraticCurveTo(-30.5, -236, -29.8, -251);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Warm glossy hair highlights
+    ctx.strokeStyle = hairLight;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-17, -262);
+    ctx.quadraticCurveTo(-10, -271, -1, -272);
+    ctx.moveTo(9, -270);
+    ctx.quadraticCurveTo(18, -265, 22, -255);
+    ctx.stroke();
+
+    // Subtle delicate eyebrows above glasses
+    ctx.strokeStyle = '#5a3f32';
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-8.5, -257.5);
+    ctx.quadraticCurveTo(-2.5, -259.6, 3.0, -257.8);
+    ctx.moveTo(11.0, -257.8);
+    ctx.quadraticCurveTo(16.8, -259.6, 22.0, -257.2);
+    ctx.stroke();
+
+    // Soft low-contrast peach blush on both cheeks
+    ctx.fillStyle = 'rgba(235, 168, 150, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(-5.0, -238.2, 4.4, 2.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(20.0, -238.2, 4.4, 2.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = INK;
-    ctx.strokeStyle = INK;
+    // Warm smiling eyes behind glasses
+    ctx.fillStyle = '#2a201f';
+    ctx.strokeStyle = '#2a201f';
     if (blink || pose === 'happy') {
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(0, -247, 4.4, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.arc(-1.8, -247.5, 4.1, Math.PI * 1.12, Math.PI * 1.88);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(15, -247, 4.4, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.arc(16.2, -247.5, 4.1, Math.PI * 1.12, Math.PI * 1.88);
       ctx.stroke();
     } else {
       ctx.beginPath();
-      ctx.arc(0, -247, 3, 0, Math.PI * 2);
-      ctx.arc(15, -247, 3, 0, Math.PI * 2);
+      ctx.ellipse(-1.8, -247.8, 2.9, 2.3, 0, 0, Math.PI * 2);
+      ctx.ellipse(16.2, -247.8, 2.9, 2.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-0.9, -248.6, 0.95, 0, Math.PI * 2);
+      ctx.arc(17.1, -248.6, 0.95, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    Rig2D.drawExpressiveMouth(ctx, 8, -237, pose === 'remind' ? 'remind' : pose === 'happy' ? 'happy' : 'smile', speech.mouthOpen, '#b95a50');
+    // Stylish olive-taupe rounded-square glasses (matches photo!)
+    ctx.strokeStyle = frameOlive;
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    P.roundedRect(ctx, -10.6, -255.2, 17.6, 15.2, 6.2);
+    ctx.stroke();
+    P.roundedRect(ctx, 7.6, -255.2, 17.2, 15.2, 6.2);
+    ctx.stroke();
+    // Subtle bridge & temple arm
+    ctx.beginPath();
+    ctx.moveTo(6.8, -248.5);
+    ctx.quadraticCurveTo(7.4, -249.6, 8.0, -248.5);
+    ctx.moveTo(-10.6, -249.5);
+    ctx.lineTo(-19.5, -248.2);
+    ctx.stroke();
+
+    // Subtle soft lens gleam
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-7.2, -252.0); ctx.lineTo(-3.8, -247.2);
+    ctx.moveTo(11.0, -252.0); ctx.lineTo(14.4, -247.2);
+    ctx.stroke();
+
+    // Soft button nose hint
+    ctx.strokeStyle = '#cf957b';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(7.8, -241.5, 2.0, 0.25, Math.PI - 0.35);
+    ctx.stroke();
+
+    Rig2D.drawExpressiveMouth(ctx, 8.0, -236.0, pose === 'remind' ? 'remind' : pose === 'happy' ? 'happy' : 'smile', speech.mouthOpen, '#b86258');
     ctx.restore(); // head
     ctx.restore(); // upper body
     ctx.restore(); // root

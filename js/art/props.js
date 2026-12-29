@@ -524,8 +524,8 @@
 
     ctx.translate(0, breath.chestRise * 0.55);
 
-    // Sage cardigan shoulders
-    ctx.fillStyle = '#6f9e85';
+    // Heather-sage zipped hoodie shoulders + cream tee peek + black Lululemon crossbody strap
+    ctx.fillStyle = '#7f9888';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -534,11 +534,26 @@
     ctx.stroke();
     ctx.fillStyle = '#fbf5e8';
     ctx.beginPath();
-    ctx.moveTo(-8, 14);
-    ctx.lineTo(6, 14);
-    ctx.lineTo(2, 28);
+    ctx.moveTo(-6, 13);
+    ctx.lineTo(7, 13);
+    ctx.lineTo(2, 27);
     ctx.closePath();
     ctx.fill();
+    // Silver zipper peek
+    ctx.strokeStyle = '#d7dad8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(2, 23);
+    ctx.lineTo(2, 31);
+    ctx.stroke();
+    // Crossbody black nylon strap across shoulder
+    ctx.strokeStyle = '#2a282e';
+    ctx.lineWidth = 5.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-14, 15);
+    ctx.lineTo(9, 30);
+    ctx.stroke();
 
     // Head group with subtle breathing & talking nod
     ctx.save();
@@ -546,49 +561,75 @@
     ctx.rotate(headAngle);
     ctx.translate(0, -10);
 
-    // Flowing hair behind neck/head (NOT wrapping under chin!)
-    ctx.fillStyle = '#3d2c31';
+    // Warm wavy chestnut-brown flowing hair behind neck/head
+    ctx.fillStyle = '#5a3a2c';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
-    ctx.ellipse(-10, -2, 16, 26, 0.12, 0, Math.PI * 2);
+    ctx.ellipse(-10, -1, 17, 26, 0.12, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
     ctx.beginPath();
     ctx.arc(-2, -13, 21, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
 
     // Neck + Face (warm 3/4 view looking right)
     ctx.fillStyle = '#fde0c8';
     ctx.fillRect(-5, 6, 10, 10);
     ctx.beginPath();
-    ctx.arc(4, -7, 17.5, 0, Math.PI * 2);
+    ctx.ellipse(4, -7, 17.2, 18.0, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Unified top hair cap + soft side bangs (zero gap!)
-    ctx.fillStyle = '#3d2c31';
+    // Parted wavy chestnut top hair sweeping outward (zero gap!)
+    ctx.fillStyle = '#684433';
     ctx.beginPath();
-    ctx.arc(-2, -13, 20.6, Math.PI - 0.18, -0.05, false);
-    ctx.quadraticCurveTo(8, -11, -3, -13);
-    ctx.quadraticCurveTo(-10, -4, -14, 4);
+    ctx.arc(-2, -13, 20.6, Math.PI - 0.14, 0.08, false);
+    ctx.quadraticCurveTo(14, -18, 4, -20);
+    ctx.quadraticCurveTo(-8, -17, -14, 4);
     ctx.closePath();
     ctx.fill();
+    ctx.strokeStyle = '#895e47';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-12, -20);
+    ctx.quadraticCurveTo(-4, -26, 6, -24);
+    ctx.stroke();
 
-    // Blush, smiling eye & lip-synced mouth
-    ctx.fillStyle = 'rgba(232, 136, 128, 0.4)';
+    // Delicate eyebrow, soft peach blush, smiling eye, olive-taupe glasses & lip-synced mouth
+    ctx.strokeStyle = '#5a3f32';
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.ellipse(10, -1, 4.2, 2.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = INK;
+    ctx.moveTo(6.5, -14.5);
+    ctx.quadraticCurveTo(10.5, -16, 14.5, -14.5);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(235, 168, 150, 0.28)';
     ctx.beginPath();
-    ctx.arc(10, -9, 2.3, 0, Math.PI * 2);
+    ctx.ellipse(10.5, -1.0, 3.6, 2.0, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = '#2a201f';
+    ctx.beginPath();
+    ctx.arc(10.5, -8.8, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    // Olive-taupe rounded-square glasses frame
+    const P = window.LydiaGame.Art.Primitives;
+    ctx.strokeStyle = '#878362';
+    ctx.lineWidth = 1.8;
+    P.roundedRect(ctx, 4.2, -13.6, 12.2, 10.6, 4.2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(4.2, -9.2);
+    ctx.lineTo(-4.0, -8.5);
+    ctx.stroke();
     if (Rig2D) {
-      Rig2D.drawExpressiveMouth(ctx, 11, -2, 'smile', speech.mouthOpen, '#b95a50');
+      Rig2D.drawExpressiveMouth(ctx, 11, -1.5, 'smile', speech.mouthOpen, '#b86258');
     } else {
-      ctx.strokeStyle = '#b95a50';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#b86258';
+      ctx.lineWidth = 1.8;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(11, -2, 5, 0.2, Math.PI - 0.3);
+      ctx.arc(11, -1.5, 4.6, 0.2, Math.PI - 0.3);
       ctx.stroke();
     }
     ctx.restore();

@@ -30,17 +30,24 @@
       '</svg>',
     mom:
       '<svg viewBox="0 0 72 72">' +
-      '<ellipse cx="36" cy="42" rx="23" ry="24" fill="#3d2c31" stroke="#3b2e35" stroke-width="2"/>' +
+      '<ellipse cx="36" cy="43" rx="24.5" ry="25.5" fill="#684433" stroke="#3b2e35" stroke-width="2"/>' +
       '<rect x="31" y="51" width="10" height="10" rx="3" fill="#fde0c8" stroke="#3b2e35" stroke-width="1.6"/>' +
-      '<path d="M18 69 Q20 56 36 56 Q52 56 54 69 Z" fill="#6f9e85" stroke="#3b2e35" stroke-width="2"/>' +
-      '<path d="M30 57 L36 68 L42 57 Z" fill="#fbf5e8"/>' +
-      '<circle cx="36" cy="39" r="18.5" fill="#fde0c8" stroke="#3b2e35" stroke-width="2"/>' +
-      '<path d="M15 37 A21 21 0 0 1 57 36 Q44 37 32 32 Q23 36 15 37 Z" fill="#3d2c31"/>' +
-      '<ellipse cx="26" cy="45" rx="4" ry="2.4" fill="#e88880" opacity="0.38"/>' +
-      '<ellipse cx="46" cy="45" rx="4" ry="2.4" fill="#e88880" opacity="0.38"/>' +
-      '<circle cx="29" cy="39" r="2.6" fill="#3b2e35"/>' +
-      '<circle cx="43" cy="39" r="2.6" fill="#3b2e35"/>' +
-      '<path d="M30 47 Q36 52.5 42 47" fill="none" stroke="#b95a50" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M17 69 Q19 56 36 56 Q53 56 55 69 Z" fill="#7f9888" stroke="#3b2e35" stroke-width="2"/>' +
+      '<path d="M31 56 L36 65 L41 56 Z" fill="#fbf5e8"/>' +
+      '<line x1="36" y1="64" x2="36" y2="70" stroke="#d7dad8" stroke-width="2.2"/>' +
+      '<line x1="25" y1="57" x2="48" y2="69" stroke="#2a282e" stroke-width="5.2" stroke-linecap="round"/>' +
+      '<ellipse cx="36" cy="39.5" rx="18.2" ry="19.2" fill="#fde0c8" stroke="#3b2e35" stroke-width="2"/>' +
+      '<path d="M14.5 39 A21.8 21.8 0 0 1 57.5 39 Q53 28 39 24.5 Q36 22.8 33 24.5 Q19 28 14.5 39 Z" fill="#684433"/>' +
+      '<path d="M22 25.5 Q30 19.8 35 20.5 M39 20.8 Q45 21 51 26" fill="none" stroke="#895e47" stroke-width="2.1" stroke-linecap="round"/>' +
+      '<path d="M24.2 33.4 Q28.2 31.8 32.0 33.2 M40.0 33.2 Q43.8 31.8 47.8 33.4" fill="none" stroke="#5a3f32" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<ellipse cx="26" cy="45.5" rx="3.4" ry="2.0" fill="#eba896" opacity="0.28"/>' +
+      '<ellipse cx="46" cy="45.5" rx="3.4" ry="2.0" fill="#eba896" opacity="0.28"/>' +
+      '<ellipse cx="29" cy="39.8" rx="2.3" ry="1.9" fill="#2a201f"/>' +
+      '<ellipse cx="43" cy="39.8" rx="2.3" ry="1.9" fill="#2a201f"/>' +
+      '<rect x="22" y="34.5" width="12.6" height="10.8" rx="4.4" fill="none" stroke="#878362" stroke-width="1.9"/>' +
+      '<rect x="37.4" y="34.5" width="12.6" height="10.8" rx="4.4" fill="none" stroke="#878362" stroke-width="1.9"/>' +
+      '<line x1="34.6" y1="39.2" x2="37.4" y2="39.2" stroke="#878362" stroke-width="1.8"/>' +
+      '<path d="M31.4 48.2 Q36 51.8 40.6 48.2" fill="none" stroke="#b86258" stroke-width="1.9" stroke-linecap="round"/>' +
       '</svg>',
     teacher:
       '<svg viewBox="0 0 72 72">' +
