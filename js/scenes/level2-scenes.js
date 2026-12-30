@@ -319,12 +319,18 @@
       const walking = Boolean(w && w.charId === 'teacher' && w.tag === 'teacher_to_car');
       const tx = tc && tc.x != null ? tc.x : 745;
       const tPose = walking ? 'idle' : ((tc && tc.pose) || 'wave');
+      if (plot.rapunzelEgg) {
+        Chars.drawRapunzelHairBindBack(ctx, tx, C.WALK_Y, plot.rapunzelEgg, t);
+      }
       Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, -1, tPose, t, {
         state: state,
         walking: walking,
         walkPhase: walking ? w.walkPhase : 0,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'teacher') : null
       });
+      if (plot.rapunzelEgg) {
+        Chars.drawRapunzelHairBindFront(ctx, state.lydia.x, tx, C.WALK_Y, plot.rapunzelEgg, t);
+      }
     }
     P.drawDustMotes(ctx, t, 460, 1180);
   }

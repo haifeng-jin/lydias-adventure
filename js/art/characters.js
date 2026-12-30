@@ -75,6 +75,8 @@
     let farHandTarget = { x: 28 + breath.armDrift * 14, y: -136, bendDir: -1 };
     if (walking) {
       farHandTarget = { x: 20 - armSwing * 20, y: -134, bendDir: -1 };
+    } else if (pose === 'tied') {
+      farHandTarget = { x: 14, y: -136, bendDir: -1 };
     } else if (pose === 'wave' || pose === 'happy') {
       farHandTarget = { x: 60 + Math.sin(t * cfg.waveFreq) * 8, y: -232, bendDir: -1 };
     } else if (speech.talking) {
@@ -84,6 +86,8 @@
     let nearHandTarget = { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
     if (walking) {
       nearHandTarget = { x: -20 + armSwing * 20, y: -134, bendDir: -1 };
+    } else if (pose === 'tied') {
+      nearHandTarget = { x: -10, y: -138, bendDir: -1 };
     } else if (speech.talking) {
       nearHandTarget = { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55, bendDir: -1 };
     }
@@ -96,7 +100,7 @@
       {
         pelvisDrop: targetPelvisDrop,
         upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65 + targetPelvisDrop,
-        torsoTilt: talk.torsoLean * 0.8 + (walking ? 0.04 : 0),
+        torsoTilt: talk.torsoLean * 0.8 + (walking ? 0.04 : 0) + (pose === 'tied' ? Math.sin(t * 7.5) * 0.025 : 0),
         headAngle: breath.headTilt + talk.headNod,
         farFoot: targetFarFoot,
         nearFoot: targetNearFoot,
@@ -3952,6 +3956,210 @@
     ctx.restore(); // root
   }
 
+  const RAPUNZEL_BIND_COILS = [
+    { yOff: -114, tilt: 3.5, hw: 34 },
+    { yOff: -129, tilt: -3.2, hw: 34 },
+    { yOff: -144, tilt: 3.4, hw: 35 },
+    { yOff: -159, tilt: -3.0, hw: 36 },
+    { yOff: -174, tilt: 3.2, hw: 36 },
+    { yOff: -188, tilt: -2.6, hw: 34 }
+  ];
+
+  function drawRapunzelHairBindBack(ctx, teacherX, baseY, egg, t) {
+    if (!egg) return;
+    const INK = window.LydiaGame.Constants.INK;
+    const wrapP = Math.max(0, Math.min(1, egg.wrapProgress || 0));
+    if (wrapP <= 0.01) return;
+    const count = RAPUNZEL_BIND_COILS.length;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let i = 0; i < count; i++) {
+      const cp = Math.max(0, Math.min(1, wrapP * count - i));
+      if (cp <= 0.02) continue;
+      const c = RAPUNZEL_BIND_COILS[i];
+      const cy = baseY + c.yOff;
+      const wiggle = Math.sin((t || 0) * 7.5 + i * 0.5) * 1.1;
+      const hw = c.hw * (0.45 + 0.55 * cp);
+      const yL = cy - c.tilt + wiggle;
+      const yR = cy + c.tilt - wiggle;
+
+      // Soft rounded golden hair loop peeking behind Ms. Meng's torso/arms
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 14.5;
+      ctx.beginPath();
+      ctx.moveTo(teacherX - hw - 1, yL);
+      ctx.quadraticCurveTo(teacherX, cy - 8, teacherX + hw + 1, yR);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#d9981c';
+      ctx.lineWidth = 10.2;
+      ctx.beginPath();
+      ctx.moveTo(teacherX - hw - 1, yL);
+      ctx.quadraticCurveTo(teacherX, cy - 8, teacherX + hw + 1, yR);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawRapunzelHairBindFront(ctx, lydiaX, teacherX, baseY, egg, t) {
+    if (!egg) return;
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const castP = Math.max(0, Math.min(1, egg.castProgress || 0));
+    const wrapP = Math.max(0, Math.min(1, egg.wrapProgress || 0));
+    const time = t || 0;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 1. Flowing sunlit golden hair tether connecting Lydia to Ms. Meng
+    if (castP > 0.01) {
+      const startX = lydiaX - 10;
+      const startY = baseY - 78;
+      const endX = teacherX - 30;
+      const endY = baseY - 144;
+      const curX = startX + (endX - startX) * castP;
+      const curY = startY + (endY - startY) * castP;
+      const waveAmp = egg.phase === 'cast' ? 28 * Math.sin(castP * Math.PI) : 6;
+      const midWave = Math.sin(time * 14) * (egg.phase === 'cast' ? 10 : 3);
+      const cp1X = startX + (curX - startX) * 0.34;
+      const cp1Y = startY + 24 + waveAmp + midWave;
+      const cp2X = startX + (curX - startX) * 0.72;
+      const cp2Y = curY - 18 - waveAmp * 0.65 - midWave * 0.8;
+
+      const traceTether = function () {
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.bezierCurveTo(cp1X, cp1Y, cp2X, cp2Y, curX, curY);
+      };
+
+      const goldGrad = ctx.createLinearGradient(startX, startY, curX, curY);
+      goldGrad.addColorStop(0, '#fae068');
+      goldGrad.addColorStop(0.5, '#f2c13a');
+      goldGrad.addColorStop(1, '#de9b1d');
+
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 13.0;
+      traceTether();
+      ctx.stroke();
+
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 9.0;
+      traceTether();
+      ctx.stroke();
+
+      // Dark-gold strand crease
+      ctx.strokeStyle = 'rgba(168, 106, 16, 0.38)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY + 2);
+      ctx.bezierCurveTo(cp1X, cp1Y + 2, cp2X, cp2Y + 2, curX, curY + 2);
+      ctx.stroke();
+
+      // Glossy pale-lemon highlight ribbon
+      ctx.strokeStyle = 'rgba(255, 252, 220, 0.68)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY - 2.2);
+      ctx.bezierCurveTo(cp1X, cp1Y - 2.2, cp2X, cp2Y - 2.2, curX, curY - 2.2);
+      ctx.stroke();
+
+      // Glowing curly lasso loop tip during cast / release retraction
+      if (wrapP < 0.2 && castP > 0.15) {
+        const lx = curX + 10;
+        const ly = curY - 4;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 10.5;
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, 15, 20, 0.25, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#fae068';
+        ctx.lineWidth = 6.8;
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, 15, 20, 0.25, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 253, 220, 0.72)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.ellipse(lx - 1, ly - 1, 13, 18, 0.25, Math.PI, Math.PI * 1.85);
+        ctx.stroke();
+      }
+
+      // Shimmering sparkles flying along the golden hair tether
+      const spX = startX + (curX - startX) * 0.55;
+      const spY = (startY + curY) * 0.5 + midWave * 0.5;
+      P.drawFourPointStar(ctx, spX, spY - 12, 4.0 + Math.sin(time * 9) * 1.0, '#fffdf0');
+      P.drawFourPointStar(ctx, curX - 8, curY + 12, 3.2, '#fff7cf');
+    }
+
+    // 2. Plush sunlit golden hair coils wrapping snugly across Ms. Meng's waist, cardigan & pinned arms
+    if (wrapP > 0.01) {
+      const count = RAPUNZEL_BIND_COILS.length;
+      for (let i = 0; i < count; i++) {
+        const cp = Math.max(0, Math.min(1, wrapP * count - i));
+        if (cp <= 0.02) continue;
+        const c = RAPUNZEL_BIND_COILS[i];
+        const cy = baseY + c.yOff;
+        const wiggle = Math.sin(time * 7.5 + i * 0.5) * 1.1;
+        const startX = teacherX - c.hw;
+        const endX = startX + c.hw * 2 * cp;
+        const yL = cy - c.tilt + wiggle;
+        const yR = yL + c.tilt * 2 * cp - wiggle * 2 * cp;
+        const midX = (startX + endX) * 0.5;
+        const midY = (yL + yR) * 0.5 + 7.5;
+
+        const traceCoil = function () {
+          ctx.beginPath();
+          ctx.moveTo(startX, yL);
+          ctx.quadraticCurveTo(midX, midY, endX, yR);
+        };
+
+        const coilGrad = ctx.createLinearGradient(startX, yL - 6, endX, yR + 6);
+        coilGrad.addColorStop(0, '#f3c43c');
+        coilGrad.addColorStop(0.45, '#fae068');
+        coilGrad.addColorStop(1, '#de9b1d');
+
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 15.2;
+        traceCoil();
+        ctx.stroke();
+
+        ctx.strokeStyle = coilGrad;
+        ctx.lineWidth = 11.2;
+        traceCoil();
+        ctx.stroke();
+
+        // Dark-gold hair strand crease
+        ctx.strokeStyle = 'rgba(168, 106, 16, 0.36)';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(startX + 1, yL + 2.4);
+        ctx.quadraticCurveTo(midX, midY + 2.4, endX - 1, yR + 2.4);
+        ctx.stroke();
+
+        // Pale-lemon glossy highlight ribbon
+        ctx.strokeStyle = 'rgba(255, 252, 220, 0.68)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(startX + 2, yL - 2.6);
+        ctx.quadraticCurveTo(midX, midY - 2.6, endX - 2, yR - 2.6);
+        ctx.stroke();
+      }
+
+      // Twinkling magical golden stars around Ms. Meng when coiled
+      if (wrapP > 0.45) {
+        const sPulse = Math.sin(time * 8) * 1.1;
+        P.drawFourPointStar(ctx, teacherX + 36, baseY - 178, 4.6 + sPulse, '#fffdf2');
+        P.drawFourPointStar(ctx, teacherX - 40, baseY - 122, 3.8 - sPulse * 0.7, '#fff7cf');
+        P.drawFourPointStar(ctx, teacherX + 28, baseY - 126, 3.2 + sPulse * 0.5, '#ffffff');
+      }
+    }
+
+    ctx.restore();
+  }
+
   window.LydiaGame.Art.Characters = {
     drawLydia: drawLydia,
     drawMom: drawMom,
@@ -3960,6 +4168,8 @@
     drawMsSonali: drawMsSonali,
     drawSherry: drawSherry,
     drawJoyce: drawJoyce,
-    drawClassmate: drawClassmate
+    drawClassmate: drawClassmate,
+    drawRapunzelHairBindBack: drawRapunzelHairBindBack,
+    drawRapunzelHairBindFront: drawRapunzelHairBindFront
   };
 })();

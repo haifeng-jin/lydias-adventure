@@ -200,6 +200,13 @@
         voiceId: 'l2TeacherStillSchool'
       }
     ],
+    rapunzelHairTie: [
+      {
+        speaker: 'teacher',
+        text: 'Lydia，你的头发真长啊！',
+        voiceId: 'l2TeacherRapunzelHair'
+      }
+    ],
     missingDismissalItems: [
       {
         speaker: 'teacher',

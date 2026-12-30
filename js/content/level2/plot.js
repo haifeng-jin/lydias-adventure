@@ -303,6 +303,88 @@
     });
   }
 
+  function startRapunzelHairEgg(plotCtx) {
+    const state = plotCtx.state;
+    const plot = state.plot;
+    const PH = window.LydiaGame.Content.PlotHelpers;
+    const teacher = state.characters && state.characters.teacher;
+    PH.freezeLydia(state, 1);
+    state.lydia.animState = 'happy';
+    plot.rapunzelEgg = {
+      phase: 'cast',
+      timer: 0,
+      castProgress: 0,
+      wrapProgress: 0,
+      origTeacherPose: (teacher && teacher.pose) || 'wave'
+    };
+    plotCtx.audio.playHint();
+  }
+
+  function stepRapunzelHairEgg(plotCtx, dt) {
+    const state = plotCtx.state;
+    const plot = state.plot;
+    const egg = plot && plot.rapunzelEgg;
+    if (!egg) return;
+    const C = window.LydiaGame.Constants;
+    const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
+    const teacher = state.characters && state.characters.teacher;
+
+    const easeOutCubic = function (p) { return 1 - Math.pow(1 - p, 3); };
+    const easeInOut = function (p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
+
+    if (egg.phase === 'cast') {
+      egg.timer += dt;
+      const p = Math.min(1, egg.timer / 0.5);
+      egg.castProgress = easeOutCubic(p);
+      if (p >= 1) {
+        egg.phase = 'wrap';
+        egg.timer = 0;
+        egg.castProgress = 1;
+      }
+    } else if (egg.phase === 'wrap') {
+      egg.timer += dt;
+      const p = Math.min(1, egg.timer / 0.72);
+      egg.wrapProgress = easeOutCubic(p);
+      if (egg.wrapProgress > 0.12 && teacher) {
+        teacher.pose = 'tied';
+      }
+      if (p >= 1) {
+        egg.wrapProgress = 1;
+        egg.phase = 'dialogue';
+        egg.timer = 0;
+        state.lydia.animState = 'idle';
+        const tx = teacher && teacher.x != null ? teacher.x : 745;
+        plotCtx.spawnPickupParticles(tx, C.WALK_Y - 155, ['#fae068', '#fff5b8', '#f3c43c', '#ffffff']);
+        plotCtx.startDialogue(D.rapunzelHairTie, function () {
+          if (plot.rapunzelEgg) {
+            plot.rapunzelEgg.phase = 'release';
+            plot.rapunzelEgg.timer = 0;
+            plotCtx.audio.playHint();
+          }
+        });
+      }
+    } else if (egg.phase === 'dialogue') {
+      egg.castProgress = 1;
+      egg.wrapProgress = 1;
+    } else if (egg.phase === 'release') {
+      egg.timer += dt;
+      if (egg.timer <= 0.32) {
+        egg.wrapProgress = 1 - easeInOut(Math.min(1, egg.timer / 0.32));
+        if (egg.wrapProgress < 0.35 && teacher) {
+          teacher.pose = egg.origTeacherPose;
+        }
+      } else {
+        egg.wrapProgress = 0;
+        if (teacher) teacher.pose = egg.origTeacherPose;
+        egg.castProgress = 1 - easeInOut(Math.min(1, (egg.timer - 0.32) / 0.23));
+      }
+      if (egg.timer >= 0.55) {
+        if (teacher) teacher.pose = egg.origTeacherPose;
+        plot.rapunzelEgg = null;
+      }
+    }
+  }
+
   function triggerDismissalCheck(plotCtx) {
     const state = plotCtx.state;
     const plot = state.plot;
@@ -422,6 +504,7 @@
         npcWalk: null,
         d8DoorOpen: 0,
         d8Swap: null,
+        rapunzelEgg: null,
         dropoffCarVisible: true,
         dropoffCarDeparting: false,
         dropoffCheckedThisVisit: false,
@@ -489,7 +572,7 @@
       const a = state.lydia.animState;
       const w = state.plot.npcWalk;
       const blockingWalk = Boolean(w && w.tag !== 'teacher_to_d8');
-      return a === 'eat' || a === 'slide' || a === 'swing' || blockingWalk || Boolean(state.plot.d8Swap);
+      return a === 'eat' || a === 'slide' || a === 'swing' || blockingWalk || Boolean(state.plot.d8Swap) || Boolean(state.plot.rapunzelEgg);
     },
     onStart: function (plotCtx) {
       const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
@@ -557,9 +640,20 @@
         return;
       }
 
-      if (hs.id === 'teacher_dropoff' || hs.id === 'pickup_car') {
+      if (hs.id === 'pickup_car') {
         if (plot.stage === 'pack_up') {
           triggerDismissalCheck(plotCtx);
+        } else {
+          plotCtx.startDialogue(D.teacherStillSchool);
+        }
+        return;
+      }
+
+      if (hs.id === 'teacher_dropoff') {
+        if (plot.stage === 'pack_up') {
+          triggerDismissalCheck(plotCtx);
+        } else if (state.skin === 'rapunzel' && plot.stage === 'maze' && !plot.rapunzelEgg) {
+          startRapunzelHairEgg(plotCtx);
         } else {
           plotCtx.startDialogue(D.teacherStillSchool);
         }
@@ -793,6 +887,7 @@
 
       PH.stepNpcWalk(plotCtx, dt);
       stepD8TeacherSwap(plotCtx, dt);
+      stepRapunzelHairEgg(plotCtx, dt);
       return false;
     },
     onPostMove: function (plotCtx) {
