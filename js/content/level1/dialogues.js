@@ -21,6 +21,14 @@
       voiceId: 'lydiaBoarding'
     };
 
+    const rapunzelHairTie = [
+      {
+        speaker: 'mom',
+        text: 'Lydia，你的头发真长啊！',
+        voiceId: 'l1MomRapunzelHair'
+      }
+    ];
+
     const inspect = {
       bed_bunny: {
         speaker: 'lydia',
@@ -177,6 +185,7 @@
       opening: opening,
       garageFirstEnterHint: garageFirstEnterHint,
       boardingPassive: boardingPassive,
+      rapunzelHairTie: rapunzelHairTie,
       inspect: inspect,
       pickup: pickup,
       momCheck: momCheck,

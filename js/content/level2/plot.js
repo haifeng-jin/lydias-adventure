@@ -4,13 +4,59 @@
 
   const SIMPLE_DIALOGUE_HOTSPOTS = {
     door_d7_closed: { key: 'd7ClosedPlayground', inspect: false },
-    pg_sherry: { key: 'chatSherryPlayground', inspect: true },
-    pg_joyce: { key: 'chatJoycePlayground', inspect: true },
-    ms_sonali: { key: 'sonaliWelcomeD7', inspect: false },
-    sherry: { key: 'chatSherry', inspect: true },
-    joyce: { key: 'chatJoyce', inspect: true },
-    teacher_playground: { key: 'playgroundDismissal', inspect: false }
+    pg_sherry: { key: 'chatSherryPlayground', inspect: true, charId: 'sherry', targetX: 420, targetY: 584, size: 'child' },
+    pg_joyce: { key: 'chatJoycePlayground', inspect: true, charId: 'joyce', targetX: 852, targetY: 584, size: 'child' },
+    ms_sonali: { key: 'sonaliWelcomeD7', inspect: false, charId: 'sonali', targetX: 985, size: 'adult' },
+    sherry: { key: 'chatSherry', inspect: true, charId: 'sherry', targetX: 415, size: 'child' },
+    joyce: { key: 'chatJoyce', inspect: true, charId: 'joyce', targetX: 705, size: 'child' },
+    teacher_playground: { key: 'playgroundDismissal', inspect: false, charId: 'teacher', size: 'adult' }
   };
+
+  function tryTriggerRapunzelTalk(plotCtx, charId, opts) {
+    const state = plotCtx.state;
+    const plot = state.plot;
+    if (state.skin !== 'rapunzel' || plot.rapunzelEgg) return false;
+    const L2D = window.LydiaGame.Content.Level2Dialogues;
+    const lines = L2D.rapunzelHairBySpeaker && L2D.rapunzelHairBySpeaker[charId];
+    if (!lines) return false;
+    const o = opts || {};
+    const isChild = charId === 'sherry' || charId === 'joyce' || charId === 'friend';
+    window.LydiaGame.Content.PlotHelpers.startRapunzelHairEgg(plotCtx, {
+      charId: charId,
+      targetX: o.targetX,
+      targetY: o.targetY,
+      size: o.size || (isChild ? 'child' : 'adult'),
+      lines: lines,
+      onDone: o.onDone || null
+    });
+    return true;
+  }
+
+  function completeSarahArtTurnIn(plotCtx) {
+    const plot = plotCtx.state.plot;
+    const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
+    const PH = window.LydiaGame.Content.PlotHelpers;
+    plot.holding.artwork = false;
+    plot.wallHasArtwork = true;
+    const s = plotCtx.state.characters && plotCtx.state.characters.sarah;
+    if (s) s.pose = 'happy';
+    PH.grantActionFeedback(plotCtx, 578, 220, D.sarahPraiseArt, {
+      colors: ['#f2b84b', '#fff7cf', '#e06d53'],
+      onComplete: function () { startD8SwapToLunch(plotCtx); }
+    });
+  }
+
+  function completeReturnBall(plotCtx) {
+    const plot = plotCtx.state.plot;
+    const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
+    const PH = window.LydiaGame.Content.PlotHelpers;
+    plot.holding.ball = false;
+    plot.helpedFriend = true;
+    PH.grantActionFeedback(plotCtx, 960, 460, D.friendThanks, {
+      colors: ['#ffe382', '#e06d53', '#5d86ad'],
+      onComplete: function () { maybeFinishPlayground(plotCtx); }
+    });
+  }
 
   function hasWalkTag(plot, tag) {
     return Boolean(plot && plot.npcWalk && plot.npcWalk.tag === tag);
@@ -303,88 +349,6 @@
     });
   }
 
-  function startRapunzelHairEgg(plotCtx) {
-    const state = plotCtx.state;
-    const plot = state.plot;
-    const PH = window.LydiaGame.Content.PlotHelpers;
-    const teacher = state.characters && state.characters.teacher;
-    PH.freezeLydia(state, 1);
-    state.lydia.animState = 'happy';
-    plot.rapunzelEgg = {
-      phase: 'cast',
-      timer: 0,
-      castProgress: 0,
-      wrapProgress: 0,
-      origTeacherPose: (teacher && teacher.pose) || 'wave'
-    };
-    plotCtx.audio.playHint();
-  }
-
-  function stepRapunzelHairEgg(plotCtx, dt) {
-    const state = plotCtx.state;
-    const plot = state.plot;
-    const egg = plot && plot.rapunzelEgg;
-    if (!egg) return;
-    const C = window.LydiaGame.Constants;
-    const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
-    const teacher = state.characters && state.characters.teacher;
-
-    const easeOutCubic = function (p) { return 1 - Math.pow(1 - p, 3); };
-    const easeInOut = function (p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
-
-    if (egg.phase === 'cast') {
-      egg.timer += dt;
-      const p = Math.min(1, egg.timer / 0.5);
-      egg.castProgress = easeOutCubic(p);
-      if (p >= 1) {
-        egg.phase = 'wrap';
-        egg.timer = 0;
-        egg.castProgress = 1;
-      }
-    } else if (egg.phase === 'wrap') {
-      egg.timer += dt;
-      const p = Math.min(1, egg.timer / 0.72);
-      egg.wrapProgress = easeOutCubic(p);
-      if (egg.wrapProgress > 0.12 && teacher) {
-        teacher.pose = 'tied';
-      }
-      if (p >= 1) {
-        egg.wrapProgress = 1;
-        egg.phase = 'dialogue';
-        egg.timer = 0;
-        state.lydia.animState = 'idle';
-        const tx = teacher && teacher.x != null ? teacher.x : 745;
-        plotCtx.spawnPickupParticles(tx, C.WALK_Y - 155, ['#fae068', '#fff5b8', '#f3c43c', '#ffffff']);
-        plotCtx.startDialogue(D.rapunzelHairTie, function () {
-          if (plot.rapunzelEgg) {
-            plot.rapunzelEgg.phase = 'release';
-            plot.rapunzelEgg.timer = 0;
-            plotCtx.audio.playHint();
-          }
-        });
-      }
-    } else if (egg.phase === 'dialogue') {
-      egg.castProgress = 1;
-      egg.wrapProgress = 1;
-    } else if (egg.phase === 'release') {
-      egg.timer += dt;
-      if (egg.timer <= 0.32) {
-        egg.wrapProgress = 1 - easeInOut(Math.min(1, egg.timer / 0.32));
-        if (egg.wrapProgress < 0.35 && teacher) {
-          teacher.pose = egg.origTeacherPose;
-        }
-      } else {
-        egg.wrapProgress = 0;
-        if (teacher) teacher.pose = egg.origTeacherPose;
-        egg.castProgress = 1 - easeInOut(Math.min(1, (egg.timer - 0.32) / 0.23));
-      }
-      if (egg.timer >= 0.55) {
-        if (teacher) teacher.pose = egg.origTeacherPose;
-        plot.rapunzelEgg = null;
-      }
-    }
-  }
-
   function triggerDismissalCheck(plotCtx) {
     const state = plotCtx.state;
     const plot = state.plot;
@@ -636,6 +600,7 @@
       const simple = SIMPLE_DIALOGUE_HOTSPOTS[hs.id];
       if (simple) {
         if (simple.inspect) state.stats.inspections += 1;
+        if (simple.charId && tryTriggerRapunzelTalk(plotCtx, simple.charId, simple)) return;
         plotCtx.startDialogue(D[simple.key]);
         return;
       }
@@ -651,9 +616,10 @@
 
       if (hs.id === 'teacher_dropoff') {
         if (plot.stage === 'pack_up') {
+          if (tryTriggerRapunzelTalk(plotCtx, 'teacher', { onDone: function () { triggerDismissalCheck(plotCtx); } })) return;
           triggerDismissalCheck(plotCtx);
-        } else if (state.skin === 'rapunzel' && plot.stage === 'maze' && !plot.rapunzelEgg) {
-          startRapunzelHairEgg(plotCtx);
+        } else if (tryTriggerRapunzelTalk(plotCtx, 'teacher')) {
+          return;
         } else {
           plotCtx.startDialogue(D.teacherStillSchool);
         }
@@ -734,15 +700,13 @@
 
       if (hs.id === 'sarah_class') {
         if (plot.stage === 'art_class' && plot.holding.artwork) {
-          plot.holding.artwork = false;
-          plot.wallHasArtwork = true;
-          const s = state.characters && state.characters.sarah;
-          if (s) s.pose = 'happy';
-          PH.grantActionFeedback(plotCtx, 578, 220, D.sarahPraiseArt, {
-            colors: ['#f2b84b', '#fff7cf', '#e06d53'],
-            onComplete: function () { startD8SwapToLunch(plotCtx); }
-          });
+          if (tryTriggerRapunzelTalk(plotCtx, 'sarah', {
+            targetX: 985,
+            onDone: function () { completeSarahArtTurnIn(plotCtx); }
+          })) return;
+          completeSarahArtTurnIn(plotCtx);
         } else if (plot.stage === 'art_class') {
+          if (tryTriggerRapunzelTalk(plotCtx, 'sarah', { targetX: 985 })) return;
           plotCtx.startDialogue(D.sarahStartArt);
         } else {
           return 'remind';
@@ -751,6 +715,7 @@
       }
 
       if (hs.id === 'teacher_class') {
+        if (tryTriggerRapunzelTalk(plotCtx, 'teacher', { targetX: 985 })) return;
         if (plot.stage === 'put_away') {
           plotCtx.startDialogue(D.needPutAway);
         } else if (plot.stage === 'lunch_time') {
@@ -821,12 +786,14 @@
 
       if (hs.id === 'classmate') {
         if (plot.holding.ball) {
-          plot.holding.ball = false;
-          plot.helpedFriend = true;
-          PH.grantActionFeedback(plotCtx, 960, 460, D.friendThanks, {
-            colors: ['#ffe382', '#e06d53', '#5d86ad'],
-            onComplete: function () { maybeFinishPlayground(plotCtx); }
-          });
+          if (tryTriggerRapunzelTalk(plotCtx, 'friend', {
+            targetX: 960,
+            size: 'child',
+            onDone: function () { completeReturnBall(plotCtx); }
+          })) return;
+          completeReturnBall(plotCtx);
+        } else if (tryTriggerRapunzelTalk(plotCtx, 'friend', { targetX: 960, size: 'child' })) {
+          return;
         } else if (plot.helpedFriend) {
           plotCtx.startDialogue(D.friendThanks);
         } else {
@@ -887,7 +854,7 @@
 
       PH.stepNpcWalk(plotCtx, dt);
       stepD8TeacherSwap(plotCtx, dt);
-      stepRapunzelHairEgg(plotCtx, dt);
+      PH.stepRapunzelHairEgg(plotCtx, dt);
       return false;
     },
     onPostMove: function (plotCtx) {
@@ -896,6 +863,7 @@
         state.currentRoom === 'dropoff' &&
         state.plot.stage === 'pack_up' &&
         !state.plot.dropoffCheckedThisVisit &&
+        !state.plot.rapunzelEgg &&
         !state.lydia.pendingAction &&
         !state.dialogue.blocking &&
         state.lydia.x <= 645,

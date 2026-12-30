@@ -58,7 +58,8 @@
         inventory: { backpack: false, lunch: false },
         momPose: 'idle',
         garageVisited: false,
-        garageCheckedThisVisit: false
+        garageCheckedThisVisit: false,
+        rapunzelEgg: null
       };
     },
     createInitialCharacters: function () {
@@ -99,6 +100,9 @@
     renderHero: function (ctx, state, t) {
       window.LydiaGame.Art.Characters.drawLydia(ctx, state, t, state.plot.inventory);
     },
+    isInputBlocked: function (state) {
+      return Boolean(state.plot && state.plot.rapunzelEgg);
+    },
     onStart: function (plotCtx) {
       plotCtx.startDialogue(window.LydiaGame.Content.Level1Dialogues.opening);
     },
@@ -136,6 +140,24 @@
         return;
       }
 
+      if (hs.id === 'mom') {
+        if (state.skin === 'rapunzel' && !state.plot.rapunzelEgg) {
+          const ready = state.plot.inventory.backpack && state.plot.inventory.lunch;
+          const momX = (state.characters && state.characters.mom && state.characters.mom.x) || 612;
+          state.plot.garageCheckedThisVisit = true;
+          PH.startRapunzelHairEgg(plotCtx, {
+            charId: 'mom',
+            targetX: momX,
+            size: 'adult',
+            lines: D.rapunzelHairTie,
+            onDone: ready ? function () { triggerMomCheck(plotCtx); } : null
+          });
+          return;
+        }
+        triggerMomCheck(plotCtx);
+        return;
+      }
+
       if (hs.type === 'npc') {
         triggerMomCheck(plotCtx);
         return;
@@ -150,13 +172,19 @@
       }
     },
     onUpdate: function (plotCtx, dt) {
-      return window.LydiaGame.Content.PlotHelpers.updateCarEnding(plotCtx, dt);
+      const PH = window.LydiaGame.Content.PlotHelpers;
+      if (PH.updateCarEnding(plotCtx, dt)) return true;
+      if (plotCtx.state.phase === 'playing') {
+        PH.stepRapunzelHairEgg(plotCtx, dt);
+      }
+      return false;
     },
     onPostMove: function (plotCtx) {
       const state = plotCtx.state;
       window.LydiaGame.Content.PlotHelpers.checkProximityTrigger(
         state.currentRoom === 'garage' &&
         !state.plot.garageCheckedThisVisit &&
+        !state.plot.rapunzelEgg &&
         !state.lydia.pendingAction &&
         !state.dialogue.blocking &&
         state.lydia.x >= 485,

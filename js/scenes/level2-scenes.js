@@ -319,18 +319,14 @@
       const walking = Boolean(w && w.charId === 'teacher' && w.tag === 'teacher_to_car');
       const tx = tc && tc.x != null ? tc.x : 745;
       const tPose = walking ? 'idle' : ((tc && tc.pose) || 'wave');
-      if (plot.rapunzelEgg) {
-        Chars.drawRapunzelHairBindBack(ctx, tx, C.WALK_Y, plot.rapunzelEgg, t);
-      }
-      Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, -1, tPose, t, {
-        state: state,
-        walking: walking,
-        walkPhase: walking ? w.walkPhase : 0,
-        speech: Skel ? Skel.getSpeakerSpeech(state, 'teacher') : null
+      Chars.drawCharacterWithRapunzelBind(ctx, state, 'teacher', tx, C.WALK_Y, t, function () {
+        Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, -1, tPose, t, {
+          state: state,
+          walking: walking,
+          walkPhase: walking ? w.walkPhase : 0,
+          speech: Skel ? Skel.getSpeakerSpeech(state, 'teacher') : null
+        });
       });
-      if (plot.rapunzelEgg) {
-        Chars.drawRapunzelHairBindFront(ctx, state.lydia.x, tx, C.WALK_Y, plot.rapunzelEgg, t);
-      }
     }
     P.drawDustMotes(ctx, t, 460, 1180);
   }
@@ -635,25 +631,31 @@
     const Skel = window.LydiaGame.Skeleton;
     const World = window.LydiaGame.World;
     if (!World || !state.characters || World.isCharacterInRoom(state, 'sherry', 'classroom_d7')) {
-      Chars.drawSherry(ctx, 415, C.WALK_Y, t, {
-        state: state,
-        holdingProp: true,
-        speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
+      Chars.drawCharacterWithRapunzelBind(ctx, state, 'sherry', 415, C.WALK_Y, t, function () {
+        Chars.drawSherry(ctx, 415, C.WALK_Y, t, {
+          state: state,
+          holdingProp: true,
+          speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
+        });
       });
     }
 
     if (!World || !state.characters || World.isCharacterInRoom(state, 'joyce', 'classroom_d7')) {
-      Chars.drawJoyce(ctx, 705, C.WALK_Y, t, {
-        state: state,
-        holdingProp: true,
-        speech: Skel ? Skel.getSpeakerSpeech(state, 'joyce') : null
+      Chars.drawCharacterWithRapunzelBind(ctx, state, 'joyce', 705, C.WALK_Y, t, function () {
+        Chars.drawJoyce(ctx, 705, C.WALK_Y, t, {
+          state: state,
+          holdingProp: true,
+          speech: Skel ? Skel.getSpeakerSpeech(state, 'joyce') : null
+        });
       });
     }
 
     if (!World || !state.characters || World.isCharacterInRoom(state, 'sonali', 'classroom_d7')) {
-      Chars.drawMsSonali(ctx, 985, C.WALK_Y, -1, t, {
-        state: state,
-        speech: Skel ? Skel.getSpeakerSpeech(state, 'sonali') : null
+      Chars.drawCharacterWithRapunzelBind(ctx, state, 'sonali', 985, C.WALK_Y, t, function () {
+        Chars.drawMsSonali(ctx, 985, C.WALK_Y, -1, t, {
+          state: state,
+          speech: Skel ? Skel.getSpeakerSpeech(state, 'sonali') : null
+        });
       });
     }
 
@@ -863,7 +865,9 @@
         drawFn(ctx, 0, 0, tFace, 'idle', t, drawOpts);
         ctx.restore();
       } else {
-        drawFn(ctx, tx, C.WALK_Y, tFace, tWalk ? 'idle' : poseDefault, t, drawOpts);
+        Chars.drawCharacterWithRapunzelBind(ctx, state, charId, tx, C.WALK_Y, t, function () {
+          drawFn(ctx, tx, C.WALK_Y, tFace, tWalk ? 'idle' : poseDefault, t, drawOpts);
+        });
       }
     }
     if (!World || !state.characters ? true : World.isCharacterInRoom(state, 'teacher', 'classroom')) {
@@ -956,26 +960,32 @@
     const Skel = window.LydiaGame.Skeleton;
     const World = window.LydiaGame.World;
     if (World.isDrawableInRoom(state, 'sherry', 'playground', plot.stage === 'playground' || plot.stage === 'pack_up')) {
-      Chars.drawSherry(ctx, 420, 584, t, {
-        state: state,
-        holdingProp: false,
-        speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
+      Chars.drawCharacterWithRapunzelBind(ctx, state, 'sherry', 420, 584, t, function () {
+        Chars.drawSherry(ctx, 420, 584, t, {
+          state: state,
+          holdingProp: false,
+          speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
+        });
       });
     }
 
     if (World.isDrawableInRoom(state, 'joyce', 'playground', plot.stage === 'playground' || plot.stage === 'pack_up')) {
-      Chars.drawJoyce(ctx, 852, 584, t, {
-        state: state,
-        holdingProp: false,
-        speech: Skel ? Skel.getSpeakerSpeech(state, 'joyce') : null
+      Chars.drawCharacterWithRapunzelBind(ctx, state, 'joyce', 852, 584, t, function () {
+        Chars.drawJoyce(ctx, 852, 584, t, {
+          state: state,
+          holdingProp: false,
+          speech: Skel ? Skel.getSpeakerSpeech(state, 'joyce') : null
+        });
       });
     }
 
     // Classmate (hitbox {915,360,90,225})
     if (!World || !state.characters || World.isCharacterInRoom(state, 'friend', 'playground')) {
-      Chars.drawClassmate(ctx, 960, C.WALK_Y, plot.helpedFriend, t, {
-        state: state,
-        speech: Skel ? Skel.getSpeakerSpeech(state, 'friend') : null
+      Chars.drawCharacterWithRapunzelBind(ctx, state, 'friend', 960, C.WALK_Y, t, function () {
+        Chars.drawClassmate(ctx, 960, C.WALK_Y, plot.helpedFriend, t, {
+          state: state,
+          speech: Skel ? Skel.getSpeakerSpeech(state, 'friend') : null
+        });
       });
     }
 
@@ -986,11 +996,13 @@
       const walking = Boolean(nw && nw.charId === 'teacher' && (nw.tag === 'teacher_to_playground' || nw.tag === 'teacher_to_d8'));
       const faceDir = walking ? tc.faceDir : 1;
       const tx = tc && tc.x != null ? tc.x : 215;
-      Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, faceDir, walking ? 'idle' : 'wave', t, {
-        state: state,
-        walking: walking,
-        walkPhase: walking ? nw.walkPhase : 0,
-        speech: Skel ? Skel.getSpeakerSpeech(state, 'teacher') : null
+      Chars.drawCharacterWithRapunzelBind(ctx, state, 'teacher', tx, C.WALK_Y, t, function () {
+        Chars.drawTeacherMeng(ctx, tx, C.WALK_Y, faceDir, walking ? 'idle' : 'wave', t, {
+          state: state,
+          walking: walking,
+          walkPhase: walking ? nw.walkPhase : 0,
+          speech: Skel ? Skel.getSpeakerSpeech(state, 'teacher') : null
+        });
       });
     }
 

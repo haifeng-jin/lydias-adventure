@@ -464,8 +464,18 @@
     return (hs && inspect[hs.id]) || null;
   }
 
+  const rapunzelHairBySpeaker = {
+    teacher: dialogues.rapunzelHairTie,
+    sarah: [{ speaker: 'sarah', text: 'Lydia，你的头发真长啊！', voiceId: 'l2SarahRapunzelHair' }],
+    sonali: [{ speaker: 'sonali', text: 'Lydia，你的头发真长啊！', voiceId: 'l2SonaliRapunzelHair' }],
+    sherry: [{ speaker: 'sherry', text: 'Lydia，你的头发真长啊！', voiceId: 'l2SherryRapunzelHair' }],
+    joyce: [{ speaker: 'joyce', text: 'Lydia，你的头发真长啊！', voiceId: 'l2JoyceRapunzelHair' }],
+    friend: [{ speaker: 'friend', text: 'Lydia，你的头发真长啊！', voiceId: 'l2FriendRapunzelHair' }]
+  };
+
   window.LydiaGame.Content.Level2Dialogues = {
     dialogues: dialogues,
+    rapunzelHairBySpeaker: rapunzelHairBySpeaker,
     inspect: inspect,
     taskReminders: taskReminders,
     forgotCheck: forgotCheck,

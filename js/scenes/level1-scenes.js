@@ -861,9 +861,11 @@
       (state.phase === 'ending' && (ending.stage === 'boardCar' || ending.stage === 'driveAway')) ||
       state.phase === 'complete';
     if (momAtGarage && !momInCar) {
-      Chars.drawMom(ctx, momX, C.WALK_Y, -1, plot.momPose || 'idle', t, {
-        state: state,
-        speech: momSpeech
+      Chars.drawCharacterWithRapunzelBind(ctx, state, 'mom', momX, C.WALK_Y, t, function () {
+        Chars.drawMom(ctx, momX, C.WALK_Y, -1, plot.momPose || 'idle', t, {
+          state: state,
+          speech: momSpeech
+        });
       });
     }
 

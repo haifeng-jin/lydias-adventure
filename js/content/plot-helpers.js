@@ -183,6 +183,105 @@
     return true;
   }
 
+  /**
+   * Shared Rapunzel golden-hair binding Easter egg controller across all levels & NPCs.
+   */
+  function startRapunzelHairEgg(plotCtx, cfg) {
+    const state = plotCtx.state;
+    const plot = state.plot;
+    const C = window.LydiaGame.Constants;
+    const ch = state.characters && state.characters[cfg.charId];
+    const targetX = cfg.targetX != null ? cfg.targetX : (ch && ch.x != null ? ch.x : 745);
+    const targetY = cfg.targetY != null ? cfg.targetY : C.WALK_Y;
+    const dir = targetX >= state.lydia.x ? 1 : -1;
+
+    // Ensure enough visual gap so Lydia's hair tether reads cleanly on close NPCs
+    if (Math.abs(targetX - state.lydia.x) < 76) {
+      const lv = window.LydiaGame.Engine && window.LydiaGame.Engine.getLevel(state.level);
+      const room = lv && lv.rooms && lv.rooms[state.currentRoom];
+      const bounds = room && room.walkBounds ? room.walkBounds : { minX: 120, maxX: 1120 };
+      const desiredX = targetX - dir * 82;
+      state.lydia.x = Math.max(bounds.minX, Math.min(bounds.maxX, desiredX));
+    }
+
+    freezeLydia(state, dir);
+    state.lydia.animState = 'happy';
+    plot.rapunzelEgg = {
+      charId: cfg.charId,
+      size: cfg.size || 'adult',
+      targetX: targetX,
+      targetY: targetY,
+      lines: cfg.lines,
+      onDone: cfg.onDone || null,
+      phase: 'cast',
+      timer: 0,
+      castProgress: 0,
+      wrapProgress: 0
+    };
+    if (plotCtx.audio && typeof plotCtx.audio.playHint === 'function') {
+      plotCtx.audio.playHint();
+    }
+  }
+
+  function stepRapunzelHairEgg(plotCtx, dt) {
+    const state = plotCtx.state;
+    const plot = state.plot;
+    const egg = plot && plot.rapunzelEgg;
+    if (!egg) return false;
+
+    const easeOutCubic = function (p) { return 1 - Math.pow(1 - p, 3); };
+    const easeInOut = function (p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
+
+    if (egg.phase === 'cast') {
+      egg.timer += dt;
+      const p = Math.min(1, egg.timer / 0.5);
+      egg.castProgress = easeOutCubic(p);
+      if (p >= 1) {
+        egg.phase = 'wrap';
+        egg.timer = 0;
+        egg.castProgress = 1;
+      }
+    } else if (egg.phase === 'wrap') {
+      egg.timer += dt;
+      const p = Math.min(1, egg.timer / 0.72);
+      egg.wrapProgress = easeOutCubic(p);
+      if (p >= 1) {
+        egg.wrapProgress = 1;
+        egg.phase = 'dialogue';
+        egg.timer = 0;
+        state.lydia.animState = 'idle';
+        const burstY = egg.targetY - (egg.size === 'child' ? 92 : 155);
+        plotCtx.spawnPickupParticles(egg.targetX, burstY, ['#fae068', '#fff5b8', '#f3c43c', '#ffffff']);
+        plotCtx.startDialogue(egg.lines, function () {
+          if (plot.rapunzelEgg) {
+            plot.rapunzelEgg.phase = 'release';
+            plot.rapunzelEgg.timer = 0;
+            if (plotCtx.audio && typeof plotCtx.audio.playHint === 'function') {
+              plotCtx.audio.playHint();
+            }
+          }
+        });
+      }
+    } else if (egg.phase === 'dialogue') {
+      egg.castProgress = 1;
+      egg.wrapProgress = 1;
+    } else if (egg.phase === 'release') {
+      egg.timer += dt;
+      if (egg.timer <= 0.32) {
+        egg.wrapProgress = 1 - easeInOut(Math.min(1, egg.timer / 0.32));
+      } else {
+        egg.wrapProgress = 0;
+        egg.castProgress = 1 - easeInOut(Math.min(1, (egg.timer - 0.32) / 0.23));
+      }
+      if (egg.timer >= 0.55) {
+        const done = egg.onDone;
+        plot.rapunzelEgg = null;
+        if (typeof done === 'function') done();
+      }
+    }
+    return true;
+  }
+
   window.LydiaGame.Content.PlotHelpers = {
     freezeLydia: freezeLydia,
     grantActionFeedback: grantActionFeedback,
@@ -190,6 +289,8 @@
     startCarEnding: startCarEnding,
     updateCarEnding: updateCarEnding,
     startNpcWalk: startNpcWalk,
-    stepNpcWalk: stepNpcWalk
+    stepNpcWalk: stepNpcWalk,
+    startRapunzelHairEgg: startRapunzelHairEgg,
+    stepRapunzelHairEgg: stepRapunzelHairEgg
   };
 })();

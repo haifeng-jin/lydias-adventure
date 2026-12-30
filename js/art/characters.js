@@ -52,6 +52,11 @@
     ctx.fillRect(badgeX + 3.5, -158, badgeW - 7, 5.5);
   }
 
+  function isCharTiedByRapunzel(state, charId) {
+    const egg = state && state.plot && state.plot.rapunzelEgg;
+    return Boolean(egg && egg.charId === charId && (egg.wrapProgress || 0) > 0.12);
+  }
+
   function resolveWalkingAdultRig(t, pose, opts, cfg) {
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
@@ -61,6 +66,7 @@
     const breath = Skel.getBreathing(t, cfg.breathSeed);
     const talk = Skel.getTalkingMotion(speech, t, cfg.talkSeed);
     const blink = (t % cfg.blinkPeriod) > (cfg.blinkPeriod - 0.14);
+    const isTied = !walking && (pose === 'tied' || isCharTiedByRapunzel(o.state, o.charId || cfg.charId));
 
     const targetPelvisDrop = walking ? 2.5 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
     const targetFarFoot = walking
@@ -75,7 +81,7 @@
     let farHandTarget = { x: 28 + breath.armDrift * 14, y: -136, bendDir: -1 };
     if (walking) {
       farHandTarget = { x: 20 - armSwing * 20, y: -134, bendDir: -1 };
-    } else if (pose === 'tied') {
+    } else if (isTied) {
       farHandTarget = { x: 14, y: -136, bendDir: -1 };
     } else if (pose === 'wave' || pose === 'happy') {
       farHandTarget = { x: 60 + Math.sin(t * cfg.waveFreq) * 8, y: -232, bendDir: -1 };
@@ -86,13 +92,13 @@
     let nearHandTarget = { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
     if (walking) {
       nearHandTarget = { x: -20 + armSwing * 20, y: -134, bendDir: -1 };
-    } else if (pose === 'tied') {
+    } else if (isTied) {
       nearHandTarget = { x: -10, y: -138, bendDir: -1 };
     } else if (speech.talking) {
       nearHandTarget = { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55, bendDir: -1 };
     }
 
-    const poseKey = (walking ? 'walk' : (pose || 'idle')) + (speech.talking ? '_talk' : '');
+    const poseKey = (walking ? 'walk' : (isTied ? 'tied' : (pose || 'idle'))) + (speech.talking ? '_talk' : '');
     const resolved = Skel.resolvePose(
       o.state,
       o.charId || cfg.charId,
@@ -100,7 +106,7 @@
       {
         pelvisDrop: targetPelvisDrop,
         upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65 + targetPelvisDrop,
-        torsoTilt: talk.torsoLean * 0.8 + (walking ? 0.04 : 0) + (pose === 'tied' ? Math.sin(t * 7.5) * 0.025 : 0),
+        torsoTilt: talk.torsoLean * 0.8 + (walking ? 0.04 : 0) + (isTied ? Math.sin(t * 7.5) * 0.025 : 0),
         headAngle: breath.headTilt + talk.headNod,
         farFoot: targetFarFoot,
         nearFoot: targetNearFoot,
@@ -2193,9 +2199,12 @@
     const talk = Skel.getTalkingMotion(speech, t, 1.5);
     const blink = (t % 4.1) > 3.96;
 
+    const isTied = pose === 'tied' || isCharTiedByRapunzel(o.state, o.charId || 'mom');
     const shY = -190 + breath.shoulderLift * 0.6;
     let farHandTarget = { x: 26 + breath.armDrift * 14, y: -136, bendDir: -1 };
-    if (pose === 'remind') {
+    if (isTied) {
+      farHandTarget = { x: 14, y: -136, bendDir: -1 };
+    } else if (pose === 'remind') {
       farHandTarget = { x: 58, y: -158 + Math.sin(t * 4) * 5, bendDir: -1 };
     } else if (pose === 'happy' || pose === 'wave') {
       farHandTarget = { x: 56 + Math.sin(t * 6) * 8, y: -236, bendDir: -1 };
@@ -2204,20 +2213,22 @@
     }
 
     let nearHandTarget = { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
-    if (pose === 'happy') {
+    if (isTied) {
+      nearHandTarget = { x: -10, y: -138, bendDir: -1 };
+    } else if (pose === 'happy') {
       nearHandTarget = { x: -34, y: -144, bendDir: -1 };
     } else if (speech.talking) {
       nearHandTarget = { x: 2 + talk.elbowFlex * 8, y: -156 - talk.gestureWave * 0.55, bendDir: -1 };
     }
 
-    const poseKey = (pose || 'idle') + (speech.talking ? '_talk' : '');
+    const poseKey = (isTied ? 'tied' : (pose || 'idle')) + (speech.talking ? '_talk' : '');
     const resolved = Skel.resolvePose(
       o.state,
       o.charId || 'mom',
       poseKey,
       {
         upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65,
-        torsoTilt: talk.torsoLean * 0.8,
+        torsoTilt: talk.torsoLean * 0.8 + (isTied ? Math.sin(t * 7.5) * 0.025 : 0),
         headAngle: breath.headTilt + talk.headNod,
         farHand: farHandTarget,
         nearHand: nearHandTarget
@@ -2863,21 +2874,26 @@
     const talk = Skel.getTalkingMotion(speech, t, 3.0);
     const blink = (t % 4.6) > 4.46;
 
+    const isTied = isCharTiedByRapunzel(o.state, o.charId || 'sonali');
     const shY = -188 + breath.shoulderLift * 0.6;
-    const farHandTarget = speech.talking
+    const farHandTarget = isTied
+      ? { x: 14, y: -136, bendDir: -1 }
+      : speech.talking
       ? { x: 54, y: -168 - talk.elbowFlex * 12 + talk.gestureWave * 0.8, bendDir: -1 }
       : { x: 60 + Math.sin(t * 5.2) * 7, y: -230, bendDir: -1 };
-    const nearHandTarget = speech.talking
+    const nearHandTarget = isTied
+      ? { x: -10, y: -138, bendDir: -1 }
+      : speech.talking
       ? { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55, bendDir: -1 }
       : { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
 
     const resolved = Skel.resolvePose(
       o.state,
       o.charId || 'sonali',
-      speech.talking ? 'talk' : 'wave',
+      isTied ? (speech.talking ? 'tied_talk' : 'tied') : (speech.talking ? 'talk' : 'wave'),
       {
         upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65,
-        torsoTilt: talk.torsoLean * 0.8,
+        torsoTilt: talk.torsoLean * 0.8 + (isTied ? Math.sin(t * 7.5) * 0.025 : 0),
         headAngle: breath.headTilt + talk.headNod,
         farHand: farHandTarget,
         nearHand: nearHandTarget
@@ -3076,14 +3092,17 @@
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
-    const holdingBlock = o.holdingProp !== false;
+    const isTied = isCharTiedByRapunzel(o.state, o.charId || 'sherry');
+    const holdingBlock = !isTied && o.holdingProp !== false;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 4.0);
     const talk = Skel.getTalkingMotion(speech, t, 3.8);
     const blink = (t % 3.8) > 3.66;
 
     const shY = -114 + breath.shoulderLift * 0.6;
-    const leftHandTarget = holdingBlock
+    const leftHandTarget = isTied
+      ? { x: -16, y: -82, bendDir: -1 }
+      : holdingBlock
       ? (speech.talking
           ? { x: -46 + Math.sin(speech.phase * 6.5) * 6, y: -136 - talk.elbowFlex * 8, bendDir: 1 }
           : { x: -46 + Math.sin(t * 5.2) * 6, y: -146, bendDir: 1 })
@@ -3092,7 +3111,9 @@
           : { x: -36 + Math.sin(t * 4.2) * 5, y: -134, bendDir: 1 });
 
     // Natural block-cradling arm: elbow bends outward (+1), hand cradles underside in front of right waist/chest
-    const rightHandTarget = holdingBlock
+    const rightHandTarget = isTied
+      ? { x: 16, y: -82, bendDir: 1 }
+      : holdingBlock
       ? {
           x: 13,
           y: -89 + breath.armDrift * 8 + (speech.talking ? -talk.elbowFlex * 5 : 0),
@@ -3102,14 +3123,16 @@
           ? { x: 16 - talk.elbowFlex * 2, y: -92 - talk.gestureWave * 0.45, bendDir: 1 }
           : { x: 22 + breath.armDrift * 6, y: -80, bendDir: 1 });
 
-    const poseKey = (holdingBlock ? 'block_' : 'free_') + (speech.talking ? 'talk' : 'idle');
+    const poseKey = isTied
+      ? (speech.talking ? 'tied_talk' : 'tied')
+      : ((holdingBlock ? 'block_' : 'free_') + (speech.talking ? 'talk' : 'idle'));
     const resolved = Skel.resolvePose(
       o.state,
       o.charId || 'sherry',
       poseKey,
       {
         upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65,
-        torsoTilt: talk.torsoLean * 0.8,
+        torsoTilt: talk.torsoLean * 0.8 + (isTied ? Math.sin(t * 7.5) * 0.028 : 0),
         headAngle: breath.headTilt + talk.headNod,
         leftHand: leftHandTarget,
         rightHand: rightHandTarget
@@ -3294,7 +3317,8 @@
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
-    const holdingBook = o.holdingProp !== false;
+    const isTied = isCharTiedByRapunzel(o.state, o.charId || 'joyce');
+    const holdingBook = !isTied && o.holdingProp !== false;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 5.2);
     const talk = Skel.getTalkingMotion(speech, t, 4.9);
@@ -3302,25 +3326,31 @@
 
     const bookLiftTarget = breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 5 : 0);
     const shY = -114 + breath.shoulderLift * 0.6;
-    const leftHandTarget = holdingBook
+    const leftHandTarget = isTied
+      ? { x: -16, y: -82, bendDir: -1 }
+      : holdingBook
       ? { x: -18, y: -82 + bookLiftTarget, bendDir: -1 }
       : (speech.talking
           ? { x: -15 - talk.elbowFlex * 2, y: -92 - talk.gestureWave * 0.45, bendDir: -1 }
           : { x: -24 - breath.armDrift * 6, y: -81, bendDir: -1 });
-    const rightHandTarget = holdingBook
+    const rightHandTarget = isTied
+      ? { x: 16, y: -82, bendDir: 1 }
+      : holdingBook
       ? { x: 18, y: -82 + bookLiftTarget, bendDir: 1 }
       : (speech.talking
           ? { x: 20 - talk.elbowFlex * 3, y: -88 + talk.gestureWave * 0.4, bendDir: 1 }
           : { x: 24 + breath.armDrift * 6, y: -81, bendDir: 1 });
 
-    const poseKey = (holdingBook ? 'book_' : 'free_') + (speech.talking ? 'talk' : 'idle');
+    const poseKey = isTied
+      ? (speech.talking ? 'tied_talk' : 'tied')
+      : ((holdingBook ? 'book_' : 'free_') + (speech.talking ? 'talk' : 'idle'));
     const resolved = Skel.resolvePose(
       o.state,
       o.charId || 'joyce',
       poseKey,
       {
         upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65,
-        torsoTilt: talk.torsoLean * 0.75,
+        torsoTilt: talk.torsoLean * 0.75 + (isTied ? Math.sin(t * 7.5) * 0.028 : 0),
         headAngle: breath.headTilt + talk.headNod,
         bookLift: bookLiftTarget,
         leftHand: leftHandTarget,
@@ -3491,27 +3521,32 @@
     const breath = Skel.getBreathing(t, 6.1);
     const talk = Skel.getTalkingMotion(speech, t, 5.7);
 
+    const isTied = isCharTiedByRapunzel(o.state, o.charId || 'friend');
     const shY = -112 + breath.shoulderLift * 0.6;
     let farHandTarget = { x: -25, y: -78 + Math.sin(t * 2.4) * 2, bendDir: 1 };
-    if (helped) {
+    if (isTied) {
+      farHandTarget = { x: -16, y: -80, bendDir: 1 };
+    } else if (helped) {
       farHandTarget = { x: -46 + Math.sin(t * 7) * 6, y: -144, bendDir: 1 };
     } else if (speech.talking) {
       farHandTarget = { x: -40, y: -112 - talk.elbowFlex * 8 + talk.gestureWave * 0.65, bendDir: 1 };
     }
     let nearHandTarget = { x: 19 + breath.armDrift * 6, y: -77, bendDir: 1 };
-    if (speech.talking) {
+    if (isTied) {
+      nearHandTarget = { x: 16, y: -80, bendDir: -1 };
+    } else if (speech.talking) {
       nearHandTarget = { x: 2 - talk.elbowFlex * 5, y: -96 - talk.gestureWave * 0.5, bendDir: 1 };
     }
 
-    const poseKey = (helped ? 'helped' : 'worried') + (speech.talking ? '_talk' : '');
+    const poseKey = (isTied ? 'tied' : (helped ? 'helped' : 'worried')) + (speech.talking ? '_talk' : '');
     const resolved = Skel.resolvePose(
       o.state,
       o.charId || 'friend',
       poseKey,
       {
-        hop: helped ? -Math.abs(Math.sin(t * 5.2)) * 7 : 0,
+        hop: !isTied && helped ? -Math.abs(Math.sin(t * 5.2)) * 7 : 0,
         upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65,
-        torsoTilt: talk.torsoLean * 0.8,
+        torsoTilt: talk.torsoLean * 0.8 + (isTied ? Math.sin(t * 7.5) * 0.028 : 0),
         headAngle: breath.headTilt + talk.headNod,
         farHand: farHandTarget,
         nearHand: nearHandTarget
@@ -3956,7 +3991,7 @@
     ctx.restore(); // root
   }
 
-  const RAPUNZEL_BIND_COILS = [
+  const RAPUNZEL_BIND_COILS_ADULT = [
     { yOff: -114, tilt: 3.5, hw: 34 },
     { yOff: -129, tilt: -3.2, hw: 34 },
     { yOff: -144, tilt: 3.4, hw: 35 },
@@ -3965,61 +4000,82 @@
     { yOff: -188, tilt: -2.6, hw: 34 }
   ];
 
-  function drawRapunzelHairBindBack(ctx, teacherX, baseY, egg, t) {
+  const RAPUNZEL_BIND_COILS_CHILD = [
+    { yOff: -66, tilt: 3.0, hw: 28 },
+    { yOff: -81, tilt: -2.8, hw: 28 },
+    { yOff: -96, tilt: 3.0, hw: 29 },
+    { yOff: -111, tilt: -2.4, hw: 28 }
+  ];
+
+  function getRapunzelBindPreset(egg) {
+    const isChild = egg && egg.size === 'child';
+    return isChild
+      ? { coils: RAPUNZEL_BIND_COILS_CHILD, goldLw: 9.8, inkLw: 13.6, backGoldLw: 9.0, backInkLw: 13.0 }
+      : { coils: RAPUNZEL_BIND_COILS_ADULT, goldLw: 11.2, inkLw: 15.2, backGoldLw: 10.2, backInkLw: 14.5 };
+  }
+
+  function drawRapunzelHairBindBack(ctx, targetX, targetY, egg, t) {
     if (!egg) return;
     const INK = window.LydiaGame.Constants.INK;
     const wrapP = Math.max(0, Math.min(1, egg.wrapProgress || 0));
     if (wrapP <= 0.01) return;
-    const count = RAPUNZEL_BIND_COILS.length;
+    const preset = getRapunzelBindPreset(egg);
+    const coils = preset.coils;
+    const count = coils.length;
 
     ctx.save();
     ctx.lineCap = 'round';
     for (let i = 0; i < count; i++) {
       const cp = Math.max(0, Math.min(1, wrapP * count - i));
       if (cp <= 0.02) continue;
-      const c = RAPUNZEL_BIND_COILS[i];
-      const cy = baseY + c.yOff;
+      const c = coils[i];
+      const cy = targetY + c.yOff;
       const wiggle = Math.sin((t || 0) * 7.5 + i * 0.5) * 1.1;
       const hw = c.hw * (0.45 + 0.55 * cp);
       const yL = cy - c.tilt + wiggle;
       const yR = cy + c.tilt - wiggle;
 
-      // Soft rounded golden hair loop peeking behind Ms. Meng's torso/arms
+      // Soft rounded golden hair loop peeking behind target's torso/arms
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 14.5;
+      ctx.lineWidth = preset.backInkLw;
       ctx.beginPath();
-      ctx.moveTo(teacherX - hw - 1, yL);
-      ctx.quadraticCurveTo(teacherX, cy - 8, teacherX + hw + 1, yR);
+      ctx.moveTo(targetX - hw - 1, yL);
+      ctx.quadraticCurveTo(targetX, cy - 8, targetX + hw + 1, yR);
       ctx.stroke();
 
       ctx.strokeStyle = '#d9981c';
-      ctx.lineWidth = 10.2;
+      ctx.lineWidth = preset.backGoldLw;
       ctx.beginPath();
-      ctx.moveTo(teacherX - hw - 1, yL);
-      ctx.quadraticCurveTo(teacherX, cy - 8, teacherX + hw + 1, yR);
+      ctx.moveTo(targetX - hw - 1, yL);
+      ctx.quadraticCurveTo(targetX, cy - 8, targetX + hw + 1, yR);
       ctx.stroke();
     }
     ctx.restore();
   }
 
-  function drawRapunzelHairBindFront(ctx, lydiaX, teacherX, baseY, egg, t) {
+  function drawRapunzelHairBindFront(ctx, lydiaX, targetX, targetY, egg, t) {
     if (!egg) return;
-    const INK = window.LydiaGame.Constants.INK;
+    const C = window.LydiaGame.Constants;
+    const INK = C.INK;
     const P = window.LydiaGame.Art.Primitives;
     const castP = Math.max(0, Math.min(1, egg.castProgress || 0));
     const wrapP = Math.max(0, Math.min(1, egg.wrapProgress || 0));
     const time = t || 0;
+    const preset = getRapunzelBindPreset(egg);
+    const coils = preset.coils;
+    const dir = targetX >= lydiaX ? 1 : -1;
+    const midCoil = coils[Math.floor((coils.length - 1) / 2)];
 
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // 1. Flowing sunlit golden hair tether connecting Lydia to Ms. Meng
+    // 1. Flowing sunlit golden hair tether connecting Lydia to the target (bidirectional!)
     if (castP > 0.01) {
-      const startX = lydiaX - 10;
-      const startY = baseY - 78;
-      const endX = teacherX - 30;
-      const endY = baseY - 144;
+      const startX = lydiaX - dir * 10;
+      const startY = C.WALK_Y - 78;
+      const endX = targetX - dir * (midCoil.hw - 4);
+      const endY = targetY + midCoil.yOff;
       const curX = startX + (endX - startX) * castP;
       const curY = startY + (endY - startY) * castP;
       const waveAmp = egg.phase === 'cast' ? 28 * Math.sin(castP * Math.PI) : 6;
@@ -4068,22 +4124,22 @@
 
       // Glowing curly lasso loop tip during cast / release retraction
       if (wrapP < 0.2 && castP > 0.15) {
-        const lx = curX + 10;
+        const lx = curX + dir * 10;
         const ly = curY - 4;
         ctx.strokeStyle = INK;
         ctx.lineWidth = 10.5;
         ctx.beginPath();
-        ctx.ellipse(lx, ly, 15, 20, 0.25, 0, Math.PI * 2);
+        ctx.ellipse(lx, ly, 15, 20, dir * 0.25, 0, Math.PI * 2);
         ctx.stroke();
         ctx.strokeStyle = '#fae068';
         ctx.lineWidth = 6.8;
         ctx.beginPath();
-        ctx.ellipse(lx, ly, 15, 20, 0.25, 0, Math.PI * 2);
+        ctx.ellipse(lx, ly, 15, 20, dir * 0.25, 0, Math.PI * 2);
         ctx.stroke();
         ctx.strokeStyle = 'rgba(255, 253, 220, 0.72)';
         ctx.lineWidth = 2.0;
         ctx.beginPath();
-        ctx.ellipse(lx - 1, ly - 1, 13, 18, 0.25, Math.PI, Math.PI * 1.85);
+        ctx.ellipse(lx - dir, ly - 1, 13, 18, dir * 0.25, Math.PI, Math.PI * 1.85);
         ctx.stroke();
       }
 
@@ -4091,24 +4147,24 @@
       const spX = startX + (curX - startX) * 0.55;
       const spY = (startY + curY) * 0.5 + midWave * 0.5;
       P.drawFourPointStar(ctx, spX, spY - 12, 4.0 + Math.sin(time * 9) * 1.0, '#fffdf0');
-      P.drawFourPointStar(ctx, curX - 8, curY + 12, 3.2, '#fff7cf');
+      P.drawFourPointStar(ctx, curX - dir * 8, curY + 12, 3.2, '#fff7cf');
     }
 
-    // 2. Plush sunlit golden hair coils wrapping snugly across Ms. Meng's waist, cardigan & pinned arms
+    // 2. Plush sunlit golden hair coils wrapping snugly across target's torso & pinned arms
     if (wrapP > 0.01) {
-      const count = RAPUNZEL_BIND_COILS.length;
+      const count = coils.length;
       for (let i = 0; i < count; i++) {
         const cp = Math.max(0, Math.min(1, wrapP * count - i));
         if (cp <= 0.02) continue;
-        const c = RAPUNZEL_BIND_COILS[i];
-        const cy = baseY + c.yOff;
+        const c = coils[i];
+        const cy = targetY + c.yOff;
         const wiggle = Math.sin(time * 7.5 + i * 0.5) * 1.1;
-        const startX = teacherX - c.hw;
-        const endX = startX + c.hw * 2 * cp;
+        const startX = targetX - dir * c.hw;
+        const endX = startX + dir * c.hw * 2 * cp;
         const yL = cy - c.tilt + wiggle;
         const yR = yL + c.tilt * 2 * cp - wiggle * 2 * cp;
         const midX = (startX + endX) * 0.5;
-        const midY = (yL + yR) * 0.5 + 7.5;
+        const midY = (yL + yR) * 0.5 + 7.2;
 
         const traceCoil = function () {
           ctx.beginPath();
@@ -4122,42 +4178,53 @@
         coilGrad.addColorStop(1, '#de9b1d');
 
         ctx.strokeStyle = INK;
-        ctx.lineWidth = 15.2;
+        ctx.lineWidth = preset.inkLw;
         traceCoil();
         ctx.stroke();
 
         ctx.strokeStyle = coilGrad;
-        ctx.lineWidth = 11.2;
+        ctx.lineWidth = preset.goldLw;
         traceCoil();
         ctx.stroke();
 
         // Dark-gold hair strand crease
         ctx.strokeStyle = 'rgba(168, 106, 16, 0.36)';
-        ctx.lineWidth = 1.7;
+        ctx.lineWidth = 1.65;
         ctx.beginPath();
-        ctx.moveTo(startX + 1, yL + 2.4);
-        ctx.quadraticCurveTo(midX, midY + 2.4, endX - 1, yR + 2.4);
+        ctx.moveTo(startX + dir, yL + 2.2);
+        ctx.quadraticCurveTo(midX, midY + 2.2, endX - dir, yR + 2.2);
         ctx.stroke();
 
         // Pale-lemon glossy highlight ribbon
         ctx.strokeStyle = 'rgba(255, 252, 220, 0.68)';
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(startX + 2, yL - 2.6);
-        ctx.quadraticCurveTo(midX, midY - 2.6, endX - 2, yR - 2.6);
+        ctx.moveTo(startX + dir * 2, yL - 2.4);
+        ctx.quadraticCurveTo(midX, midY - 2.4, endX - dir * 2, yR - 2.4);
         ctx.stroke();
       }
 
-      // Twinkling magical golden stars around Ms. Meng when coiled
+      // Twinkling magical golden stars around target when coiled
       if (wrapP > 0.45) {
         const sPulse = Math.sin(time * 8) * 1.1;
-        P.drawFourPointStar(ctx, teacherX + 36, baseY - 178, 4.6 + sPulse, '#fffdf2');
-        P.drawFourPointStar(ctx, teacherX - 40, baseY - 122, 3.8 - sPulse * 0.7, '#fff7cf');
-        P.drawFourPointStar(ctx, teacherX + 28, baseY - 126, 3.2 + sPulse * 0.5, '#ffffff');
+        const botY = targetY + coils[0].yOff;
+        const topY = targetY + coils[coils.length - 1].yOff;
+        const sideR = coils[coils.length - 1].hw + 3;
+        P.drawFourPointStar(ctx, targetX + dir * sideR, topY + 6, 4.4 + sPulse, '#fffdf2');
+        P.drawFourPointStar(ctx, targetX - dir * (sideR + 4), botY - 8, 3.6 - sPulse * 0.7, '#fff7cf');
+        P.drawFourPointStar(ctx, targetX + dir * (sideR - 8), botY - 12, 3.0 + sPulse * 0.5, '#ffffff');
       }
     }
 
     ctx.restore();
+  }
+
+  function drawCharacterWithRapunzelBind(ctx, state, charId, targetX, targetY, t, drawCharFn) {
+    const egg = state && state.plot && state.plot.rapunzelEgg;
+    const bound = Boolean(egg && egg.charId === charId);
+    if (bound) drawRapunzelHairBindBack(ctx, targetX, targetY, egg, t);
+    drawCharFn();
+    if (bound) drawRapunzelHairBindFront(ctx, state.lydia.x, targetX, targetY, egg, t);
   }
 
   window.LydiaGame.Art.Characters = {
@@ -4170,6 +4237,7 @@
     drawJoyce: drawJoyce,
     drawClassmate: drawClassmate,
     drawRapunzelHairBindBack: drawRapunzelHairBindBack,
-    drawRapunzelHairBindFront: drawRapunzelHairBindFront
+    drawRapunzelHairBindFront: drawRapunzelHairBindFront,
+    drawCharacterWithRapunzelBind: drawCharacterWithRapunzelBind
   };
 })();
