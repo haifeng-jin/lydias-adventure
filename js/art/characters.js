@@ -536,8 +536,875 @@
     ctx.stroke();
   }
 
-  function drawLydiaHeadBackHair(ctx, isClassic, hairLag, crownLagX, hairColor, hairGloss, ink) {
-    if (isClassic) {
+  function drawSnowflake(ctx, cx, cy, r, color, lw) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw || 1.3;
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 6; k++) {
+      ctx.save();
+      ctx.rotate((k * Math.PI) / 3);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -r);
+      ctx.stroke();
+      const by = -r * 0.62;
+      const bl = r * 0.32;
+      ctx.beginPath();
+      ctx.moveTo(-bl, by - bl * 0.58);
+      ctx.lineTo(0, by);
+      ctx.lineTo(bl, by - bl * 0.58);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(1.0, r * 0.16), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPrincessFlat(ctx, x, y, angle, color, sheenColor, ink) {
+    const P = window.LydiaGame.Art.Primitives;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle || 0);
+    // Cute rounded ballet flat matching drawRoseSneaker footprint & sole bottom (y = +13)
+    P.fillStrokeRounded(ctx, -9, 0, 26, 13, 6.2, color, ink, 1.95);
+    // Soft pale curved instep cutout
+    ctx.fillStyle = sheenColor;
+    ctx.beginPath();
+    ctx.ellipse(2.0, 2.6, 8.2, 3.2, -0.05, 0, Math.PI * 2);
+    ctx.fill();
+    // Subtle dark inner sole rim & glossy toe glint
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-5.5, 11.2);
+    ctx.lineTo(13.0, 11.2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.beginPath();
+    ctx.ellipse(12.2, 5.4, 3.4, 2.0, 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawLaceCuff(ctx, x, y, ang, fill, ink) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.moveTo(-5.0, -6.2);
+    ctx.lineTo(1.2, -6.5);
+    ctx.quadraticCurveTo(4.0, -4.4, 1.5, -2.4);
+    ctx.quadraticCurveTo(4.2, -0.4, 1.5, 1.6);
+    ctx.quadraticCurveTo(4.0, 3.6, 1.2, 6.2);
+    ctx.lineTo(-5.0, 5.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPointedIceCuff(ctx, x, y, ang, fill, ink) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.moveTo(-4.8, -5.6);
+    ctx.lineTo(2.4, -3.2);
+    ctx.lineTo(5.6, 0);
+    ctx.lineTo(2.4, 3.2);
+    ctx.lineTo(-4.8, 5.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPuffShoulder(ctx, x, y, mainFill, stripeFill, ink) {
+    ctx.save();
+    ctx.translate(x, y);
+    const tracePuff = function () {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 10.6, 9.2, -0.14, 0, Math.PI * 2);
+    };
+    ctx.fillStyle = mainFill;
+    tracePuff();
+    ctx.fill();
+    ctx.save();
+    tracePuff();
+    ctx.clip();
+    // Classic Tangled soft pink puffed-sleeve vertical stripes
+    ctx.strokeStyle = stripeFill;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    [-4.8, 0, 4.8].forEach(function (sx) {
+      ctx.beginPath();
+      ctx.moveTo(sx - 1, -10);
+      ctx.quadraticCurveTo(sx + 1.4, 0, sx - 0.5, 10);
+      ctx.stroke();
+    });
+    // Soft glossy top puff highlight
+    ctx.fillStyle = 'rgba(255, 248, 255, 0.36)';
+    ctx.beginPath();
+    ctx.ellipse(2.5, -4.5, 5.2, 2.8, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.85;
+    tracePuff();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawElsaBraid(ctx, cfg) {
+    const INK = window.LydiaGame.Constants.INK;
+    const links = cfg.links || 8;
+    const hwTop = cfg.halfW || 6.8;
+    const len = cfg.length || 58;
+    const sway = cfg.swayX || 0;
+    const curveX = cfg.curveX != null ? cfg.curveX : 10;
+    const stepY = len / links;
+    const shades = ['#fbf4d9', '#f0e3bb', '#e3d19f'];
+
+    ctx.save();
+    ctx.translate(cfg.x, cfg.y);
+
+    // Tapered wispy platinum tail below last braid link
+    const endX = curveX + sway;
+    const endY = len;
+    ctx.fillStyle = '#f5ebc8';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(endX - 3.6, endY - 2);
+    ctx.quadraticCurveTo(endX - 2.0 + sway * 0.25, endY + 8, endX + 1.5 + sway * 0.32, endY + 13.5);
+    ctx.quadraticCurveTo(endX + 4.4 + sway * 0.15, endY + 6.5, endX + 3.4, endY - 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Woven staggered tapered platinum-blonde braid links
+    for (let i = 0; i < links; i++) {
+      const p = (i + 0.5) / links;
+      const side = i % 2 === 0 ? -1 : 1;
+      const taper = 1 - p * 0.44;
+      const hw = hwTop * taper;
+      const lx = curveX * p * p + sway * p * p + side * hw * 0.24;
+      const ly = i * stepY + stepY * 0.5;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(side * 0.44 - 0.16 * (1 - p));
+      ctx.fillStyle = shades[i % shades.length];
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, hw * 0.92, stepY * 0.68, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Silky ivory strand sheen
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+      ctx.beginPath();
+      ctx.ellipse(-side * 0.7, -1.1, hw * 0.36, stepY * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Two tiny sparkling ice-blue snowflake hair accents tucked into the braid
+    drawSnowflake(ctx, curveX * 0.36 + sway * 0.25 + 1.5, len * 0.46, 3.6, '#d9f6ff', 1.0);
+    drawSnowflake(ctx, endX - 0.4, endY - 1.5, 3.4, '#8de2ff', 1.05);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(endX - 0.4, endY - 1.5, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawLydiaLegs(ctx, skin, hipY, farLegIK, nearLegIK, farFoot, nearFoot, ink) {
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    if (skin === 'rapunzel') {
+      Rig2D.drawJointedLimb(ctx, 6, hipY, farLegIK.midX, farLegIK.midY, farLegIK.endX, farLegIK.endY, 7.0, 5.9, 5.2, '#f2ceb4', '#e4bc9f', ink, 2.0);
+      drawPrincessFlat(ctx, farLegIK.endX, farLegIK.endY - 2, farFoot.footAngle, '#8d3ba3', '#d49ce3', ink);
+      Rig2D.drawJointedLimb(ctx, -6, hipY, nearLegIK.midX, nearLegIK.midY, nearLegIK.endX, nearLegIK.endY, 7.0, 5.9, 5.2, '#ffe2cb', '#f0ccb0', ink, 2.0);
+      drawPrincessFlat(ctx, nearLegIK.endX, nearLegIK.endY - 2, nearFoot.footAngle, '#b456c9', '#eec7fa', ink);
+      return;
+    }
+    if (skin === 'elsa') {
+      Rig2D.drawJointedLimb(ctx, 6, hipY, farLegIK.midX, farLegIK.midY, farLegIK.endX, farLegIK.endY, 7.0, 5.9, 5.2, '#dceff8', '#c4dfee', ink, 2.0);
+      drawPrincessFlat(ctx, farLegIK.endX, farLegIK.endY - 2, farFoot.footAngle, '#48a7cc', '#c9f1ff', ink);
+      Rig2D.drawJointedLimb(ctx, -6, hipY, nearLegIK.midX, nearLegIK.midY, nearLegIK.endX, nearLegIK.endY, 7.0, 5.9, 5.2, '#ebf6fc', '#d4e9f5', ink, 2.0);
+      drawPrincessFlat(ctx, nearLegIK.endX, nearLegIK.endY - 2, nearFoot.footAngle, '#6fd0ef', '#eefcff', ink);
+      return;
+    }
+    // Default classic/rainbow leggings + pastel rose sneakers
+    drawLeggingsLeg(ctx, 6, hipY, farLegIK, farFoot.footAngle, '#eae0ce', '#dad0bd', '#c86f8e', ink, 7.3, 6.2, 5.5);
+    drawLeggingsLeg(ctx, -6, hipY, nearLegIK, nearFoot.footAngle, '#f8f2e4', '#e8dec9', '#e38ca8', ink, 7.3, 6.2, 5.5);
+  }
+
+  function drawLydiaBackLayer(ctx, skin, hairLag, skirtSw, hairDeep, ink, compact) {
+    const P = window.LydiaGame.Art.Primitives;
+    if (skin === 'rapunzel') {
+      const botY = compact ? 24 : 57;
+      const sway = hairLag * 0.8 + skirtSw * 0.35;
+      const traceGoldHair = function () {
+        ctx.beginPath();
+        ctx.moveTo(-25, -88);
+        ctx.bezierCurveTo(-40, -64, -46 + sway * 0.35, -18, -44 + sway * 0.5, botY - 20);
+        ctx.bezierCurveTo(-56 + sway * 0.55, botY - 12, -59 + sway * 0.6, botY + 2, -40 + sway * 0.5, botY + 3);
+        ctx.quadraticCurveTo(-24 + sway * 0.4, botY + 4, -10 + sway * 0.25, botY - 4);
+        ctx.quadraticCurveTo(4 + sway * 0.18, botY - 1, 18 + sway * 0.14, botY - 8);
+        ctx.bezierCurveTo(26 + sway * 0.1, botY - 26, 26, -62, 20, -86);
+        ctx.closePath();
+      };
+      const goldGrad = ctx.createLinearGradient(-46, -88, 22, botY);
+      goldGrad.addColorStop(0, '#fae068');
+      goldGrad.addColorStop(0.45, '#f3c43c');
+      goldGrad.addColorStop(1, '#de9b1d');
+      ctx.fillStyle = goldGrad;
+      traceGoldHair();
+      ctx.fill();
+      ctx.save();
+      traceGoldHair();
+      ctx.clip();
+      // Flowing darker-gold wave shadows
+      ctx.strokeStyle = 'rgba(168, 106, 16, 0.34)';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      [-32, -20, -8, 6].forEach(function (ox) {
+        ctx.beginPath();
+        ctx.moveTo(ox, -84);
+        ctx.bezierCurveTo(ox - 10 + sway * 0.2, -32, ox - 8 + sway * 0.45, botY - 28, ox - 14 + sway * 0.5, botY + 2);
+        ctx.stroke();
+      });
+      // Glossy sunlit lemon-gold highlight ribbons
+      ctx.strokeStyle = 'rgba(255, 252, 220, 0.58)';
+      ctx.lineWidth = 3.2;
+      [-26, -13, 12].forEach(function (ox) {
+        ctx.beginPath();
+        ctx.moveTo(ox, -80);
+        ctx.bezierCurveTo(ox - 8 + sway * 0.2, -36, ox - 5 + sway * 0.4, botY - 30, ox - 10 + sway * 0.46, botY - 6);
+        ctx.stroke();
+      });
+      ctx.fillStyle = 'rgba(120, 74, 14, 0.12)';
+      ctx.fillRect(-62, -90, 26, botY + 95);
+      ctx.restore();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.1;
+      traceGoldHair();
+      ctx.stroke();
+      // Tiny Tangled magic sparkles along the cascade
+      P.drawFourPointStar(ctx, -38 + sway * 0.3, -24, 3.6, '#fffdf0');
+      P.drawFourPointStar(ctx, -45 + sway * 0.5, botY - 12, 3.2, '#fffdf0');
+      if (!compact) P.drawFourPointStar(ctx, -28 + sway * 0.4, botY - 3, 2.8, '#fff7cf');
+      return;
+    }
+
+    if (skin === 'elsa') {
+      // Soft tucked platinum nape base behind her neck
+      ctx.fillStyle = '#e4d7ab';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(-6, -77, 16, 11, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Long shimmering translucent ice-blue cape billowing from shoulders
+      const botY = compact ? 22 : 57;
+      const capeSway = hairLag * 0.65 + skirtSw * 0.45;
+      const traceCape = function () {
+        ctx.beginPath();
+        ctx.moveTo(-19, -70);
+        ctx.bezierCurveTo(-38, -42, -52 + capeSway * 0.5, 4, -58 + capeSway * 0.72, botY - 3);
+        ctx.quadraticCurveTo(-40 + capeSway * 0.55, botY + 6, -20 + capeSway * 0.38, botY - 1);
+        ctx.quadraticCurveTo(0 + capeSway * 0.24, botY + 5, 18 + capeSway * 0.16, botY - 6);
+        ctx.quadraticCurveTo(22, -32, 16, -68);
+        ctx.closePath();
+      };
+      const capeGrad = ctx.createLinearGradient(-56, -72, 18, botY);
+      capeGrad.addColorStop(0, 'rgba(130, 214, 248, 0.66)');
+      capeGrad.addColorStop(0.55, 'rgba(164, 228, 255, 0.46)');
+      capeGrad.addColorStop(1, 'rgba(216, 246, 255, 0.36)');
+      ctx.fillStyle = capeGrad;
+      traceCape();
+      ctx.fill();
+
+      ctx.save();
+      traceCape();
+      ctx.clip();
+      // Sheer translucent fold shimmer ribbons
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.lineWidth = 3.0;
+      ctx.lineCap = 'round';
+      [-28, -40, -14].forEach(function (ox) {
+        ctx.beginPath();
+        ctx.moveTo(-14, -64);
+        ctx.quadraticCurveTo(ox + capeSway * 0.3, -4, ox - 8 + capeSway * 0.6, botY + 2);
+        ctx.stroke();
+      });
+      // Delicate white snowflake motifs on the flowing ice cape
+      drawSnowflake(ctx, -32 + capeSway * 0.32, -16, 5.2, 'rgba(255, 255, 255, 0.85)', 1.2);
+      drawSnowflake(ctx, -43 + capeSway * 0.54, botY - 18, 6.2, 'rgba(255, 255, 255, 0.90)', 1.25);
+      if (!compact) {
+        drawSnowflake(ctx, -24 + capeSway * 0.4, botY - 12, 4.4, 'rgba(255, 255, 255, 0.78)', 1.1);
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(68, 146, 186, 0.72)';
+      ctx.lineWidth = 1.9;
+      traceCape();
+      ctx.stroke();
+      P.drawFourPointStar(ctx, -46 + capeSway * 0.5, botY - 30, 3.0, '#f4fdff');
+      return;
+    }
+
+    drawLydiaBackHair(ctx, skin === 'classic', hairLag, hairDeep, ink);
+  }
+
+  function drawLydiaArm(ctx, skin, isNear, shX, shY, armIK, skinCol, ink) {
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const opts = isNear ? { openStart: true } : undefined;
+    if (skin === 'rapunzel') {
+      const main = isNear ? '#f5bce2' : '#e2a4cc';
+      const shade = isNear ? '#dfa0ca' : '#ca8cb5';
+      Rig2D.drawJointedLimb(ctx, shX, shY, armIK.midX, armIK.midY, armIK.endX, armIK.endY, 6.4, 5.6, 5.0, main, shade, ink, 1.95, opts);
+      drawLaceCuff(ctx, armIK.endX, armIK.endY, armIK.ang2, '#fff9fc', ink);
+      drawHand(ctx, armIK.endX, armIK.endY, isNear ? 6.1 : 6.0, skinCol, ink);
+      if (isNear) {
+        drawPuffShoulder(ctx, shX, shY - 2, '#c87be0', '#f8cef0', ink);
+      }
+      return;
+    }
+    if (skin === 'elsa') {
+      const main = isNear ? '#c2e3f9' : '#a8cde8';
+      const shade = isNear ? '#9fc8e8' : '#8cb6d8';
+      Rig2D.drawJointedLimb(ctx, shX, shY, armIK.midX, armIK.midY, armIK.endX, armIK.endY, 6.4, 5.6, 5.0, main, shade, ink, 1.95, opts);
+      // Tiny frosty shimmer dots along the sheer ice sleeve
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.beginPath();
+      ctx.arc((armIK.midX + armIK.endX) * 0.5, (armIK.midY + armIK.endY) * 0.5, 1.15, 0, Math.PI * 2);
+      ctx.arc(armIK.midX * 0.65 + shX * 0.35, armIK.midY * 0.65 + shY * 0.35, 1.05, 0, Math.PI * 2);
+      ctx.fill();
+      drawPointedIceCuff(ctx, armIK.endX, armIK.endY, armIK.ang2, '#dbf1ff', ink);
+      drawHand(ctx, armIK.endX, armIK.endY, isNear ? 6.1 : 6.0, skinCol, ink);
+      return;
+    }
+    const main = isNear ? '#edd8ee' : '#dec5e0';
+    const shade = isNear ? '#d6badb' : '#cbb0cf';
+    const cuff = isNear ? '#e0c2e5' : '#cfb1d4';
+    Rig2D.drawJointedLimb(ctx, shX, shY, armIK.midX, armIK.midY, armIK.endX, armIK.endY, 6.8, 6.0, 5.4, main, shade, ink, 2.0, opts);
+    drawRibbedCuff(ctx, armIK.endX, armIK.endY, armIK.ang2, cuff, ink);
+    drawHand(ctx, armIK.endX, armIK.endY, isNear ? 6.2 : 6.1, skinCol, ink);
+  }
+
+  function drawLydiaSkirt(ctx, skin, skirtSw, flare, compact, ink) {
+    const P = window.LydiaGame.Art.Primitives;
+    if (skin === 'rapunzel') {
+      const skirtBotY = compact ? 28 : 48;
+      const sxL = -35 + skirtSw * 0.65 - flare;
+      const sxR = 36 + skirtSw * 0.65 + flare;
+
+      // Delicate white-lavender scalloped lace underskirt peeking beneath purple gown hem
+      ctx.fillStyle = '#fbf0ff';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.moveTo(sxL + 2, skirtBotY - 6);
+      ctx.lineTo(sxR - 2, skirtBotY - 6);
+      ctx.lineTo(sxR + 1, skirtBotY + 1.5);
+      const lCount = 7;
+      const lSpan = sxR - sxL + 2;
+      for (let i = lCount; i > 0; i--) {
+        const x0 = sxL - 1 + (lSpan * i) / lCount;
+        const x1 = sxL - 1 + (lSpan * (i - 1)) / lCount;
+        ctx.quadraticCurveTo((x0 + x1) * 0.5, skirtBotY + 7.2, x1, skirtBotY + 1.5);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const traceGown = function () {
+        ctx.beginPath();
+        ctx.moveTo(-18, -24);
+        ctx.lineTo(18, -24);
+        ctx.quadraticCurveTo(28 + skirtSw * 0.3, 6, sxR, skirtBotY - 3);
+        const count = 5;
+        const span = sxR - sxL;
+        for (let i = count; i > 0; i--) {
+          const x0 = sxL + (span * i) / count;
+          const x1 = sxL + (span * (i - 1)) / count;
+          ctx.quadraticCurveTo((x0 + x1) * 0.5, skirtBotY + 2.8, x1, skirtBotY - 3);
+        }
+        ctx.quadraticCurveTo(-27 + skirtSw * 0.3, 6, -18, -24);
+        ctx.closePath();
+      };
+      const gownGrad = ctx.createLinearGradient(-34, -24, 34, skirtBotY);
+      gownGrad.addColorStop(0, '#c872df');
+      gownGrad.addColorStop(0.5, '#a84cc4');
+      gownGrad.addColorStop(1, '#822e9f');
+      ctx.fillStyle = gownGrad;
+      traceGown();
+      ctx.fill();
+
+      ctx.save();
+      traceGown();
+      ctx.clip();
+      // Deep royal-purple shadow fold on far/back side
+      ctx.fillStyle = 'rgba(72, 18, 98, 0.24)';
+      ctx.beginPath();
+      ctx.moveTo(-22, -24);
+      ctx.lineTo(-4, -24);
+      ctx.lineTo(-10 + skirtSw * 0.4, skirtBotY + 6);
+      ctx.lineTo(sxL - 8, skirtBotY + 6);
+      ctx.closePath();
+      ctx.fill();
+      // Draped Tangled waist-to-hip princess fold seams
+      ctx.strokeStyle = 'rgba(248, 208, 255, 0.45)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-10, -22);
+      ctx.quadraticCurveTo(-18 + skirtSw * 0.35, 10, -21 + skirtSw * 0.55, skirtBotY);
+      ctx.moveTo(4, -22);
+      ctx.quadraticCurveTo(10 + skirtSw * 0.3, 12, 13 + skirtSw * 0.55, skirtBotY);
+      ctx.moveTo(14, -22);
+      ctx.quadraticCurveTo(22 + skirtSw * 0.3, -2, sxR - 2, 12);
+      ctx.stroke();
+      // Glittering pink-lavender lotus & scroll hem border
+      const bandY = skirtBotY - 12;
+      ctx.fillStyle = 'rgba(246, 174, 240, 0.55)';
+      ctx.strokeStyle = 'rgba(255, 232, 252, 0.72)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(sxL + 2, skirtBotY - 3);
+      for (let i = 0; i < 3; i++) {
+        const bx = sxL + 13 + i * 22 + skirtSw * 0.45;
+        ctx.quadraticCurveTo(bx - 6, bandY + 1, bx, bandY - 6);
+        ctx.quadraticCurveTo(bx + 6, bandY + 1, bx + 11, skirtBotY - 3);
+      }
+      ctx.stroke();
+      // Soft pink floral lotus petal dots along lower skirt
+      ctx.fillStyle = 'rgba(252, 206, 248, 0.78)';
+      [-21, 0, 21].forEach(function (fx) {
+        const cx = fx + skirtSw * 0.5;
+        const cy = skirtBotY - 8;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 3.2, 5.4, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx - 4.4, cy + 1.8, 2.5, 4.2, -0.55, 0, Math.PI * 2);
+        ctx.ellipse(cx + 4.4, cy + 1.8, 2.5, 4.2, 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      // Soft princess shimmer sparkles
+      P.drawFourPointStar(ctx, 14 + skirtSw * 0.4, 4, 2.8, '#fff7ff');
+      P.drawFourPointStar(ctx, -14 + skirtSw * 0.45, skirtBotY - 22, 2.4, '#fff7ff');
+      ctx.restore();
+
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      traceGown();
+      ctx.stroke();
+      return;
+    }
+
+    if (skin === 'elsa') {
+      const skirtBotY = compact ? 28 : 48;
+      const sxL = -31 + skirtSw * 0.6 - flare;
+      const sxR = 31 + skirtSw * 0.6 + flare;
+      const traceIceGown = function () {
+        ctx.beginPath();
+        ctx.moveTo(-17, -24);
+        ctx.lineTo(17, -24);
+        ctx.quadraticCurveTo(25 + skirtSw * 0.25, 8, sxR, skirtBotY - 1);
+        ctx.quadraticCurveTo(0 + skirtSw * 0.55, skirtBotY + 4.5, sxL, skirtBotY - 1);
+        ctx.quadraticCurveTo(-24 + skirtSw * 0.25, 8, -17, -24);
+        ctx.closePath();
+      };
+      const iceGrad = ctx.createLinearGradient(-28, -24, 30, skirtBotY);
+      iceGrad.addColorStop(0, '#5ad0f2');
+      iceGrad.addColorStop(0.55, '#1fa3d4');
+      iceGrad.addColorStop(1, '#157fb4');
+      ctx.fillStyle = iceGrad;
+      traceIceGown();
+      ctx.fill();
+
+      ctx.save();
+      traceIceGown();
+      ctx.clip();
+      // Deep aqua back fold shadow
+      ctx.fillStyle = 'rgba(10, 74, 114, 0.24)';
+      ctx.beginPath();
+      ctx.moveTo(-20, -24);
+      ctx.lineTo(-4, -24);
+      ctx.lineTo(-9 + skirtSw * 0.4, skirtBotY + 8);
+      ctx.lineTo(sxL - 8, skirtBotY + 8);
+      ctx.closePath();
+      ctx.fill();
+      // Luminous diagonal ice-crystal light sheen
+      ctx.fillStyle = 'rgba(220, 248, 255, 0.30)';
+      ctx.beginPath();
+      ctx.moveTo(4, -24);
+      ctx.lineTo(16, -24);
+      ctx.lineTo(24 + skirtSw * 0.45, skirtBotY + 4);
+      ctx.lineTo(2 + skirtSw * 0.45, skirtBotY + 4);
+      ctx.closePath();
+      ctx.fill();
+      // Subtle translucent white hem frosting
+      ctx.fillStyle = 'rgba(224, 248, 255, 0.38)';
+      ctx.fillRect(sxL - 4, skirtBotY - 4, sxR - sxL + 8, 9);
+      // Sparkling Frozen snowflake patterns on lower gown
+      drawSnowflake(ctx, 13 + skirtSw * 0.52, skirtBotY - 12, 7.2, 'rgba(255, 255, 255, 0.88)', 1.3);
+      drawSnowflake(ctx, -11 + skirtSw * 0.46, skirtBotY - 16, 5.2, 'rgba(226, 249, 255, 0.80)', 1.15);
+      if (!compact) {
+        drawSnowflake(ctx, 2 + skirtSw * 0.32, 4, 4.2, 'rgba(226, 249, 255, 0.65)', 1.05);
+      }
+      // Subtle glistening ice-glitter dots
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      [[-4, -12], [10, -10], [18, -2], [-16, 6], [6, 18], [20, 24]].forEach(function (pt) {
+        if (pt[1] < skirtBotY - 6) {
+          ctx.beginPath();
+          ctx.arc(pt[0] + skirtSw * 0.32, pt[1], 1.25, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.restore();
+
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      traceIceGown();
+      ctx.stroke();
+      return;
+    }
+
+    // Default blush-pink ruffled polka-dot skirt
+    const sxL = -32 + skirtSw * 0.55 - flare;
+    const sxR = 32 + skirtSw * 0.55 + flare;
+    const skirtBotY = 12.5;
+    const traceSkirtPath = function () {
+      ctx.beginPath();
+      ctx.moveTo(-21, -22);
+      ctx.lineTo(21, -22);
+      ctx.lineTo(sxR, skirtBotY - 2);
+      const count = 6;
+      const span = sxR - sxL;
+      for (let i = count; i > 0; i--) {
+        const x0 = sxL + (span * i) / count;
+        const x1 = sxL + (span * (i - 1)) / count;
+        const xm = (x0 + x1) * 0.5;
+        ctx.quadraticCurveTo(xm, skirtBotY + 5.2, x1, skirtBotY - 1.5);
+      }
+      ctx.closePath();
+    };
+
+    ctx.fillStyle = '#f6c3d1';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.3;
+    traceSkirtPath();
+    ctx.fill();
+
+    ctx.save();
+    traceSkirtPath();
+    ctx.clip();
+    ctx.fillStyle = '#e3a2b5';
+    ctx.beginPath();
+    ctx.moveTo(-22, -22);
+    ctx.lineTo(-5, -22);
+    ctx.lineTo(-9 + skirtSw * 0.35, skirtBotY + 8);
+    ctx.lineTo(sxL - 4, skirtBotY + 8);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 250, 252, 0.78)';
+    const dots = [
+      [-17, -11, 2.5], [-3, -13, 2.4], [11, -10, 2.6], [22, -14, 2.2],
+      [-22, -1, 2.7], [-9, -1, 2.6], [5, 0, 2.5], [19, -1, 2.7],
+      [-15, 8, 2.4], [0, 8, 2.5], [14, 7.5, 2.5], [26, 7, 2.2]
+    ];
+    dots.forEach(function (d) {
+      ctx.beginPath();
+      ctx.arc(d[0] + skirtSw * (0.2 + (d[1] + 20) * 0.008), d[1], d[2], 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.strokeStyle = 'rgba(182, 112, 134, 0.36)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-11, -20); ctx.lineTo(-15 + skirtSw * 0.4, skirtBotY);
+    ctx.moveTo(0, -20);   ctx.lineTo(0 + skirtSw * 0.45, skirtBotY);
+    ctx.moveTo(11, -20);  ctx.lineTo(15 + skirtSw * 0.5, skirtBotY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.3;
+    traceSkirtPath();
+    ctx.stroke();
+  }
+
+  function drawLydiaTorso(ctx, skin, shY, breath, items, sliding, swinging, ink) {
+    const P = window.LydiaGame.Art.Primitives;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+
+    if (skin === 'rapunzel') {
+      // Far-side puff shoulder cap tucked cleanly behind bodice edge
+      drawPuffShoulder(ctx, 14, shY - 2, '#b669cf', '#ecc0e6', ink);
+
+      ctx.save();
+      ctx.translate(0, -22);
+      ctx.scale(breath.chestScaleX, breath.chestScaleY);
+      ctx.translate(0, 22);
+
+      // Contoured purple princess corset bodice
+      const traceBodice = function () {
+        ctx.beginPath();
+        ctx.moveTo(-21, -72);
+        ctx.lineTo(21, -72);
+        ctx.quadraticCurveTo(20, -44, 18, -22);
+        ctx.quadraticCurveTo(0, -17, -18, -22);
+        ctx.quadraticCurveTo(-20, -44, -21, -72);
+        ctx.closePath();
+      };
+      const bodGrad = ctx.createLinearGradient(-20, -72, 20, -20);
+      bodGrad.addColorStop(0, '#c06ed8');
+      bodGrad.addColorStop(0.55, '#a24abf');
+      bodGrad.addColorStop(1, '#84319f');
+      ctx.fillStyle = bodGrad;
+      traceBodice();
+      ctx.fill();
+
+      ctx.save();
+      traceBodice();
+      ctx.clip();
+      // Soft square neckline showing Lydia's warm skin chest
+      ctx.fillStyle = '#ffe2cb';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-10.5, -75, 21, 15.5, 4);
+      ctx.fill();
+      ctx.stroke();
+      // Delicate white scalloped lace trim along square neckline
+      ctx.strokeStyle = '#fff9fc';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-11, -59.5);
+      ctx.lineTo(11, -59.5);
+      ctx.stroke();
+      // Center pastel-pink corset panel
+      ctx.fillStyle = '#f0b3df';
+      ctx.strokeStyle = '#8d3699';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-7.2, -59.2);
+      ctx.lineTo(8.8, -59.2);
+      ctx.lineTo(5.6, -21);
+      ctx.lineTo(-4.0, -21);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Criss-cross magenta ribbon corset lacing
+      ctx.strokeStyle = '#cc4b9a';
+      ctx.lineWidth = 1.55;
+      for (let i = 0; i < 4; i++) {
+        const y0 = -54 + i * 7.8;
+        const y1 = y0 + 7.0;
+        const lx = -5.6 + i * 0.55;
+        const rx = 7.2 - i * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(lx, y0);
+        ctx.lineTo(rx, y1);
+        ctx.moveTo(rx, y0);
+        ctx.lineTo(lx, y1);
+        ctx.stroke();
+      }
+      // Subtle glossy highlight on bodice sides
+      ctx.fillStyle = 'rgba(255, 240, 255, 0.22)';
+      ctx.fillRect(10, -68, 8, 42);
+      ctx.restore();
+
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      traceBodice();
+      ctx.stroke();
+
+      // Tiny pink ribbon bow at neckline center
+      ctx.save();
+      ctx.translate(0.8, -57.2);
+      ctx.fillStyle = '#f48ec5';
+      ctx.strokeStyle = '#993473';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(-4.0, 0, 3.6, 2.2, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(4.0, 0, 3.6, 2.2, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffb8df';
+      ctx.beginPath();
+      ctx.arc(0, 0, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (items.backpack && !sliding && !swinging) {
+        ctx.strokeStyle = '#384c6b';
+        ctx.lineWidth = 5.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-13, -71);
+        ctx.lineTo(-15, -28);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (skin === 'elsa') {
+      Rig2D.drawShoulderOutline(ctx, -14, shY, 6.4, ink, 1.95);
+      ctx.save();
+      ctx.translate(0, -22);
+      ctx.scale(breath.chestScaleX, breath.chestScaleY);
+      ctx.translate(0, 22);
+
+      // Sheer pale ice-blue upper yoke + contoured turquoise-cyan sweetheart bodice
+      const traceBodice = function () {
+        ctx.beginPath();
+        ctx.moveTo(-21, -72);
+        ctx.lineTo(21, -72);
+        ctx.quadraticCurveTo(20, -44, 17, -22);
+        ctx.quadraticCurveTo(0, -18, -17, -22);
+        ctx.quadraticCurveTo(-20, -44, -21, -72);
+        ctx.closePath();
+      };
+      ctx.fillStyle = '#d4eefc';
+      traceBodice();
+      ctx.fill();
+
+      ctx.save();
+      traceBodice();
+      ctx.clip();
+      // Sparkling turquoise-cyan sweetheart gown bodice
+      const iceBodGrad = ctx.createLinearGradient(-18, -62, 18, -20);
+      iceBodGrad.addColorStop(0, '#4ed0f5');
+      iceBodGrad.addColorStop(0.55, '#22a6d6');
+      iceBodGrad.addColorStop(1, '#1484ba');
+      ctx.fillStyle = iceBodGrad;
+      ctx.beginPath();
+      ctx.moveTo(-23, -55);
+      ctx.quadraticCurveTo(-8, -67, 1.5, -56);
+      ctx.quadraticCurveTo(10, -67, 23, -55);
+      ctx.lineTo(23, -16);
+      ctx.lineTo(-23, -16);
+      ctx.closePath();
+      ctx.fill();
+      // Crisp frosty-white sweetheart neckline highlight
+      ctx.strokeStyle = 'rgba(240, 252, 255, 0.90)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-22, -55);
+      ctx.quadraticCurveTo(-8, -67, 1.5, -56);
+      ctx.quadraticCurveTo(10, -67, 22, -55);
+      ctx.stroke();
+      // Crystalline diamond shimmer facets across bodice
+      ctx.fillStyle = 'rgba(232, 251, 255, 0.34)';
+      [[-8, -42], [4, -46], [10, -34], [-2, -32], [1, -24]].forEach(function (d) {
+        ctx.beginPath();
+        ctx.moveTo(d[0], d[1] - 4.2);
+        ctx.lineTo(d[0] + 3.4, d[1]);
+        ctx.lineTo(d[0], d[1] + 4.2);
+        ctx.lineTo(d[0] - 3.4, d[1]);
+        ctx.closePath();
+        ctx.fill();
+      });
+      // Center snowy glint
+      P.drawFourPointStar(ctx, 1.5, -45, 3.6, '#ffffff');
+      ctx.restore();
+
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      traceBodice();
+      ctx.stroke();
+
+      if (items.backpack && !sliding && !swinging) {
+        ctx.strokeStyle = '#384c6b';
+        ctx.lineWidth = 5.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-13, -71);
+        ctx.lineTo(-15, -28);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Default pastel lavender-pink crewneck sweatshirt torso
+    const sweatMain = '#edd8ee';
+    const sweatShade = '#d6badb';
+    const sweatRib = '#e0c2e5';
+    Rig2D.drawShoulderOutline(ctx, -14, shY, 6.8, ink, 2.0);
+    ctx.save();
+    ctx.translate(0, -22);
+    ctx.scale(breath.chestScaleX, breath.chestScaleY);
+    ctx.translate(0, 22);
+
+    P.fillStrokeRounded(ctx, -24, -74, 48, 56, 15.5, sweatMain, ink, 2.35);
+
+    ctx.save();
+    P.roundedRect(ctx, -24, -74, 48, 56, 15.5);
+    ctx.clip();
+    ctx.fillStyle = sweatShade;
+    ctx.fillRect(-26, -74, 15, 58);
+    ctx.fillStyle = 'rgba(255, 248, 255, 0.42)';
+    ctx.fillRect(10, -72, 13, 44);
+    ctx.fillStyle = sweatRib;
+    ctx.fillRect(-25, -24, 50, 7);
+    ctx.strokeStyle = 'rgba(148, 112, 156, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-24, -24);
+    ctx.lineTo(24, -24);
+    ctx.stroke();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.fillStyle = sweatRib;
+    ctx.beginPath();
+    ctx.ellipse(2, -74, 12.5, 6.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#faf3fa';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(2, -74, 9.0, 3.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Backpack strap sits behind the bunny patch so patch stays clearly visible
+    if (items.backpack && !sliding && !swinging) {
+      ctx.strokeStyle = '#384c6b';
+      ctx.lineWidth = 5.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-13, -72);
+      ctx.lineTo(-15, -28);
+      ctx.stroke();
+    }
+
+    drawBunnyPatch(ctx, 5.2, -46.8, 0.96);
+    ctx.restore();
+  }
+
+  function drawLydiaHeadBackHair(ctx, skin, hairLag, crownLagX, hairColor, hairGloss, ink) {
+    if (skin === 'classic') {
       // Side-swept dark back hair draping softly behind ear & shoulder
       ctx.fillStyle = hairColor;
       ctx.strokeStyle = ink;
@@ -585,6 +1452,69 @@
       return;
     }
 
+    if (skin === 'rapunzel') {
+      const goldDome = ctx.createLinearGradient(-28, -144, 24, -82);
+      goldDome.addColorStop(0, '#fbe16a');
+      goldDome.addColorStop(0.55, '#f2c13a');
+      goldDome.addColorStop(1, '#d9981c');
+      ctx.fillStyle = goldDome;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(-2, -113, 30.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Thick sunlit golden back-shoulder lock framing ear
+      ctx.fillStyle = '#efc036';
+      ctx.beginPath();
+      ctx.moveTo(-25, -108);
+      ctx.bezierCurveTo(-37, -88, -35 + hairLag * 0.45, -66, -24 + hairLag * 0.5, -50);
+      ctx.quadraticCurveTo(-14 + hairLag * 0.25, -54, -15, -80);
+      ctx.quadraticCurveTo(-16, -96, -14, -106);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      return;
+    }
+
+    if (skin === 'elsa') {
+      const platGrad = ctx.createLinearGradient(-28, -146, 26, -82);
+      platGrad.addColorStop(0, '#fcf6df');
+      platGrad.addColorStop(0.55, '#f0e3bb');
+      platGrad.addColorStop(1, '#dac894');
+      ctx.fillStyle = platGrad;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(-2, -113, 30.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Elsa's sculpted swept-back high platinum wave crest (quiff)
+      ctx.fillStyle = '#f8f0d4';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-24, -124);
+      ctx.bezierCurveTo(-24 + crownLagX * 0.4, -146, 6 + crownLagX * 0.5, -150, 20, -135);
+      ctx.bezierCurveTo(25, -128, 22, -120, 12, -122);
+      ctx.quadraticCurveTo(-6, -128, -24, -124);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-14, -136);
+      ctx.quadraticCurveTo(0, -144, 12, -136);
+      ctx.stroke();
+      return;
+    }
+
+    // Default rainbow dome
     const traceHeadBackHair = function () {
       ctx.beginPath();
       ctx.arc(-2, -113, 30.2, 0, Math.PI * 2);
@@ -603,8 +1533,9 @@
     ctx.stroke();
   }
 
-  function drawLydiaHeadFrontHair(ctx, isClassic, hairLag, hairColor, hairGloss, ink) {
-    if (isClassic) {
+  function drawLydiaHeadFrontHair(ctx, skin, hairLag, hairColor, hairGloss, ink) {
+    const P = window.LydiaGame.Art.Primitives;
+    if (skin === 'classic') {
       // Delicate soft forward hair strand framing far cheek edge
       ctx.fillStyle = hairColor;
       ctx.strokeStyle = ink;
@@ -648,6 +1579,146 @@
       return;
     }
 
+    if (skin === 'rapunzel') {
+      // Soft far-cheek cascading golden lock
+      ctx.fillStyle = '#f3c33a';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.moveTo(23.5, -115);
+      ctx.bezierCurveTo(32.5, -100, 32.0 + hairLag * 0.14, -84, 23.0 + hairLag * 0.2, -71);
+      ctx.quadraticCurveTo(25.2 + hairLag * 0.1, -83, 24.4, -96);
+      ctx.quadraticCurveTo(24.8, -106, 21.0, -112);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Seamless voluminous side-parted sunlit golden top hair (zero forehead gap!)
+      const traceGoldTop = function () {
+        ctx.beginPath();
+        ctx.arc(-1.5, -114, 30.8, Math.PI - 0.14, 0.08, false);
+        ctx.quadraticCurveTo(26.5, -106.5, 22.0, -110.0);
+        ctx.quadraticCurveTo(15.5, -120.5, 5.5, -124.0);
+        ctx.quadraticCurveTo(-7.5, -120.0, -20.0, -106.0);
+        ctx.quadraticCurveTo(-27.0, -105.0, -31.8, -109.5);
+        ctx.closePath();
+      };
+      const topGrad = ctx.createLinearGradient(-28, -142, 26, -108);
+      topGrad.addColorStop(0, '#fae26c');
+      topGrad.addColorStop(0.55, '#f2c13a');
+      topGrad.addColorStop(1, '#e19f20');
+      ctx.fillStyle = topGrad;
+      traceGoldTop();
+      ctx.fill();
+      ctx.save();
+      traceGoldTop();
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(176, 112, 16, 0.42)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(5.5, -124.0);
+      ctx.quadraticCurveTo(4.0, -132.0, 2.0, -140.0);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 253, 220, 0.72)';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-16.0, -121.0);
+      ctx.quadraticCurveTo(-5.0, -131.0, 4.0, -129.0);
+      ctx.moveTo(10.0, -128.0);
+      ctx.quadraticCurveTo(17.5, -126.5, 22.5, -118.0);
+      ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
+      traceGoldTop();
+      ctx.stroke();
+
+      // Luminous golden strand curving softly past near ear/temple
+      ctx.fillStyle = '#f4c642';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-22.5, -112);
+      ctx.bezierCurveTo(-30.5, -102, -29.5 + hairLag * 0.14, -89, -20.5 + hairLag * 0.2, -79);
+      ctx.quadraticCurveTo(-22.0, -92, -18.5, -106);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      P.drawFourPointStar(ctx, -12.0, -130.5, 3.0, '#fffdf2');
+      P.drawFourPointStar(ctx, 18.0, -124.0, 2.5, '#fffdf2');
+      return;
+    }
+
+    if (skin === 'elsa') {
+      // Delicate far-temple platinum wisp
+      ctx.fillStyle = '#f3e7c2';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(23.5, -116);
+      ctx.quadraticCurveTo(28.5, -108, 25.0, -100);
+      ctx.quadraticCurveTo(23.5, -108, 20.5, -114);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Seamless swept-back platinum-blonde hairline (zero forehead gap!)
+      const traceElsaTop = function () {
+        ctx.beginPath();
+        ctx.arc(-1.5, -114, 30.5, Math.PI - 0.12, 0.08, false);
+        ctx.quadraticCurveTo(26.0, -107.0, 21.8, -110.0);
+        ctx.quadraticCurveTo(13.5, -121.0, 2.0, -124.2);
+        ctx.quadraticCurveTo(-11.0, -121.0, -21.0, -106.5);
+        ctx.quadraticCurveTo(-27.0, -105.5, -31.5, -109.5);
+        ctx.closePath();
+      };
+      const elsaTopGrad = ctx.createLinearGradient(-28, -142, 26, -110);
+      elsaTopGrad.addColorStop(0, '#fdf7e1');
+      elsaTopGrad.addColorStop(0.55, '#f0e2b9');
+      elsaTopGrad.addColorStop(1, '#decb98');
+      ctx.fillStyle = elsaTopGrad;
+      traceElsaTop();
+      ctx.fill();
+      ctx.save();
+      traceElsaTop();
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.lineWidth = 3.0;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-16.0, -122.0);
+      ctx.quadraticCurveTo(-4.0, -132.5, 10.0, -130.0);
+      ctx.moveTo(8.0, -126.0);
+      ctx.quadraticCurveTo(16.0, -125.0, 21.5, -117.5);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(176, 152, 106, 0.42)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-4.0, -124.0);
+      ctx.quadraticCurveTo(4.0, -134.0, 14.0, -135.0);
+      ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
+      traceElsaTop();
+      ctx.stroke();
+
+      // Iconic thick platinum-blonde over-the-shoulder side braid
+      drawElsaBraid(ctx, {
+        x: -20.5,
+        y: -102,
+        length: 56,
+        halfW: 6.8,
+        curveX: 11,
+        swayX: hairLag * 0.36,
+        links: 8
+      });
+      return;
+    }
+
+    // Default rainbow princess front hair, side braids & tiara
     // Far-side woven rainbow braid with tangerine-orange butterfly clip
     drawRainbowBraid(ctx, {
       x: 23.5,
@@ -965,26 +2036,23 @@
     const hairColor = '#281f24';
     const hairDeep = '#1c1519';
     const hairGloss = '#554652';
-    const sweatMain = '#edd8ee';
-    const sweatShade = '#d6badb';
-    const sweatRib = '#e0c2e5';
-    const skirtMain = '#f6c3d1';
-    const skirtShade = '#e3a2b5';
     const skinMain = '#ffe2cb';
     const skinFar = '#f2ceb4';
+    const compact = sliding || swinging;
 
-    // Draw Far leg BEHIND, Near leg IN FRONT (cream leggings + pastel rose sneakers)
-    drawLeggingsLeg(ctx, 6, hipY, farLegIK, farFoot.footAngle, '#eae0ce', '#dad0bd', '#c86f8e', INK, 7.3, 6.2, 5.5);
-    drawLeggingsLeg(ctx, -6, hipY, nearLegIK, nearFoot.footAngle, '#f8f2e4', '#e8dec9', '#e38ca8', INK, 7.3, 6.2, 5.5);
+    // Draw Far leg BEHIND, Near leg IN FRONT (skin-specific leggings/shoes)
+    drawLydiaLegs(ctx, skin, hipY, farLegIK, nearLegIK, farFoot, nearFoot, INK);
 
     // Torso Frame (pivots cleanly at pelvis with smoothly transitioned lean)
     ctx.save();
     ctx.translate(0, hipY);
     ctx.rotate(pose.torsoTilt);
 
-    // Long flowing back hair (behind backpack/shoulders, gentle spring sway!)
+    // Long flowing back hair / translucent ice cape (gentle spring sway!)
     const hairLag = motion.hairLag * 0.55 + (walking ? Math.sin(lydia.walkPhase) * 3.0 : 0);
-    drawLydiaBackHair(ctx, isClassic, hairLag, hairDeep, INK);
+    const skirtSw = motion.skirtSway + (walking ? armSwing * 3.5 : 0);
+    const flare = walking ? Math.abs(armSwing) * 4 : 0;
+    drawLydiaBackLayer(ctx, skin, hairLag, skirtSw, hairDeep, INK, compact);
 
     // Backpack worn behind torso (true side view) with gentle spring bounce
     if (items.backpack && !sliding && !swinging) {
@@ -1000,137 +2068,17 @@
 
     // Far arm (+14) — BEHIND torso
     const farArmIK = Skel.solveLimbTarget(14, shY, pose.farHand, 18.5, 18.5, -1);
-    Rig2D.drawJointedLimb(ctx, 14, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 6.8, 6.0, 5.4, '#dec5e0', '#cbb0cf', INK, 2.0);
-    drawRibbedCuff(ctx, farArmIK.endX, farArmIK.endY, farArmIK.ang2, '#cfb1d4', INK);
-    drawHand(ctx, farArmIK.endX, farArmIK.endY, 6.1, skinFar, INK);
+    drawLydiaArm(ctx, skin, false, 14, shY, farArmIK, skinFar, INK);
 
-    // Pastel blush-pink ruffled polka-dot skirt with dynamic sway
-    const skirtSw = motion.skirtSway + (walking ? armSwing * 3.5 : 0);
-    const flare = walking ? Math.abs(armSwing) * 4 : 0;
-    const sxL = -32 + skirtSw * 0.55 - flare;
-    const sxR = 32 + skirtSw * 0.55 + flare;
-    const skirtBotY = 12.5;
+    // Skin-specific skirt / full princess gown with dynamic sway
+    drawLydiaSkirt(ctx, skin, skirtSw, flare, compact, INK);
 
-    const traceSkirtPath = function () {
-      ctx.beginPath();
-      ctx.moveTo(-21, -22);
-      ctx.lineTo(21, -22);
-      ctx.lineTo(sxR, skirtBotY - 2);
-      const count = 6;
-      const span = sxR - sxL;
-      for (let i = count; i > 0; i--) {
-        const x0 = sxL + (span * i) / count;
-        const x1 = sxL + (span * (i - 1)) / count;
-        const xm = (x0 + x1) * 0.5;
-        ctx.quadraticCurveTo(xm, skirtBotY + 5.2, x1, skirtBotY - 1.5);
-      }
-      ctx.closePath();
-    };
-
-    ctx.fillStyle = skirtMain;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.3;
-    traceSkirtPath();
-    ctx.fill();
-
-    ctx.save();
-    traceSkirtPath();
-    ctx.clip();
-    ctx.fillStyle = skirtShade;
-    ctx.beginPath();
-    ctx.moveTo(-22, -22);
-    ctx.lineTo(-5, -22);
-    ctx.lineTo(-9 + skirtSw * 0.35, skirtBotY + 8);
-    ctx.lineTo(sxL - 4, skirtBotY + 8);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(255, 250, 252, 0.78)';
-    const dots = [
-      [-17, -11, 2.5], [-3, -13, 2.4], [11, -10, 2.6], [22, -14, 2.2],
-      [-22, -1, 2.7], [-9, -1, 2.6], [5, 0, 2.5], [19, -1, 2.7],
-      [-15, 8, 2.4], [0, 8, 2.5], [14, 7.5, 2.5], [26, 7, 2.2]
-    ];
-    dots.forEach(function (d) {
-      ctx.beginPath();
-      ctx.arc(d[0] + skirtSw * (0.2 + (d[1] + 20) * 0.008), d[1], d[2], 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    ctx.strokeStyle = 'rgba(182, 112, 134, 0.36)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-11, -20); ctx.lineTo(-15 + skirtSw * 0.4, skirtBotY);
-    ctx.moveTo(0, -20);   ctx.lineTo(0 + skirtSw * 0.45, skirtBotY);
-    ctx.moveTo(11, -20);  ctx.lineTo(15 + skirtSw * 0.5, skirtBotY);
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.3;
-    traceSkirtPath();
-    ctx.stroke();
-
-    // Pastel lavender-pink crewneck sweatshirt torso
-    Rig2D.drawShoulderOutline(ctx, -14, shY, 6.8, INK, 2.0);
-    ctx.save();
-    ctx.translate(0, -22);
-    ctx.scale(breath.chestScaleX, breath.chestScaleY);
-    ctx.translate(0, 22);
-
-    P.fillStrokeRounded(ctx, -24, -74, 48, 56, 15.5, sweatMain, INK, 2.35);
-
-    ctx.save();
-    P.roundedRect(ctx, -24, -74, 48, 56, 15.5);
-    ctx.clip();
-    ctx.fillStyle = sweatShade;
-    ctx.fillRect(-26, -74, 15, 58);
-    ctx.fillStyle = 'rgba(255, 248, 255, 0.42)';
-    ctx.fillRect(10, -72, 13, 44);
-    ctx.fillStyle = sweatRib;
-    ctx.fillRect(-25, -24, 50, 7);
-    ctx.strokeStyle = 'rgba(148, 112, 156, 0.35)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(-24, -24);
-    ctx.lineTo(24, -24);
-    ctx.stroke();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.6;
-    ctx.fillStyle = sweatRib;
-    ctx.beginPath();
-    ctx.ellipse(2, -74, 12.5, 6.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.fillStyle = '#faf3fa';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse(2, -74, 9.0, 3.8, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Backpack strap sits behind the bunny patch so patch stays clearly visible
-    if (items.backpack && !sliding && !swinging) {
-      ctx.strokeStyle = '#384c6b';
-      ctx.lineWidth = 5.6;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-13, -72);
-      ctx.lineTo(-15, -28);
-      ctx.stroke();
-    }
-
-    drawBunnyPatch(ctx, 5.2, -46.8, 0.96);
-    ctx.restore();
+    // Skin-specific torso / bodice (+ backpack strap)
+    drawLydiaTorso(ctx, skin, shY, breath, items, sliding, swinging, INK);
 
     // Near arm (-14) — IN FRONT OF torso (+ carried props!)
     const nearArmIK = Skel.solveLimbTarget(-14, shY, pose.nearHand, 18.5, 18.5, -1);
-    Rig2D.drawJointedLimb(ctx, -14, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.8, 6.0, 5.4, sweatMain, sweatShade, INK, 2.0, { openStart: true });
-    drawRibbedCuff(ctx, nearArmIK.endX, nearArmIK.endY, nearArmIK.ang2, sweatRib, INK);
-    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 6.2, skinMain, INK);
+    drawLydiaArm(ctx, skin, true, -14, shY, nearArmIK, skinMain, INK);
 
     // Carried props anchored cleanly to the near hand!
     const hx = nearArmIK.endX;
@@ -1179,8 +2127,8 @@
     // Slender neck
     P.fillStrokeRounded(ctx, -6, -84, 12, 14, 4, skinMain, INK, 1.8);
 
-    // Back-of-head hair dome (rainbow or classic dark half-up)
-    drawLydiaHeadBackHair(ctx, isClassic, hairLag, motion.hairLag * 0.22, hairColor, hairGloss, INK);
+    // Back-of-head hair dome (skin-specific)
+    drawLydiaHeadBackHair(ctx, skin, hairLag, motion.hairLag * 0.22, hairColor, hairGloss, INK);
 
     // Cute ear
     ctx.fillStyle = skinMain;
@@ -1204,8 +2152,8 @@
     ctx.fill();
     ctx.stroke();
 
-    // Front hair, side braids & princess tiara (or classic blunt bangs)
-    drawLydiaHeadFrontHair(ctx, isClassic, hairLag, hairColor, hairGloss, INK);
+    // Front hair, braids & tiara (skin-specific)
+    drawLydiaHeadFrontHair(ctx, skin, hairLag, hairColor, hairGloss, INK);
 
     const mouthOpen = eating
       ? Math.max(0, Math.sin(t * 11) * 0.45)

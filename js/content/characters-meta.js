@@ -18,6 +18,20 @@
       badge: '原版造型',
       desc: '经典黑长直 · 齐刘海 · 温柔浅紫半扎发饰',
       accent: '#7b66a8'
+    },
+    {
+      id: 'rapunzel',
+      name: '长发公主',
+      badge: '金色长发',
+      desc: '闪亮金色长发 · 紫色系带公主裙',
+      accent: '#9f4bc0'
+    },
+    {
+      id: 'elsa',
+      name: '艾莎公主',
+      badge: '冰雪女王',
+      desc: '铂金侧编发 · 冰蓝雪花纱裙披风',
+      accent: '#2aa8d8'
     }
   ];
 
