@@ -205,7 +205,6 @@
       overlaySkin: document.getElementById('overlay-skin'),
       skinGrid: document.getElementById('skin-grid'),
       btnCloseSkin: document.getElementById('btn-close-skin'),
-      btnSkinX: document.getElementById('btn-skin-x'),
       overlayComplete: document.getElementById('overlay-complete'),
       completeTitle: document.getElementById('complete-title'),
       btnNextLevel: document.getElementById('btn-next-level'),
@@ -325,14 +324,11 @@
     dom.skinGrid.innerHTML = skins
       .map(function (sk) {
         return (
-          '<button class="skin-card" type="button" data-skin-id="' + sk.id + '" style="--skin-accent:' + (sk.accent || '#e82c8b') + '" aria-pressed="false">' +
-          '<span class="skin-card-badge">' + sk.badge + '</span>' +
-          '<span class="skin-card-status">✓ 使用中</span>' +
+          '<button class="skin-card" type="button" data-skin-id="' + sk.id + '" aria-pressed="false">' +
           '<span class="skin-preview-wrap">' +
           '<canvas class="skin-preview-canvas" width="296" height="372" data-preview-skin="' + sk.id + '"></canvas>' +
           '</span>' +
           '<span class="skin-card-name">' + sk.name + '</span>' +
-          '<span class="skin-card-desc">' + sk.desc + '</span>' +
           '</button>'
         );
       })
@@ -961,7 +957,6 @@
     }
     if (dom.btnStartSkin) dom.btnStartSkin.addEventListener('click', openSkinModal);
     if (dom.btnCloseSkin) dom.btnCloseSkin.addEventListener('click', closeSkinModal);
-    if (dom.btnSkinX) dom.btnSkinX.addEventListener('click', closeSkinModal);
     if (dom.overlaySkin) {
       dom.overlaySkin.addEventListener('click', function (ev) {
         if (ev.target === dom.overlaySkin) closeSkinModal();

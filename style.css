@@ -195,7 +195,8 @@ body {
 }
 
 .story-card-skin {
-  width: min(560px, 100%);
+  width: min(460px, 100%);
+  padding: 22px 22px 20px;
 }
 
 .story-card-complete {
@@ -249,10 +250,6 @@ body {
   background: #5a6e94;
 }
 
-.badge-skin {
-  background: linear-gradient(135deg, #e82c8b 0%, #9b6bc7 100%);
-}
-
 .story-title {
   margin: 0 0 8px;
   font-size: clamp(22px, 3vw, 30px);
@@ -267,14 +264,6 @@ body {
 
 .story-card-complete .story-title {
   margin-bottom: 20px;
-}
-
-.story-desc {
-  margin: 0 0 14px;
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--ink-muted);
-  text-wrap: balance;
 }
 
 /* Settings menu modal */
@@ -469,25 +458,23 @@ body {
 }
 
 .skin-card {
-  --skin-accent: #e82c8b;
-  position: relative;
-  border: 2.5px solid rgba(44, 37, 48, 0.14);
+  border: 3px solid rgba(44, 37, 48, 0.14);
   border-radius: 18px;
   background: linear-gradient(180deg, #fffdf8 0%, #f5ece1 100%);
   color: var(--ink);
-  padding: 12px 12px 13px;
+  padding: 10px 10px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 6px;
+  gap: 8px;
   box-shadow: 0 4px 0 rgba(44, 37, 48, 0.1);
   transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.14s ease, background 0.2s ease;
 }
 
 .skin-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(232, 44, 139, 0.45);
+  border-color: rgba(52, 168, 83, 0.48);
 }
 
 .skin-card:active {
@@ -496,41 +483,9 @@ body {
 }
 
 .skin-card.is-selected {
-  border-color: var(--skin-accent);
-  background: linear-gradient(180deg, #fffefe 0%, #fcf0f7 100%);
-  box-shadow: 0 4px 0 rgba(44, 37, 48, 0.12), 0 0 0 3px rgba(232, 44, 139, 0.16);
-}
-
-.skin-card-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  font-size: 10.5px;
-  font-weight: 800;
-  color: #fff;
-  background: var(--skin-accent);
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.skin-card-status {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  font-size: 10.5px;
-  font-weight: 800;
-  color: #fff;
-  background: var(--accent-sage);
-  padding: 2px 8px;
-  border-radius: 999px;
-  opacity: 0;
-  transform: scale(0.8);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.skin-card.is-selected .skin-card-status {
-  opacity: 1;
-  transform: scale(1);
+  border-color: #34a853;
+  background: linear-gradient(180deg, #ffffff 0%, #effaf2 100%);
+  box-shadow: 0 4px 0 rgba(36, 128, 66, 0.24), 0 0 0 3px rgba(52, 168, 83, 0.26);
 }
 
 .skin-preview-wrap {
@@ -538,7 +493,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px 4px 4px;
+  padding: 10px 4px 6px;
   border-radius: 13px;
   background: radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 0.92) 0%, rgba(242, 232, 222, 0.65) 100%);
 }
@@ -554,12 +509,6 @@ body {
   font-weight: 800;
   color: var(--ink);
   margin-top: 2px;
-}
-
-.skin-card-desc {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--ink-muted);
 }
 
 .skin-modal-actions {
@@ -710,7 +659,7 @@ body {
   }
 
   .story-card-skin {
-    width: min(370px, 100%);
+    width: min(350px, 100%);
     padding: 18px 14px 16px;
   }
 
@@ -724,10 +673,6 @@ body {
 
   .story-card-complete .story-title {
     margin-bottom: 18px;
-  }
-
-  .story-desc {
-    font-size: 13.5px;
   }
 
   .level-grid {
@@ -761,7 +706,7 @@ body {
   }
 
   .skin-preview-wrap {
-    padding: 22px 2px 2px;
+    padding: 8px 2px 4px;
   }
 
   .skin-preview-canvas {
@@ -771,26 +716,6 @@ body {
 
   .skin-card-name {
     font-size: 15px;
-  }
-
-  .skin-card-desc {
-    font-size: 11px;
-    line-height: 1.35;
-  }
-
-  .skin-card-badge,
-  .skin-card-status {
-    font-size: 9.5px;
-    padding: 2px 6px;
-    top: 7px;
-  }
-
-  .skin-card-badge {
-    left: 7px;
-  }
-
-  .skin-card-status {
-    right: 7px;
   }
 }
 
@@ -874,12 +799,6 @@ body {
     margin-bottom: 14px;
   }
 
-  .story-desc {
-    font-size: 12.5px;
-    line-height: 1.4;
-    margin-bottom: 10px;
-  }
-
   .level-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
@@ -912,8 +831,8 @@ body {
   }
 
   .story-card-skin {
-    width: min(560px, 100%);
-    padding: 12px 18px 12px;
+    width: min(440px, 100%);
+    padding: 14px 18px 14px;
   }
 
   .skin-grid {
@@ -923,11 +842,11 @@ body {
 
   .skin-card {
     padding: 8px 10px 9px;
-    gap: 3px;
+    gap: 4px;
   }
 
   .skin-preview-wrap {
-    padding: 14px 4px 2px;
+    padding: 6px 4px 2px;
   }
 
   .skin-preview-canvas {
@@ -937,10 +856,5 @@ body {
 
   .skin-card-name {
     font-size: 14.5px;
-  }
-
-  .skin-card-desc {
-    font-size: 11px;
-    line-height: 1.3;
   }
 }
