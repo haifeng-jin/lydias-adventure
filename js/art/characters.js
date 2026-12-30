@@ -140,6 +140,59 @@
     };
   }
 
+  function resolveStandingAdultRig(t, pose, opts, cfg) {
+    const Skel = window.LydiaGame.Skeleton;
+    const o = opts || {};
+    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+    const breath = Skel.getBreathing(t, cfg.breathSeed);
+    const talk = Skel.getTalkingMotion(speech, t, cfg.talkSeed);
+    const blink = (t % cfg.blinkPeriod) > (cfg.blinkPeriod - 0.14);
+
+    const shY = cfg.shYBase + breath.shoulderLift * 0.6;
+    const farRest = cfg.farRest || { x: 26, y: -136 };
+    const nearRest = cfg.nearRest || { x: -24, y: -136 };
+    const farWave = cfg.farWave || { x: 56, y: -236 };
+    const farTalk = cfg.farTalk || { x: 48, y: -162 };
+    const nearTalk = cfg.nearTalk || { x: 2, y: -156 };
+
+    let farHandTarget = { x: farRest.x + breath.armDrift * 14, y: farRest.y, bendDir: -1 };
+    if (pose === 'remind') {
+      farHandTarget = { x: 58, y: farRest.y - 22 + Math.sin(t * 4) * 5, bendDir: -1 };
+    } else if (pose === 'happy' || pose === 'wave') {
+      farHandTarget = { x: farWave.x + Math.sin(t * 6) * 8, y: farWave.y, bendDir: -1 };
+    } else if (speech.talking) {
+      farHandTarget = { x: farTalk.x, y: farTalk.y - talk.elbowFlex * 12 + talk.gestureWave * 0.8, bendDir: -1 };
+    }
+
+    let nearHandTarget = { x: nearRest.x - breath.armDrift * 10, y: nearRest.y, bendDir: -1 };
+    if (pose === 'happy' && cfg.nearHappy) {
+      nearHandTarget = { x: cfg.nearHappy.x, y: cfg.nearHappy.y, bendDir: -1 };
+    } else if (speech.talking) {
+      nearHandTarget = { x: nearTalk.x + talk.elbowFlex * 8, y: nearTalk.y - talk.gestureWave * 0.55, bendDir: -1 };
+    }
+
+    const poseKey = (pose || 'idle') + (speech.talking ? '_talk' : '');
+    const resolved = resolveCharacterPose(
+      o,
+      cfg.charId,
+      poseKey,
+      {
+        upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65,
+        torsoTilt: talk.torsoLean * 0.8,
+        headAngle: breath.headTilt + talk.headNod,
+        farHand: farHandTarget,
+        nearHand: nearHandTarget
+      },
+      { t: t, duration: speech.talking ? 0.34 : 0.4 },
+      { forceTied: pose === 'tied', talking: speech.talking, boundPreset: 'adult' }
+    );
+
+    return {
+      speech: speech, breath: breath, talk: talk, blink: blink,
+      shY: shY, resolved: resolved
+    };
+  }
+
   function drawAdultIKLegsWithFlats(ctx, hipY, farFoot, nearFoot, style) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
@@ -1862,7 +1915,7 @@
     const lydia = state.lydia;
     if (lydia.animState === 'inCar' || state.phase === 'complete') return;
 
-    const skin = (state && state.skin) || (lydia && lydia.skin) || 'rainbow';
+    const skin = (state && state.skin) || (lydia && lydia.skin) || 'classic';
     const isClassic = skin === 'classic';
 
     const items = carriedItems || {};
@@ -2211,44 +2264,24 @@
     const P = window.LydiaGame.Art.Primitives;
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
-    const o = opts || {};
-    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Skel.getBreathing(t, 1.1);
-    const talk = Skel.getTalkingMotion(speech, t, 1.5);
-    const blink = (t % 4.1) > 3.96;
-
-    const shY = -190 + breath.shoulderLift * 0.6;
-    let farHandTarget = { x: 26 + breath.armDrift * 14, y: -136, bendDir: -1 };
-    if (pose === 'remind') {
-      farHandTarget = { x: 58, y: -158 + Math.sin(t * 4) * 5, bendDir: -1 };
-    } else if (pose === 'happy' || pose === 'wave') {
-      farHandTarget = { x: 56 + Math.sin(t * 6) * 8, y: -236, bendDir: -1 };
-    } else if (speech.talking) {
-      farHandTarget = { x: 48, y: -162 - talk.elbowFlex * 12 + talk.gestureWave * 0.8, bendDir: -1 };
-    }
-
-    let nearHandTarget = { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
-    if (pose === 'happy') {
-      nearHandTarget = { x: -34, y: -144, bendDir: -1 };
-    } else if (speech.talking) {
-      nearHandTarget = { x: 2 + talk.elbowFlex * 8, y: -156 - talk.gestureWave * 0.55, bendDir: -1 };
-    }
-
-    const poseKey = (pose || 'idle') + (speech.talking ? '_talk' : '');
-    const resolved = resolveCharacterPose(
-      o,
-      'mom',
-      poseKey,
-      {
-        upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65,
-        torsoTilt: talk.torsoLean * 0.8,
-        headAngle: breath.headTilt + talk.headNod,
-        farHand: farHandTarget,
-        nearHand: nearHandTarget
-      },
-      { t: t, duration: speech.talking ? 0.34 : 0.4 },
-      { forceTied: pose === 'tied', talking: speech.talking, boundPreset: 'adult' }
-    );
+    const rig = resolveStandingAdultRig(t, pose, opts, {
+      charId: 'mom',
+      breathSeed: 1.1,
+      talkSeed: 1.5,
+      blinkPeriod: 4.1,
+      shYBase: -190,
+      farRest: { x: 26, y: -136 },
+      nearRest: { x: -24, y: -136 },
+      farWave: { x: 56, y: -236 },
+      farTalk: { x: 48, y: -162 },
+      nearTalk: { x: 2, y: -156 },
+      nearHappy: { x: -34, y: -144 }
+    });
+    const speech = rig.speech;
+    const breath = rig.breath;
+    const blink = rig.blink;
+    const shY = rig.shY;
+    const resolved = rig.resolved;
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 38, 10, 0.24);
@@ -2610,6 +2643,435 @@
     ctx.stroke();
 
     Rig2D.drawExpressiveMouth(ctx, 8.0, -236.0, pose === 'remind' ? 'remind' : pose === 'happy' ? 'happy' : 'smile', speech.mouthOpen, '#b86258');
+    ctx.restore(); // head
+    ctx.restore(); // upper body
+    ctx.restore(); // root
+  }
+
+  function drawDad(ctx, x, y, faceDir, pose, t, opts) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const Skel = window.LydiaGame.Skeleton;
+    const rig = resolveStandingAdultRig(t, pose, opts, {
+      charId: 'dad',
+      breathSeed: 1.9,
+      talkSeed: 2.2,
+      blinkPeriod: 4.3,
+      shYBase: -198,
+      farRest: { x: 29, y: -142 },
+      nearRest: { x: -27, y: -142 },
+      farWave: { x: 60, y: -246 },
+      farTalk: { x: 52, y: -168 },
+      nearTalk: { x: 4, y: -162 },
+      nearHappy: { x: -34, y: -148 }
+    });
+    const speech = rig.speech;
+    const breath = rig.breath;
+    const blink = rig.blink;
+    const shY = rig.shY;
+    const resolved = rig.resolved;
+
+    ctx.save();
+    P.drawShadowEllipse(ctx, x, y + 6, 40, 10.5, 0.25);
+    ctx.translate(x, y);
+    ctx.scale(faceDir >= 0 ? 1 : -1, 1);
+
+    // Dad palette: warm golden-tan skin, short side-parted charcoal hair,
+    // brass wire-frame glasses, light beige-yellow/khaki hoodie, light grey pants, dark grey sneakers
+    const hairMain = '#1e2024';
+    const hairDeep = '#141619';
+    const hairHighlight = '#44484f';
+    const skinNear = '#d89664';
+    const skinFar = '#c48353';
+    const skinShadow = '#bc7a4c';
+    const earInner = '#b67344';
+    const noseStroke = '#a86a3e';
+    const glassGold = '#a88a3d';
+    const glassSheen = '#d6bc6f';
+    const hoodieMain = '#e7dbb8';
+    const hoodieFar = '#d6c8a2';
+    const hoodieShade = '#cfc098';
+    const hoodieRib = '#dfd1ab';
+    const stringCol = '#f2e8c9';
+    const agletCol = '#9a9280';
+    const pantNear = '#c0c5cc';
+    const pantFar = '#a8aeb7';
+    const cuffNear = '#b2b8c0';
+    const cuffFar = '#9aa0a9';
+    const shoeNear = '#4a4f58';
+    const shoeFar = '#3a3e46';
+    const shoeAccent = '#6b717c';
+    const soleCol = '#f0efe9';
+
+    // Planted legs: light grey relaxed pants + dark grey athletic sneakers
+    // Far leg (+2)
+    P.fillStrokeRounded(ctx, 3, -112, 18.5, 96, 7.5, pantFar, INK, 2.2);
+    P.fillStrokeRounded(ctx, 3, -21, 18.5, 7, 3, cuffFar, INK, 1.5);
+    P.fillStrokeRounded(ctx, 0, -14.5, 29, 14.5, 6.5, shoeFar, INK, 2.0);
+    ctx.fillStyle = '#d9d8d2';
+    ctx.fillRect(1, -4, 27, 4);
+    ctx.fillStyle = '#5a606a';
+    ctx.beginPath();
+    ctx.ellipse(13, -8, 7.2, 2.4, -0.18, 0, Math.PI * 2);
+    ctx.fill();
+    // Near leg (-20)
+    P.fillStrokeRounded(ctx, -20, -112, 18.5, 96, 7.5, pantNear, INK, 2.2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.fillRect(-12, -108, 4.5, 82);
+    P.fillStrokeRounded(ctx, -20, -21, 18.5, 7, 3, cuffNear, INK, 1.5);
+    P.fillStrokeRounded(ctx, -23, -14.5, 29, 14.5, 6.5, shoeNear, INK, 2.0);
+    ctx.fillStyle = soleCol;
+    ctx.fillRect(-22, -4, 27, 4);
+    ctx.fillStyle = shoeAccent;
+    ctx.beginPath();
+    ctx.ellipse(-10, -8, 7.4, 2.5, -0.18, 0, Math.PI * 2);
+    ctx.fill();
+    // Crisp sneaker lace accents
+    ctx.strokeStyle = '#c8cdd4';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-7, -12.2); ctx.lineTo(-1, -9.2);
+    ctx.moveTo(-3, -12.2); ctx.lineTo(2.5, -9.2);
+    ctx.stroke();
+
+    // Breathing + talking upper body frame
+    ctx.save();
+    ctx.translate(0, -106 + resolved.upperOffsetY);
+    ctx.rotate(resolved.torsoTilt);
+    ctx.translate(0, 106);
+
+    // Far/leading arm (+21) with 2-bone IK — BEHIND torso
+    const farArmIK = Skel.solveLimbTarget(21, shY, resolved.farHand, 30, 29, -1);
+    Rig2D.drawJointedLimb(ctx, 21, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 8.8, 7.8, 6.8, hoodieFar, hoodieShade, INK, 2.1);
+    drawRibbedCuff(ctx, farArmIK.endX, farArmIK.endY, Math.atan2(farArmIK.endY - farArmIK.midY, farArmIK.endX - farArmIK.midX), hoodieShade, INK);
+    drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.4, skinFar, INK);
+
+    // Torso: relaxed light beige-yellow / khaki pullover hoodie
+    Rig2D.drawShoulderOutline(ctx, -21, shY, 8.8, INK, 2.1);
+    ctx.save();
+    ctx.translate(0, -106);
+    ctx.scale(breath.chestScaleX, breath.chestScaleY);
+    ctx.translate(0, 106);
+
+    // Draped relaxed hood behind collar/shoulders
+    ctx.fillStyle = hoodieShade;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.ellipse(-6, -213, 28, 12.5, -0.08, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Main light beige-yellow / khaki hoodie body
+    P.fillStrokeRounded(ctx, -32, -215, 64, 111, 19, hoodieMain, INK, 2.4);
+
+    ctx.save();
+    P.roundedRect(ctx, -32, -215, 64, 111, 19);
+    ctx.clip();
+    // Soft cel-shade back edge & subtle warm highlight front
+    ctx.fillStyle = hoodieShade;
+    ctx.fillRect(-34, -215, 18, 114);
+    ctx.fillStyle = 'rgba(255, 252, 238, 0.56)';
+    ctx.fillRect(14, -211, 17, 78);
+    // Ribbed bottom hem cuff
+    ctx.fillStyle = hoodieRib;
+    ctx.fillRect(-33, -116, 66, 13);
+    ctx.strokeStyle = 'rgba(130, 115, 82, 0.30)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-32, -116);
+    ctx.lineTo(32, -116);
+    ctx.stroke();
+    // Subtle vertical rib ticks
+    ctx.strokeStyle = 'rgba(130, 115, 82, 0.16)';
+    ctx.lineWidth = 1.1;
+    for (let rx = -24; rx <= 26; rx += 7) {
+      ctx.beginPath();
+      ctx.moveTo(rx, -115);
+      ctx.lineTo(rx, -104);
+      ctx.stroke();
+    }
+    // Front kangaroo pocket with stitch & side openings
+    ctx.fillStyle = 'rgba(202, 186, 146, 0.34)';
+    ctx.beginPath();
+    ctx.moveTo(-21, -150);
+    ctx.lineTo(25, -150);
+    ctx.lineTo(28, -135);
+    ctx.quadraticCurveTo(28, -124, 19, -123);
+    ctx.lineTo(-16, -123);
+    ctx.quadraticCurveTo(-25, -124, -25, -135);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(122, 108, 78, 0.42)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-21, -150);
+    ctx.lineTo(25, -150);
+    ctx.moveTo(-21, -150);
+    ctx.quadraticCurveTo(-25, -136, -16, -123);
+    ctx.lineTo(19, -123);
+    ctx.quadraticCurveTo(28, -136, 25, -150);
+    ctx.stroke();
+    // Darker pocket entry slits
+    ctx.strokeStyle = 'rgba(92, 80, 56, 0.48)';
+    ctx.lineWidth = 2.0;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-19, -145); ctx.lineTo(-22, -131);
+    ctx.moveTo(23, -145); ctx.lineTo(25, -131);
+    ctx.stroke();
+    // Subtle collar overlap seam
+    ctx.fillStyle = hoodieRib;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(3, -214, 14.5, 6.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Inner white crew neck peek
+    ctx.fillStyle = '#fbfaf6';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(3, -214, 10.0, 4.0, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Hoodie cream-khaki drawstrings with tiny metallic aglets
+    ctx.strokeStyle = stringCol;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-3, -206); ctx.quadraticCurveTo(-4, -192, -3.5, -177);
+    ctx.moveTo(10, -206); ctx.quadraticCurveTo(11, -192, 10.5, -178);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(110, 98, 74, 0.45)';
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.moveTo(-3, -206); ctx.quadraticCurveTo(-4, -192, -3.5, -177);
+    ctx.moveTo(10, -206); ctx.quadraticCurveTo(11, -192, 10.5, -178);
+    ctx.stroke();
+    P.fillStrokeRounded(ctx, -5.0, -178, 3.0, 5.2, 1, agletCol, INK, 0.9);
+    P.fillStrokeRounded(ctx, 9.0, -179, 3.0, 5.2, 1, agletCol, INK, 0.9);
+    ctx.restore(); // torso scale
+
+    // Near/viewer-side arm (-21) with 2-bone IK — IN FRONT OF torso, seamless open shoulder!
+    const nearArmIK = Skel.solveLimbTarget(-21, shY, resolved.nearHand, 30, 29, -1);
+    Rig2D.drawJointedLimb(ctx, -21, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 8.8, 7.8, 6.8, hoodieMain, hoodieShade, INK, 2.1, { openStart: true });
+    drawRibbedCuff(ctx, nearArmIK.endX, nearArmIK.endY, Math.atan2(nearArmIK.endY - nearArmIK.midY, nearArmIK.endX - nearArmIK.midX), hoodieRib, INK);
+    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.4, skinNear, INK);
+
+    // Head with breathing delay & conversational nod
+    ctx.save();
+    ctx.translate(0, -220 + breath.headBob);
+    ctx.rotate(resolved.headAngle);
+    ctx.translate(0, 220);
+
+    // Strong warm neck
+    P.fillStrokeRounded(ctx, -8.5, -231, 17, 20, 5, skinNear, INK, 2.0);
+    ctx.fillStyle = skinShadow;
+    ctx.fillRect(-7.5, -230, 15, 6);
+
+    // Back hair volume behind skull/ear (no hairline gap!)
+    ctx.fillStyle = hairDeep;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(-1, -260, 29.8, 28.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Friendly warm golden-tan face with slightly stronger jawline
+    ctx.fillStyle = skinNear;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.25;
+    ctx.beginPath();
+    ctx.moveTo(-21, -258);
+    ctx.bezierCurveTo(-22, -280, -8, -284, 5, -284);
+    ctx.bezierCurveTo(22, -284, 30, -271, 29, -253);
+    ctx.bezierCurveTo(28.5, -236, 17, -226, 4.5, -226);
+    ctx.bezierCurveTo(-9, -226, -20.5, -236, -21, -258);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Neat visible near-side ear with subtle inner contour
+    ctx.fillStyle = skinNear;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.ellipse(-21.5, -253.5, 5.2, 8.2, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = earInner;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(-21.2, -253.5, 3.0, Math.PI * 0.55, Math.PI * 1.55);
+    ctx.stroke();
+
+    // Short, neat, modern black/charcoal side-parted hair cap (ZERO gap between bangs & crown!)
+    ctx.fillStyle = hairMain;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    // Smooth rounded crown from back nape up and over the forehead
+    ctx.moveTo(-26, -249);
+    ctx.bezierCurveTo(-33, -264, -27, -288, -5, -292);
+    ctx.bezierCurveTo(14, -295, 30, -286, 30.5, -269);
+    // Clean right-side feathered fringe sweeping over upper temple
+    ctx.quadraticCurveTo(31, -260, 27.5, -258);
+    ctx.quadraticCurveTo(25.5, -268, 19.5, -273);
+    // Natural side-part notch sweeping left across forehead
+    ctx.quadraticCurveTo(14.5, -275, 11.5, -272);
+    ctx.quadraticCurveTo(4.0, -276.5, -6.5, -273.5);
+    ctx.quadraticCurveTo(-15.5, -271, -18.5, -260);
+    // Crisp tapered sideburn curving right in front of the ear
+    ctx.lineTo(-19.5, -248);
+    ctx.lineTo(-22.8, -246.5);
+    ctx.quadraticCurveTo(-24.2, -252, -26, -249);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Subtle feathered charcoal sheen highlights along the side-part sweep
+    ctx.strokeStyle = hairHighlight;
+    ctx.lineWidth = 2.3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-16, -280);
+    ctx.quadraticCurveTo(-6, -286.5, 4, -284.5);
+    ctx.moveTo(-11, -276);
+    ctx.quadraticCurveTo(-2, -281, 7, -279);
+    ctx.moveTo(15, -282);
+    ctx.quadraticCurveTo(22, -279, 25.5, -272);
+    ctx.stroke();
+
+    // Neat curved dark eyebrows
+    ctx.strokeStyle = '#232124';
+    ctx.lineWidth = 2.3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-9.5, -264.5);
+    ctx.quadraticCurveTo(-2.5, -267.8, 3.8, -264.6);
+    ctx.moveTo(10.8, -264.6);
+    ctx.quadraticCurveTo(17.2, -267.8, 23.0, -264.0);
+    ctx.stroke();
+
+    // Subtle warm cheek glow (very light, natural)
+    ctx.fillStyle = 'rgba(220, 128, 92, 0.20)';
+    ctx.beginPath();
+    ctx.ellipse(-5.5, -245.5, 4.2, 2.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(21.0, -245.5, 4.2, 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Warm expressive almond eyes (keep OPEN while talking/idle/waving so glasses & eyes shine clearly!)
+    const eyesClosed = blink || (pose === 'happy' && !speech.talking);
+    if (eyesClosed) {
+      ctx.strokeStyle = '#231814';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      [[-2.2, -254.2], [16.5, -254.2]].forEach(function (ec) {
+        ctx.beginPath();
+        ctx.arc(ec[0], ec[1] + 1.8, 4.2, Math.PI + 0.35, -0.35, false);
+        ctx.stroke();
+      });
+    } else {
+      [[-2.2, -254.6], [16.5, -254.6]].forEach(function (ec) {
+        const ex = ec[0];
+        const ey = ec[1];
+        // Clean almond sclera
+        ctx.fillStyle = '#fdfaf6';
+        ctx.strokeStyle = '#1f1613';
+        ctx.lineWidth = 1.65;
+        ctx.beginPath();
+        ctx.ellipse(ex, ey, 5.2, 3.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Warm dark-brown iris
+        ctx.fillStyle = '#54321c';
+        ctx.beginPath();
+        ctx.arc(ex + 0.6, ey, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        // Deep pupil
+        ctx.fillStyle = '#1b120e';
+        ctx.beginPath();
+        ctx.arc(ex + 0.7, ey, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Crisp white catchlight
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ex + 1.6, ey - 1.1, 0.95, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // Signature thin rectangular-rounded brass/olive-gold wire-frame glasses (matches photo!)
+    ctx.strokeStyle = glassGold;
+    ctx.lineWidth = 2.0;
+    ctx.lineJoin = 'round';
+    P.roundedRect(ctx, -11.6, -262.0, 19.0, 13.6, 4.8);
+    ctx.stroke();
+    P.roundedRect(ctx, 8.6, -262.0, 18.6, 13.6, 4.8);
+    ctx.stroke();
+    // Subtle lighter gold upper rim sheen
+    ctx.strokeStyle = glassSheen;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(-8.2, -261.2); ctx.lineTo(4.0, -261.2);
+    ctx.moveTo(11.8, -261.2); ctx.lineTo(23.8, -261.2);
+    ctx.stroke();
+    // Nose bridge & temple arm connecting cleanly to near ear
+    ctx.strokeStyle = glassGold;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(7.3, -255.8);
+    ctx.quadraticCurveTo(8.0, -257.2, 8.7, -255.8);
+    ctx.moveTo(-11.6, -256.8);
+    ctx.lineTo(-20.4, -255.2);
+    ctx.stroke();
+    // Subtle diagonal glass glare
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-8.2, -259.2); ctx.lineTo(-5.0, -254.0);
+    ctx.moveTo(12.2, -259.2); ctx.lineTo(15.2, -254.0);
+    ctx.stroke();
+
+    // Friendly defined nose contour
+    ctx.strokeStyle = noseStroke;
+    ctx.lineWidth = 1.75;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(8.4, -252.8);
+    ctx.quadraticCurveTo(9.8, -247.2, 8.2, -245.8);
+    ctx.quadraticCurveTo(6.4, -245.0, 5.2, -246.2);
+    ctx.stroke();
+
+    // Gentle warm smile + subtle lower lip line when closed, animated lip-sync when talking
+    const dadMouthMode = pose === 'happy' ? 'happy' : 'smile';
+    if (speech.mouthOpen <= 0.08) {
+      ctx.strokeStyle = '#a05c40';
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.moveTo(5.6, -234.6);
+      ctx.quadraticCurveTo(8.6, -233.6, 11.6, -234.6);
+      ctx.stroke();
+    }
+    Rig2D.drawExpressiveMouth(ctx, 8.6, -239.2, dadMouthMode, speech.mouthOpen, '#2c1f1a', {
+      closedCurve: 'quad',
+      smileHalfW: 8.2,
+      smileTopY: -0.4,
+      smileSag: 3.1,
+      smileLw: 2.0,
+      happyHalfW: 8.8,
+      happyTopY: -0.6,
+      happySag: 4.1,
+      happyLw: 2.1
+    });
+
     ctx.restore(); // head
     ctx.restore(); // upper body
     ctx.restore(); // root
@@ -4227,6 +4689,7 @@
   window.LydiaGame.Art.Characters = {
     drawLydia: drawLydia,
     drawMom: drawMom,
+    drawDad: drawDad,
     drawTeacherMeng: drawTeacherMeng,
     drawMsSarah: drawMsSarah,
     drawMsSonali: drawMsSonali,

@@ -67,6 +67,11 @@ _VOICE_TABLE = {
         "a warm, gentle, loving mother talking to her 5-year-old daughter Lydia",
         "Pronounce 'Ms. Meng' and 'Lydia' clearly alongside clear Putonghua pronunciation and caring emotion.",
     ),
+    "dad": (
+        "Achird",
+        "a warm, gentle, loving father speaking affectionately with a smile to his 5-year-old daughter Lydia",
+        "Pronounce 'Lydia' clearly alongside warm, natural Putonghua pronunciation and loving fatherly emotion.",
+    ),
     "teacher": (
         "Aoede",
         "a kind, warm, smiling kindergarten teacher named Ms. Meng talking gently to a 5-year-old girl named Lydia",

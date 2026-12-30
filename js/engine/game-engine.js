@@ -4,7 +4,7 @@
   const levels = {};
   let levelOrder = [];
   let skins = [];
-  let activeSkin = 'rainbow';
+  let activeSkin = 'classic';
   const skinStorageKey = 'lydias_adventure_skin';
   let renderSkinPreviewFn = null;
   let skinPreviewCanvases = [];
@@ -287,18 +287,18 @@
     }
     if (saved && findSkinDef(saved)) return saved;
     if (defaultSkin && findSkinDef(defaultSkin)) return defaultSkin;
-    return skins[0] ? skins[0].id : 'rainbow';
+    return skins[0] ? skins[0].id : 'classic';
   }
 
   function syncSkinUi() {
     const def = findSkinDef(activeSkin);
     if (dom.startSkinCurrent && def) {
       dom.startSkinCurrent.textContent = def.name;
-      dom.startSkinCurrent.style.background = def.accent || '#e82c8b';
+      dom.startSkinCurrent.style.background = def.accent || '#7b66a8';
     }
     if (dom.settingsSkinCurrent && def) {
       dom.settingsSkinCurrent.textContent = def.name;
-      dom.settingsSkinCurrent.style.background = def.accent || '#e82c8b';
+      dom.settingsSkinCurrent.style.background = def.accent || '#7b66a8';
     }
     if (dom.skinGrid) {
       const cards = dom.skinGrid.querySelectorAll('.skin-card');

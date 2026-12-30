@@ -2,22 +2,22 @@
   window.LydiaGame = window.LydiaGame || {};
   window.LydiaGame.Content = window.LydiaGame.Content || {};
 
-  const DEFAULT_LYDIA_SKIN = 'rainbow';
+  const DEFAULT_LYDIA_SKIN = 'classic';
 
   const LYDIA_SKINS = [
+    {
+      id: 'classic',
+      name: '可爱宝贝',
+      badge: '原版造型',
+      desc: '经典黑长直 · 齐刘海 · 温柔浅紫半扎发饰',
+      accent: '#7b66a8'
+    },
     {
       id: 'rainbow',
       name: '彩虹公主',
       badge: '王冠编发',
       desc: '彩虹长发 · 双色蝴蝶夹编发 · 银色粉钻公主王冠',
       accent: '#e82c8b'
-    },
-    {
-      id: 'classic',
-      name: '经典齐刘海',
-      badge: '原版造型',
-      desc: '经典黑长直 · 齐刘海 · 温柔浅紫半扎发饰',
-      accent: '#7b66a8'
     },
     {
       id: 'rapunzel',
@@ -48,6 +48,12 @@
       color: '#4c7861',
       borderColor: 'rgba(111, 158, 133, 0.72)',
       cue: { freq: 392.0, dur: 0.09, vol: 0.035, type: 'sine', slideTo: 440.0 }
+    },
+    dad: {
+      name: '爸爸',
+      color: '#5a684e',
+      borderColor: 'rgba(116, 132, 98, 0.78)',
+      cue: { freq: 246.94, dur: 0.095, vol: 0.036, type: 'sine', slideTo: 293.66 }
     },
     teacher: {
       name: 'Ms. Meng',

@@ -517,7 +517,8 @@
     const offsetX = opts.offsetX || 0;
     const doorOpen = Math.max(0, Math.min(1, opts.doorOpen || 0));
     const headlightsOn = Boolean(opts.headlightsOn);
-    const showMom = Boolean(opts.showMom);
+    const driver = opts.driver !== undefined ? opts.driver : (opts.showMom ? 'mom' : null);
+    const driverSpeech = opts.driverSpeech !== undefined ? opts.driverSpeech : opts.momSpeech;
     const lydiaInCar = Boolean(opts.lydiaInCar);
     const t = opts.t || 0;
     const bouncing = Boolean(opts.bouncing);
@@ -757,12 +758,21 @@
     ctx.fillStyle = '#263242';
     ctx.fillRect(292, -214, 160, 14);
     P.fillStrokeRounded(ctx, 300, -190, 26, 90, 10, '#2c3340', '#1d222b', 1.8);
-    if (showMom && Chars && typeof Chars.drawMom === 'function') {
+    if (driver === 'dad' && Chars && typeof Chars.drawDad === 'function') {
+      ctx.save();
+      ctx.translate(352, 90);
+      Chars.drawDad(ctx, 0, 0, 1, opts.driverPose || 'idle', t, {
+        state: opts.state,
+        speech: driverSpeech,
+        charId: 'driver_dad'
+      });
+      ctx.restore();
+    } else if (driver === 'mom' && Chars && typeof Chars.drawMom === 'function') {
       ctx.save();
       ctx.translate(352, 82);
-      Chars.drawMom(ctx, 0, 0, 1, 'idle', t, {
+      Chars.drawMom(ctx, 0, 0, 1, opts.driverPose || 'idle', t, {
         state: opts.state,
-        speech: opts.momSpeech,
+        speech: driverSpeech,
         charId: 'driver_mom'
       });
       ctx.restore();

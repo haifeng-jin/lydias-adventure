@@ -52,6 +52,19 @@
           }
         },
         {
+          id: 'dad_dropoff',
+          type: 'npc',
+          label: '爸爸',
+          actionVerb: '说话',
+          rect: { x: 26, y: 310, w: 638, h: 290 },
+          walkTargetX: 716,
+          faceDir: -1,
+          charInRoom: ['dad', 'dropoff'],
+          visible: function (state) {
+            return state.plot.stage === 'pack_up';
+          }
+        },
+        {
           id: 'school_gate',
           type: 'portal',
           label: '进入校园',

@@ -260,6 +260,28 @@
         voiceId: 'l2LydiaGoHome'
       }
     ],
+    readyToGoHomeDad: [
+      {
+        speaker: 'lydia',
+        text: '爸爸，今天怎么是你来接我？',
+        voiceId: 'l2LydiaSeeDad'
+      },
+      {
+        speaker: 'dad',
+        text: '是呀，因为爸爸很爱你的！',
+        voiceId: 'l2DadPickupReply'
+      },
+      {
+        speaker: 'teacher',
+        text: '东西都带齐啦！Lydia 今天找教室、画太阳花、乖乖吃午饭还帮了小伙伴，真棒！明天见哦！',
+        voiceId: 'l2TeacherGoodbye'
+      },
+      {
+        speaker: 'lydia',
+        text: 'Ms. Meng 再见！爸爸，我今天在学校玩得超级开心！',
+        voiceId: 'l2LydiaGoHomeDad'
+      }
+    ],
     sonaliWelcomeD7: [
       {
         speaker: 'sonali',
@@ -401,6 +423,11 @@
       text: 'Lydia，放学啦！先想想有没有落下什么东西在教室里呀？我们要把东西都带齐了再回家哦。',
       voiceId: 'l2MomCheckForgot'
     },
+    dadPrompt: {
+      speaker: 'dad',
+      text: 'Lydia，放学啦！先想想有没有落下什么东西在教室里呀？我们要把东西都带齐了再回家哦。',
+      voiceId: 'l2DadCheckForgot'
+    },
     byMask: {
       '000': {
         speaker: 'lydia',
@@ -440,23 +467,28 @@
     }
   };
 
-  function getMomForgotCheck(holding) {
+  function getParentForgotCheck(holding, parent) {
     const bp = holding && holding.backpack ? '1' : '0';
     const lu = holding && holding.lunch ? '1' : '0';
     const art = holding && holding.artwork ? '1' : '0';
-    return [forgotCheck.prompt, forgotCheck.byMask[bp + lu + art] || forgotCheck.byMask['110']];
+    const prompt = parent === 'dad' ? forgotCheck.dadPrompt : forgotCheck.prompt;
+    return [prompt, forgotCheck.byMask[bp + lu + art] || forgotCheck.byMask['110']];
   }
 
-  function getDismissalCheck(holding) {
+  function getMomForgotCheck(holding) {
+    return getParentForgotCheck(holding, 'mom');
+  }
+
+  function getDismissalCheck(holding, isDad) {
     if (holding.backpack && holding.lunch && holding.artwork) {
       return {
         outcome: 'ready',
-        lines: dialogues.readyToGoHome
+        lines: isDad ? dialogues.readyToGoHomeDad : dialogues.readyToGoHome
       };
     }
     return {
       outcome: 'missing',
-      lines: getMomForgotCheck(holding)
+      lines: getParentForgotCheck(holding, isDad ? 'dad' : 'mom')
     };
   }
 
@@ -479,6 +511,7 @@
     inspect: inspect,
     taskReminders: taskReminders,
     forgotCheck: forgotCheck,
+    getParentForgotCheck: getParentForgotCheck,
     getMomForgotCheck: getMomForgotCheck,
     getDismissalCheck: getDismissalCheck,
     getInspect: getInspect

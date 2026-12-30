@@ -288,26 +288,47 @@
     // Diagonal light
     P.drawSunbeam(ctx, 680, 0, 1160, 640, -180, pal.beam, pal.beamAlpha);
 
-    // Mom's car (single-location check via World registry)
+    // Parent's car (single-location check via World registry; Dad replaces Mom when classic skin in pack_up)
     const Skel = window.LydiaGame.Skeleton;
     const World = window.LydiaGame.World;
     const momHere = !World || !state.characters ? (plot.dropoffCarVisible || plot.stage === 'pack_up') : World.isCharacterInRoom(state, 'mom', 'dropoff');
-    const carVisible = momHere || plot.dropoffCarDeparting || state.phase === 'ending';
+    const dadHere = Boolean(World && state.characters && World.isCharacterInRoom(state, 'dad', 'dropoff'));
+    const ending = state.ending || {};
+    const dadInCar = dadHere && (
+      (state.phase === 'ending' && (ending.stage === 'boardCar' || ending.stage === 'driveAway')) ||
+      state.phase === 'complete'
+    );
+    const carVisible = momHere || dadHere || plot.dropoffCarDeparting || state.phase === 'ending';
+    const momSpeech = Skel ? Skel.getSpeakerSpeech(state, 'mom') : null;
+    const dadSpeech = Skel ? Skel.getSpeakerSpeech(state, 'dad') : null;
+    const carDriver = dadHere ? (dadInCar ? 'dad' : null) : 'mom';
     if (carVisible) {
-      const bouncing = state.ending.stage === 'driveAway' || plot.dropoffCarDeparting;
+      const bouncing = ending.stage === 'driveAway' || plot.dropoffCarDeparting;
       Props.drawFamilyCar(ctx, {
         x: 26,
         y: 542,
         scale: 1,
         offsetX: plot.carOffsetX || 0,
-        doorOpen: state.ending.doorOpen || 0,
-        headlightsOn: Boolean(state.ending.headlightsOn) || tod === 'sunset',
-        showMom: true,
+        doorOpen: ending.doorOpen || 0,
+        headlightsOn: Boolean(ending.headlightsOn) || tod === 'sunset',
+        driver: carDriver,
         state: state,
-        momSpeech: Skel ? Skel.getSpeakerSpeech(state, 'mom') : null,
+        driverSpeech: carDriver === 'dad' ? dadSpeech : momSpeech,
         lydiaInCar: state.lydia.animState === 'inCar' || state.phase === 'complete',
         t: t,
         bouncing: bouncing
+      });
+    }
+
+    // Dad stands beside the car during classic-skin dismissal until boarding
+    if (dadHere && !dadInCar && Chars && typeof Chars.drawDad === 'function') {
+      const dc = state.characters && state.characters.dad;
+      const dx = dc && dc.x != null ? dc.x : 616;
+      const dFace = dc && dc.faceDir != null ? dc.faceDir : 1;
+      const dPose = (dc && dc.pose) || 'wave';
+      Chars.drawDad(ctx, dx, C.WALK_Y, dFace, dPose, t, {
+        state: state,
+        speech: dadSpeech
       });
     }
 

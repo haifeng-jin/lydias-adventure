@@ -275,6 +275,33 @@
     }
   }
 
+  function isDadPickupActive(state) {
+    return Boolean(state && state.skin === 'classic' && state.plot && state.plot.stage === 'pack_up');
+  }
+
+  function syncPickupParent(plotCtx) {
+    const state = plotCtx.state;
+    const plot = state.plot;
+    if (!plot || plot.stage !== 'pack_up' || state.phase !== 'playing') return;
+    if (isDadPickupActive(state)) {
+      if (plotCtx.isCharacterInRoom('mom', 'dropoff')) {
+        plotCtx.moveCharacter('mom', null);
+        plot.dropoffCheckedThisVisit = false;
+      }
+      if (!plotCtx.isCharacterInRoom('dad', 'dropoff')) {
+        plotCtx.moveCharacter('dad', 'dropoff', { x: 616, faceDir: 1, pose: 'wave' });
+      }
+    } else {
+      if (plotCtx.isCharacterInRoom('dad', 'dropoff')) {
+        plotCtx.moveCharacter('dad', null);
+        plot.dropoffCheckedThisVisit = false;
+      }
+      if (!plotCtx.isCharacterInRoom('mom', 'dropoff')) {
+        plotCtx.moveCharacter('mom', 'dropoff');
+      }
+    }
+  }
+
   function maybeFinishPlayground(plotCtx) {
     const state = plotCtx.state;
     const plot = state.plot;
@@ -286,7 +313,7 @@
       plot.dropoffCarDeparting = false;
       plot.carOffsetX = 0;
       plot.dropoffCheckedThisVisit = false;
-      plotCtx.moveCharacter('mom', 'dropoff');
+      syncPickupParent(plotCtx);
       PH.startNpcWalk(plotCtx, {
         tag: 'teacher_to_playground',
         charId: 'teacher',
@@ -330,8 +357,16 @@
   }
 
   function beginEnding(plotCtx) {
-    const teacher = plotCtx.state.characters && plotCtx.state.characters.teacher;
+    const state = plotCtx.state;
+    const teacher = state.characters && state.characters.teacher;
     if (teacher) teacher.pose = 'happy';
+    if (isDadPickupActive(state)) {
+      const dad = state.characters && state.characters.dad;
+      if (dad) {
+        dad.pose = 'happy';
+        dad.faceDir = -1;
+      }
+    }
     window.LydiaGame.Content.PlotHelpers.startCarEnding(plotCtx, {
       targetX: 232,
       faceDir: -1,
@@ -351,11 +386,34 @@
     const D = L2D.dialogues;
     const PH = window.LydiaGame.Content.PlotHelpers;
     if (hasWalkTag(plot, 'teacher_to_car')) return;
+    syncPickupParent(plotCtx);
+    const dadMode = isDadPickupActive(state);
     plot.dropoffCheckedThisVisit = true;
     state.lydia.pendingAction = null;
 
+    if (dadMode && state.lydia.x < 700) {
+      state.lydia.x = 716;
+      state.lydia.targetX = 716;
+    }
+
     const h = plot.holding;
     if (h.backpack && h.lunch && h.artwork) {
+      const teacherStopX = dadMode ? 815 : 745;
+      const readyLines = dadMode ? D.readyToGoHomeDad : D.readyToGoHome;
+      const startReady = function () {
+        state.lydia.animState = 'happy';
+        if (dadMode) {
+          state.lydia.faceDir = -1;
+          const dad = state.characters && state.characters.dad;
+          if (dad) dad.pose = 'idle';
+        }
+        const teacher = state.characters && state.characters.teacher;
+        if (teacher) teacher.pose = 'happy';
+        plotCtx.startDialogue(readyLines, function () {
+          beginEnding(plotCtx);
+        });
+      };
+
       if (!plotCtx.isCharacterInRoom('teacher', 'dropoff')) {
         PH.startNpcWalk(plotCtx, {
           tag: 'teacher_to_car',
@@ -363,7 +421,7 @@
           room: 'dropoff',
           onlyInRoom: 'dropoff',
           startX: 1090,
-          targetX: 745,
+          targetX: teacherStopX,
           speed: 250,
           surface: 'concrete',
           phaseRate: 10,
@@ -372,28 +430,22 @@
           walkPose: 'idle',
           arriveFaceDir: -1,
           arrivePose: 'happy',
-          onArrive: function () {
-            state.lydia.animState = 'happy';
-            plotCtx.startDialogue(D.readyToGoHome, function () {
-              beginEnding(plotCtx);
-            });
-          }
+          onArrive: startReady
         });
-        PH.freezeLydia(state, 1);
+        PH.freezeLydia(state, dadMode ? -1 : 1);
         plotCtx.audio.playDoor();
         plotCtx.syncHud();
       } else {
-        state.lydia.animState = 'happy';
-        const teacher = state.characters && state.characters.teacher;
-        if (teacher) teacher.pose = 'happy';
-        plotCtx.startDialogue(D.readyToGoHome, function () {
-          beginEnding(plotCtx);
-        });
+        startReady();
       }
     } else {
-      // Keep Ms. Meng in D8 classroom; Mom prompts Lydia to remember what she forgot
+      // Keep Ms. Meng in D8 classroom; parent (Mom or Dad) prompts Lydia to remember what she forgot
       state.lydia.faceDir = -1;
-      plotCtx.startDialogue(L2D.getMomForgotCheck(h));
+      if (dadMode) {
+        const dad = state.characters && state.characters.dad;
+        if (dad) dad.pose = 'idle';
+      }
+      plotCtx.startDialogue(L2D.getParentForgotCheck(h, dadMode ? 'dad' : 'mom'));
     }
   }
 
@@ -419,6 +471,7 @@
     createInitialCharacters: function () {
       return {
         mom: { room: 'dropoff' },
+        dad: { room: null, x: 616, faceDir: 1, pose: 'wave' },
         teacher: { room: 'dropoff', x: 745, faceDir: -1, pose: 'wave' },
         sarah: { room: null, x: 985, faceDir: -1, pose: 'idle' },
         sonali: { room: 'classroom_d7', x: 985, faceDir: -1 },
@@ -554,6 +607,14 @@
         }
         if (roomId === 'dropoff') {
           plot.dropoffCheckedThisVisit = false;
+          syncPickupParent(plotCtx);
+          if (plotCtx.isCharacterInRoom('dad', 'dropoff')) {
+            const dad = state.characters && state.characters.dad;
+            if (dad) {
+              dad.pose = 'wave';
+              dad.faceDir = 1;
+            }
+          }
         }
         if (roomId === 'classroom' && !plot.enteredD8) {
           plotCtx.moveCharacter('teacher', 'classroom', { x: 985, faceDir: -1, pose: 'idle' });
@@ -600,7 +661,7 @@
         return;
       }
 
-      if (hs.id === 'pickup_car') {
+      if (hs.id === 'pickup_car' || hs.id === 'dad_dropoff') {
         if (plot.stage === 'pack_up') {
           triggerDismissalCheck(plotCtx);
         } else {
@@ -814,6 +875,7 @@
 
       if (PH.updateCarEnding(plotCtx, dt)) return true;
       if (state.phase !== 'playing') return false;
+      syncPickupParent(plotCtx);
 
       if (state.lydia.animState === 'eat') {
         state.lydia.animTimer -= dt;
@@ -861,9 +923,10 @@
         !state.plot.rapunzelEgg &&
         !state.lydia.pendingAction &&
         !state.dialogue.blocking &&
-        state.lydia.x <= 645,
+        state.lydia.x <= (isDadPickupActive(state) ? 725 : 645),
         function () { triggerDismissalCheck(plotCtx); }
       );
-    }
+    },
+    isDadPickupActive: isDadPickupActive
   };
 })();
