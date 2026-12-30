@@ -141,17 +141,16 @@
       }
 
       if (hs.id === 'mom') {
-        if (state.skin === 'rapunzel' && !state.plot.rapunzelEgg) {
-          const ready = state.plot.inventory.backpack && state.plot.inventory.lunch;
-          const momX = (state.characters && state.characters.mom && state.characters.mom.x) || 612;
+        const ready = state.plot.inventory.backpack && state.plot.inventory.lunch;
+        const momX = (state.characters && state.characters.mom && state.characters.mom.x) || 612;
+        if (PH.tryStartRapunzelHairEgg(plotCtx, {
+          charId: 'mom',
+          targetX: momX,
+          size: 'adult',
+          lines: D.rapunzelHairTie,
+          onDone: ready ? function () { triggerMomCheck(plotCtx); } : null
+        })) {
           state.plot.garageCheckedThisVisit = true;
-          PH.startRapunzelHairEgg(plotCtx, {
-            charId: 'mom',
-            targetX: momX,
-            size: 'adult',
-            lines: D.rapunzelHairTie,
-            onDone: ready ? function () { triggerMomCheck(plotCtx); } : null
-          });
           return;
         }
         triggerMomCheck(plotCtx);

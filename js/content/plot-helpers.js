@@ -223,14 +223,24 @@
     }
   }
 
+  function tryStartRapunzelHairEgg(plotCtx, cfg) {
+    const state = plotCtx.state;
+    if (!state || state.skin !== 'rapunzel' || !state.plot || state.plot.rapunzelEgg || !cfg || !cfg.lines) {
+      return false;
+    }
+    startRapunzelHairEgg(plotCtx, cfg);
+    return true;
+  }
+
   function stepRapunzelHairEgg(plotCtx, dt) {
     const state = plotCtx.state;
     const plot = state.plot;
     const egg = plot && plot.rapunzelEgg;
     if (!egg) return false;
 
-    const easeOutCubic = function (p) { return 1 - Math.pow(1 - p, 3); };
-    const easeInOut = function (p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
+    const Easing = window.LydiaGame.Skeleton && window.LydiaGame.Skeleton.EASING;
+    const easeOutCubic = (Easing && Easing.easeOutCubic) || function (p) { return 1 - Math.pow(1 - p, 3); };
+    const easeInOut = (Easing && Easing.easeInOutCubic) || function (p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
 
     if (egg.phase === 'cast') {
       egg.timer += dt;
@@ -291,6 +301,7 @@
     startNpcWalk: startNpcWalk,
     stepNpcWalk: stepNpcWalk,
     startRapunzelHairEgg: startRapunzelHairEgg,
+    tryStartRapunzelHairEgg: tryStartRapunzelHairEgg,
     stepRapunzelHairEgg: stepRapunzelHairEgg
   };
 })();

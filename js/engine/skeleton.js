@@ -35,6 +35,44 @@
     }
   };
 
+  const BOUND_POSE_PRESETS = {
+    adult: {
+      farHand: { x: 14, y: -136, bendDir: -1 },
+      nearHand: { x: -10, y: -138, bendDir: -1 },
+      wiggleAmp: 0.025,
+      wiggleFreq: 7.5
+    },
+    childFront: {
+      leftHand: { x: -16, y: -82, bendDir: -1 },
+      rightHand: { x: 16, y: -82, bendDir: 1 },
+      wiggleAmp: 0.028,
+      wiggleFreq: 7.5
+    },
+    childSide: {
+      farHand: { x: -16, y: -80, bendDir: 1 },
+      nearHand: { x: 16, y: -80, bendDir: -1 },
+      zeroHop: true,
+      wiggleAmp: 0.028,
+      wiggleFreq: 7.5
+    }
+  };
+
+  function applyBoundPose(poseKey, targetPose, t, presetName, isTalking) {
+    const preset = BOUND_POSE_PRESETS[presetName] || BOUND_POSE_PRESETS.adult;
+    const nextPose = Object.assign({}, targetPose, {
+      torsoTilt: (targetPose.torsoTilt || 0) + Math.sin((t || 0) * preset.wiggleFreq) * preset.wiggleAmp
+    });
+    if (preset.farHand) nextPose.farHand = Object.assign({}, preset.farHand);
+    if (preset.nearHand) nextPose.nearHand = Object.assign({}, preset.nearHand);
+    if (preset.leftHand) nextPose.leftHand = Object.assign({}, preset.leftHand);
+    if (preset.rightHand) nextPose.rightHand = Object.assign({}, preset.rightHand);
+    if (preset.zeroHop && nextPose.hop != null) nextPose.hop = 0;
+    return {
+      poseKey: isTalking ? 'tied_talk' : 'tied',
+      targetPose: nextPose
+    };
+  }
+
   /**
    * Analytical law-of-cosines 2-bone IK solver in Canvas coords (+x forward, +y down).
    * bendDir >= 0: knee bends FORWARD (+x)
@@ -312,6 +350,8 @@
     lerp: lerp,
     lerpAngle: lerpAngle,
     EASING: EASING,
+    BOUND_POSE_PRESETS: BOUND_POSE_PRESETS,
+    applyBoundPose: applyBoundPose,
     solveTwoBoneIK: solveTwoBoneIK,
     solveLimbTarget: solveLimbTarget,
     computeWalkFootTarget: computeWalkFootTarget,

@@ -13,15 +13,11 @@
   };
 
   function tryTriggerRapunzelTalk(plotCtx, charId, opts) {
-    const state = plotCtx.state;
-    const plot = state.plot;
-    if (state.skin !== 'rapunzel' || plot.rapunzelEgg) return false;
     const L2D = window.LydiaGame.Content.Level2Dialogues;
     const lines = L2D.rapunzelHairBySpeaker && L2D.rapunzelHairBySpeaker[charId];
-    if (!lines) return false;
     const o = opts || {};
     const isChild = charId === 'sherry' || charId === 'joyce' || charId === 'friend';
-    window.LydiaGame.Content.PlotHelpers.startRapunzelHairEgg(plotCtx, {
+    return window.LydiaGame.Content.PlotHelpers.tryStartRapunzelHairEgg(plotCtx, {
       charId: charId,
       targetX: o.targetX,
       targetY: o.targetY,
@@ -29,7 +25,6 @@
       lines: lines,
       onDone: o.onDone || null
     });
-    return true;
   }
 
   function completeSarahArtTurnIn(plotCtx) {
