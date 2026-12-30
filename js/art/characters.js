@@ -264,6 +264,235 @@
     ctx.restore();
   }
 
+  function fillFlowingRainbowBands(ctx, bands, xMin, xMax, yTop, yBot, swayBottom) {
+    const count = bands.length;
+    const bandW = (xMax - xMin) / count;
+    const yMid = (yTop + yBot) * 0.5;
+    for (let i = 0; i < count; i++) {
+      const x0 = xMin + i * bandW;
+      const x1 = x0 + bandW + 0.8;
+      ctx.fillStyle = bands[i];
+      ctx.beginPath();
+      ctx.moveTo(x0, yTop);
+      ctx.lineTo(x1, yTop);
+      ctx.quadraticCurveTo(x1 + swayBottom * 0.45, yMid, x1 + swayBottom, yBot);
+      ctx.lineTo(x0 + swayBottom, yBot);
+      ctx.quadraticCurveTo(x0 + swayBottom * 0.45, yMid, x0, yTop);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Soft glossy hair-sheen highlight ribbons
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < count; i += 2) {
+      const hx = xMin + (i + 0.5) * bandW;
+      ctx.beginPath();
+      ctx.moveTo(hx, yTop + 6);
+      ctx.quadraticCurveTo(hx + swayBottom * 0.45, yMid, hx + swayBottom * 0.9, yBot - 6);
+      ctx.stroke();
+    }
+  }
+
+  function drawRainbowBraid(ctx, cfg) {
+    const INK = window.LydiaGame.Constants.INK;
+    const colors = ['#ff96c5', '#f9e45b', '#80dbd8', '#f2cf7e', '#ff96c5', '#f9e45b', '#80dbd8'];
+    const links = cfg.links || 7;
+    const hw = cfg.halfW || 5.4;
+    const len = cfg.length || 60;
+    const sway = cfg.swayX || 0;
+    const stepY = len / links;
+    const off = cfg.colorOffset || 0;
+
+    ctx.save();
+    ctx.translate(cfg.x, cfg.y);
+
+    // Multicolored wispy tassels peeking beneath the butterfly hair clip
+    const tailX = sway;
+    const tailY = len;
+    const tasselColors = ['#ff96c5', '#f9e45b', '#80dbd8'];
+    tasselColors.forEach(function (col, i) {
+      const tx = (i - 1) * (hw * 0.55);
+      ctx.fillStyle = col;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(tailX + tx - 2.0, tailY - 2);
+      ctx.quadraticCurveTo(tailX + tx + sway * 0.14, tailY + 7, tailX + tx * 1.18 + sway * 0.22, tailY + 11.5);
+      ctx.quadraticCurveTo(tailX + tx + 2.4, tailY + 6, tailX + tx + 2.0, tailY - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Woven staggered criss-cross oval braid links (top -> bottom)
+    for (let i = 0; i < links; i++) {
+      const p = (i + 0.5) / links;
+      const side = i % 2 === 0 ? -1 : 1;
+      const lx = sway * p * p + side * hw * 0.22;
+      const ly = i * stepY + stepY * 0.5;
+      const col = colors[(i + off) % colors.length];
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(side * 0.42);
+      ctx.fillStyle = col;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, hw * 0.88, stepY * 0.62, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.44)';
+      ctx.beginPath();
+      ctx.ellipse(-side * 0.8, -1.2, hw * 0.34, stepY * 0.20, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Cute butterfly hair clip securing the braid end (pink near / orange far)
+    ctx.save();
+    ctx.translate(tailX, tailY - 3.5);
+    ctx.rotate(Math.atan2(sway * 0.25, 18) * -0.5);
+    ctx.fillStyle = cfg.clipColor;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.25;
+    // Upper wing lobes
+    ctx.beginPath();
+    ctx.ellipse(-4.6, -2.0, 4.4, 3.0, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(4.6, -2.0, 4.4, 3.0, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Lower wing lobes
+    ctx.beginPath();
+    ctx.ellipse(-3.6, 2.2, 3.2, 2.4, 0.32, 0, Math.PI * 2);
+    ctx.ellipse(3.6, 2.2, 3.2, 2.4, -0.32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Inner bright wing highlight spots
+    ctx.fillStyle = cfg.clipInner;
+    ctx.beginPath();
+    ctx.arc(-4.5, -2.0, 1.5, 0, Math.PI * 2);
+    ctx.arc(4.5, -2.0, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+    // Tiny butterfly body
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.ellipse(0, 0.2, 1.3, 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawPrincessTiara(ctx, cx, cy, tilt) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tilt || 0);
+
+    // Ornate 5-peak scalloped silver filigree tiara silhouette (tallest peak at y = -24)
+    const silverGrad = ctx.createLinearGradient(-22, -24, 22, 2);
+    silverGrad.addColorStop(0, '#eef4fa');
+    silverGrad.addColorStop(0.28, '#ffffff');
+    silverGrad.addColorStop(0.56, '#dce4ef');
+    silverGrad.addColorStop(0.84, '#f5f9fd');
+    silverGrad.addColorStop(1, '#b6c3d4');
+
+    const traceCrown = function () {
+      ctx.beginPath();
+      ctx.moveTo(-21, 0);
+      ctx.quadraticCurveTo(-22.5, -6, -19.5, -10.5);
+      ctx.quadraticCurveTo(-15.5, -10, -14.0, -7.5);
+      ctx.quadraticCurveTo(-12.5, -14, -9.8, -17.5);
+      ctx.quadraticCurveTo(-7.2, -16.5, -6.2, -12.0);
+      ctx.quadraticCurveTo(-3.6, -21, 0, -24.0);
+      ctx.quadraticCurveTo(3.6, -21, 6.2, -12.0);
+      ctx.quadraticCurveTo(7.2, -16.5, 9.8, -17.5);
+      ctx.quadraticCurveTo(12.5, -14, 14.0, -7.5);
+      ctx.quadraticCurveTo(15.5, -10, 19.5, -10.5);
+      ctx.quadraticCurveTo(22.5, -6, 21, 0);
+      ctx.quadraticCurveTo(0, 4.2, -21, 0);
+      ctx.closePath();
+    };
+
+    ctx.fillStyle = silverGrad;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.65;
+    ctx.lineJoin = 'round';
+    traceCrown();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner scalloped filigree highlight line & silver rhinestone dots
+    ctx.strokeStyle = 'rgba(130, 148, 170, 0.55)';
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.moveTo(-17, -2.0);
+    ctx.quadraticCurveTo(0, 1.5, 17, -2.0);
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    [[-15.5, -4.8], [-11, -10], [-7.5, -6.2], [7.5, -6.2], [11, -10], [15.5, -4.8], [-3.8, -14.5], [3.8, -14.5]].forEach(function (pt) {
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], 1.15, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Hot-pink gemstone beads tipping all 5 crown peaks
+    [
+      [-19.5, -10.6, 2.0],
+      [-9.8, -17.6, 2.15],
+      [0, -24.0, 2.5],
+      [9.8, -17.6, 2.15],
+      [19.5, -10.6, 2.0]
+    ].forEach(function (g) {
+      ctx.fillStyle = '#ee1f8f';
+      ctx.strokeStyle = '#8b0d52';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.arc(g[0], g[1], g[2], 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffd1e8';
+      ctx.beginPath();
+      ctx.arc(g[0] - g[2] * 0.28, g[1] - g[2] * 0.28, g[2] * 0.36, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 4 small hot-pink gems along the curved tiara base band
+    [[-13.2, -1.8], [-6.8, -0.4], [6.8, -0.4], [13.2, -1.8]].forEach(function (b) {
+      ctx.fillStyle = '#ee1f8f';
+      ctx.strokeStyle = '#8b0d52';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.arc(b[0], b[1], 1.75, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Prominent central oval hot-pink magenta jewel
+    ctx.fillStyle = '#9e0e5d';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.ellipse(0, -8.5, 5.4, 4.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ee1f8f';
+    ctx.beginPath();
+    ctx.ellipse(0, -8.8, 4.2, 3.0, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffc4e2';
+    ctx.beginPath();
+    ctx.ellipse(-1.4, -9.9, 1.8, 1.0, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sparkling tiny 4-point star glint on the tiara shoulder
+    P.drawFourPointStar(ctx, -12.5, -18.5, 3.4, '#fffdf5');
+    ctx.restore();
+  }
+
   function drawLydia(ctx, state, t, carriedItems) {
     const C = window.LydiaGame.Constants;
     const INK = C.INK;
@@ -491,19 +720,31 @@
     ctx.translate(0, hipY);
     ctx.rotate(pose.torsoTilt);
 
-    // Long flowing dark back hair (behind backpack/shoulders, gentle spring sway!)
+    // Long flowing pastel-rainbow back hair (behind backpack/shoulders, gentle spring sway!)
     const hairLag = motion.hairLag * 0.55 + (walking ? Math.sin(lydia.walkPhase) * 3.0 : 0);
-    ctx.fillStyle = hairDeep;
+    const rainbowBands = ['#ff96c5', '#f9e45b', '#80dbd8', '#f2cf7e', '#c7a2f4', '#ff96c5'];
+    const traceBackHair = function () {
+      ctx.beginPath();
+      ctx.moveTo(-25, -88);
+      ctx.bezierCurveTo(-35, -70, -35 + hairLag * 0.6, -52, -28 + hairLag, -37);
+      ctx.quadraticCurveTo(-18 + hairLag * 0.85, -31, -8 + hairLag * 0.55, -36);
+      ctx.quadraticCurveTo(4 + hairLag * 0.35, -32, 18 + hairLag * 0.25, -39);
+      ctx.quadraticCurveTo(25, -55, 21, -86);
+      ctx.closePath();
+    };
+    ctx.fillStyle = '#f2cf7e';
+    traceBackHair();
+    ctx.fill();
+    ctx.save();
+    traceBackHair();
+    ctx.clip();
+    fillFlowingRainbowBands(ctx, rainbowBands, -38, 28, -90, -30, hairLag);
+    ctx.fillStyle = 'rgba(80, 50, 95, 0.14)';
+    ctx.fillRect(-38, -90, 68, 62);
+    ctx.restore();
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(-25, -88);
-    ctx.bezierCurveTo(-34, -70, -34 + hairLag * 0.6, -54, -27 + hairLag, -40);
-    ctx.quadraticCurveTo(-18 + hairLag * 0.85, -34, -8 + hairLag * 0.55, -38);
-    ctx.quadraticCurveTo(4 + hairLag * 0.35, -35, 16 + hairLag * 0.25, -42);
-    ctx.quadraticCurveTo(24, -56, 20, -86);
-    ctx.closePath();
-    ctx.fill();
+    traceBackHair();
     ctx.stroke();
 
     // Backpack worn behind torso (true side view) with gentle spring bounce
@@ -699,50 +940,22 @@
     // Slender neck
     P.fillStrokeRounded(ctx, -6, -84, 12, 14, 4, skinMain, INK, 1.8);
 
-    // Side-swept dark back hair draping softly behind ear & shoulder
-    ctx.fillStyle = hairColor;
+    // Back-of-head pastel-rainbow hair dome (matches flowing back hair seamlessly!)
+    const traceHeadBackHair = function () {
+      ctx.beginPath();
+      ctx.arc(-2, -113, 30.2, 0, Math.PI * 2);
+    };
+    ctx.fillStyle = '#f2cf7e';
+    traceHeadBackHair();
+    ctx.fill();
+    ctx.save();
+    traceHeadBackHair();
+    ctx.clip();
+    fillFlowingRainbowBands(ctx, rainbowBands, -33, 30, -144, -82, hairLag * 0.2);
+    ctx.restore();
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.arc(-2, -113, 30.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Natural half-up crown volume (soft gathered curve tucked snugly — NO twin buns)
-    const crownLagX = motion.hairLag * 0.22;
-    ctx.fillStyle = hairColor;
-    ctx.beginPath();
-    ctx.ellipse(-7 + crownLagX, -129.5, 22, 10.5, -0.18, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = hairGloss;
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(-4, -119, 21.5, Math.PI + 0.32, -0.55);
-    ctx.stroke();
-
-    // Soft sweeping side-back hair strand draping gracefully over back shoulder
-    ctx.fillStyle = hairColor;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.0;
-    ctx.beginPath();
-    ctx.moveTo(-24, -108);
-    ctx.bezierCurveTo(-34, -90, -29 + hairLag * 0.45, -72, -20 + hairLag * 0.55, -56);
-    ctx.quadraticCurveTo(-15 + hairLag * 0.35, -58, -14 + hairLag * 0.2, -74);
-    ctx.quadraticCurveTo(-16, -94, -13, -104);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Tiny dusty-lavender hair-tie accent peeking on half-up side tuck
-    ctx.fillStyle = '#cfa0c4';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.ellipse(-21, -121.5, 3.8, 2.3, -0.45, 0, Math.PI * 2);
-    ctx.fill();
+    traceHeadBackHair();
     ctx.stroke();
 
     // Cute ear
@@ -767,53 +980,115 @@
     ctx.fill();
     ctx.stroke();
 
-    // Delicate soft forward hair strand framing far cheek edge
-    ctx.fillStyle = hairColor;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.3;
+    // Far-side woven rainbow braid with tangerine-orange butterfly clip
+    drawRainbowBraid(ctx, {
+      x: 23.5,
+      y: -111,
+      length: 58,
+      halfW: 5.0,
+      swayX: hairLag * 0.25,
+      clipColor: '#ff8224',
+      clipInner: '#ffbe6b',
+      colorOffset: 2
+    });
+
+    // Seamless parted golden-rainbow top hair cap sweeping off forehead (zero hairline gap!)
+    const traceTopHair = function () {
+      ctx.beginPath();
+      ctx.arc(-1.5, -114, 30.2, Math.PI - 0.14, 0.06, false);
+      ctx.quadraticCurveTo(26.0, -106.0, 22.0, -108.5);
+      ctx.quadraticCurveTo(15.0, -118.5, 6.0, -123.5);
+      ctx.quadraticCurveTo(-7.0, -118.5, -19.5, -105.0);
+      ctx.quadraticCurveTo(-26.5, -104.5, -31.2, -109.8);
+      ctx.closePath();
+    };
+    ctx.fillStyle = '#f2cf7e';
+    traceTopHair();
+    ctx.fill();
+
+    ctx.save();
+    traceTopHair();
+    ctx.clip();
+    // Iconic pastel-pink crown-part glow right beneath the center of the tiara
+    ctx.fillStyle = '#ff9ec9';
     ctx.beginPath();
-    ctx.moveTo(24.0, -114);
-    ctx.bezierCurveTo(30.5, -100, 29.8 + hairLag * 0.12, -85, 21.8 + hairLag * 0.18, -73);
-    ctx.quadraticCurveTo(23.5 + hairLag * 0.1, -83, 23.0, -96);
-    ctx.quadraticCurveTo(23.8, -106, 20.8, -112);
+    ctx.ellipse(5.5, -128.0, 14.5, 9.2, 0.05, 0, Math.PI * 2);
+    ctx.fill();
+    // Sunny yellow & mint-aqua streaks sweeping gracefully into both side braids
+    ctx.fillStyle = '#f9e45b';
+    ctx.beginPath();
+    ctx.moveTo(-2, -142);
+    ctx.quadraticCurveTo(-18, -126, -30, -105);
+    ctx.lineTo(-21, -103);
+    ctx.quadraticCurveTo(-11, -120, 4, -138);
     ctx.closePath();
     ctx.fill();
-    ctx.stroke();
-
-    // Seamless top hair cap + silky straight-across blunt forehead bangs
-    ctx.fillStyle = hairColor;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.0;
     ctx.beginPath();
-    ctx.arc(-1.5, -114, 29.8, Math.PI - 0.12, 0.04, false);
-    ctx.quadraticCurveTo(28.0, -111.0, 24.5, -111.0);
-    ctx.quadraticCurveTo(19.5, -110.5, 17.5, -110.8);
-    ctx.quadraticCurveTo(16.6, -113.4, 15.8, -110.8);
-    ctx.quadraticCurveTo(9.0, -110.2, 6.2, -110.7);
-    ctx.quadraticCurveTo(5.3, -113.2, 4.5, -110.7);
-    ctx.quadraticCurveTo(-2.5, -110.3, -5.8, -110.9);
-    ctx.quadraticCurveTo(-6.6, -113.3, -7.4, -110.9);
-    ctx.quadraticCurveTo(-17.8, -110.2, -22.2, -103.2);
-    ctx.quadraticCurveTo(-28.0, -105.8, -30.6, -109.8);
+    ctx.moveTo(10, -142);
+    ctx.quadraticCurveTo(21, -128, 29, -106);
+    ctx.lineTo(22, -104);
+    ctx.quadraticCurveTo(16, -120, 6, -138);
     ctx.closePath();
     ctx.fill();
+    ctx.fillStyle = '#80dbd8';
+    ctx.beginPath();
+    ctx.moveTo(-14, -142);
+    ctx.quadraticCurveTo(-24, -128, -33, -108);
+    ctx.lineTo(-26, -106);
+    ctx.quadraticCurveTo(-18, -124, -8, -140);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(15, -140);
+    ctx.quadraticCurveTo(24, -126, 30, -106);
+    ctx.lineTo(26, -104);
+    ctx.quadraticCurveTo(20, -122, 11, -138);
+    ctx.closePath();
+    ctx.fill();
+    // Subtle soft part line & glossy hair highlights
+    ctx.strokeStyle = '#c4896b';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(6.0, -123.5);
+    ctx.quadraticCurveTo(5.6, -130.0, 4.5, -136.0);
     ctx.stroke();
-
-    // Glossy soft highlight band across the blunt bangs
-    ctx.strokeStyle = hairGloss;
-    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+    ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-12.5, -120.2);
-    ctx.quadraticCurveTo(5, -122.4, 19.5, -119.8);
+    ctx.moveTo(-14.5, -122.0);
+    ctx.quadraticCurveTo(-4, -129.0, 3.0, -127.0);
+    ctx.moveTo(10.0, -126.5);
+    ctx.quadraticCurveTo(17.5, -125.5, 22.0, -118.0);
     ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    traceTopHair();
+    ctx.stroke();
+
+    // Near-side woven rainbow braid with magenta-pink butterfly clip
+    drawRainbowBraid(ctx, {
+      x: -21.5,
+      y: -110,
+      length: 62,
+      halfW: 5.6,
+      swayX: hairLag * 0.45,
+      clipColor: '#e82c8b',
+      clipInner: '#ff8ec6',
+      colorOffset: 0
+    });
+
+    // Sparkling silver & hot-pink jeweled princess tiara
+    drawPrincessTiara(ctx, 2.5, -132, 0.04);
 
     const mouthOpen = eating
       ? Math.max(0, Math.sin(t * 11) * 0.45)
       : speech.mouthOpen;
     Rig2D.drawStorybookFace(ctx, {
       brows: {
-        color: '#3b2b2f', lw: 1.5,
+        color: '#8a6552', lw: 1.5,
         curves: [[-7.2, -107.4, -2.5, -108.9, 1.8, -107.5], [10.8, -107.5, 15.2, -108.9, 19.6, -107.3]]
       },
       blush: { color: 'rgba(236, 172, 154, 0.27)', ovals: [[-7.0, -93.8, 4.1, 2.4], [18.6, -93.8, 4.0, 2.4]] },
