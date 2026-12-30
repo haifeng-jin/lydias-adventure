@@ -61,6 +61,7 @@
         momPose: 'idle',
         garageVisited: false,
         garageCheckedThisVisit: false,
+        skinEgg: null,
         rapunzelEgg: null
       };
     },
@@ -103,7 +104,7 @@
       window.LydiaGame.Art.Characters.drawLydia(ctx, state, t, state.plot.inventory);
     },
     isInputBlocked: function (state) {
-      return Boolean(state.plot && state.plot.rapunzelEgg);
+      return window.LydiaGame.Content.PlotHelpers.hasActiveSkinEgg(state);
     },
     onStart: function (plotCtx) {
       plotCtx.startDialogue(window.LydiaGame.Content.Level1Dialogues.opening);
@@ -148,11 +149,11 @@
       if (hs.id === 'mom') {
         const ready = state.plot.inventory.backpack && state.plot.inventory.lunch;
         const momX = (state.characters && state.characters.mom && state.characters.mom.x) || 612;
-        if (PH.tryStartRapunzelHairEgg(plotCtx, {
+        if (PH.tryStartSkinMagicEgg(plotCtx, {
           charId: 'mom',
           targetX: momX,
           size: 'adult',
-          lines: D.rapunzelHairTie,
+          linesBySkin: D.skinEggBySkin,
           onDone: ready ? function () { triggerMomCheck(plotCtx); } : null
         })) {
           state.plot.garageCheckedThisVisit = true;
@@ -179,7 +180,7 @@
       const PH = window.LydiaGame.Content.PlotHelpers;
       if (PH.updateCarEnding(plotCtx, dt)) return true;
       if (plotCtx.state.phase === 'playing') {
-        PH.stepRapunzelHairEgg(plotCtx, dt);
+        PH.stepSkinMagicEgg(plotCtx, dt);
       }
       return false;
     },
@@ -188,7 +189,7 @@
       window.LydiaGame.Content.PlotHelpers.checkProximityTrigger(
         state.currentRoom === 'garage' &&
         !state.plot.garageCheckedThisVisit &&
-        !state.plot.rapunzelEgg &&
+        !window.LydiaGame.Content.PlotHelpers.hasActiveSkinEgg(state) &&
         !state.lydia.pendingAction &&
         !state.dialogue.blocking &&
         state.lydia.x >= 485,

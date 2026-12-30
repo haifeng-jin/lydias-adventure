@@ -881,7 +881,7 @@
     // Mom standing/walking beside car before boarding (single-location check via World registry)
     if (momAtGarage && !momInCar) {
       const momPose = ending.parentWalking ? 'idle' : (plot.momPose || 'idle');
-      Chars.drawCharacterWithRapunzelBind(ctx, state, 'mom', momX, C.WALK_Y, t, function () {
+      Chars.drawCharacterWithSkinMagic(ctx, state, 'mom', momX, C.WALK_Y, t, function () {
         Chars.drawMom(ctx, momX, C.WALK_Y, momFace, momPose, t, {
           state: state,
           speech: momSpeech,

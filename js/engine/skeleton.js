@@ -57,8 +57,30 @@
     }
   };
 
-  function applyBoundPose(poseKey, targetPose, t, presetName, isTalking) {
-    const preset = BOUND_POSE_PRESETS[presetName] || BOUND_POSE_PRESETS.adult;
+  const FROZEN_POSE_PRESETS = {
+    adult: {
+      farHand: { x: 24, y: -158, bendDir: -1 },
+      nearHand: { x: 6, y: -156, bendDir: -1 },
+      wiggleAmp: 0.012,
+      wiggleFreq: 28
+    },
+    childFront: {
+      leftHand: { x: -22, y: -96, bendDir: -1 },
+      rightHand: { x: 22, y: -96, bendDir: 1 },
+      wiggleAmp: 0.014,
+      wiggleFreq: 28
+    },
+    childSide: {
+      farHand: { x: 18, y: -98, bendDir: -1 },
+      nearHand: { x: 6, y: -94, bendDir: -1 },
+      zeroHop: true,
+      wiggleAmp: 0.014,
+      wiggleFreq: 28
+    }
+  };
+
+  function applyStatusPose(presets, keyPrefix, poseKey, targetPose, t, presetName, isTalking) {
+    const preset = presets[presetName] || presets.adult;
     const nextPose = Object.assign({}, targetPose, {
       torsoTilt: (targetPose.torsoTilt || 0) + Math.sin((t || 0) * preset.wiggleFreq) * preset.wiggleAmp
     });
@@ -68,9 +90,17 @@
     if (preset.rightHand) nextPose.rightHand = Object.assign({}, preset.rightHand);
     if (preset.zeroHop && nextPose.hop != null) nextPose.hop = 0;
     return {
-      poseKey: isTalking ? 'tied_talk' : 'tied',
+      poseKey: isTalking ? keyPrefix + '_talk' : keyPrefix,
       targetPose: nextPose
     };
+  }
+
+  function applyBoundPose(poseKey, targetPose, t, presetName, isTalking) {
+    return applyStatusPose(BOUND_POSE_PRESETS, 'tied', poseKey, targetPose, t, presetName, isTalking);
+  }
+
+  function applyFrozenPose(poseKey, targetPose, t, presetName, isTalking) {
+    return applyStatusPose(FROZEN_POSE_PRESETS, 'frozen', poseKey, targetPose, t, presetName, isTalking);
   }
 
   /**
@@ -351,7 +381,9 @@
     lerpAngle: lerpAngle,
     EASING: EASING,
     BOUND_POSE_PRESETS: BOUND_POSE_PRESETS,
+    FROZEN_POSE_PRESETS: FROZEN_POSE_PRESETS,
     applyBoundPose: applyBoundPose,
+    applyFrozenPose: applyFrozenPose,
     solveTwoBoneIK: solveTwoBoneIK,
     solveLimbTarget: solveLimbTarget,
     computeWalkFootTarget: computeWalkFootTarget,

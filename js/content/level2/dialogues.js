@@ -539,9 +539,19 @@
     friend: [{ speaker: 'friend', text: 'Lydia，你的头发真长啊！', voiceId: 'l2FriendRapunzelHair' }]
   };
 
+  const elsaFreezeBySpeaker = {
+    teacher: [{ speaker: 'teacher', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2TeacherElsaFreeze' }],
+    sarah: [{ speaker: 'sarah', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2SarahElsaFreeze' }],
+    sonali: [{ speaker: 'sonali', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2SonaliElsaFreeze' }],
+    sherry: [{ speaker: 'sherry', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2SherryElsaFreeze' }],
+    joyce: [{ speaker: 'joyce', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2JoyceElsaFreeze' }],
+    friend: [{ speaker: 'friend', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2FriendElsaFreeze' }]
+  };
+
   window.LydiaGame.Content.Level2Dialogues = {
     dialogues: dialogues,
     rapunzelHairBySpeaker: rapunzelHairBySpeaker,
+    elsaFreezeBySpeaker: elsaFreezeBySpeaker,
     inspect: inspect,
     taskReminders: taskReminders,
     forgotCheck: forgotCheck,

@@ -29,6 +29,19 @@
       }
     ];
 
+    const elsaIceFreeze = [
+      {
+        speaker: 'mom',
+        text: 'Lydia，你的魔法好厉害，我被你冻住了！',
+        voiceId: 'l1MomElsaFreeze'
+      }
+    ];
+
+    const skinEggBySkin = {
+      rapunzel: rapunzelHairTie,
+      elsa: elsaIceFreeze
+    };
+
     const inspect = {
       bed_bunny: {
         speaker: 'lydia',
@@ -186,6 +199,8 @@
       garageFirstEnterHint: garageFirstEnterHint,
       boardingPassive: boardingPassive,
       rapunzelHairTie: rapunzelHairTie,
+      elsaIceFreeze: elsaIceFreeze,
+      skinEggBySkin: skinEggBySkin,
       inspect: inspect,
       pickup: pickup,
       momCheck: momCheck,

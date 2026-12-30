@@ -267,19 +267,40 @@
     return true;
   }
 
+  function getActiveSkinEgg(state) {
+    const plot = state && state.plot;
+    return (plot && (plot.skinEgg || plot.rapunzelEgg)) || null;
+  }
+
+  function hasActiveSkinEgg(state) {
+    return Boolean(getActiveSkinEgg(state));
+  }
+
+  function playSkinEggSfx(plotCtx, kind) {
+    const audio = plotCtx && plotCtx.audio;
+    if (!audio) return;
+    if (kind === 'elsa' && typeof audio.playSfx === 'function') {
+      audio.playSfx('iceMagic');
+    } else if (typeof audio.playHint === 'function') {
+      audio.playHint();
+    }
+  }
+
   /**
-   * Shared Rapunzel golden-hair binding Easter egg controller across all levels & NPCs.
+   * Shared skin-magic Easter egg controller across all levels & NPCs
+   * (supports 'rapunzel' golden-hair bind and 'elsa' ice-crystal freeze).
    */
-  function startRapunzelHairEgg(plotCtx, cfg) {
+  function startSkinMagicEgg(plotCtx, cfg) {
     const state = plotCtx.state;
     const plot = state.plot;
     const C = window.LydiaGame.Constants;
+    const kind = cfg.kind || 'rapunzel';
     const ch = state.characters && state.characters[cfg.charId];
     const targetX = cfg.targetX != null ? cfg.targetX : (ch && ch.x != null ? ch.x : 745);
     const targetY = cfg.targetY != null ? cfg.targetY : C.WALK_Y;
     const dir = targetX >= state.lydia.x ? 1 : -1;
 
-    // Ensure enough visual gap so Lydia's hair tether reads cleanly on close NPCs
+    // Ensure enough visual gap so hair tether / frost beam reads cleanly on close NPCs
     if (Math.abs(targetX - state.lydia.x) < 76) {
       const lv = window.LydiaGame.Engine && window.LydiaGame.Engine.getLevel(state.level);
       const room = lv && lv.rooms && lv.rooms[state.currentRoom];
@@ -289,8 +310,9 @@
     }
 
     freezeLydia(state, dir);
-    state.lydia.animState = 'happy';
-    plot.rapunzelEgg = {
+    state.lydia.animState = kind === 'elsa' ? 'idle' : 'happy';
+    const egg = {
+      kind: kind,
       charId: cfg.charId,
       size: cfg.size || 'adult',
       targetX: targetX,
@@ -302,24 +324,27 @@
       castProgress: 0,
       wrapProgress: 0
     };
-    if (plotCtx.audio && typeof plotCtx.audio.playHint === 'function') {
-      plotCtx.audio.playHint();
-    }
+    plot.skinEgg = egg;
+    plot.rapunzelEgg = kind === 'rapunzel' ? egg : null;
+    playSkinEggSfx(plotCtx, kind);
   }
 
-  function tryStartRapunzelHairEgg(plotCtx, cfg) {
+  function tryStartSkinMagicEgg(plotCtx, cfg) {
     const state = plotCtx.state;
-    if (!state || state.skin !== 'rapunzel' || !state.plot || state.plot.rapunzelEgg || !cfg || !cfg.lines) {
+    if (!state || !state.plot || hasActiveSkinEgg(state) || !cfg) {
       return false;
     }
-    startRapunzelHairEgg(plotCtx, cfg);
+    const skin = state.skin;
+    const lines = cfg.linesBySkin ? cfg.linesBySkin[skin] : (skin === (cfg.kind || 'rapunzel') ? cfg.lines : null);
+    if (!lines) return false;
+    startSkinMagicEgg(plotCtx, Object.assign({}, cfg, { kind: skin, lines: lines }));
     return true;
   }
 
-  function stepRapunzelHairEgg(plotCtx, dt) {
+  function stepSkinMagicEgg(plotCtx, dt) {
     const state = plotCtx.state;
     const plot = state.plot;
-    const egg = plot && plot.rapunzelEgg;
+    const egg = getActiveSkinEgg(state);
     if (!egg) return false;
 
     const Easing = window.LydiaGame.Skeleton && window.LydiaGame.Skeleton.EASING;
@@ -345,14 +370,16 @@
         egg.timer = 0;
         state.lydia.animState = 'idle';
         const burstY = egg.targetY - (egg.size === 'child' ? 92 : 155);
-        plotCtx.spawnPickupParticles(egg.targetX, burstY, ['#fae068', '#fff5b8', '#f3c43c', '#ffffff']);
+        const colors = egg.kind === 'elsa'
+          ? ['#b8f3ff', '#62d7ff', '#e8fbff', '#ffffff']
+          : ['#fae068', '#fff5b8', '#f3c43c', '#ffffff'];
+        plotCtx.spawnPickupParticles(egg.targetX, burstY, colors);
         plotCtx.startDialogue(egg.lines, function () {
-          if (plot.rapunzelEgg) {
-            plot.rapunzelEgg.phase = 'release';
-            plot.rapunzelEgg.timer = 0;
-            if (plotCtx.audio && typeof plotCtx.audio.playHint === 'function') {
-              plotCtx.audio.playHint();
-            }
+          const active = getActiveSkinEgg(state);
+          if (active) {
+            active.phase = 'release';
+            active.timer = 0;
+            playSkinEggSfx(plotCtx, active.kind);
           }
         });
       }
@@ -369,11 +396,26 @@
       }
       if (egg.timer >= 0.55) {
         const done = egg.onDone;
+        plot.skinEgg = null;
         plot.rapunzelEgg = null;
         if (typeof done === 'function') done();
       }
     }
     return true;
+  }
+
+  function startRapunzelHairEgg(plotCtx, cfg) {
+    return startSkinMagicEgg(plotCtx, Object.assign({}, cfg, { kind: 'rapunzel' }));
+  }
+
+  function tryStartRapunzelHairEgg(plotCtx, cfg) {
+    const state = plotCtx.state;
+    if (!state || state.skin !== 'rapunzel') return false;
+    return tryStartSkinMagicEgg(plotCtx, Object.assign({}, cfg, { kind: 'rapunzel' }));
+  }
+
+  function stepRapunzelHairEgg(plotCtx, dt) {
+    return stepSkinMagicEgg(plotCtx, dt);
   }
 
   window.LydiaGame.Content.PlotHelpers = {
@@ -384,6 +426,11 @@
     updateCarEnding: updateCarEnding,
     startNpcWalk: startNpcWalk,
     stepNpcWalk: stepNpcWalk,
+    getActiveSkinEgg: getActiveSkinEgg,
+    hasActiveSkinEgg: hasActiveSkinEgg,
+    startSkinMagicEgg: startSkinMagicEgg,
+    tryStartSkinMagicEgg: tryStartSkinMagicEgg,
+    stepSkinMagicEgg: stepSkinMagicEgg,
     startRapunzelHairEgg: startRapunzelHairEgg,
     tryStartRapunzelHairEgg: tryStartRapunzelHairEgg,
     stepRapunzelHairEgg: stepRapunzelHairEgg

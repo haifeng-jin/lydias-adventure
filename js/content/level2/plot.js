@@ -12,17 +12,19 @@
     teacher_playground: { key: 'playgroundDismissal', inspect: false, charId: 'teacher', size: 'adult' }
   };
 
-  function tryTriggerRapunzelTalk(plotCtx, charId, opts) {
+  function tryTriggerSkinTalk(plotCtx, charId, opts) {
     const L2D = window.LydiaGame.Content.Level2Dialogues;
-    const lines = L2D.rapunzelHairBySpeaker && L2D.rapunzelHairBySpeaker[charId];
     const o = opts || {};
     const isChild = charId === 'sherry' || charId === 'joyce' || charId === 'friend';
-    return window.LydiaGame.Content.PlotHelpers.tryStartRapunzelHairEgg(plotCtx, {
+    return window.LydiaGame.Content.PlotHelpers.tryStartSkinMagicEgg(plotCtx, {
       charId: charId,
       targetX: o.targetX,
       targetY: o.targetY,
       size: o.size || (isChild ? 'child' : 'adult'),
-      lines: lines,
+      linesBySkin: {
+        rapunzel: L2D.rapunzelHairBySpeaker && L2D.rapunzelHairBySpeaker[charId],
+        elsa: L2D.elsaFreezeBySpeaker && L2D.elsaFreezeBySpeaker[charId]
+      },
       onDone: o.onDone || null
     });
   }
@@ -525,6 +527,7 @@
         npcWalk: null,
         d8DoorOpen: 0,
         d8Swap: null,
+        skinEgg: null,
         rapunzelEgg: null,
         dropoffCarVisible: true,
         dropoffCarDeparting: false,
@@ -594,7 +597,7 @@
       const a = state.lydia.animState;
       const w = state.plot.npcWalk;
       const blockingWalk = Boolean(w && w.tag !== 'teacher_to_d8');
-      return a === 'eat' || a === 'slide' || a === 'swing' || blockingWalk || Boolean(state.plot.d8Swap) || Boolean(state.plot.rapunzelEgg);
+      return a === 'eat' || a === 'slide' || a === 'swing' || blockingWalk || Boolean(state.plot.d8Swap) || window.LydiaGame.Content.PlotHelpers.hasActiveSkinEgg(state);
     },
     onStart: function (plotCtx) {
       const D = window.LydiaGame.Content.Level2Dialogues.dialogues;
@@ -667,7 +670,7 @@
       const simple = SIMPLE_DIALOGUE_HOTSPOTS[hs.id];
       if (simple) {
         if (simple.inspect) state.stats.inspections += 1;
-        if (simple.charId && tryTriggerRapunzelTalk(plotCtx, simple.charId, simple)) return;
+        if (simple.charId && tryTriggerSkinTalk(plotCtx, simple.charId, simple)) return;
         plotCtx.startDialogue(D[simple.key]);
         return;
       }
@@ -683,9 +686,9 @@
 
       if (hs.id === 'teacher_dropoff') {
         if (plot.stage === 'pack_up') {
-          if (tryTriggerRapunzelTalk(plotCtx, 'teacher', { onDone: function () { triggerDismissalCheck(plotCtx); } })) return;
+          if (tryTriggerSkinTalk(plotCtx, 'teacher', { onDone: function () { triggerDismissalCheck(plotCtx); } })) return;
           triggerDismissalCheck(plotCtx);
-        } else if (tryTriggerRapunzelTalk(plotCtx, 'teacher')) {
+        } else if (tryTriggerSkinTalk(plotCtx, 'teacher')) {
           return;
         } else {
           plotCtx.startDialogue(D.teacherStillSchool);
@@ -767,13 +770,13 @@
 
       if (hs.id === 'sarah_class') {
         if (plot.stage === 'art_class' && plot.holding.artwork) {
-          if (tryTriggerRapunzelTalk(plotCtx, 'sarah', {
+          if (tryTriggerSkinTalk(plotCtx, 'sarah', {
             targetX: 985,
             onDone: function () { completeSarahArtTurnIn(plotCtx); }
           })) return;
           completeSarahArtTurnIn(plotCtx);
         } else if (plot.stage === 'art_class') {
-          if (tryTriggerRapunzelTalk(plotCtx, 'sarah', { targetX: 985 })) return;
+          if (tryTriggerSkinTalk(plotCtx, 'sarah', { targetX: 985 })) return;
           plotCtx.startDialogue(D.sarahStartArt);
         } else {
           return 'remind';
@@ -782,7 +785,7 @@
       }
 
       if (hs.id === 'teacher_class') {
-        if (tryTriggerRapunzelTalk(plotCtx, 'teacher', { targetX: 985 })) return;
+        if (tryTriggerSkinTalk(plotCtx, 'teacher', { targetX: 985 })) return;
         if (plot.stage === 'put_away') {
           plotCtx.startDialogue(D.needPutAway);
         } else if (plot.stage === 'lunch_time') {
@@ -853,13 +856,13 @@
 
       if (hs.id === 'classmate') {
         if (plot.holding.ball) {
-          if (tryTriggerRapunzelTalk(plotCtx, 'friend', {
+          if (tryTriggerSkinTalk(plotCtx, 'friend', {
             targetX: 960,
             size: 'child',
             onDone: function () { completeReturnBall(plotCtx); }
           })) return;
           completeReturnBall(plotCtx);
-        } else if (tryTriggerRapunzelTalk(plotCtx, 'friend', { targetX: 960, size: 'child' })) {
+        } else if (tryTriggerSkinTalk(plotCtx, 'friend', { targetX: 960, size: 'child' })) {
           return;
         } else if (plot.helpedFriend) {
           plotCtx.startDialogue(D.friendThanks);
@@ -922,7 +925,7 @@
 
       PH.stepNpcWalk(plotCtx, dt);
       stepD8TeacherSwap(plotCtx, dt);
-      PH.stepRapunzelHairEgg(plotCtx, dt);
+      PH.stepSkinMagicEgg(plotCtx, dt);
       return false;
     },
     onPostMove: function (plotCtx) {
@@ -931,7 +934,7 @@
         state.currentRoom === 'dropoff' &&
         state.plot.stage === 'pack_up' &&
         !state.plot.dropoffCheckedThisVisit &&
-        !state.plot.rapunzelEgg &&
+        !window.LydiaGame.Content.PlotHelpers.hasActiveSkinEgg(state) &&
         !state.lydia.pendingAction &&
         !state.dialogue.blocking &&
         state.lydia.x <= (isDadPickupActive(state) ? 725 : 645),

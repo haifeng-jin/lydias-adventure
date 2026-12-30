@@ -52,9 +52,15 @@
     ctx.fillRect(badgeX + 3.5, -158, badgeW - 7, 5.5);
   }
 
-  function isCharTiedByRapunzel(state, charId) {
-    const egg = state && state.plot && state.plot.rapunzelEgg;
-    return Boolean(egg && egg.charId === charId && (egg.wrapProgress || 0) > 0.12);
+  function getActiveSkinEgg(state) {
+    const plot = state && state.plot;
+    return (plot && (plot.skinEgg || plot.rapunzelEgg)) || null;
+  }
+
+  function getCharMagicEffect(state, charId) {
+    const egg = getActiveSkinEgg(state);
+    if (!egg || egg.charId !== charId || (egg.wrapProgress || 0) <= 0.12) return null;
+    return egg.kind || 'rapunzel';
   }
 
   function resolveCharacterPose(opts, charId, poseKey, targetPose, resolveOpts, cfg) {
@@ -62,10 +68,22 @@
     const o = opts || {};
     const c = cfg || {};
     const id = o.charId || charId;
-    const isTied = !c.walking && (c.forceTied || isCharTiedByRapunzel(o.state, id));
+    const effect = c.walking ? null : getCharMagicEffect(o.state, id);
+    const isFrozen = !c.walking && (c.forceFrozen || effect === 'elsa');
+    const isTied = !c.walking && !isFrozen && (c.forceTied || effect === 'rapunzel');
     let finalKey = poseKey;
     let finalPose = targetPose;
-    if (isTied && Skel && typeof Skel.applyBoundPose === 'function') {
+    if (isFrozen && Skel && typeof Skel.applyFrozenPose === 'function') {
+      const frozen = Skel.applyFrozenPose(
+        poseKey,
+        targetPose,
+        resolveOpts && resolveOpts.t,
+        c.boundPreset || 'adult',
+        Boolean(c.talking)
+      );
+      finalKey = frozen.poseKey;
+      finalPose = frozen.targetPose;
+    } else if (isTied && Skel && typeof Skel.applyBoundPose === 'function') {
       const bound = Skel.applyBoundPose(
         poseKey,
         targetPose,
@@ -2023,8 +2041,13 @@
     const targetHeadAngle = breath.headTilt + talk.headNod + lookY * 0.03;
     const armSwing = walking ? -Math.cos(lydia.walkPhase) : 0;
 
+    const activeEgg = getActiveSkinEgg(state);
+    const elsaCasting = skin === 'elsa' && Boolean(activeEgg && activeEgg.kind === 'elsa' && (activeEgg.phase === 'cast' || activeEgg.phase === 'wrap'));
+
     let farHandTarget = { x: 20 + breath.armDrift * 12, y: -27, bendDir: -1 };
-    if (swinging) {
+    if (elsaCasting) {
+      farHandTarget = { x: 42, y: -62 + Math.sin(t * 10) * 3, bendDir: -1 };
+    } else if (swinging) {
       farHandTarget = { x: 14, y: -96, bendDir: -1 };
     } else if (sliding) {
       farHandTarget = { x: 30, y: -96, bendDir: -1 };
@@ -2043,7 +2066,9 @@
     }
 
     let nearHandTarget = { x: -16 + breath.armDrift * 10, y: -25, bendDir: -1 };
-    if (swinging) {
+    if (elsaCasting) {
+      nearHandTarget = { x: 18, y: -56 + Math.cos(t * 8) * 2.5, bendDir: -1 };
+    } else if (swinging) {
       nearHandTarget = { x: -4, y: -96, bendDir: -1 };
     } else if (sliding) {
       nearHandTarget = { x: -34, y: -94, bendDir: 1 };
@@ -3568,7 +3593,7 @@
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
-    const holdingBlock = !isCharTiedByRapunzel(o.state, o.charId || 'sherry') && o.holdingProp !== false;
+    const holdingBlock = !getCharMagicEffect(o.state, o.charId || 'sherry') && o.holdingProp !== false;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 4.0);
     const talk = Skel.getTalkingMotion(speech, t, 3.8);
@@ -3787,7 +3812,7 @@
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
-    const holdingBook = !isCharTiedByRapunzel(o.state, o.charId || 'joyce') && o.holdingProp !== false;
+    const holdingBook = !getCharMagicEffect(o.state, o.charId || 'joyce') && o.holdingProp !== false;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 5.2);
     const talk = Skel.getTalkingMotion(speech, t, 4.9);
@@ -4682,12 +4707,293 @@
     ctx.restore();
   }
 
-  function drawCharacterWithRapunzelBind(ctx, state, charId, targetX, targetY, t, drawCharFn) {
-    const egg = state && state.plot && state.plot.rapunzelEgg;
-    const bound = Boolean(egg && egg.charId === charId);
-    if (bound) drawRapunzelHairBindBack(ctx, targetX, targetY, egg, t);
+  const ELSA_ICE_PRESETS = {
+    adult: { halfW: 52, height: 298, midY: -152, baseSpikeH: 38, snowR: 10.0 },
+    child: { halfW: 44, height: 204, midY: -102, baseSpikeH: 28, snowR: 8.0 }
+  };
+
+  function traceIceCrystalBlock(ctx, cx, baseY, preset) {
+    const hw = preset.halfW;
+    const h = preset.height;
+    const topY = baseY - h;
+    ctx.beginPath();
+    ctx.moveTo(cx - hw * 0.90, baseY);
+    ctx.lineTo(cx - hw * 1.06, baseY - h * 0.24);
+    ctx.lineTo(cx - hw * 1.02, baseY - h * 0.68);
+    ctx.lineTo(cx - hw * 0.92, topY + h * 0.14);
+    ctx.lineTo(cx - hw * 0.62, topY + 6);
+    ctx.lineTo(cx - hw * 0.12, topY - 6);
+    ctx.lineTo(cx + hw * 0.42, topY + 4);
+    ctx.lineTo(cx + hw * 0.88, topY + h * 0.12);
+    ctx.lineTo(cx + hw * 1.04, baseY - h * 0.64);
+    ctx.lineTo(cx + hw * 1.06, baseY - h * 0.22);
+    ctx.lineTo(cx + hw * 0.90, baseY);
+    ctx.closePath();
+  }
+
+  function drawIceShardSpike(ctx, x, baseY, w, h, tilt, fill, stroke) {
+    ctx.save();
+    ctx.translate(x, baseY);
+    ctx.rotate(tilt || 0);
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.8;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.5, 0);
+    ctx.lineTo(-w * 0.22, -h * 0.72);
+    ctx.lineTo(0, -h);
+    ctx.lineTo(w * 0.26, -h * 0.68);
+    ctx.lineTo(w * 0.5, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Crisp frosty highlight ridge
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.10, -h * 0.16);
+    ctx.lineTo(0, -h * 0.88);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawElsaIceFreezeBack(ctx, targetX, targetY, egg, t) {
+    if (!egg) return;
+    const wrapP = Math.max(0, Math.min(1, egg.wrapProgress || 0));
+    const castP = Math.max(0, Math.min(1, egg.castProgress || 0));
+    if (wrapP <= 0.01 && castP <= 0.05) return;
+    const preset = ELSA_ICE_PRESETS[egg.size === 'child' ? 'child' : 'adult'];
+    const time = t || 0;
+    const baseY = targetY + 10;
+
+    ctx.save();
+    // Ground frost halo ring
+    const ringScale = 0.35 + 0.65 * Math.max(wrapP, castP * 0.45);
+    const haloGrad = ctx.createRadialGradient(targetX, baseY - 2, 4, targetX, baseY - 2, preset.halfW * 1.38 * ringScale);
+    haloGrad.addColorStop(0, 'rgba(218, 250, 255, 0.72)');
+    haloGrad.addColorStop(0.55, 'rgba(116, 214, 250, 0.42)');
+    haloGrad.addColorStop(1, 'rgba(116, 214, 250, 0)');
+    ctx.fillStyle = haloGrad;
+    ctx.beginPath();
+    ctx.ellipse(targetX, baseY - 2, preset.halfW * 1.38 * ringScale, 15 * ringScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cool crystalline aura & back ice spikes rising behind target
+    if (wrapP > 0.02) {
+      const auraGrad = ctx.createRadialGradient(targetX, targetY + preset.midY, 12, targetX, targetY + preset.midY, preset.halfW * 1.6);
+      auraGrad.addColorStop(0, 'rgba(205, 248, 255, ' + (0.42 * wrapP).toFixed(3) + ')');
+      auraGrad.addColorStop(1, 'rgba(105, 206, 248, 0)');
+      ctx.fillStyle = auraGrad;
+      ctx.beginPath();
+      ctx.ellipse(targetX, targetY + preset.midY, preset.halfW * 1.55, preset.height * 0.56, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const spikeFill = 'rgba(148, 228, 255, 0.68)';
+      const spikeInk = '#2e7ba3';
+      const sh = preset.baseSpikeH * wrapP;
+      drawIceShardSpike(ctx, targetX - preset.halfW * 0.88, baseY, 18, sh * 1.25, -0.32, spikeFill, spikeInk);
+      drawIceShardSpike(ctx, targetX + preset.halfW * 0.88, baseY, 18, sh * 1.35, 0.30, spikeFill, spikeInk);
+      drawIceShardSpike(ctx, targetX - preset.halfW * 0.65, baseY - preset.height * 0.52 * wrapP, 14, sh * 0.82, -0.58, spikeFill, spikeInk);
+      drawIceShardSpike(ctx, targetX + preset.halfW * 0.68, baseY - preset.height * 0.58 * wrapP, 14, sh * 0.90, 0.56, spikeFill, spikeInk);
+      // Tiny rotating snowflake halo peeking behind upper crystal edge
+      if (wrapP > 0.55) {
+        drawSnowflake(ctx, targetX - preset.halfW * 0.92, targetY + preset.midY - 24, preset.snowR * 0.9, 'rgba(235, 252, 255, 0.85)', 1.5);
+        drawSnowflake(ctx, targetX + preset.halfW * 0.96, targetY + preset.midY + 12, preset.snowR * 0.8, 'rgba(235, 252, 255, 0.8)', 1.4);
+      }
+    }
+    ctx.restore();
+    void time;
+  }
+
+  function drawElsaIceFreezeFront(ctx, lydiaX, targetX, targetY, egg, t) {
+    if (!egg) return;
+    const C = window.LydiaGame.Constants;
+    const P = window.LydiaGame.Art.Primitives;
+    const castP = Math.max(0, Math.min(1, egg.castProgress || 0));
+    const wrapP = Math.max(0, Math.min(1, egg.wrapProgress || 0));
+    const time = t || 0;
+    const preset = ELSA_ICE_PRESETS[egg.size === 'child' ? 'child' : 'adult'];
+    const dir = targetX >= lydiaX ? 1 : -1;
+    const baseY = targetY + 10;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 1. Swirling icy magic stream shooting from Elsa's extended hand during cast & wrap
+    const showBeam = castP > 0.01 && (egg.phase === 'cast' || egg.phase === 'wrap' || (egg.phase === 'release' && wrapP <= 0.05));
+    if (showBeam) {
+      const startX = lydiaX + dir * 34;
+      const startY = C.WALK_Y - 118;
+      const endX = targetX - dir * (preset.halfW * 0.52);
+      const endY = targetY + preset.midY + 6;
+      const curX = startX + (endX - startX) * castP;
+      const curY = startY + (endY - startY) * castP;
+      const wave = Math.sin(time * 16) * (egg.phase === 'cast' ? 14 : 6);
+      const cp1X = startX + (curX - startX) * 0.34;
+      const cp1Y = startY - 16 + wave;
+      const cp2X = startX + (curX - startX) * 0.72;
+      const cp2Y = curY + 14 - wave * 0.8;
+
+      const beamGrad = ctx.createLinearGradient(startX, startY, curX, curY);
+      beamGrad.addColorStop(0, 'rgba(232, 252, 255, 0.95)');
+      beamGrad.addColorStop(0.5, 'rgba(98, 214, 255, 0.86)');
+      beamGrad.addColorStop(1, 'rgba(220, 250, 255, 0.92)');
+
+      // Soft outer frost glow
+      ctx.strokeStyle = 'rgba(130, 224, 255, 0.42)';
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.bezierCurveTo(cp1X, cp1Y, cp2X, cp2Y, curX, curY);
+      ctx.stroke();
+
+      // Main cyan-ice magic ribbon
+      ctx.strokeStyle = beamGrad;
+      ctx.lineWidth = 7.5;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.bezierCurveTo(cp1X, cp1Y, cp2X, cp2Y, curX, curY);
+      ctx.stroke();
+
+      // Bright crisp inner swirl strand
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY - 1);
+      ctx.bezierCurveTo(cp1X, cp1Y - wave * 0.55, cp2X, cp2Y + wave * 0.5, curX, curY);
+      ctx.stroke();
+
+      // Magic snowflake burst at Elsa's casting hand & beam tip
+      drawSnowflake(ctx, startX, startY, 7.5 + Math.sin(time * 12) * 1.4, '#ffffff', 1.6);
+      drawSnowflake(ctx, curX, curY, 10.5 + Math.sin(time * 10) * 1.8, '#e8fbff', 1.8);
+      P.drawFourPointStar(ctx, startX + (curX - startX) * 0.5, (startY + curY) * 0.5 + wave * 0.3, 4.8, '#ffffff');
+      P.drawFourPointStar(ctx, startX + (curX - startX) * 0.78, (startY + curY) * 0.5 - 14, 3.8, '#dcf9ff');
+    }
+
+    // 2. Sculpted translucent faceted ice crystal rising smoothly over the target
+    if (wrapP > 0.01) {
+      const clipTopY = baseY - preset.height * wrapP - 6;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(targetX - preset.halfW * 1.5, clipTopY, preset.halfW * 3.0, preset.height * wrapP + 20);
+      ctx.clip();
+
+      // Translucent crystal body gradient (low opacity over center so NPC face stays crisp!)
+      const iceGrad = ctx.createLinearGradient(targetX - preset.halfW, baseY - preset.height, targetX + preset.halfW, baseY);
+      iceGrad.addColorStop(0, 'rgba(210, 248, 255, 0.44)');
+      iceGrad.addColorStop(0.45, 'rgba(114, 212, 248, 0.28)');
+      iceGrad.addColorStop(0.82, 'rgba(84, 188, 236, 0.38)');
+      iceGrad.addColorStop(1, 'rgba(220, 250, 255, 0.52)');
+      ctx.fillStyle = iceGrad;
+      traceIceCrystalBlock(ctx, targetX, baseY, preset);
+      ctx.fill();
+
+      // Clipped diagonal glossy crystal sheen bands & internal prism facet ridges
+      ctx.save();
+      traceIceCrystalBlock(ctx, targetX, baseY, preset);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.beginPath();
+      ctx.moveTo(targetX - preset.halfW * 1.05, baseY - preset.height * 0.35);
+      ctx.lineTo(targetX - preset.halfW * 0.15, baseY - preset.height * 1.05);
+      ctx.lineTo(targetX + preset.halfW * 0.18, baseY - preset.height * 1.05);
+      ctx.lineTo(targetX - preset.halfW * 0.72, baseY - preset.height * 0.20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+      ctx.beginPath();
+      ctx.moveTo(targetX + preset.halfW * 0.22, baseY + 4);
+      ctx.lineTo(targetX + preset.halfW * 1.08, baseY - preset.height * 0.52);
+      ctx.lineTo(targetX + preset.halfW * 1.15, baseY - preset.height * 0.32);
+      ctx.lineTo(targetX + preset.halfW * 0.52, baseY + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle 3D prism facet lines along edges (keeps center clear around face)
+      ctx.strokeStyle = 'rgba(240, 252, 255, 0.62)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(targetX - preset.halfW * 0.70, baseY - preset.height * 0.88);
+      ctx.lineTo(targetX - preset.halfW * 0.56, baseY - preset.height * 0.56);
+      ctx.lineTo(targetX - preset.halfW * 0.82, baseY);
+      ctx.moveTo(targetX + preset.halfW * 0.68, baseY - preset.height * 0.90);
+      ctx.lineTo(targetX + preset.halfW * 0.58, baseY - preset.height * 0.58);
+      ctx.lineTo(targetX + preset.halfW * 0.82, baseY);
+      ctx.stroke();
+
+      // Frosted snow crust near bottom ankles
+      const frostGrad = ctx.createLinearGradient(0, baseY - 38, 0, baseY);
+      frostGrad.addColorStop(0, 'rgba(232, 252, 255, 0)');
+      frostGrad.addColorStop(1, 'rgba(232, 252, 255, 0.58)');
+      ctx.fillStyle = frostGrad;
+      ctx.fillRect(targetX - preset.halfW * 1.2, baseY - 38, preset.halfW * 2.4, 40);
+      ctx.restore();
+
+      // Crisp faceted ice outline + bright inner frosty rim
+      ctx.strokeStyle = '#256c91';
+      ctx.lineWidth = 2.6;
+      traceIceCrystalBlock(ctx, targetX, baseY, preset);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(245, 253, 255, 0.72)';
+      ctx.lineWidth = 1.2;
+      traceIceCrystalBlock(ctx, targetX, baseY + 1, {
+        halfW: preset.halfW - 2.4,
+        height: preset.height - 2.4,
+        midY: preset.midY,
+        baseSpikeH: preset.baseSpikeH
+      });
+      ctx.stroke();
+
+      // Glowing rising frost freeze-line crest during wrap/release
+      if (wrapP < 0.98) {
+        const crestY = baseY - preset.height * wrapP;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.90)';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(targetX - preset.halfW * 1.02, crestY);
+        ctx.lineTo(targetX + preset.halfW * 1.02, crestY);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Foreground base frost crystal shards
+      const fsh = preset.baseSpikeH * 0.78 * wrapP;
+      drawIceShardSpike(ctx, targetX - preset.halfW * 0.74, baseY + 2, 16, fsh, -0.22, 'rgba(216, 250, 255, 0.78)', '#2a7094');
+      drawIceShardSpike(ctx, targetX + preset.halfW * 0.76, baseY + 2, 16, fsh * 1.08, 0.24, 'rgba(182, 240, 255, 0.78)', '#2a7094');
+
+      // Twinkling snowflakes & 4-point ice stars glittering around the frozen block
+      if (wrapP > 0.35) {
+        const pulse = Math.sin(time * 7.5) * 1.1;
+        drawSnowflake(ctx, targetX + dir * (preset.halfW + 6), baseY - preset.height * 0.78, preset.snowR * 0.85, '#ffffff', 1.6);
+        P.drawFourPointStar(ctx, targetX - dir * (preset.halfW + 5), baseY - preset.height * 0.62, 4.6 + pulse, '#ffffff');
+        P.drawFourPointStar(ctx, targetX + dir * (preset.halfW * 0.88), baseY - preset.height * 0.30, 3.8 - pulse * 0.5, '#dffaff');
+        P.drawFourPointStar(ctx, targetX - dir * (preset.halfW * 0.55), baseY - preset.height - 6, 4.2 + pulse * 0.7, '#eefcff');
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawCharacterWithSkinMagic(ctx, state, charId, targetX, targetY, t, drawCharFn) {
+    const egg = getActiveSkinEgg(state);
+    const active = Boolean(egg && egg.charId === charId);
+    if (active) {
+      if (egg.kind === 'elsa') {
+        drawElsaIceFreezeBack(ctx, targetX, targetY, egg, t);
+      } else {
+        drawRapunzelHairBindBack(ctx, targetX, targetY, egg, t);
+      }
+    }
     drawCharFn();
-    if (bound) drawRapunzelHairBindFront(ctx, state.lydia.x, targetX, targetY, egg, t);
+    if (active) {
+      if (egg.kind === 'elsa') {
+        drawElsaIceFreezeFront(ctx, state.lydia.x, targetX, targetY, egg, t);
+      } else {
+        drawRapunzelHairBindFront(ctx, state.lydia.x, targetX, targetY, egg, t);
+      }
+    }
   }
 
   window.LydiaGame.Art.Characters = {
@@ -4702,6 +5008,9 @@
     drawClassmate: drawClassmate,
     drawRapunzelHairBindBack: drawRapunzelHairBindBack,
     drawRapunzelHairBindFront: drawRapunzelHairBindFront,
-    drawCharacterWithRapunzelBind: drawCharacterWithRapunzelBind
+    drawElsaIceFreezeBack: drawElsaIceFreezeBack,
+    drawElsaIceFreezeFront: drawElsaIceFreezeFront,
+    drawCharacterWithSkinMagic: drawCharacterWithSkinMagic,
+    drawCharacterWithRapunzelBind: drawCharacterWithSkinMagic
   };
 })();
