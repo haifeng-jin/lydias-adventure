@@ -9,6 +9,7 @@
   const skinStorageKey = 'lydias_adventure_skin';
   let renderSkinPreviewFn = null;
   let skinPreviewCanvases = [];
+  let levelSelectCanResume = false;
   let welcomeText = '选择第一关或第二关，陪 Lydia 一起开始今天的上学冒险吧！';
 
   let canvas = null;
@@ -197,6 +198,8 @@
       btnRestart: document.getElementById('btn-restart'),
       canvas: document.getElementById('game-canvas'),
       overlayStart: document.getElementById('overlay-start'),
+      btnStartX: document.getElementById('btn-start-x'),
+      btnResumeLevel: document.getElementById('btn-resume-level'),
       levelGrid: document.querySelector('.level-grid'),
       overlaySkin: document.getElementById('overlay-skin'),
       skinGrid: document.getElementById('skin-grid'),
@@ -252,6 +255,19 @@
 
   function isSkinModalOpen() {
     return Boolean(dom.overlaySkin && !dom.overlaySkin.classList.contains('is-hidden'));
+  }
+
+  function isLevelSelectOpen() {
+    return Boolean(dom.overlayStart && !dom.overlayStart.classList.contains('is-hidden'));
+  }
+
+  function isGamePausedByModal() {
+    return isSkinModalOpen() || (isLevelSelectOpen() && levelSelectCanResume);
+  }
+
+  function syncLevelSelectCloseUi() {
+    if (dom.btnStartX) dom.btnStartX.classList.toggle('is-hidden', !levelSelectCanResume);
+    if (dom.btnResumeLevel) dom.btnResumeLevel.classList.toggle('is-hidden', !levelSelectCanResume);
   }
 
   function loadSavedSkin(defaultSkin) {
@@ -573,8 +589,11 @@
     AudioFX.playHint();
     state = createStateForLevel(levelId);
     lastHudSignature = '';
+    levelSelectCanResume = false;
+    syncLevelSelectCloseUi();
     if (dom.overlayStart) dom.overlayStart.classList.add('is-hidden');
     if (dom.overlayComplete) dom.overlayComplete.classList.add('is-hidden');
+    if (dom.overlaySkin) dom.overlaySkin.classList.add('is-hidden');
     state.phase = 'playing';
     state.stats.startTime = Date.now();
     syncHud();
@@ -588,12 +607,28 @@
     const AudioFX = window.LydiaGame.Audio;
     const Dialogue = window.LydiaGame.Dialogue;
     const defaultSpeaker = (window.LydiaGame.Constants && window.LydiaGame.Constants.DEFAULT_SPEAKER) || 'lydia';
+    const canResume = Boolean(state && (state.phase === 'playing' || state.phase === 'transition' || state.phase === 'ending'));
     AudioFX.unlock();
+    if (canResume) {
+      levelSelectCanResume = true;
+      if (dom.overlayStart) dom.overlayStart.classList.remove('is-hidden');
+      syncLevelSelectCloseUi();
+      return;
+    }
+    levelSelectCanResume = false;
     Dialogue.cancel(state);
     state.phase = 'title';
     if (dom.overlayComplete) dom.overlayComplete.classList.add('is-hidden');
     if (dom.overlayStart) dom.overlayStart.classList.remove('is-hidden');
     Dialogue.setPassive(state, defaultSpeaker, welcomeText);
+    syncLevelSelectCloseUi();
+  }
+
+  function closeLevelSelect() {
+    if (!levelSelectCanResume || !isLevelSelectOpen()) return;
+    levelSelectCanResume = false;
+    if (dom.overlayStart) dom.overlayStart.classList.add('is-hidden');
+    syncLevelSelectCloseUi();
   }
 
   function resetLevel() {
@@ -602,7 +637,7 @@
 
   function triggerHint() {
     const AudioFX = window.LydiaGame.Audio;
-    if (state.phase !== 'playing') return;
+    if (state.phase !== 'playing' || isGamePausedByModal()) return;
     AudioFX.unlock();
     AudioFX.playHint();
     state.hintTimer = 3.2;
@@ -676,7 +711,7 @@
     const lv = activeLevel();
 
     AudioFX.unlock();
-    if (state.phase !== 'playing') return;
+    if (state.phase !== 'playing' || isGamePausedByModal()) return;
     if (state.dialogue.blocking) {
       ev.preventDefault();
       Dialogue.advance(state);
@@ -720,7 +755,7 @@
       pt = clientToLogical(ev.clientX, ev.clientY);
       state.pointer = { x: pt.x, y: pt.y, active: true };
     }
-    if (state.phase !== 'playing' || state.dialogue.blocking) {
+    if (state.phase !== 'playing' || state.dialogue.blocking || isGamePausedByModal()) {
       state.hoveredHotspotId = null;
       return;
     }
@@ -816,6 +851,9 @@
     const plotCtx = getPlotContext();
 
     elapsedTime += dt;
+    if (isGamePausedByModal()) {
+      return;
+    }
     if (state.hintTimer > 0) {
       state.hintTimer = Math.max(0, state.hintTimer - dt);
       if (state.hintTimer === 0) syncHud();
@@ -934,7 +972,7 @@
     if (dom.dialogueBox) {
       dom.dialogueBox.addEventListener('click', function () {
         AudioFX.unlock();
-        if (state.phase === 'playing' && state.dialogue.blocking) Dialogue.advance(state);
+        if (state.phase === 'playing' && state.dialogue.blocking && !isGamePausedByModal()) Dialogue.advance(state);
       });
     }
     if (dom.levelGrid) {
@@ -946,6 +984,13 @@
       });
     }
     if (dom.btnLevels) dom.btnLevels.addEventListener('click', showLevelSelect);
+    if (dom.btnStartX) dom.btnStartX.addEventListener('click', closeLevelSelect);
+    if (dom.btnResumeLevel) dom.btnResumeLevel.addEventListener('click', closeLevelSelect);
+    if (dom.overlayStart) {
+      dom.overlayStart.addEventListener('click', function (ev) {
+        if (ev.target === dom.overlayStart && levelSelectCanResume) closeLevelSelect();
+      });
+    }
     if (dom.btnSkin) dom.btnSkin.addEventListener('click', openSkinModal);
     if (dom.btnStartSkin) dom.btnStartSkin.addEventListener('click', openSkinModal);
     if (dom.btnCloseSkin) dom.btnCloseSkin.addEventListener('click', closeSkinModal);
@@ -975,20 +1020,27 @@
     if (dom.btnAudio) dom.btnAudio.addEventListener('click', handleMuteToggle);
 
     window.addEventListener('keydown', function (ev) {
-      if (ev.code === 'Escape' && isSkinModalOpen()) {
-        ev.preventDefault();
-        closeSkinModal();
+      if (ev.code === 'Escape') {
+        if (isSkinModalOpen()) {
+          ev.preventDefault();
+          closeSkinModal();
+        } else if (isLevelSelectOpen() && levelSelectCanResume) {
+          ev.preventDefault();
+          closeLevelSelect();
+        }
         return;
       }
-      if (isSkinModalOpen()) return;
+      if (ev.key === 'm' || ev.key === 'M') {
+        handleMuteToggle();
+        return;
+      }
+      if (isSkinModalOpen() || isLevelSelectOpen()) return;
       if (ev.code === 'Space' && state.phase === 'playing') {
         ev.preventDefault();
         triggerHint();
       } else if (ev.code === 'Enter' && state.phase === 'playing' && state.dialogue.blocking) {
         ev.preventDefault();
         Dialogue.advance(state);
-      } else if (ev.key === 'm' || ev.key === 'M') {
-        handleMuteToggle();
       }
     });
   }
@@ -1033,6 +1085,7 @@
     startLevel: startLevel,
     resetLevel: resetLevel,
     showLevelSelect: showLevelSelect,
+    closeLevelSelect: closeLevelSelect,
     getSkin: function () { return activeSkin; },
     setSkin: setSkin,
     openSkinModal: openSkinModal,

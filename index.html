@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Lydia 的上学大冒险</title>
-  <link rel="stylesheet" href="style.css?v=20261229-5" />
+  <link rel="stylesheet" href="style.css?v=20261229-6" />
 </head>
 <body>
   <div class="game-shell">
@@ -51,7 +51,8 @@
     </section>
 
     <div id="overlay-start" class="stage-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
-      <div class="story-card">
+      <div class="story-card story-card-start">
+        <button id="btn-start-x" class="modal-close-btn is-hidden" type="button" aria-label="继续当前关卡">✕</button>
         <div class="story-badge">点击解谜小冒险 · 含中文配音</div>
         <h1 id="start-title" class="story-title">Lydia 的上学大冒险</h1>
         <p class="story-desc">
@@ -75,11 +76,15 @@
             <span class="level-card-desc">校道下车 → 找 D8 教室 → 美术课、吃午饭、操场玩耍 → 放学。</span>
           </button>
         </div>
-        <div class="start-skin-row">
+        <div class="start-action-row">
           <button id="btn-start-skin" class="skin-trigger-btn" type="button">
             <span aria-hidden="true">👑</span>
             <span>更换 Lydia 造型</span>
             <span id="start-skin-current" class="skin-current-pill">彩虹公主</span>
+          </button>
+          <button id="btn-resume-level" class="resume-trigger-btn is-hidden" type="button">
+            <span aria-hidden="true">▶</span>
+            <span>继续当前关卡</span>
           </button>
         </div>
         <div class="story-tips">
@@ -124,36 +129,36 @@
   </div>
 
   <!-- Core Engine (plot-agnostic) -->
-  <script src="js/engine/constants.js?v=20261229-5"></script>
-  <script src="js/engine/skeleton.js?v=20261229-5"></script>
-  <script src="js/engine/world-state.js?v=20261229-5"></script>
-  <script src="js/engine/audio.js?v=20261229-5"></script>
-  <script src="js/engine/dialogue.js?v=20261229-5"></script>
-  <script src="js/engine/stage-renderer.js?v=20261229-5"></script>
-  <script src="js/engine/game-engine.js?v=20261229-5"></script>
+  <script src="js/engine/constants.js?v=20261229-6"></script>
+  <script src="js/engine/skeleton.js?v=20261229-6"></script>
+  <script src="js/engine/world-state.js?v=20261229-6"></script>
+  <script src="js/engine/audio.js?v=20261229-6"></script>
+  <script src="js/engine/dialogue.js?v=20261229-6"></script>
+  <script src="js/engine/stage-renderer.js?v=20261229-6"></script>
+  <script src="js/engine/game-engine.js?v=20261229-6"></script>
 
   <!-- Shared Visual Art Library -->
-  <script src="js/art/primitives.js?v=20261229-5"></script>
-  <script src="js/art/rig2d.js?v=20261229-5"></script>
-  <script src="js/art/props.js?v=20261229-5"></script>
-  <script src="js/art/characters.js?v=20261229-5"></script>
-  <script src="js/art/ui-icons.js?v=20261229-5"></script>
+  <script src="js/art/primitives.js?v=20261229-6"></script>
+  <script src="js/art/rig2d.js?v=20261229-6"></script>
+  <script src="js/art/props.js?v=20261229-6"></script>
+  <script src="js/art/characters.js?v=20261229-6"></script>
+  <script src="js/art/ui-icons.js?v=20261229-6"></script>
 
   <!-- Pure Scene Renderers -->
-  <script src="js/scenes/level1-scenes.js?v=20261229-5"></script>
-  <script src="js/scenes/level2-scenes.js?v=20261229-5"></script>
+  <script src="js/scenes/level1-scenes.js?v=20261229-6"></script>
+  <script src="js/scenes/level2-scenes.js?v=20261229-6"></script>
 
   <!-- Content: Characters, Voices, Dialogues, Rooms & Plots -->
-  <script src="js/content/characters-meta.js?v=20261229-5"></script>
-  <script src="js/content/plot-helpers.js?v=20261229-5"></script>
-  <script src="js/content/level1/dialogues.js?v=20261229-5"></script>
-  <script src="js/content/level1/rooms.js?v=20261229-5"></script>
-  <script src="js/content/level1/plot.js?v=20261229-5"></script>
-  <script src="js/content/level2/dialogues.js?v=20261229-5"></script>
-  <script src="js/content/level2/rooms.js?v=20261229-5"></script>
-  <script src="js/content/level2/plot.js?v=20261229-5"></script>
+  <script src="js/content/characters-meta.js?v=20261229-6"></script>
+  <script src="js/content/plot-helpers.js?v=20261229-6"></script>
+  <script src="js/content/level1/dialogues.js?v=20261229-6"></script>
+  <script src="js/content/level1/rooms.js?v=20261229-6"></script>
+  <script src="js/content/level1/plot.js?v=20261229-6"></script>
+  <script src="js/content/level2/dialogues.js?v=20261229-6"></script>
+  <script src="js/content/level2/rooms.js?v=20261229-6"></script>
+  <script src="js/content/level2/plot.js?v=20261229-6"></script>
 
   <!-- Application Bootstrap -->
-  <script src="js/main.js?v=20261229-5"></script>
+  <script src="js/main.js?v=20261229-6"></script>
 </body>
 </html>

@@ -217,6 +217,7 @@ body {
 .level-card,
 .skin-card,
 .skin-trigger-btn,
+.resume-trigger-btn,
 .modal-close-btn,
 .primary-btn,
 .secondary-btn {
@@ -352,6 +353,10 @@ body {
   transition: opacity 0.16s ease, visibility 0.16s ease;
 }
 
+.story-card-start {
+  position: relative;
+}
+
 .story-card-skin {
   position: relative;
   width: min(560px, 100%);
@@ -383,17 +388,25 @@ body {
   transform: scale(0.92);
 }
 
+.modal-close-btn.is-hidden {
+  display: none;
+}
+
 .badge-skin {
   background: linear-gradient(135deg, #e82c8b 0%, #9b6bc7 100%);
 }
 
-.start-skin-row {
+.start-action-row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
+  gap: 8px;
   margin-bottom: 12px;
 }
 
-.skin-trigger-btn {
+.skin-trigger-btn,
+.resume-trigger-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -408,14 +421,31 @@ body {
   transition: transform 0.12s ease, border-color 0.18s ease, box-shadow 0.12s ease;
 }
 
+.resume-trigger-btn {
+  border-color: rgba(111, 158, 133, 0.55);
+  background: linear-gradient(180deg, #fffdf8 0%, #e7f3ec 100%);
+  color: #2f5541;
+  box-shadow: 0 3px 0 rgba(76, 120, 97, 0.2);
+}
+
+.resume-trigger-btn.is-hidden {
+  display: none;
+}
+
 .skin-trigger-btn:hover {
   transform: translateY(-1px);
   border-color: rgba(232, 44, 139, 0.62);
 }
 
-.skin-trigger-btn:active {
+.resume-trigger-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(76, 120, 97, 0.8);
+}
+
+.skin-trigger-btn:active,
+.resume-trigger-btn:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 rgba(188, 77, 130, 0.18);
+  box-shadow: 0 1px 0 rgba(44, 37, 48, 0.14);
 }
 
 .skin-current-pill {
@@ -917,10 +947,37 @@ body {
 }
 
 @media (max-width: 640px) {
+  .hud-top {
+    padding: 5px 8px;
+    gap: 4px;
+  }
+
   .room-badge {
-    max-width: 100px;
+    max-width: 78px;
+    font-size: 11px;
+    padding: 3px 7px;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .inventory-tray {
+    gap: 4px;
+  }
+
+  .inv-slot {
+    padding: 2px 4px;
+  }
+
+  .hud-actions {
+    gap: 4px;
+  }
+
+  .hud-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    font-size: 13px;
+    border-radius: 9px;
   }
 
   .inv-label {
@@ -1141,11 +1198,13 @@ body {
     font-size: 13px;
   }
 
-  .start-skin-row {
+  .start-action-row {
     margin-bottom: 8px;
+    gap: 6px;
   }
 
-  .skin-trigger-btn {
+  .skin-trigger-btn,
+  .resume-trigger-btn {
     padding: 5px 12px;
     font-size: 12px;
   }
