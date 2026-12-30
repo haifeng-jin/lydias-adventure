@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Lydia 的上学大冒险</title>
-  <link rel="stylesheet" href="style.css?v=20261229-7" />
+  <link rel="stylesheet" href="style.css?v=20261229-8" />
 </head>
 <body>
   <div class="game-shell">
@@ -54,27 +54,15 @@
     <div id="overlay-start" class="stage-overlay stage-overlay-start" role="dialog" aria-modal="true" aria-labelledby="start-title">
       <div class="story-card story-card-start">
         <button id="btn-start-x" class="modal-close-btn is-hidden" type="button" aria-label="继续当前关卡">✕</button>
-        <div class="story-badge">点击解谜小冒险 · 含中文配音</div>
         <h1 id="start-title" class="story-title">Lydia 的上学大冒险</h1>
-        <p class="story-desc">
-          点击或轻触屏幕控制 Lydia 走动与探索，按顺序完成任务。选择关卡直接出发：
-        </p>
         <div class="level-grid">
           <button id="btn-start-l1" class="level-card" type="button">
-            <span class="level-card-head">
-              <span class="level-card-num">第一关</span>
-              <span class="level-card-cta">开始出发 →</span>
-            </span>
+            <span class="level-card-num">第一关</span>
             <span class="level-card-title">🎒 清晨出门</span>
-            <span class="level-card-desc">在家里拿起书包和午饭，下楼去车库找妈妈出发。</span>
           </button>
           <button id="btn-start-l2" class="level-card level-card-l2" type="button">
-            <span class="level-card-head">
-              <span class="level-card-num">第二关</span>
-              <span class="level-card-cta">开始出发 →</span>
-            </span>
+            <span class="level-card-num">第二关</span>
             <span class="level-card-title">🏫 学校的一天</span>
-            <span class="level-card-desc">校道下车 → 找 D8 教室 → 美术课、吃午饭、操场玩耍 → 放学。</span>
           </button>
         </div>
         <div class="start-action-row">
@@ -93,12 +81,7 @@
 
     <div id="overlay-complete" class="stage-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
       <div class="story-card story-card-complete">
-        <div class="story-badge badge-success">✨ 任务完成</div>
         <h2 id="complete-title" class="story-title">第一关完成！</h2>
-        <p id="complete-desc" class="story-desc">
-          Lydia 带齐了书包和午饭，坐上妈妈的车开心出发去上学啦！
-        </p>
-        <div id="complete-items" class="complete-items"></div>
         <div class="complete-actions">
           <button id="btn-next-level" class="primary-btn" type="button">进入下一关 →</button>
         </div>
@@ -122,36 +105,36 @@
   </div>
 
   <!-- Core Engine (plot-agnostic) -->
-  <script src="js/engine/constants.js?v=20261229-7"></script>
-  <script src="js/engine/skeleton.js?v=20261229-7"></script>
-  <script src="js/engine/world-state.js?v=20261229-7"></script>
-  <script src="js/engine/audio.js?v=20261229-7"></script>
-  <script src="js/engine/dialogue.js?v=20261229-7"></script>
-  <script src="js/engine/stage-renderer.js?v=20261229-7"></script>
-  <script src="js/engine/game-engine.js?v=20261229-7"></script>
+  <script src="js/engine/constants.js?v=20261229-8"></script>
+  <script src="js/engine/skeleton.js?v=20261229-8"></script>
+  <script src="js/engine/world-state.js?v=20261229-8"></script>
+  <script src="js/engine/audio.js?v=20261229-8"></script>
+  <script src="js/engine/dialogue.js?v=20261229-8"></script>
+  <script src="js/engine/stage-renderer.js?v=20261229-8"></script>
+  <script src="js/engine/game-engine.js?v=20261229-8"></script>
 
   <!-- Shared Visual Art Library -->
-  <script src="js/art/primitives.js?v=20261229-7"></script>
-  <script src="js/art/rig2d.js?v=20261229-7"></script>
-  <script src="js/art/props.js?v=20261229-7"></script>
-  <script src="js/art/characters.js?v=20261229-7"></script>
-  <script src="js/art/ui-icons.js?v=20261229-7"></script>
+  <script src="js/art/primitives.js?v=20261229-8"></script>
+  <script src="js/art/rig2d.js?v=20261229-8"></script>
+  <script src="js/art/props.js?v=20261229-8"></script>
+  <script src="js/art/characters.js?v=20261229-8"></script>
+  <script src="js/art/ui-icons.js?v=20261229-8"></script>
 
   <!-- Pure Scene Renderers -->
-  <script src="js/scenes/level1-scenes.js?v=20261229-7"></script>
-  <script src="js/scenes/level2-scenes.js?v=20261229-7"></script>
+  <script src="js/scenes/level1-scenes.js?v=20261229-8"></script>
+  <script src="js/scenes/level2-scenes.js?v=20261229-8"></script>
 
   <!-- Content: Characters, Voices, Dialogues, Rooms & Plots -->
-  <script src="js/content/characters-meta.js?v=20261229-7"></script>
-  <script src="js/content/plot-helpers.js?v=20261229-7"></script>
-  <script src="js/content/level1/dialogues.js?v=20261229-7"></script>
-  <script src="js/content/level1/rooms.js?v=20261229-7"></script>
-  <script src="js/content/level1/plot.js?v=20261229-7"></script>
-  <script src="js/content/level2/dialogues.js?v=20261229-7"></script>
-  <script src="js/content/level2/rooms.js?v=20261229-7"></script>
-  <script src="js/content/level2/plot.js?v=20261229-7"></script>
+  <script src="js/content/characters-meta.js?v=20261229-8"></script>
+  <script src="js/content/plot-helpers.js?v=20261229-8"></script>
+  <script src="js/content/level1/dialogues.js?v=20261229-8"></script>
+  <script src="js/content/level1/rooms.js?v=20261229-8"></script>
+  <script src="js/content/level1/plot.js?v=20261229-8"></script>
+  <script src="js/content/level2/dialogues.js?v=20261229-8"></script>
+  <script src="js/content/level2/rooms.js?v=20261229-8"></script>
+  <script src="js/content/level2/plot.js?v=20261229-8"></script>
 
   <!-- Application Bootstrap -->
-  <script src="js/main.js?v=20261229-7"></script>
+  <script src="js/main.js?v=20261229-8"></script>
 </body>
 </html>

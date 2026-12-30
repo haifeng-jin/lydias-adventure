@@ -208,8 +208,6 @@
       btnSkinX: document.getElementById('btn-skin-x'),
       overlayComplete: document.getElementById('overlay-complete'),
       completeTitle: document.getElementById('complete-title'),
-      completeDesc: document.getElementById('complete-desc'),
-      completeItems: document.getElementById('complete-items'),
       btnNextLevel: document.getElementById('btn-next-level'),
       dialogueBox: document.getElementById('dialogue-box'),
       dialogueSpeaker: document.getElementById('dialogue-speaker'),
@@ -231,12 +229,8 @@
         const cls = 'level-card' + (m.cardClass ? ' ' + m.cardClass : '');
         return (
           '<button class="' + cls + '" type="button" data-level-id="' + id + '">' +
-          '<span class="level-card-head">' +
           '<span class="level-card-num">' + m.numLabel + '</span>' +
-          '<span class="level-card-cta">开始出发 →</span>' +
-          '</span>' +
           '<span class="level-card-title">' + m.title + '</span>' +
-          '<span class="level-card-desc">' + m.desc + '</span>' +
           '</button>'
         );
       })
@@ -477,22 +471,14 @@
     state.phase = 'complete';
     const cfg = typeof lv.getCompletionConfig === 'function' ? lv.getCompletionConfig(state) : {};
     if (dom.completeTitle) dom.completeTitle.textContent = cfg.title || '关卡完成！';
-    if (dom.completeDesc) dom.completeDesc.textContent = cfg.desc || '';
-    if (dom.completeItems && cfg.chips) {
-      dom.completeItems.innerHTML = cfg.chips
-        .map(function (c) {
-          return '<div class="complete-chip">' + c + '</div>';
-        })
-        .join('');
-    }
     if (dom.btnNextLevel) {
       if (cfg.nextLevelId && levels[cfg.nextLevelId]) {
         const nextMeta = levels[cfg.nextLevelId].meta;
         dom.btnNextLevel.textContent = nextMeta && nextMeta.numLabel ? '进入' + nextMeta.numLabel + ' →' : '进入下一关 →';
         dom.btnNextLevel.dataset.nextLevel = String(cfg.nextLevelId);
       } else {
-        dom.btnNextLevel.textContent = '返回选关';
-        dom.btnNextLevel.dataset.nextLevel = '';
+        dom.btnNextLevel.textContent = '从第一关重新开始';
+        dom.btnNextLevel.dataset.nextLevel = String(levelOrder[0] || 1);
       }
     }
     if (dom.overlayComplete) dom.overlayComplete.classList.remove('is-hidden');
@@ -990,11 +976,9 @@
     }
     if (dom.btnNextLevel) {
       dom.btnNextLevel.addEventListener('click', function () {
-        const nextId = Number(dom.btnNextLevel.dataset.nextLevel);
+        const nextId = Number(dom.btnNextLevel.dataset.nextLevel) || levelOrder[0] || 1;
         if (nextId && levels[nextId]) {
           startLevel(nextId);
-        } else {
-          showLevelSelect();
         }
       });
     }
