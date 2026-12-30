@@ -215,6 +215,9 @@ body {
 
 .hud-btn,
 .level-card,
+.skin-card,
+.skin-trigger-btn,
+.modal-close-btn,
 .primary-btn,
 .secondary-btn {
   appearance: none;
@@ -252,6 +255,17 @@ body {
 .hud-btn-levels {
   background: rgba(90, 110, 148, 0.36);
   border-color: rgba(164, 191, 232, 0.45);
+}
+
+.hud-btn-skin {
+  background: rgba(232, 44, 139, 0.22);
+  border-color: rgba(255, 150, 197, 0.55);
+  color: #ffe3f1;
+}
+
+.hud-btn-skin:hover {
+  background: rgba(232, 44, 139, 0.34);
+  border-color: rgba(255, 190, 222, 0.8);
 }
 
 .hud-btn-hint {
@@ -330,6 +344,193 @@ body {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+
+.stage-overlay-modal {
+  z-index: 50;
+  background: rgba(12, 16, 28, 0.78);
+  transition: opacity 0.16s ease, visibility 0.16s ease;
+}
+
+.story-card-skin {
+  position: relative;
+  width: min(560px, 100%);
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(44, 37, 48, 0.16);
+  background: var(--surface-cream-deep);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, background-color 0.18s ease;
+}
+
+.modal-close-btn:hover {
+  background: #e6d8be;
+}
+
+.modal-close-btn:active {
+  transform: scale(0.92);
+}
+
+.badge-skin {
+  background: linear-gradient(135deg, #e82c8b 0%, #9b6bc7 100%);
+}
+
+.start-skin-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.skin-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(232, 44, 139, 0.32);
+  background: linear-gradient(180deg, #fffdf8 0%, #faeef6 100%);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(188, 77, 130, 0.18);
+  transition: transform 0.12s ease, border-color 0.18s ease, box-shadow 0.12s ease;
+}
+
+.skin-trigger-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(232, 44, 139, 0.62);
+}
+
+.skin-trigger-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(188, 77, 130, 0.18);
+}
+
+.skin-current-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fff;
+  background: #e82c8b;
+}
+
+.skin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.skin-card {
+  --skin-accent: #e82c8b;
+  position: relative;
+  border: 2.5px solid rgba(44, 37, 48, 0.14);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f5ece1 100%);
+  color: var(--ink);
+  padding: 12px 12px 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  box-shadow: 0 4px 0 rgba(44, 37, 48, 0.1);
+  transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.14s ease, background 0.2s ease;
+}
+
+.skin-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(232, 44, 139, 0.45);
+}
+
+.skin-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(44, 37, 48, 0.12);
+}
+
+.skin-card.is-selected {
+  border-color: var(--skin-accent);
+  background: linear-gradient(180deg, #fffefe 0%, #fcf0f7 100%);
+  box-shadow: 0 4px 0 rgba(44, 37, 48, 0.12), 0 0 0 3px rgba(232, 44, 139, 0.16);
+}
+
+.skin-card-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--skin-accent);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.skin-card-status {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--accent-sage);
+  padding: 2px 8px;
+  border-radius: 999px;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.skin-card.is-selected .skin-card-status {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.skin-preview-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 4px 4px;
+  border-radius: 13px;
+  background: radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 0.92) 0%, rgba(242, 232, 222, 0.65) 100%);
+}
+
+.skin-preview-canvas {
+  width: 148px;
+  height: 186px;
+  display: block;
+}
+
+.skin-card-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.skin-card-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.skin-modal-actions {
+  display: flex;
+  justify-content: center;
 }
 
 .story-card {
@@ -784,6 +985,54 @@ body {
     flex: 0 0 92px;
     height: 92px;
   }
+
+  .story-card-skin {
+    width: min(370px, 100%);
+    padding: 18px 14px 16px;
+  }
+
+  .skin-grid {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .skin-card {
+    padding: 10px 8px 11px;
+    border-radius: 16px;
+  }
+
+  .skin-preview-wrap {
+    padding: 22px 2px 2px;
+  }
+
+  .skin-preview-canvas {
+    width: 118px;
+    height: 148px;
+  }
+
+  .skin-card-name {
+    font-size: 15px;
+  }
+
+  .skin-card-desc {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .skin-card-badge,
+  .skin-card-status {
+    font-size: 9.5px;
+    padding: 2px 6px;
+    top: 7px;
+  }
+
+  .skin-card-badge {
+    left: 7px;
+  }
+
+  .skin-card-status {
+    right: 7px;
+  }
 }
 
 @media (max-height: 520px) {
@@ -890,5 +1139,47 @@ body {
   .secondary-btn {
     padding: 7px 16px;
     font-size: 13px;
+  }
+
+  .start-skin-row {
+    margin-bottom: 8px;
+  }
+
+  .skin-trigger-btn {
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+
+  .story-card-skin {
+    width: min(560px, 100%);
+    padding: 12px 18px 12px;
+  }
+
+  .skin-grid {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .skin-card {
+    padding: 8px 10px 9px;
+    gap: 3px;
+  }
+
+  .skin-preview-wrap {
+    padding: 14px 4px 2px;
+  }
+
+  .skin-preview-canvas {
+    width: 104px;
+    height: 130px;
+  }
+
+  .skin-card-name {
+    font-size: 14.5px;
+  }
+
+  .skin-card-desc {
+    font-size: 11px;
+    line-height: 1.3;
   }
 }

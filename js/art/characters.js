@@ -493,6 +493,265 @@
     ctx.restore();
   }
 
+  const LYDIA_RAINBOW_BANDS = ['#ff96c5', '#f9e45b', '#80dbd8', '#f2cf7e', '#c7a2f4', '#ff96c5'];
+
+  function drawLydiaBackHair(ctx, isClassic, hairLag, hairDeep, ink) {
+    if (isClassic) {
+      ctx.fillStyle = hairDeep;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-25, -88);
+      ctx.bezierCurveTo(-34, -70, -34 + hairLag * 0.6, -54, -27 + hairLag, -40);
+      ctx.quadraticCurveTo(-18 + hairLag * 0.85, -34, -8 + hairLag * 0.55, -38);
+      ctx.quadraticCurveTo(4 + hairLag * 0.35, -35, 16 + hairLag * 0.25, -42);
+      ctx.quadraticCurveTo(24, -56, 20, -86);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      return;
+    }
+    const traceBackHair = function () {
+      ctx.beginPath();
+      ctx.moveTo(-25, -88);
+      ctx.bezierCurveTo(-35, -70, -35 + hairLag * 0.6, -52, -28 + hairLag, -37);
+      ctx.quadraticCurveTo(-18 + hairLag * 0.85, -31, -8 + hairLag * 0.55, -36);
+      ctx.quadraticCurveTo(4 + hairLag * 0.35, -32, 18 + hairLag * 0.25, -39);
+      ctx.quadraticCurveTo(25, -55, 21, -86);
+      ctx.closePath();
+    };
+    ctx.fillStyle = '#f2cf7e';
+    traceBackHair();
+    ctx.fill();
+    ctx.save();
+    traceBackHair();
+    ctx.clip();
+    fillFlowingRainbowBands(ctx, LYDIA_RAINBOW_BANDS, -38, 28, -90, -30, hairLag);
+    ctx.fillStyle = 'rgba(80, 50, 95, 0.14)';
+    ctx.fillRect(-38, -90, 68, 62);
+    ctx.restore();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.2;
+    traceBackHair();
+    ctx.stroke();
+  }
+
+  function drawLydiaHeadBackHair(ctx, isClassic, hairLag, crownLagX, hairColor, hairGloss, ink) {
+    if (isClassic) {
+      // Side-swept dark back hair draping softly behind ear & shoulder
+      ctx.fillStyle = hairColor;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(-2, -113, 30.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Natural half-up crown volume (soft gathered curve tucked snugly — NO twin buns)
+      ctx.fillStyle = hairColor;
+      ctx.beginPath();
+      ctx.ellipse(-7 + crownLagX, -129.5, 22, 10.5, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = hairGloss;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(-4, -119, 21.5, Math.PI + 0.32, -0.55);
+      ctx.stroke();
+
+      // Soft sweeping side-back hair strand draping gracefully over back shoulder
+      ctx.fillStyle = hairColor;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-24, -108);
+      ctx.bezierCurveTo(-34, -90, -29 + hairLag * 0.45, -72, -20 + hairLag * 0.55, -56);
+      ctx.quadraticCurveTo(-15 + hairLag * 0.35, -58, -14 + hairLag * 0.2, -74);
+      ctx.quadraticCurveTo(-16, -94, -13, -104);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Tiny dusty-lavender hair-tie accent peeking on half-up side tuck
+      ctx.fillStyle = '#cfa0c4';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(-21, -121.5, 3.8, 2.3, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      return;
+    }
+
+    const traceHeadBackHair = function () {
+      ctx.beginPath();
+      ctx.arc(-2, -113, 30.2, 0, Math.PI * 2);
+    };
+    ctx.fillStyle = '#f2cf7e';
+    traceHeadBackHair();
+    ctx.fill();
+    ctx.save();
+    traceHeadBackHair();
+    ctx.clip();
+    fillFlowingRainbowBands(ctx, LYDIA_RAINBOW_BANDS, -33, 30, -144, -82, hairLag * 0.2);
+    ctx.restore();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.2;
+    traceHeadBackHair();
+    ctx.stroke();
+  }
+
+  function drawLydiaHeadFrontHair(ctx, isClassic, hairLag, hairColor, hairGloss, ink) {
+    if (isClassic) {
+      // Delicate soft forward hair strand framing far cheek edge
+      ctx.fillStyle = hairColor;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(24.0, -114);
+      ctx.bezierCurveTo(30.5, -100, 29.8 + hairLag * 0.12, -85, 21.8 + hairLag * 0.18, -73);
+      ctx.quadraticCurveTo(23.5 + hairLag * 0.1, -83, 23.0, -96);
+      ctx.quadraticCurveTo(23.8, -106, 20.8, -112);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Seamless top hair cap + silky straight-across blunt forehead bangs
+      ctx.fillStyle = hairColor;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(-1.5, -114, 29.8, Math.PI - 0.12, 0.04, false);
+      ctx.quadraticCurveTo(28.0, -111.0, 24.5, -111.0);
+      ctx.quadraticCurveTo(19.5, -110.5, 17.5, -110.8);
+      ctx.quadraticCurveTo(16.6, -113.4, 15.8, -110.8);
+      ctx.quadraticCurveTo(9.0, -110.2, 6.2, -110.7);
+      ctx.quadraticCurveTo(5.3, -113.2, 4.5, -110.7);
+      ctx.quadraticCurveTo(-2.5, -110.3, -5.8, -110.9);
+      ctx.quadraticCurveTo(-6.6, -113.3, -7.4, -110.9);
+      ctx.quadraticCurveTo(-17.8, -110.2, -22.2, -103.2);
+      ctx.quadraticCurveTo(-28.0, -105.8, -30.6, -109.8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glossy soft highlight band across the blunt bangs
+      ctx.strokeStyle = hairGloss;
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-12.5, -120.2);
+      ctx.quadraticCurveTo(5, -122.4, 19.5, -119.8);
+      ctx.stroke();
+      return;
+    }
+
+    // Far-side woven rainbow braid with tangerine-orange butterfly clip
+    drawRainbowBraid(ctx, {
+      x: 23.5,
+      y: -111,
+      length: 58,
+      halfW: 5.0,
+      swayX: hairLag * 0.25,
+      clipColor: '#ff8224',
+      clipInner: '#ffbe6b',
+      colorOffset: 2
+    });
+
+    // Seamless parted golden-rainbow top hair cap sweeping off forehead (zero hairline gap!)
+    const traceTopHair = function () {
+      ctx.beginPath();
+      ctx.arc(-1.5, -114, 30.2, Math.PI - 0.14, 0.06, false);
+      ctx.quadraticCurveTo(26.0, -106.0, 22.0, -108.5);
+      ctx.quadraticCurveTo(15.0, -118.5, 6.0, -123.5);
+      ctx.quadraticCurveTo(-7.0, -118.5, -19.5, -105.0);
+      ctx.quadraticCurveTo(-26.5, -104.5, -31.2, -109.8);
+      ctx.closePath();
+    };
+    ctx.fillStyle = '#f2cf7e';
+    traceTopHair();
+    ctx.fill();
+
+    ctx.save();
+    traceTopHair();
+    ctx.clip();
+    // Iconic pastel-pink crown-part glow right beneath the center of the tiara
+    ctx.fillStyle = '#ff9ec9';
+    ctx.beginPath();
+    ctx.ellipse(5.5, -128.0, 14.5, 9.2, 0.05, 0, Math.PI * 2);
+    ctx.fill();
+    // Sunny yellow & mint-aqua streaks sweeping gracefully into both side braids
+    ctx.fillStyle = '#f9e45b';
+    ctx.beginPath();
+    ctx.moveTo(-2, -142);
+    ctx.quadraticCurveTo(-18, -126, -30, -105);
+    ctx.lineTo(-21, -103);
+    ctx.quadraticCurveTo(-11, -120, 4, -138);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(10, -142);
+    ctx.quadraticCurveTo(21, -128, 29, -106);
+    ctx.lineTo(22, -104);
+    ctx.quadraticCurveTo(16, -120, 6, -138);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#80dbd8';
+    ctx.beginPath();
+    ctx.moveTo(-14, -142);
+    ctx.quadraticCurveTo(-24, -128, -33, -108);
+    ctx.lineTo(-26, -106);
+    ctx.quadraticCurveTo(-18, -124, -8, -140);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(15, -140);
+    ctx.quadraticCurveTo(24, -126, 30, -106);
+    ctx.lineTo(26, -104);
+    ctx.quadraticCurveTo(20, -122, 11, -138);
+    ctx.closePath();
+    ctx.fill();
+    // Subtle soft part line & glossy hair highlights
+    ctx.strokeStyle = '#c4896b';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(6.0, -123.5);
+    ctx.quadraticCurveTo(5.6, -130.0, 4.5, -136.0);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-14.5, -122.0);
+    ctx.quadraticCurveTo(-4, -129.0, 3.0, -127.0);
+    ctx.moveTo(10.0, -126.5);
+    ctx.quadraticCurveTo(17.5, -125.5, 22.0, -118.0);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.0;
+    traceTopHair();
+    ctx.stroke();
+
+    // Near-side woven rainbow braid with magenta-pink butterfly clip
+    drawRainbowBraid(ctx, {
+      x: -21.5,
+      y: -110,
+      length: 62,
+      halfW: 5.6,
+      swayX: hairLag * 0.45,
+      clipColor: '#e82c8b',
+      clipInner: '#ff8ec6',
+      colorOffset: 0
+    });
+
+    // Sparkling silver & hot-pink jeweled princess tiara
+    drawPrincessTiara(ctx, 2.5, -132, 0.04);
+  }
+
   function drawLydia(ctx, state, t, carriedItems) {
     const C = window.LydiaGame.Constants;
     const INK = C.INK;
@@ -503,6 +762,9 @@
 
     const lydia = state.lydia;
     if (lydia.animState === 'inCar' || state.phase === 'complete') return;
+
+    const skin = (state && state.skin) || (lydia && lydia.skin) || 'rainbow';
+    const isClassic = skin === 'classic';
 
     const items = carriedItems || {};
     const walking = lydia.animState === 'walk';
@@ -720,32 +982,9 @@
     ctx.translate(0, hipY);
     ctx.rotate(pose.torsoTilt);
 
-    // Long flowing pastel-rainbow back hair (behind backpack/shoulders, gentle spring sway!)
+    // Long flowing back hair (behind backpack/shoulders, gentle spring sway!)
     const hairLag = motion.hairLag * 0.55 + (walking ? Math.sin(lydia.walkPhase) * 3.0 : 0);
-    const rainbowBands = ['#ff96c5', '#f9e45b', '#80dbd8', '#f2cf7e', '#c7a2f4', '#ff96c5'];
-    const traceBackHair = function () {
-      ctx.beginPath();
-      ctx.moveTo(-25, -88);
-      ctx.bezierCurveTo(-35, -70, -35 + hairLag * 0.6, -52, -28 + hairLag, -37);
-      ctx.quadraticCurveTo(-18 + hairLag * 0.85, -31, -8 + hairLag * 0.55, -36);
-      ctx.quadraticCurveTo(4 + hairLag * 0.35, -32, 18 + hairLag * 0.25, -39);
-      ctx.quadraticCurveTo(25, -55, 21, -86);
-      ctx.closePath();
-    };
-    ctx.fillStyle = '#f2cf7e';
-    traceBackHair();
-    ctx.fill();
-    ctx.save();
-    traceBackHair();
-    ctx.clip();
-    fillFlowingRainbowBands(ctx, rainbowBands, -38, 28, -90, -30, hairLag);
-    ctx.fillStyle = 'rgba(80, 50, 95, 0.14)';
-    ctx.fillRect(-38, -90, 68, 62);
-    ctx.restore();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.2;
-    traceBackHair();
-    ctx.stroke();
+    drawLydiaBackHair(ctx, isClassic, hairLag, hairDeep, INK);
 
     // Backpack worn behind torso (true side view) with gentle spring bounce
     if (items.backpack && !sliding && !swinging) {
@@ -940,23 +1179,8 @@
     // Slender neck
     P.fillStrokeRounded(ctx, -6, -84, 12, 14, 4, skinMain, INK, 1.8);
 
-    // Back-of-head pastel-rainbow hair dome (matches flowing back hair seamlessly!)
-    const traceHeadBackHair = function () {
-      ctx.beginPath();
-      ctx.arc(-2, -113, 30.2, 0, Math.PI * 2);
-    };
-    ctx.fillStyle = '#f2cf7e';
-    traceHeadBackHair();
-    ctx.fill();
-    ctx.save();
-    traceHeadBackHair();
-    ctx.clip();
-    fillFlowingRainbowBands(ctx, rainbowBands, -33, 30, -144, -82, hairLag * 0.2);
-    ctx.restore();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.2;
-    traceHeadBackHair();
-    ctx.stroke();
+    // Back-of-head hair dome (rainbow or classic dark half-up)
+    drawLydiaHeadBackHair(ctx, isClassic, hairLag, motion.hairLag * 0.22, hairColor, hairGloss, INK);
 
     // Cute ear
     ctx.fillStyle = skinMain;
@@ -980,115 +1204,15 @@
     ctx.fill();
     ctx.stroke();
 
-    // Far-side woven rainbow braid with tangerine-orange butterfly clip
-    drawRainbowBraid(ctx, {
-      x: 23.5,
-      y: -111,
-      length: 58,
-      halfW: 5.0,
-      swayX: hairLag * 0.25,
-      clipColor: '#ff8224',
-      clipInner: '#ffbe6b',
-      colorOffset: 2
-    });
-
-    // Seamless parted golden-rainbow top hair cap sweeping off forehead (zero hairline gap!)
-    const traceTopHair = function () {
-      ctx.beginPath();
-      ctx.arc(-1.5, -114, 30.2, Math.PI - 0.14, 0.06, false);
-      ctx.quadraticCurveTo(26.0, -106.0, 22.0, -108.5);
-      ctx.quadraticCurveTo(15.0, -118.5, 6.0, -123.5);
-      ctx.quadraticCurveTo(-7.0, -118.5, -19.5, -105.0);
-      ctx.quadraticCurveTo(-26.5, -104.5, -31.2, -109.8);
-      ctx.closePath();
-    };
-    ctx.fillStyle = '#f2cf7e';
-    traceTopHair();
-    ctx.fill();
-
-    ctx.save();
-    traceTopHair();
-    ctx.clip();
-    // Iconic pastel-pink crown-part glow right beneath the center of the tiara
-    ctx.fillStyle = '#ff9ec9';
-    ctx.beginPath();
-    ctx.ellipse(5.5, -128.0, 14.5, 9.2, 0.05, 0, Math.PI * 2);
-    ctx.fill();
-    // Sunny yellow & mint-aqua streaks sweeping gracefully into both side braids
-    ctx.fillStyle = '#f9e45b';
-    ctx.beginPath();
-    ctx.moveTo(-2, -142);
-    ctx.quadraticCurveTo(-18, -126, -30, -105);
-    ctx.lineTo(-21, -103);
-    ctx.quadraticCurveTo(-11, -120, 4, -138);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(10, -142);
-    ctx.quadraticCurveTo(21, -128, 29, -106);
-    ctx.lineTo(22, -104);
-    ctx.quadraticCurveTo(16, -120, 6, -138);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#80dbd8';
-    ctx.beginPath();
-    ctx.moveTo(-14, -142);
-    ctx.quadraticCurveTo(-24, -128, -33, -108);
-    ctx.lineTo(-26, -106);
-    ctx.quadraticCurveTo(-18, -124, -8, -140);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(15, -140);
-    ctx.quadraticCurveTo(24, -126, 30, -106);
-    ctx.lineTo(26, -104);
-    ctx.quadraticCurveTo(20, -122, 11, -138);
-    ctx.closePath();
-    ctx.fill();
-    // Subtle soft part line & glossy hair highlights
-    ctx.strokeStyle = '#c4896b';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(6.0, -123.5);
-    ctx.quadraticCurveTo(5.6, -130.0, 4.5, -136.0);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
-    ctx.lineWidth = 2.4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-14.5, -122.0);
-    ctx.quadraticCurveTo(-4, -129.0, 3.0, -127.0);
-    ctx.moveTo(10.0, -126.5);
-    ctx.quadraticCurveTo(17.5, -125.5, 22.0, -118.0);
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.0;
-    traceTopHair();
-    ctx.stroke();
-
-    // Near-side woven rainbow braid with magenta-pink butterfly clip
-    drawRainbowBraid(ctx, {
-      x: -21.5,
-      y: -110,
-      length: 62,
-      halfW: 5.6,
-      swayX: hairLag * 0.45,
-      clipColor: '#e82c8b',
-      clipInner: '#ff8ec6',
-      colorOffset: 0
-    });
-
-    // Sparkling silver & hot-pink jeweled princess tiara
-    drawPrincessTiara(ctx, 2.5, -132, 0.04);
+    // Front hair, side braids & princess tiara (or classic blunt bangs)
+    drawLydiaHeadFrontHair(ctx, isClassic, hairLag, hairColor, hairGloss, INK);
 
     const mouthOpen = eating
       ? Math.max(0, Math.sin(t * 11) * 0.45)
       : speech.mouthOpen;
     Rig2D.drawStorybookFace(ctx, {
       brows: {
-        color: '#8a6552', lw: 1.5,
+        color: isClassic ? '#3b2b2f' : '#8a6552', lw: 1.5,
         curves: [[-7.2, -107.4, -2.5, -108.9, 1.8, -107.5], [10.8, -107.5, 15.2, -108.9, 19.6, -107.3]]
       },
       blush: { color: 'rgba(236, 172, 154, 0.27)', ovals: [[-7.0, -93.8, 4.1, 2.4], [18.6, -93.8, 4.0, 2.4]] },

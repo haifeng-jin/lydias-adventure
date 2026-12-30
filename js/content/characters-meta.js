@@ -2,6 +2,25 @@
   window.LydiaGame = window.LydiaGame || {};
   window.LydiaGame.Content = window.LydiaGame.Content || {};
 
+  const DEFAULT_LYDIA_SKIN = 'rainbow';
+
+  const LYDIA_SKINS = [
+    {
+      id: 'rainbow',
+      name: '彩虹公主',
+      badge: '王冠编发',
+      desc: '彩虹长发 · 双色蝴蝶夹编发 · 银色粉钻公主王冠',
+      accent: '#e82c8b'
+    },
+    {
+      id: 'classic',
+      name: '经典齐刘海',
+      badge: '原版造型',
+      desc: '经典黑长直 · 齐刘海 · 温柔浅紫半扎发饰',
+      accent: '#7b66a8'
+    }
+  ];
+
   // Shared character/speaker metadata, UI accent colors & synthetic voice fallback cues
   const SPEAKERS = {
     lydia: {
@@ -131,6 +150,8 @@
   window.LydiaGame.Content.CharactersMeta = {
     SPEAKERS: SPEAKERS,
     STORY_SFX: STORY_SFX,
+    LYDIA_SKINS: LYDIA_SKINS,
+    DEFAULT_LYDIA_SKIN: DEFAULT_LYDIA_SKIN,
     VOICE_MANIFEST: {},
     voiceIdToPath: voiceIdToPath,
     buildVoiceManifest: buildVoiceManifest,

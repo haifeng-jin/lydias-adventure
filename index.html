@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Lydia 的上学大冒险</title>
-  <link rel="stylesheet" href="style.css?v=20261229-4" />
+  <link rel="stylesheet" href="style.css?v=20261229-5" />
 </head>
 <body>
   <div class="game-shell">
@@ -20,6 +20,10 @@
         <button id="btn-levels" class="hud-btn hud-btn-levels" type="button" title="选择关卡">
           <span aria-hidden="true">📋</span>
           <span class="btn-text">选关</span>
+        </button>
+        <button id="btn-skin" class="hud-btn hud-btn-skin" type="button" title="更换 Lydia 造型">
+          <span aria-hidden="true">👑</span>
+          <span class="btn-text">造型</span>
         </button>
         <button id="btn-hint" class="hud-btn hud-btn-hint" type="button" title="显示可点击物品提示（空格键）">
           <span aria-hidden="true">🔍</span>
@@ -71,6 +75,13 @@
             <span class="level-card-desc">校道下车 → 找 D8 教室 → 美术课、吃午饭、操场玩耍 → 放学。</span>
           </button>
         </div>
+        <div class="start-skin-row">
+          <button id="btn-start-skin" class="skin-trigger-btn" type="button">
+            <span aria-hidden="true">👑</span>
+            <span>更换 Lydia 造型</span>
+            <span id="start-skin-current" class="skin-current-pill">彩虹公主</span>
+          </button>
+        </div>
         <div class="story-tips">
           <span>👆 点击地面走动</span>
           <span>✨ 点击物品与门互动</span>
@@ -95,39 +106,54 @@
         </div>
       </div>
     </div>
+
+    <div id="overlay-skin" class="stage-overlay stage-overlay-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="skin-title">
+      <div class="story-card story-card-skin">
+        <button id="btn-skin-x" class="modal-close-btn" type="button" aria-label="关闭造型选择">✕</button>
+        <div class="story-badge badge-skin">✨ 造型衣橱</div>
+        <h2 id="skin-title" class="story-title">选择 Lydia 的造型</h2>
+        <p class="story-desc">
+          点击即可切换发型，所有关卡和车窗内都会立即生效！
+        </p>
+        <div id="skin-grid" class="skin-grid"></div>
+        <div class="skin-modal-actions">
+          <button id="btn-close-skin" class="primary-btn" type="button">确认使用</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Core Engine (plot-agnostic) -->
-  <script src="js/engine/constants.js?v=20261229-4"></script>
-  <script src="js/engine/skeleton.js?v=20261229-4"></script>
-  <script src="js/engine/world-state.js?v=20261229-4"></script>
-  <script src="js/engine/audio.js?v=20261229-4"></script>
-  <script src="js/engine/dialogue.js?v=20261229-4"></script>
-  <script src="js/engine/stage-renderer.js?v=20261229-4"></script>
-  <script src="js/engine/game-engine.js?v=20261229-4"></script>
+  <script src="js/engine/constants.js?v=20261229-5"></script>
+  <script src="js/engine/skeleton.js?v=20261229-5"></script>
+  <script src="js/engine/world-state.js?v=20261229-5"></script>
+  <script src="js/engine/audio.js?v=20261229-5"></script>
+  <script src="js/engine/dialogue.js?v=20261229-5"></script>
+  <script src="js/engine/stage-renderer.js?v=20261229-5"></script>
+  <script src="js/engine/game-engine.js?v=20261229-5"></script>
 
   <!-- Shared Visual Art Library -->
-  <script src="js/art/primitives.js?v=20261229-4"></script>
-  <script src="js/art/rig2d.js?v=20261229-4"></script>
-  <script src="js/art/props.js?v=20261229-4"></script>
-  <script src="js/art/characters.js?v=20261229-4"></script>
-  <script src="js/art/ui-icons.js?v=20261229-4"></script>
+  <script src="js/art/primitives.js?v=20261229-5"></script>
+  <script src="js/art/rig2d.js?v=20261229-5"></script>
+  <script src="js/art/props.js?v=20261229-5"></script>
+  <script src="js/art/characters.js?v=20261229-5"></script>
+  <script src="js/art/ui-icons.js?v=20261229-5"></script>
 
   <!-- Pure Scene Renderers -->
-  <script src="js/scenes/level1-scenes.js?v=20261229-4"></script>
-  <script src="js/scenes/level2-scenes.js?v=20261229-4"></script>
+  <script src="js/scenes/level1-scenes.js?v=20261229-5"></script>
+  <script src="js/scenes/level2-scenes.js?v=20261229-5"></script>
 
   <!-- Content: Characters, Voices, Dialogues, Rooms & Plots -->
-  <script src="js/content/characters-meta.js?v=20261229-4"></script>
-  <script src="js/content/plot-helpers.js?v=20261229-4"></script>
-  <script src="js/content/level1/dialogues.js?v=20261229-4"></script>
-  <script src="js/content/level1/rooms.js?v=20261229-4"></script>
-  <script src="js/content/level1/plot.js?v=20261229-4"></script>
-  <script src="js/content/level2/dialogues.js?v=20261229-4"></script>
-  <script src="js/content/level2/rooms.js?v=20261229-4"></script>
-  <script src="js/content/level2/plot.js?v=20261229-4"></script>
+  <script src="js/content/characters-meta.js?v=20261229-5"></script>
+  <script src="js/content/plot-helpers.js?v=20261229-5"></script>
+  <script src="js/content/level1/dialogues.js?v=20261229-5"></script>
+  <script src="js/content/level1/rooms.js?v=20261229-5"></script>
+  <script src="js/content/level1/plot.js?v=20261229-5"></script>
+  <script src="js/content/level2/dialogues.js?v=20261229-5"></script>
+  <script src="js/content/level2/rooms.js?v=20261229-5"></script>
+  <script src="js/content/level2/plot.js?v=20261229-5"></script>
 
   <!-- Application Bootstrap -->
-  <script src="js/main.js?v=20261229-4"></script>
+  <script src="js/main.js?v=20261229-5"></script>
 </body>
 </html>

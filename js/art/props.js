@@ -809,6 +809,7 @@
     if (lydiaInCar && Chars && typeof Chars.drawLydia === 'function') {
       const passengerState = {
         phase: 'playing',
+        skin: opts.state && opts.state.skin ? opts.state.skin : undefined,
         pointer: { active: false },
         lydia: {
           x: 0,

@@ -15,9 +15,43 @@
     G.Engine.registerLevel(G.Content.Level1);
     G.Engine.registerLevel(G.Content.Level2);
 
+    function renderSkinPreview(previewCanvas, skinId, t) {
+      const pctx = previewCanvas.getContext('2d');
+      if (!pctx) return;
+      const w = previewCanvas.width;
+      const h = previewCanvas.height;
+      const C = G.Constants;
+      pctx.clearRect(0, 0, w, h);
+      const previewState = {
+        phase: 'playing',
+        skin: skinId,
+        pointer: { active: false },
+        lydia: {
+          x: 0,
+          y: C.WALK_Y,
+          faceDir: 1,
+          animState: 'idle',
+          walkPhase: 0,
+          animTimer: 0,
+          motion: { speedNorm: 0, lean: 0, hairLag: 0, skirtSway: 0 }
+        },
+        speech: { speaker: null, talking: false, mouthOpen: 0, energy: 0, phase: 0 },
+        skeleton: null
+      };
+      pctx.save();
+      pctx.translate(w / 2, 336);
+      pctx.scale(1.32, 1.32);
+      pctx.translate(0, -C.WALK_Y);
+      G.Art.Characters.drawLydia(pctx, previewState, t || 0, {});
+      pctx.restore();
+    }
+
     G.Engine.init({
       speakers: Meta.SPEAKERS,
-      hudIcons: G.Art.UI.HUD_ICONS
+      hudIcons: G.Art.UI.HUD_ICONS,
+      skins: Meta.LYDIA_SKINS,
+      defaultSkin: Meta.DEFAULT_LYDIA_SKIN,
+      renderSkinPreview: renderSkinPreview
     });
   }
 

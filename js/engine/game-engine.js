@@ -4,6 +4,11 @@
   const levels = {};
   let levelOrder = [];
   let hudIcons = {};
+  let skins = [];
+  let activeSkin = 'rainbow';
+  const skinStorageKey = 'lydias_adventure_skin';
+  let renderSkinPreviewFn = null;
+  let skinPreviewCanvases = [];
   let welcomeText = '选择第一关或第二关，陪 Lydia 一起开始今天的上学冒险吧！';
 
   let canvas = null;
@@ -133,6 +138,7 @@
 
     const newState = {
       level: lvDef.id,
+      skin: activeSkin,
       phase: 'title',
       currentRoom: startRoom,
       visitedRooms: visited,
@@ -183,12 +189,19 @@
       roomMap: document.getElementById('room-map'),
       inventoryTray: document.getElementById('inventory-tray'),
       btnLevels: document.getElementById('btn-levels'),
+      btnSkin: document.getElementById('btn-skin'),
+      btnStartSkin: document.getElementById('btn-start-skin'),
+      startSkinCurrent: document.getElementById('start-skin-current'),
       btnHint: document.getElementById('btn-hint'),
       btnAudio: document.getElementById('btn-audio'),
       btnRestart: document.getElementById('btn-restart'),
       canvas: document.getElementById('game-canvas'),
       overlayStart: document.getElementById('overlay-start'),
       levelGrid: document.querySelector('.level-grid'),
+      overlaySkin: document.getElementById('overlay-skin'),
+      skinGrid: document.getElementById('skin-grid'),
+      btnCloseSkin: document.getElementById('btn-close-skin'),
+      btnSkinX: document.getElementById('btn-skin-x'),
       overlayComplete: document.getElementById('overlay-complete'),
       completeTitle: document.getElementById('complete-title'),
       completeDesc: document.getElementById('complete-desc'),
@@ -228,6 +241,119 @@
         );
       })
       .join('');
+  }
+
+  function findSkinDef(skinId) {
+    for (let i = 0; i < skins.length; i++) {
+      if (skins[i].id === skinId) return skins[i];
+    }
+    return skins[0] || null;
+  }
+
+  function isSkinModalOpen() {
+    return Boolean(dom.overlaySkin && !dom.overlaySkin.classList.contains('is-hidden'));
+  }
+
+  function loadSavedSkin(defaultSkin) {
+    let saved = null;
+    try {
+      saved = window.localStorage ? window.localStorage.getItem(skinStorageKey) : null;
+    } catch (e) {
+      saved = null;
+    }
+    if (saved && findSkinDef(saved)) return saved;
+    if (defaultSkin && findSkinDef(defaultSkin)) return defaultSkin;
+    return skins[0] ? skins[0].id : 'rainbow';
+  }
+
+  function syncSkinUi() {
+    const def = findSkinDef(activeSkin);
+    if (dom.startSkinCurrent && def) {
+      dom.startSkinCurrent.textContent = def.name;
+      dom.startSkinCurrent.style.background = def.accent || '#e82c8b';
+    }
+    if (dom.skinGrid) {
+      const cards = dom.skinGrid.querySelectorAll('.skin-card');
+      for (let i = 0; i < cards.length; i++) {
+        const isSel = cards[i].dataset.skinId === activeSkin;
+        cards[i].classList.toggle('is-selected', isSel);
+        cards[i].setAttribute('aria-pressed', isSel ? 'true' : 'false');
+      }
+    }
+  }
+
+  function drawSkinPreviews(t) {
+    if (typeof renderSkinPreviewFn !== 'function' || skinPreviewCanvases.length === 0) return;
+    for (let i = 0; i < skinPreviewCanvases.length; i++) {
+      const item = skinPreviewCanvases[i];
+      renderSkinPreviewFn(item.canvas, item.id, t);
+    }
+  }
+
+  function renderSkinCards() {
+    if (!dom.skinGrid || skins.length === 0) return;
+    skinPreviewCanvases = [];
+    dom.skinGrid.innerHTML = skins
+      .map(function (sk) {
+        return (
+          '<button class="skin-card" type="button" data-skin-id="' + sk.id + '" style="--skin-accent:' + (sk.accent || '#e82c8b') + '" aria-pressed="false">' +
+          '<span class="skin-card-badge">' + sk.badge + '</span>' +
+          '<span class="skin-card-status">✓ 使用中</span>' +
+          '<span class="skin-preview-wrap">' +
+          '<canvas class="skin-preview-canvas" width="296" height="372" data-preview-skin="' + sk.id + '"></canvas>' +
+          '</span>' +
+          '<span class="skin-card-name">' + sk.name + '</span>' +
+          '<span class="skin-card-desc">' + sk.desc + '</span>' +
+          '</button>'
+        );
+      })
+      .join('');
+    const canvases = dom.skinGrid.querySelectorAll('canvas[data-preview-skin]');
+    for (let i = 0; i < canvases.length; i++) {
+      skinPreviewCanvases.push({
+        id: canvases[i].dataset.previewSkin,
+        canvas: canvases[i]
+      });
+    }
+    syncSkinUi();
+  }
+
+  function setSkin(skinId, opts) {
+    const AudioFX = window.LydiaGame.Audio;
+    const def = findSkinDef(skinId);
+    if (!def) return false;
+    activeSkin = def.id;
+    if (state) state.skin = activeSkin;
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(skinStorageKey, activeSkin);
+      }
+    } catch (e) {
+      // ignore storage errors
+    }
+    syncSkinUi();
+    if (isSkinModalOpen()) {
+      drawSkinPreviews(elapsedTime);
+    }
+    if (opts && opts.playSound && AudioFX) {
+      AudioFX.unlock();
+      AudioFX.playHint();
+    }
+    return true;
+  }
+
+  function openSkinModal() {
+    const AudioFX = window.LydiaGame.Audio;
+    if (!dom.overlaySkin) return;
+    if (AudioFX) AudioFX.unlock();
+    syncSkinUi();
+    dom.overlaySkin.classList.remove('is-hidden');
+    drawSkinPreviews(elapsedTime);
+  }
+
+  function closeSkinModal() {
+    if (!dom.overlaySkin) return;
+    dom.overlaySkin.classList.add('is-hidden');
   }
 
   function resizeCanvas() {
@@ -777,6 +903,9 @@
     if (ctx) {
       window.LydiaGame.StageRenderer.render(ctx, activeLevel(), state, elapsedTime);
     }
+    if (isSkinModalOpen()) {
+      drawSkinPreviews(elapsedTime);
+    }
     rafId = window.requestAnimationFrame(loop);
   }
 
@@ -817,6 +946,22 @@
       });
     }
     if (dom.btnLevels) dom.btnLevels.addEventListener('click', showLevelSelect);
+    if (dom.btnSkin) dom.btnSkin.addEventListener('click', openSkinModal);
+    if (dom.btnStartSkin) dom.btnStartSkin.addEventListener('click', openSkinModal);
+    if (dom.btnCloseSkin) dom.btnCloseSkin.addEventListener('click', closeSkinModal);
+    if (dom.btnSkinX) dom.btnSkinX.addEventListener('click', closeSkinModal);
+    if (dom.overlaySkin) {
+      dom.overlaySkin.addEventListener('click', function (ev) {
+        if (ev.target === dom.overlaySkin) closeSkinModal();
+      });
+    }
+    if (dom.skinGrid) {
+      dom.skinGrid.addEventListener('click', function (ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-skin-id]') : null;
+        if (!btn) return;
+        setSkin(btn.dataset.skinId, { playSound: true });
+      });
+    }
     if (dom.btnBackLevels) dom.btnBackLevels.addEventListener('click', showLevelSelect);
     if (dom.btnNextLevel) {
       dom.btnNextLevel.addEventListener('click', function () {
@@ -830,6 +975,12 @@
     if (dom.btnAudio) dom.btnAudio.addEventListener('click', handleMuteToggle);
 
     window.addEventListener('keydown', function (ev) {
+      if (ev.code === 'Escape' && isSkinModalOpen()) {
+        ev.preventDefault();
+        closeSkinModal();
+        return;
+      }
+      if (isSkinModalOpen()) return;
       if (ev.code === 'Space' && state.phase === 'playing') {
         ev.preventDefault();
         triggerHint();
@@ -847,6 +998,9 @@
     if (!canvas || !ctx) return;
     const cfg = config || {};
     hudIcons = cfg.hudIcons || {};
+    skins = Array.isArray(cfg.skins) ? cfg.skins.slice() : [];
+    renderSkinPreviewFn = typeof cfg.renderSkinPreview === 'function' ? cfg.renderSkinPreview : null;
+    activeSkin = loadSavedSkin(cfg.defaultSkin);
     if (cfg.welcomeText) welcomeText = cfg.welcomeText;
     window.LydiaGame.Dialogue.configure({
       dom: {
@@ -859,6 +1013,7 @@
       defaultSpeaker: (window.LydiaGame.Constants && window.LydiaGame.Constants.DEFAULT_SPEAKER) || 'lydia'
     });
     renderLevelCards();
+    renderSkinCards();
     state = createStateForLevel(levelOrder[0] || 1);
     resizeCanvas();
     syncHud();
@@ -878,6 +1033,10 @@
     startLevel: startLevel,
     resetLevel: resetLevel,
     showLevelSelect: showLevelSelect,
+    getSkin: function () { return activeSkin; },
+    setSkin: setSkin,
+    openSkinModal: openSkinModal,
+    closeSkinModal: closeSkinModal,
     getState: function () { return state; }
   };
 })();
