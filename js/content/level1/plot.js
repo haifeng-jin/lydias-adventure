@@ -97,6 +97,18 @@
     getTimeOfDay: function () {
       return 'morning';
     },
+    getBgmTheme: function () {
+      return 'morning_home';
+    },
+    getInitialVoiceIds: function () {
+      return ['lydiaOpening', 'lydiaPickupBackpackOnly', 'lydiaPickupLunchAll'];
+    },
+    getAllVoiceIds: function () {
+      const Meta = window.LydiaGame.Content.CharactersMeta;
+      return Meta && typeof Meta.collectVoiceIds === 'function'
+        ? Meta.collectVoiceIds(window.LydiaGame.Content.Level1Dialogues)
+        : [];
+    },
     renderScene: function (ctx, state, t) {
       window.LydiaGame.Scenes.Level1.render(ctx, state, t);
     },

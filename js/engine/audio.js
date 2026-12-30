@@ -16,6 +16,8 @@
   let activeAudioEl = null;
   let activeAudioCleanup = null;
   let playToken = 0;
+  let loadingVoiceToken = 0;
+  let bgPrefetchToken = 0;
   let voiceAnalyser = null;
   let voiceTimeData = null;
   let smoothedVoiceLevel = 0;
@@ -30,18 +32,24 @@
   function registerVoices(map) {
     if (!map) return;
     Object.keys(map).forEach(function (key) {
-      const versioned = withAssetVersion(map[key]);
-      voiceSources[key] = versioned;
-      if (typeof window.Audio === 'function' && !htmlVoices[key]) {
-        try {
-          const audio = new window.Audio(versioned);
-          audio.preload = 'auto';
-          htmlVoices[key] = audio;
-        } catch (e) {
-          // Ignore environments without HTMLAudioElement
-        }
-      }
+      voiceSources[key] = withAssetVersion(map[key]);
     });
+  }
+
+  function getOrCreateHtmlVoice(voiceId) {
+    if (!voiceId || !voiceSources[voiceId] || typeof window.Audio !== 'function') {
+      return null;
+    }
+    if (!htmlVoices[voiceId]) {
+      try {
+        const audio = new window.Audio(voiceSources[voiceId]);
+        audio.preload = 'none';
+        htmlVoices[voiceId] = audio;
+      } catch (e) {
+        return null;
+      }
+    }
+    return htmlVoices[voiceId];
   }
 
   function registerSpeakerCues(map) {
@@ -124,7 +132,7 @@
     if (voiceLoadPromises[voiceId]) {
       return voiceLoadPromises[voiceId];
     }
-    const ctx = ensureContext();
+    const ctx = getOrCreateContext();
     if (!ctx) {
       return Promise.reject(new Error('No AudioContext'));
     }
@@ -150,6 +158,112 @@
     return p;
   }
 
+  function dedupeRegisteredVoiceIds(voiceIds) {
+    const out = [];
+    const seen = {};
+    if (!Array.isArray(voiceIds)) return out;
+    for (let i = 0; i < voiceIds.length; i++) {
+      const id = voiceIds[i];
+      if (id && voiceSources[id] && !seen[id]) {
+        seen[id] = true;
+        out.push(id);
+      }
+    }
+    return out;
+  }
+
+  function isVoiceCached(voiceId) {
+    return Boolean(voiceId && voiceBuffers[voiceId]);
+  }
+
+  function getUncachedVoiceIds(voiceIds) {
+    return dedupeRegisteredVoiceIds(voiceIds).filter(function (id) {
+      return !voiceBuffers[id];
+    });
+  }
+
+  function preloadVoices(voiceIds, onProgress, opts) {
+    const o = opts || {};
+    const unique = dedupeRegisteredVoiceIds(voiceIds);
+    const total = unique.length;
+    const notify = function (doneCount) {
+      if (typeof onProgress === 'function') {
+        try { onProgress(doneCount, total); } catch (e) {}
+      }
+    };
+    const uncached = unique.filter(function (id) { return !voiceBuffers[id]; });
+    const cachedCount = total - uncached.length;
+    if (total === 0 || uncached.length === 0 || !canUseWebAudioFetch() || muted || !getOrCreateContext()) {
+      notify(total);
+      return Promise.resolve({ loaded: total, total: total });
+    }
+
+    const concurrency = Math.max(1, o.concurrency || 3);
+    const timeoutMs = o.timeoutMs != null ? o.timeoutMs : 6000;
+    let done = cachedCount;
+    let cursor = 0;
+    let settled = false;
+    notify(done);
+
+    return new Promise(function (resolve) {
+      let timerId = null;
+      const finish = function () {
+        if (settled) return;
+        settled = true;
+        if (timerId !== null) {
+          window.clearTimeout(timerId);
+          timerId = null;
+        }
+        resolve({ loaded: done, total: total });
+      };
+      if (timeoutMs > 0) {
+        timerId = window.setTimeout(finish, timeoutMs);
+      }
+      function runNext() {
+        if (settled) return;
+        if (cursor >= uncached.length) {
+          if (done >= total) finish();
+          return;
+        }
+        const id = uncached[cursor++];
+        loadVoiceBuffer(id)
+          .catch(function () {})
+          .then(function () {
+            done = Math.min(total, done + 1);
+            if (!settled) notify(done);
+            if (done >= total) {
+              finish();
+            } else {
+              runNext();
+            }
+          });
+      }
+      const workers = Math.min(concurrency, uncached.length);
+      for (let w = 0; w < workers; w++) runNext();
+    });
+  }
+
+  function prefetchVoicesInBackground(voiceIds) {
+    bgPrefetchToken += 1;
+    const myToken = bgPrefetchToken;
+    if (muted || !canUseWebAudioFetch() || !getOrCreateContext()) return;
+    const uncached = getUncachedVoiceIds(voiceIds);
+    if (!uncached.length) return;
+    let cursor = 0;
+    const workers = Math.min(2, uncached.length);
+    function pump() {
+      if (myToken !== bgPrefetchToken || muted || cursor >= uncached.length) return;
+      const id = uncached[cursor++];
+      loadVoiceBuffer(id)
+        .catch(function () {})
+        .then(function () {
+          if (myToken !== bgPrefetchToken || muted || cursor >= uncached.length) return;
+          window.setTimeout(pump, 120);
+        });
+    }
+    for (let w = 0; w < workers; w++) pump();
+  }
+
   function prefetchVoices(voiceIds) {
     if (!voiceIds || !voiceIds.length || muted || !canUseWebAudioFetch()) return;
     if (!ensureContext()) return;
@@ -163,6 +277,7 @@
 
   function stopVoice() {
     playToken += 1;
+    loadingVoiceToken = 0;
     smoothedVoiceLevel = 0;
     if (activeSource) {
       const src = activeSource;
@@ -191,7 +306,7 @@
   }
 
   function playHtmlVoice(voiceId, safeDone, myToken) {
-    const audio = htmlVoices[voiceId];
+    const audio = getOrCreateHtmlVoice(voiceId);
     if (!audio) {
       safeDone(false);
       return;
@@ -256,8 +371,12 @@
     if (canUseWebAudioFetch()) {
       const ctx = ensureContext();
       if (ctx) {
+        if (!voiceBuffers[voiceId]) {
+          loadingVoiceToken = myToken;
+        }
         loadVoiceBuffer(voiceId)
           .then(function (buf) {
+            if (loadingVoiceToken === myToken) loadingVoiceToken = 0;
             if (myToken !== playToken || muted) return;
             const currentCtx = ensureContext();
             if (!currentCtx) {
@@ -282,6 +401,7 @@
             src.start(0);
           })
           .catch(function () {
+            if (loadingVoiceToken === myToken) loadingVoiceToken = 0;
             if (myToken !== playToken || muted) return;
             playHtmlVoice(voiceId, safeDone, myToken);
           });
@@ -291,6 +411,10 @@
 
     playHtmlVoice(voiceId, safeDone, myToken);
     return true;
+  }
+
+  function isVoiceLoading() {
+    return loadingVoiceToken !== 0 && loadingVoiceToken === playToken && !isVoiceActive();
   }
 
   function isVoiceActive() {
@@ -410,6 +534,8 @@
     playSfx: playSfx,
     playSequence: playSequence,
     unlock: unlock,
+    getContext: getOrCreateContext,
+    canUseWebAudioFetch: canUseWebAudioFetch,
     isMuted: isMuted,
     toggleMute: toggleMute,
     playFootstep: playFootstep,
@@ -424,7 +550,12 @@
     playVoice: playVoice,
     stopVoice: stopVoice,
     isVoiceActive: isVoiceActive,
+    isVoiceLoading: isVoiceLoading,
     getVoiceLevel: getVoiceLevel,
+    isVoiceCached: isVoiceCached,
+    getUncachedVoiceIds: getUncachedVoiceIds,
+    preloadVoices: preloadVoices,
+    prefetchVoicesInBackground: prefetchVoicesInBackground,
     prefetchVoices: prefetchVoices
   };
 })();

@@ -564,6 +564,18 @@
     getTimeOfDay: function (state) {
       return window.LydiaGame.Scenes.Level2.getTimeOfDay(state);
     },
+    getBgmTheme: function (state) {
+      return state && state.plot && state.plot.stage === 'pack_up' ? 'sunset_home' : 'school_day';
+    },
+    getInitialVoiceIds: function () {
+      return ['l2TeacherWelcomeD8', 'l2PutBackpack', 'l2PutLunch'];
+    },
+    getAllVoiceIds: function () {
+      const Meta = window.LydiaGame.Content.CharactersMeta;
+      return Meta && typeof Meta.collectVoiceIds === 'function'
+        ? Meta.collectVoiceIds(window.LydiaGame.Content.Level2Dialogues)
+        : [];
+    },
     renderScene: function (ctx, state, t) {
       window.LydiaGame.Scenes.Level2.render(ctx, state, t);
     },

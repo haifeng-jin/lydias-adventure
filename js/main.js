@@ -11,6 +11,9 @@
     G.Audio.registerVoices(manifest);
     G.Audio.registerSpeakerCues(Meta.getSpeakerCues());
     G.Audio.registerSfx(Meta.STORY_SFX);
+    if (G.BGM && G.Content.BgmThemes) {
+      G.BGM.registerThemes(G.Content.BgmThemes);
+    }
 
     G.Engine.registerLevel(G.Content.Level1);
     G.Engine.registerLevel(G.Content.Level2);

@@ -104,11 +104,11 @@
   }
 
   /**
-   * Derive the complete voiceId -> audio/<kebab>.wav manifest directly from
-   * dialogue modules so dialogue scripts remain the single source of truth.
+   * Collect deduplicated voiceId strings from any dialogue module tree.
    */
-  function buildVoiceManifest(sources) {
-    const manifest = {};
+  function collectVoiceIds(sources) {
+    const ids = [];
+    const seenIds = {};
     const seen = new WeakSet();
 
     function walk(node) {
@@ -119,8 +119,9 @@
         for (let i = 0; i < node.length; i++) walk(node[i]);
         return;
       }
-      if (typeof node.voiceId === 'string' && node.voiceId) {
-        manifest[node.voiceId] = voiceIdToPath(node.voiceId);
+      if (typeof node.voiceId === 'string' && node.voiceId && !seenIds[node.voiceId]) {
+        seenIds[node.voiceId] = true;
+        ids.push(node.voiceId);
       }
       const keys = Object.keys(node);
       for (let i = 0; i < keys.length; i++) {
@@ -129,6 +130,19 @@
     }
 
     walk(sources);
+    return ids;
+  }
+
+  /**
+   * Derive the complete voiceId -> audio/<kebab>.wav manifest directly from
+   * dialogue modules so dialogue scripts remain the single source of truth.
+   */
+  function buildVoiceManifest(sources) {
+    const manifest = {};
+    const ids = collectVoiceIds(sources);
+    for (let i = 0; i < ids.length; i++) {
+      manifest[ids[i]] = voiceIdToPath(ids[i]);
+    }
     return manifest;
   }
 
@@ -186,6 +200,7 @@
     DEFAULT_LYDIA_SKIN: DEFAULT_LYDIA_SKIN,
     VOICE_MANIFEST: {},
     voiceIdToPath: voiceIdToPath,
+    collectVoiceIds: collectVoiceIds,
     buildVoiceManifest: buildVoiceManifest,
     getSpeakerCues: getSpeakerCues
   };

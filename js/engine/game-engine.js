@@ -19,6 +19,9 @@
   let lastTimestamp = 0;
   let elapsedTime = 0;
   let rafId = null;
+  let levelLoadToken = 0;
+  let voiceLoadingTime = 0;
+  let bgPrefetchTimer = null;
 
   function createMotionState(x) {
     return {
@@ -198,9 +201,14 @@
       btnSettingsAudio: document.getElementById('btn-settings-audio'),
       settingsAudioIcon: document.getElementById('settings-audio-icon'),
       settingsAudioStatus: document.getElementById('settings-audio-status'),
+      btnSettingsBgm: document.getElementById('btn-settings-bgm'),
+      settingsBgmIcon: document.getElementById('settings-bgm-icon'),
+      settingsBgmStatus: document.getElementById('settings-bgm-status'),
       btnSettingsRestart: document.getElementById('btn-settings-restart'),
+      btnSettingsRefresh: document.getElementById('btn-settings-refresh'),
       btnStartSkin: document.getElementById('btn-start-skin'),
       startSkinCurrent: document.getElementById('start-skin-current'),
+      btnStartRefresh: document.getElementById('btn-start-refresh'),
       canvas: document.getElementById('game-canvas'),
       overlayStart: document.getElementById('overlay-start'),
       btnStartX: document.getElementById('btn-start-x'),
@@ -209,12 +217,18 @@
       overlaySkin: document.getElementById('overlay-skin'),
       skinGrid: document.getElementById('skin-grid'),
       btnCloseSkin: document.getElementById('btn-close-skin'),
+      overlayLoading: document.getElementById('overlay-loading'),
+      loadingTitle: document.getElementById('loading-title'),
+      loadingBarTrack: document.getElementById('loading-bar-track'),
+      loadingBarFill: document.getElementById('loading-bar-fill'),
+      loadingPercent: document.getElementById('loading-percent'),
       overlayComplete: document.getElementById('overlay-complete'),
       completeTitle: document.getElementById('complete-title'),
       btnNextLevel: document.getElementById('btn-next-level'),
       dialogueBox: document.getElementById('dialogue-box'),
       dialogueSpeaker: document.getElementById('dialogue-speaker'),
-      dialogueText: document.getElementById('dialogue-text')
+      dialogueText: document.getElementById('dialogue-text'),
+      dialogueLoading: document.getElementById('dialogue-loading')
     };
     canvas = dom.canvas;
     ctx = canvas ? canvas.getContext('2d') : null;
@@ -259,8 +273,96 @@
     return Boolean(dom.overlaySettings && !dom.overlaySettings.classList.contains('is-hidden'));
   }
 
+  function isLoadingOverlayOpen() {
+    return Boolean(dom.overlayLoading && !dom.overlayLoading.classList.contains('is-hidden'));
+  }
+
   function isGamePausedByModal() {
-    return isSkinModalOpen() || isSettingsModalOpen() || (isLevelSelectOpen() && levelSelectCanResume);
+    return isSkinModalOpen() || isSettingsModalOpen() || isLoadingOverlayOpen() || (isLevelSelectOpen() && levelSelectCanResume);
+  }
+
+  function syncBgmTheme() {
+    const BGM = window.LydiaGame.BGM;
+    if (!BGM || !state) return;
+    if (
+      state.phase === 'playing' ||
+      state.phase === 'transition' ||
+      state.phase === 'ending' ||
+      state.phase === 'loading'
+    ) {
+      const lv = activeLevel();
+      const theme = lv && typeof lv.getBgmTheme === 'function' ? lv.getBgmTheme(state) : null;
+      if (theme) BGM.setTheme(theme);
+    }
+  }
+
+  function updateLoadingUi(done, total) {
+    const pct = total > 0 ? Math.max(8, Math.min(100, Math.round((done / total) * 100))) : 100;
+    if (dom.loadingBarFill) dom.loadingBarFill.style.width = pct + '%';
+    if (dom.loadingPercent) dom.loadingPercent.textContent = pct + '%';
+    if (dom.loadingBarTrack) dom.loadingBarTrack.setAttribute('aria-valuenow', String(pct));
+  }
+
+  function hideLoadingOverlay() {
+    if (dom.overlayLoading) dom.overlayLoading.classList.add('is-hidden');
+  }
+
+  function buildForceRefreshUrl(href, ts) {
+    const base = href || (window.location ? window.location.href : 'index.html');
+    const stamp = String(ts != null ? ts : Date.now());
+    try {
+      const u = new URL(base);
+      u.searchParams.set('_r', stamp);
+      return u.toString();
+    } catch (e) {
+      const clean = base.replace(/([?&])_r=[^&]*(&)?/g, function (m, p1, p2) {
+        return p2 ? p1 : '';
+      }).replace(/[?&]$/, '');
+      return clean + (clean.indexOf('?') === -1 ? '?' : '&') + '_r=' + encodeURIComponent(stamp);
+    }
+  }
+
+  function forceRefreshApp() {
+    if (dom.btnStartRefresh) {
+      dom.btnStartRefresh.disabled = true;
+      dom.btnStartRefresh.textContent = '正在刷新…';
+    }
+    if (dom.btnSettingsRefresh) {
+      dom.btnSettingsRefresh.disabled = true;
+      const main = dom.btnSettingsRefresh.querySelector('.settings-item-main');
+      if (main) main.textContent = '🔄 正在刷新…';
+    }
+    const targetUrl = buildForceRefreshUrl(window.location.href);
+    const tasks = [];
+    try {
+      if (window.caches && typeof window.caches.keys === 'function') {
+        tasks.push(
+          window.caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+          }).catch(function () {})
+        );
+      }
+      if (window.navigator && window.navigator.serviceWorker && typeof window.navigator.serviceWorker.getRegistrations === 'function') {
+        tasks.push(
+          window.navigator.serviceWorker.getRegistrations().then(function (regs) {
+            return Promise.all(regs.map(function (r) { return r.unregister(); }));
+          }).catch(function () {})
+        );
+      }
+    } catch (e) {}
+
+    let navigated = false;
+    const go = function () {
+      if (navigated) return;
+      navigated = true;
+      window.location.replace(targetUrl);
+    };
+    if (tasks.length === 0) {
+      go();
+      return;
+    }
+    window.setTimeout(go, 400);
+    Promise.all(tasks).then(go, go);
   }
 
   function openSettingsModal() {
@@ -396,6 +498,7 @@
 
   function syncHud() {
     const AudioFX = window.LydiaGame.Audio;
+    const BGM = window.LydiaGame.BGM;
     const World = window.LydiaGame.World;
     const lv = activeLevel();
     if (World) {
@@ -409,6 +512,15 @@
       dom.settingsAudioStatus.textContent = muted ? '已静音' : '已开启';
       dom.settingsAudioStatus.classList.toggle('is-muted', muted);
     }
+    const bgmOn = Boolean(BGM && BGM.isEnabled());
+    if (dom.settingsBgmIcon) {
+      dom.settingsBgmIcon.textContent = bgmOn ? '🎵' : '🔇';
+    }
+    if (dom.settingsBgmStatus) {
+      dom.settingsBgmStatus.textContent = bgmOn ? '已开启' : '已关闭';
+      dom.settingsBgmStatus.classList.toggle('is-muted', !bgmOn);
+    }
+    syncBgmTheme();
   }
 
   function spawnPickupParticles(x, y, colors) {
@@ -533,8 +645,16 @@
     return cachedPlotCtx;
   }
 
-  function startLevel(levelId) {
+  function startLevel(levelId, opts) {
     const AudioFX = window.LydiaGame.Audio;
+    const o = opts || {};
+    levelLoadToken += 1;
+    const myToken = levelLoadToken;
+    if (bgPrefetchTimer !== null) {
+      window.clearTimeout(bgPrefetchTimer);
+      bgPrefetchTimer = null;
+    }
+
     AudioFX.unlock();
     AudioFX.stopVoice();
     AudioFX.playHint();
@@ -545,13 +665,52 @@
     if (dom.overlaySettings) dom.overlaySettings.classList.add('is-hidden');
     if (dom.overlayComplete) dom.overlayComplete.classList.add('is-hidden');
     if (dom.overlaySkin) dom.overlaySkin.classList.add('is-hidden');
-    state.phase = 'playing';
-    state.stats.startTime = Date.now();
-    syncHud();
+
     const lv = activeLevel();
-    if (typeof lv.onStart === 'function') {
-      lv.onStart(getPlotContext());
+    const initialIds = lv && typeof lv.getInitialVoiceIds === 'function' ? lv.getInitialVoiceIds(state) : [];
+    const uncached = AudioFX.getUncachedVoiceIds ? AudioFX.getUncachedVoiceIds(initialIds) : [];
+
+    function beginLevelPlayback() {
+      if (myToken !== levelLoadToken) return;
+      hideLoadingOverlay();
+      state.phase = 'playing';
+      state.stats.startTime = Date.now();
+      syncHud();
+      if (typeof lv.onStart === 'function') {
+        lv.onStart(getPlotContext());
+      }
+      if (typeof lv.getAllVoiceIds === 'function' && AudioFX.prefetchVoicesInBackground) {
+        bgPrefetchTimer = window.setTimeout(function () {
+          bgPrefetchTimer = null;
+          if (myToken !== levelLoadToken) return;
+          AudioFX.prefetchVoicesInBackground(lv.getAllVoiceIds(state));
+        }, 400);
+      }
     }
+
+    if (
+      o.showProgress &&
+      uncached.length > 0 &&
+      AudioFX.canUseWebAudioFetch &&
+      AudioFX.canUseWebAudioFetch() &&
+      !AudioFX.isMuted() &&
+      dom.overlayLoading
+    ) {
+      state.phase = 'loading';
+      const label = lv && lv.meta && lv.meta.numLabel ? lv.meta.numLabel : '关卡';
+      if (dom.loadingTitle) dom.loadingTitle.textContent = '正在准备' + label + '…';
+      updateLoadingUi(0, initialIds.length);
+      dom.overlayLoading.classList.remove('is-hidden');
+      syncHud();
+      AudioFX.preloadVoices(initialIds, function (done, total) {
+        if (myToken === levelLoadToken) updateLoadingUi(done, total);
+      }, { timeoutMs: 6000, concurrency: 3 }).then(function () {
+        if (myToken === levelLoadToken) beginLevelPlayback();
+      });
+      return;
+    }
+
+    beginLevelPlayback();
   }
 
   function showLevelSelect() {
@@ -583,7 +742,7 @@
   }
 
   function resetLevel() {
-    startLevel(state.level);
+    startLevel(state.level, { showProgress: true });
   }
 
   function executeHotspotAction(hs) {
@@ -804,11 +963,24 @@
 
   function update(dt) {
     const C = window.LydiaGame.Constants;
+    const AudioFX = window.LydiaGame.Audio;
+    const BGM = window.LydiaGame.BGM;
     const Dialogue = window.LydiaGame.Dialogue;
     const lv = activeLevel();
     const plotCtx = getPlotContext();
 
     elapsedTime += dt;
+    if (BGM && typeof BGM.update === 'function') {
+      BGM.update(dt, Boolean(AudioFX && AudioFX.isVoiceActive && AudioFX.isVoiceActive()));
+    }
+    if (AudioFX && typeof AudioFX.isVoiceLoading === 'function' && AudioFX.isVoiceLoading()) {
+      voiceLoadingTime += dt;
+    } else {
+      voiceLoadingTime = 0;
+    }
+    if (dom.dialogueLoading) {
+      dom.dialogueLoading.classList.toggle('is-hidden', voiceLoadingTime <= 0.18);
+    }
     if (isGamePausedByModal()) {
       return;
     }
@@ -938,7 +1110,7 @@
         const btn = ev.target && ev.target.closest ? ev.target.closest('[data-level-id]') : null;
         if (!btn) return;
         const lvId = Number(btn.dataset.levelId);
-        if (lvId && levels[lvId]) startLevel(lvId);
+        if (lvId && levels[lvId]) startLevel(lvId, { showProgress: true });
       });
     }
     if (dom.btnSettings) dom.btnSettings.addEventListener('click', openSettingsModal);
@@ -962,6 +1134,17 @@
       });
     }
     if (dom.btnSettingsAudio) dom.btnSettingsAudio.addEventListener('click', handleMuteToggle);
+    if (dom.btnSettingsBgm) {
+      dom.btnSettingsBgm.addEventListener('click', function () {
+        const AudioFX = window.LydiaGame.Audio;
+        const BGM = window.LydiaGame.BGM;
+        if (AudioFX) AudioFX.unlock();
+        if (BGM) BGM.toggle();
+        syncHud();
+      });
+    }
+    if (dom.btnSettingsRefresh) dom.btnSettingsRefresh.addEventListener('click', forceRefreshApp);
+    if (dom.btnStartRefresh) dom.btnStartRefresh.addEventListener('click', forceRefreshApp);
     if (dom.btnSettingsRestart) {
       dom.btnSettingsRestart.addEventListener('click', function () {
         closeSettingsModal();
@@ -993,7 +1176,7 @@
       dom.btnNextLevel.addEventListener('click', function () {
         const nextId = Number(dom.btnNextLevel.dataset.nextLevel) || levelOrder[0] || 1;
         if (nextId && levels[nextId]) {
-          startLevel(nextId);
+          startLevel(nextId, { showProgress: true });
         }
       });
     }
@@ -1025,6 +1208,13 @@
   }
 
   function init(config) {
+    try {
+      if (window.location && window.location.search && window.location.search.indexOf('_r=') !== -1 && window.history && typeof window.history.replaceState === 'function') {
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('_r');
+        window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      }
+    } catch (e) {}
     cacheDom();
     if (!canvas || !ctx) return;
     const cfg = config || {};
@@ -1048,6 +1238,20 @@
     syncHud();
     window.LydiaGame.Dialogue.syncDom(state);
     bindEvents();
+    window.setTimeout(function () {
+      const AudioFX = window.LydiaGame.Audio;
+      if (!AudioFX || typeof AudioFX.prefetchVoicesInBackground !== 'function') return;
+      let openingIds = [];
+      for (let i = 0; i < levelOrder.length; i++) {
+        const lv = levels[levelOrder[i]];
+        if (lv && typeof lv.getInitialVoiceIds === 'function') {
+          openingIds = openingIds.concat(lv.getInitialVoiceIds(null).slice(0, 2));
+        }
+      }
+      if (openingIds.length > 0) {
+        AudioFX.prefetchVoicesInBackground(openingIds);
+      }
+    }, 450);
     if (rafId) window.cancelAnimationFrame(rafId);
     rafId = window.requestAnimationFrame(loop);
   }
@@ -1069,6 +1273,8 @@
     closeSkinModal: closeSkinModal,
     openSettingsModal: openSettingsModal,
     closeSettingsModal: closeSettingsModal,
+    forceRefresh: forceRefreshApp,
+    buildForceRefreshUrl: buildForceRefreshUrl,
     finishLevel: finishLevel,
     getState: function () { return state; }
   };

@@ -111,6 +111,26 @@
     getTimeOfDay: function (state) {
       return window.LydiaGame.Scenes.Level2.getTimeOfDay(state);
     },
+    getBgmTheme: function () {
+      return 'campus_explore';
+    },
+    getInitialVoiceIds: function () {
+      return ['l2MomDropoff', 'l2TeacherGreet', 'l2LydiaDropoff', 'l2BlockEastNeedBook', 'l2PickupStorybook'];
+    },
+    getAllVoiceIds: function () {
+      return [
+        'l2MomDropoff', 'l2TeacherGreet', 'l2LydiaDropoff',
+        'l2BlockEastNeedBook', 'l2PickupStorybook', 'l2BlockD8NeedBook',
+        'l2LydiaReturnBook', 'l2SherryThanksBook', 'l2FoundD8Complete',
+        'l2TaskReturnBook', 'l2TaskFindD8', 'l2TeacherStillSchool',
+        'l2SonaliNotYourClass', 'l2LydiaReplySonali',
+        'l2LydiaToSherry', 'l2SherryReply', 'l2LydiaToJoyce', 'l2JoyceReply',
+        'l2SignHint', 'l2Flowerbed', 'l2DoorC4', 'l2DoorC5', 'l2DoorD6',
+        'l2TeacherRapunzelHair', 'l2SonaliRapunzelHair', 'l2SherryRapunzelHair', 'l2JoyceRapunzelHair',
+        'l2TeacherElsaFreeze', 'l2SonaliElsaFreeze', 'l2SherryElsaFreeze', 'l2JoyceElsaFreeze',
+        'l2TeacherRainbowXray', 'l2SonaliRainbowXray', 'l2SherryRainbowXray', 'l2JoyceRainbowXray'
+      ];
+    },
     renderScene: function (ctx, state, t) {
       window.LydiaGame.Scenes.Level2.render(ctx, state, t);
     },
