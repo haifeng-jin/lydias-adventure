@@ -41,16 +41,71 @@
   }
 
   /**
+   * Solid ink silhouette behind the torso for a seamless open-shoulder arm joint.
+   * Keeps the outer shoulder outline continuous while hiding the inner half behind the torso fill.
+   */
+  function drawShoulderOutline(ctx, x0, y0, r0, stroke, lw) {
+    const lineW = lw == null ? 2.1 : lw;
+    ctx.fillStyle = stroke || window.LydiaGame.Constants.INK;
+    ctx.beginPath();
+    ctx.arc(x0, y0, r0 + lineW, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function fillOpenStartUpperInk(ctx, x0, y0, x1, y1, r0, r1, lineW, startInset) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const d = Math.hypot(dx, dy);
+    if (d <= 0.5) {
+      ctx.beginPath();
+      ctx.arc(x1, y1, r1 + lineW, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    const inset = Math.min(startInset, d * 0.45);
+    const sx = x0 + (dx / d) * inset;
+    const sy = y0 + (dy / d) * inset;
+    const rs = r0 + (r1 - r0) * (inset / d);
+    const rem = d - inset;
+    const a = Math.atan2(dy, dx);
+    const ratio = Math.max(-0.999, Math.min(0.999, (rs - r1) / rem));
+    const beta = Math.asin(ratio);
+    const startAng = a + Math.PI / 2 - beta;
+    const endAng = a - Math.PI / 2 + beta;
+
+    ctx.beginPath();
+    ctx.moveTo(sx + Math.cos(startAng) * (rs + lineW), sy + Math.sin(startAng) * (rs + lineW));
+    ctx.lineTo(sx + Math.cos(endAng) * (rs + lineW), sy + Math.sin(endAng) * (rs + lineW));
+    ctx.arc(x1, y1, r1 + lineW, endAng, startAng, false);
+    ctx.closePath();
+    ctx.fill();
+
+    const tipR = lineW * 0.5;
+    [startAng, endAng].forEach(function (ang) {
+      ctx.beginPath();
+      ctx.arc(sx + Math.cos(ang) * (rs + tipR), sy + Math.sin(ang) * (rs + tipR), tipR, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  /**
    * Seamless 2-segment jointed limb (no intersecting ink seam at knee/elbow!).
    * Optional shadeFill paints a subtle soft cel-shadow strip along the inner/back half.
+   * Optional opts.openStart omits the ink cap at (x0, y0) so sleeves blend seamlessly into torso clothes.
    */
-  function drawJointedLimb(ctx, x0, y0, x1, y1, x2, y2, r0, r1, r2, fill, shadeFill, stroke, lw) {
+  function drawJointedLimb(ctx, x0, y0, x1, y1, x2, y2, r0, r1, r2, fill, shadeFill, stroke, lw, opts) {
     const lineW = lw == null ? 2.1 : lw;
     const inkCol = stroke || window.LydiaGame.Constants.INK;
+    const o = opts || {};
 
     ctx.fillStyle = inkCol;
-    traceTaperedCapsule(ctx, x0, y0, x1, y1, r0 + lineW, r1 + lineW);
-    ctx.fill();
+    if (o.openStart) {
+      const startInset = o.startInset != null ? o.startInset : r0 * 0.2;
+      fillOpenStartUpperInk(ctx, x0, y0, x1, y1, r0, r1, lineW, startInset);
+    } else {
+      traceTaperedCapsule(ctx, x0, y0, x1, y1, r0 + lineW, r1 + lineW);
+      ctx.fill();
+    }
     traceTaperedCapsule(ctx, x1, y1, x2, y2, r1 + lineW, r2 + lineW);
     ctx.fill();
 
@@ -234,6 +289,7 @@
   }
 
   window.LydiaGame.Art.Rig2D = {
+    drawShoulderOutline: drawShoulderOutline,
     drawJointedLimb: drawJointedLimb,
     drawExpressiveMouth: drawExpressiveMouth,
     drawStorybookFace: drawStorybookFace

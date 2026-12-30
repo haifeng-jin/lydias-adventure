@@ -592,6 +592,7 @@
     ctx.stroke();
 
     // Pastel lavender-pink crewneck sweatshirt torso
+    Rig2D.drawShoulderOutline(ctx, -14, shY, 6.8, INK, 2.0);
     ctx.save();
     ctx.translate(0, -22);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
@@ -647,7 +648,7 @@
 
     // Near arm (-14) — IN FRONT OF torso (+ carried props!)
     const nearArmIK = Skel.solveLimbTarget(-14, shY, pose.nearHand, 18.5, 18.5, -1);
-    Rig2D.drawJointedLimb(ctx, -14, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.8, 6.0, 5.4, sweatMain, sweatShade, INK, 2.0);
+    Rig2D.drawJointedLimb(ctx, -14, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.8, 6.0, 5.4, sweatMain, sweatShade, INK, 2.0, { openStart: true });
     drawRibbedCuff(ctx, nearArmIK.endX, nearArmIK.endY, nearArmIK.ang2, sweatRib, INK);
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 6.2, skinMain, INK);
 
@@ -963,6 +964,7 @@
     }, bagStrap, 6.6, INK, 9.8, 'round');
 
     // Torso: crisp white relaxed zipped hoodie
+    Rig2D.drawShoulderOutline(ctx, -18, shY, 8.2, INK, 2.1);
     ctx.save();
     ctx.translate(0, -104);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
@@ -1119,7 +1121,7 @@
 
     // Near/viewer-side arm (-18) with 2-bone IK — IN FRONT OF torso and bag
     const nearArmIK = Skel.solveLimbTarget(-18, shY, resolved.nearHand, 28, 27, -1);
-    Rig2D.drawJointedLimb(ctx, -18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 8.2, 7.2, 6.4, topMain, topShade, INK, 2.1);
+    Rig2D.drawJointedLimb(ctx, -18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 8.2, 7.2, 6.4, topMain, topShade, INK, 2.1, { openStart: true });
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.0, skinNear, INK);
 
     // Head with breathing delay & conversational nod
@@ -1306,6 +1308,7 @@
     drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.0, skinFar, INK);
 
     // Lower warm camel-oat pleated midi skirt + tailored dusty slate-blue cardigan/vest
+    Rig2D.drawShoulderOutline(ctx, -22, shY, 7.6, INK, 2.1);
     ctx.save();
     ctx.translate(0, -104);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
@@ -1399,7 +1402,7 @@
 
     // Near/viewer-side arm (-22) with 2-bone IK — IN FRONT OF torso
     const nearArmIK = Skel.solveLimbTarget(-22, shY, resolved.nearHand, 28, 27, -1);
-    Rig2D.drawJointedLimb(ctx, -22, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.6, 6.8, 6.0, cardMain, cardShade, INK, 2.1);
+    Rig2D.drawJointedLimb(ctx, -22, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.6, 6.8, 6.0, cardMain, cardShade, INK, 2.1, { openStart: true });
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.0, skinNear, INK);
 
     // Head with breathing delay & conversational nod
@@ -1585,6 +1588,7 @@
     drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.0, skinFar, INK);
 
     // Warm plum embroidered kurta/tunic + golden border trim + marigold draped dupatta scarf
+    Rig2D.drawShoulderOutline(ctx, -22, shY, 7.6, INK, 2.1);
     ctx.save();
     ctx.translate(0, -104);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
@@ -1634,7 +1638,7 @@
 
     // Near/viewer-side arm (-22) with 2-bone IK — IN FRONT OF torso
     const nearArmIK = Skel.solveLimbTarget(-22, shY, resolved.nearHand, 28, 27, -1);
-    Rig2D.drawJointedLimb(ctx, -22, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.6, 6.8, 6.0, tunicMain, tunicShade, INK, 2.1);
+    Rig2D.drawJointedLimb(ctx, -22, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.6, 6.8, 6.0, tunicMain, tunicShade, INK, 2.1, { openStart: true });
     drawRibbedCuff(ctx, nearArmIK.endX, nearArmIK.endY, nearArmIK.ang2, scarfGold, INK);
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.0, skinNear, INK);
 
@@ -1795,6 +1799,8 @@
     ctx.translate(0, 58);
 
     // Cream pleated corduroy skirt with wooden buttons + cozy mint knit sweater
+    Rig2D.drawShoulderOutline(ctx, -20, shY, 6.4, INK, 2.0);
+    Rig2D.drawShoulderOutline(ctx, 20, shY, 6.4, INK, 2.0);
     ctx.save();
     ctx.translate(0, -58);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
@@ -1837,13 +1843,13 @@
 
     // Left waving arm (-20) with ribbed cuff
     const leftArmIK = Skel.solveLimbTarget(-20, shY, resolved.leftHand, 19, 18, 1);
-    Rig2D.drawJointedLimb(ctx, -20, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 6.4, 5.5, 4.9, sweatMain, sweatShade, INK, 2.0);
+    Rig2D.drawJointedLimb(ctx, -20, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 6.4, 5.5, 4.9, sweatMain, sweatShade, INK, 2.0, { openStart: true });
     drawRibbedCuff(ctx, leftArmIK.endX, leftArmIK.endY, leftArmIK.ang2, sweatRib, INK);
     drawHand(ctx, leftArmIK.endX, leftArmIK.endY, 6.0, '#ffe0c7', INK);
 
     // Right arm (+20): cradles wooden block in classroom, completely free on playground!
     const rightArmIK = Skel.solveLimbTarget(20, shY, resolved.rightHand, holdingBlock ? 18 : 19, holdingBlock ? 17 : 18, 1);
-    Rig2D.drawJointedLimb(ctx, 20, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.4, 5.5, 4.9, sweatMain, sweatShade, INK, 2.0);
+    Rig2D.drawJointedLimb(ctx, 20, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.4, 5.5, 4.9, sweatMain, sweatShade, INK, 2.0, { openStart: true });
     drawRibbedCuff(ctx, rightArmIK.endX, rightArmIK.endY, rightArmIK.ang2, sweatRib, INK);
     if (holdingBlock) {
       ctx.save();
@@ -1997,6 +2003,8 @@
     ctx.translate(0, 58);
 
     // Lavender pinafore dress layered over scalloped Peter Pan collar blouse
+    Rig2D.drawShoulderOutline(ctx, -21, shY, 6.0, INK, 2.0);
+    Rig2D.drawShoulderOutline(ctx, 21, shY, 6.0, INK, 2.0);
     ctx.save();
     ctx.translate(0, -58);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
@@ -2032,8 +2040,8 @@
     const armL2 = holdingBook ? 16.5 : 17;
     const leftArmIK = Skel.solveLimbTarget(-21, shY, resolved.leftHand, armL1, armL2, -1);
     const rightArmIK = Skel.solveLimbTarget(21, shY, resolved.rightHand, armL1, armL2, 1);
-    Rig2D.drawJointedLimb(ctx, -21, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 6.0, 5.1, 4.6, dressMain, dressShade, INK, 2.0);
-    Rig2D.drawJointedLimb(ctx, 21, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.0, 5.1, 4.6, dressMain, dressShade, INK, 2.0);
+    Rig2D.drawJointedLimb(ctx, -21, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 6.0, 5.1, 4.6, dressMain, dressShade, INK, 2.0, { openStart: true });
+    Rig2D.drawJointedLimb(ctx, 21, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.0, 5.1, 4.6, dressMain, dressShade, INK, 2.0, { openStart: true });
     drawRibbedCuff(ctx, leftArmIK.endX, leftArmIK.endY, leftArmIK.ang2, '#fffdf8', INK);
     drawRibbedCuff(ctx, rightArmIK.endX, rightArmIK.endY, rightArmIK.ang2, '#fffdf8', INK);
     if (holdingBook) {
@@ -2198,6 +2206,7 @@
     drawHand(ctx, farArmIK.endX, farArmIK.endY, 6.0, '#f3cfb4', INK);
 
     // Honey-yellow & cream striped rugby sweatshirt with collar, hem & tiny sporty crest
+    Rig2D.drawShoulderOutline(ctx, 18, shY, 6.4, INK, 2.0);
     ctx.save();
     ctx.translate(0, -58);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
@@ -2222,7 +2231,7 @@
 
     // Near/viewer-side arm (+18) with ribbed cuff
     const nearArmIK = Skel.solveLimbTarget(18, shY, resolved.nearHand, 19, 18, 1);
-    Rig2D.drawJointedLimb(ctx, 18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.4, 5.5, 4.9, teeGold, teeShade, INK, 2.0);
+    Rig2D.drawJointedLimb(ctx, 18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.4, 5.5, 4.9, teeGold, teeShade, INK, 2.0, { openStart: true });
     drawRibbedCuff(ctx, nearArmIK.endX, nearArmIK.endY, nearArmIK.ang2, teeShade, INK);
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 6.0, '#ffe0c7', INK);
 
@@ -2391,6 +2400,7 @@
     drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.0, skinFar, INK);
 
     // Torso: cream long-sleeve blouse + olive-sage linen art apron smock with craft pocket & brushes!
+    Rig2D.drawShoulderOutline(ctx, -22, shY, 7.8, INK, 2.1);
     ctx.save();
     ctx.translate(0, -104);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
@@ -2485,7 +2495,7 @@
 
     // Near/viewer-side arm (-22) in cream blouse sleeve — IN FRONT OF torso
     const nearArmIK = Skel.solveLimbTarget(-22, shY, resolved.nearHand, 28, 27, -1);
-    Rig2D.drawJointedLimb(ctx, -22, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.8, 7.0, 6.2, blouseMain, blouseShade, INK, 2.1);
+    Rig2D.drawJointedLimb(ctx, -22, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.8, 7.0, 6.2, blouseMain, blouseShade, INK, 2.1, { openStart: true });
     drawRibbedCuff(ctx, nearArmIK.endX, nearArmIK.endY, nearArmIK.ang2, '#e6d9c4', INK);
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.0, skinNear, INK);
 
