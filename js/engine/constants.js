@@ -2,7 +2,7 @@
   window.LydiaGame = window.LydiaGame || {};
 
   window.LydiaGame.Constants = {
-    ASSET_VERSION: '20261229-6',
+    ASSET_VERSION: '20261229-7',
     WIDTH: 1280,
     HEIGHT: 720,
     WALK_Y: 598,

@@ -113,10 +113,6 @@
     P.fillStrokeRounded(ctx, cfg.nicheX, cfg.nicheY, cfg.nicheW, cfg.nicheH, 6, cfg.nicheFill, C.INK, 2);
   }
 
-  function drawFriendBadge(ctx, x, labelY, name, color, t) {
-    window.LydiaGame.Art.Primitives.drawDirectionSign(ctx, x, labelY, name, color, t);
-  }
-
   function drawBulletinBoard(ctx, x, y, w, h) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
@@ -268,7 +264,6 @@
       radius: 12, fill: '#e06d53', stroke: INK, lw: 2.6, textColor: '#fffaf0',
       font: '800 22px ' + C.FONT_FAMILY, textOffsetY: 1
     });
-    P.drawDirectionSign(ctx, 1128, 134, '进入校园 →', '#5a6e94', t);
 
     // Sidewalk, curb & asphalt drop-off lane
     ctx.fillStyle = '#e6ded0';
@@ -469,8 +464,6 @@
     }
 
     P.drawSunbeam(ctx, 640, 0, 1080, 620, -180, pal.beam, pal.beamAlpha);
-    P.drawDirectionSign(ctx, 108, 195, '← 回校道', '#c98c24', t);
-    P.drawDirectionSign(ctx, 1148, 195, 'D 区走廊 →', '#e06d53', t);
     P.drawDustMotes(ctx, t, 360, 1120);
   }
 
@@ -525,7 +518,6 @@
 
     // Sunlit archway exit back to Courtyard
     drawSunlitArchExit(ctx, 1062, 218, 166, 304, tod, t);
-    P.drawDirectionSign(ctx, 1142, 184, '回中庭找 D 区 →', '#e06d53', t);
   }
 
   function drawCorridorEast(ctx, state, t) {
@@ -550,7 +542,6 @@
 
     // Sunlit archway exit left back to Courtyard
     drawSunlitArchExit(ctx, 42, 218, 152, 304, tod, t);
-    P.drawDirectionSign(ctx, 118, 184, '← 回中庭', '#c98c24', t);
 
     // Doors D6, D7, D8!
     Props.drawSchoolDoor(ctx, 280, 235, 165, 290, 'D6', '科学室', '#7ab093', false, 'science');
@@ -571,7 +562,6 @@
       P.drawSparkles(ctx, 987, 360, 96, t);
     }
     Props.drawSchoolDoor(ctx, 895, 225, 185, 300, 'D8 ★', 'Lydia 的教室', '#e07a5f', true, 'sunflower');
-    P.drawDirectionSign(ctx, 988, 150, '进入 D8 →', '#e06d53', t);
   }
 
   /* -------------------------------------------------------------
@@ -597,7 +587,6 @@
 
     // Left door back to D-wing corridor
     Props.drawInteriorDoor(ctx, 36, 220, 128, 302, '#86a7c4', 'right');
-    P.drawDirectionSign(ctx, 102, 184, '← 走廊', '#c98c24', t);
 
     // Clipped sunlit window (no overflowing clouds/sun!)
     P.drawClippedWindow(ctx, 225, 126, 230, 142, tod, t, { crossBar: false });
@@ -645,7 +634,6 @@
         holdingProp: true,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
       });
-      P.drawDirectionSign(ctx, 415, 366, 'Sherry', '#3d8c84', t);
     }
 
     if (!World || !state.characters || World.isCharacterInRoom(state, 'joyce', 'classroom_d7')) {
@@ -654,7 +642,6 @@
         holdingProp: true,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'joyce') : null
       });
-      P.drawDirectionSign(ctx, 705, 366, 'Joyce', '#7b66a8', t);
     }
 
     if (!World || !state.characters || World.isCharacterInRoom(state, 'sonali', 'classroom_d7')) {
@@ -662,7 +649,6 @@
         state: state,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'sonali') : null
       });
-      P.drawDirectionSign(ctx, 985, 290, 'Ms. Sonali', '#9b5b82', t);
     }
 
     P.drawDustMotes(ctx, t, 220, 1080);
@@ -691,7 +677,6 @@
 
     // Left hallway door (animated open/close during D8 teacher swap)
     Props.drawInteriorDoor(ctx, 36, 220, 128, 302, '#e07a5f', 'right', plot.d8DoorOpen || 0);
-    P.drawDirectionSign(ctx, 102, 184, '← 走廊', '#c98c24', t);
 
     // Tall clipped sunlit classroom window reflecting time-of-day!
     P.drawClippedWindow(ctx, 215, 126, 225, 142, tod, t, { crossBar: false });
@@ -888,7 +873,6 @@
     const pgOpen = plot.stage === 'playground' || plot.stage === 'pack_up';
     if (pgOpen) {
       drawSunlitArchExit(ctx, 1084, 218, 152, 304, tod, t);
-      P.drawDirectionSign(ctx, 1160, 184, '操场 →', '#6f9e85', t);
     } else {
       Props.drawInteriorDoor(ctx, 1084, 218, 152, 304, '#90a4b2', 'left');
       P.drawLabelBox(ctx, 1106, 362, 108, 30, '午饭后开放', {
@@ -951,7 +935,6 @@
     // School wall edge & return door to D8 left (hitbox {30,220,135,375})
     P.fillStrokeRounded(ctx, -6, 170, 180, 366, 4, '#f3e5cf', INK, 2.4);
     Props.drawInteriorDoor(ctx, 32, 220, 132, 315, '#e07a5f', 'right');
-    P.drawDirectionSign(ctx, 98, 184, '← 回D8教室', '#e06d53', t);
 
     // Upgraded Slide (hitbox {195,255,165,295})
     Props.drawPlaygroundSlide(ctx, 195, 255);
@@ -972,7 +955,6 @@
         holdingProp: false,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
       });
-      drawFriendBadge(ctx, 420, 355, 'Sherry', '#3d8c84', t);
     }
 
     if (World.isDrawableInRoom(state, 'joyce', 'playground', plot.stage === 'playground' || plot.stage === 'pack_up')) {
@@ -981,7 +963,6 @@
         holdingProp: false,
         speech: Skel ? Skel.getSpeakerSpeech(state, 'joyce') : null
       });
-      drawFriendBadge(ctx, 852, 355, 'Joyce', '#7b66a8', t);
     }
 
     // Classmate (hitbox {915,360,90,225})

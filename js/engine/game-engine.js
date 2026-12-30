@@ -3,7 +3,6 @@
 
   const levels = {};
   let levelOrder = [];
-  let hudIcons = {};
   let skins = [];
   let activeSkin = 'rainbow';
   const skinStorageKey = 'lydias_adventure_skin';
@@ -20,7 +19,6 @@
   let lastTimestamp = 0;
   let elapsedTime = 0;
   let rafId = null;
-  let lastHudSignature = '';
 
   function createMotionState(x) {
     return {
@@ -186,16 +184,19 @@
 
   function cacheDom() {
     dom = {
-      roomBadge: document.getElementById('room-badge'),
-      roomMap: document.getElementById('room-map'),
-      inventoryTray: document.getElementById('inventory-tray'),
-      btnLevels: document.getElementById('btn-levels'),
-      btnSkin: document.getElementById('btn-skin'),
+      btnSettings: document.getElementById('btn-settings'),
+      overlaySettings: document.getElementById('overlay-settings'),
+      btnSettingsX: document.getElementById('btn-settings-x'),
+      btnCloseSettings: document.getElementById('btn-close-settings'),
+      btnSettingsLevels: document.getElementById('btn-settings-levels'),
+      btnSettingsSkin: document.getElementById('btn-settings-skin'),
+      settingsSkinCurrent: document.getElementById('settings-skin-current'),
+      btnSettingsAudio: document.getElementById('btn-settings-audio'),
+      settingsAudioIcon: document.getElementById('settings-audio-icon'),
+      settingsAudioStatus: document.getElementById('settings-audio-status'),
+      btnSettingsRestart: document.getElementById('btn-settings-restart'),
       btnStartSkin: document.getElementById('btn-start-skin'),
       startSkinCurrent: document.getElementById('start-skin-current'),
-      btnHint: document.getElementById('btn-hint'),
-      btnAudio: document.getElementById('btn-audio'),
-      btnRestart: document.getElementById('btn-restart'),
       canvas: document.getElementById('game-canvas'),
       overlayStart: document.getElementById('overlay-start'),
       btnStartX: document.getElementById('btn-start-x'),
@@ -209,14 +210,10 @@
       completeTitle: document.getElementById('complete-title'),
       completeDesc: document.getElementById('complete-desc'),
       completeItems: document.getElementById('complete-items'),
-      completeStats: document.getElementById('complete-stats'),
       btnNextLevel: document.getElementById('btn-next-level'),
-      btnReplay: document.getElementById('btn-replay'),
-      btnBackLevels: document.getElementById('btn-back-levels'),
       dialogueBox: document.getElementById('dialogue-box'),
       dialogueSpeaker: document.getElementById('dialogue-speaker'),
-      dialogueText: document.getElementById('dialogue-text'),
-      dialogueNext: document.getElementById('dialogue-next')
+      dialogueText: document.getElementById('dialogue-text')
     };
     canvas = dom.canvas;
     ctx = canvas ? canvas.getContext('2d') : null;
@@ -261,8 +258,26 @@
     return Boolean(dom.overlayStart && !dom.overlayStart.classList.contains('is-hidden'));
   }
 
+  function isSettingsModalOpen() {
+    return Boolean(dom.overlaySettings && !dom.overlaySettings.classList.contains('is-hidden'));
+  }
+
   function isGamePausedByModal() {
-    return isSkinModalOpen() || (isLevelSelectOpen() && levelSelectCanResume);
+    return isSkinModalOpen() || isSettingsModalOpen() || (isLevelSelectOpen() && levelSelectCanResume);
+  }
+
+  function openSettingsModal() {
+    const AudioFX = window.LydiaGame.Audio;
+    if (!dom.overlaySettings) return;
+    if (AudioFX) AudioFX.unlock();
+    syncHud();
+    syncSkinUi();
+    dom.overlaySettings.classList.remove('is-hidden');
+  }
+
+  function closeSettingsModal() {
+    if (!dom.overlaySettings) return;
+    dom.overlaySettings.classList.add('is-hidden');
   }
 
   function syncLevelSelectCloseUi() {
@@ -287,6 +302,10 @@
     if (dom.startSkinCurrent && def) {
       dom.startSkinCurrent.textContent = def.name;
       dom.startSkinCurrent.style.background = def.accent || '#e82c8b';
+    }
+    if (dom.settingsSkinCurrent && def) {
+      dom.settingsSkinCurrent.textContent = def.name;
+      dom.settingsSkinCurrent.style.background = def.accent || '#e82c8b';
     }
     if (dom.skinGrid) {
       const cards = dom.skinGrid.querySelectorAll('.skin-card');
@@ -388,64 +407,13 @@
     if (World) {
       World.syncMainTask(state, lv);
     }
-    const room = lv.rooms[state.currentRoom];
-    if (dom.roomBadge && room) {
-      dom.roomBadge.textContent = room.name;
+    const muted = Boolean(AudioFX && AudioFX.isMuted());
+    if (dom.settingsAudioIcon) {
+      dom.settingsAudioIcon.textContent = muted ? '🔇' : '🔊';
     }
-
-    if (dom.roomMap && lv.roomMapOrder) {
-      const mappedCurrent = resolveRoomMapId(lv, state.currentRoom);
-      dom.roomMap.innerHTML = lv.roomMapOrder
-        .map(function (item, idx) {
-          const isCurrent = item.id === mappedCurrent;
-          const isVisited = Boolean(state.visitedRooms[item.id]);
-          const cls = 'room-pill' + (isCurrent ? ' is-current' : '') + (isVisited ? ' is-visited' : '');
-          const arrow = idx < lv.roomMapOrder.length - 1 ? '<span class="room-arrow" aria-hidden="true">›</span>' : '';
-          return '<span class="' + cls + '" data-room="' + item.id + '">' + item.label + '</span>' + arrow;
-        })
-        .join('');
-    }
-
-    if (dom.inventoryTray && typeof lv.getHudSlots === 'function') {
-      const slots = lv.getHudSlots(state);
-      const sig = JSON.stringify(slots);
-      if (sig !== lastHudSignature) {
-        const prevMap = {};
-        const prevNodes = dom.inventoryTray.querySelectorAll('.inv-slot');
-        for (let i = 0; i < prevNodes.length; i++) {
-          prevMap[prevNodes[i].id] = prevNodes[i].classList.contains('is-collected');
-        }
-        dom.inventoryTray.innerHTML = slots
-          .map(function (s) {
-            const cls = 'inv-slot' + (s.collected ? ' is-collected' : '');
-            const icon = hudIcons[s.iconType] || '';
-            return (
-              '<div id="' + s.id + '" class="' + cls + '" aria-label="' + s.label + (s.collected ? '：已完成' : '：未完成') + '">' +
-              '<span class="inv-icon" aria-hidden="true">' + icon + '</span>' +
-              '<span class="inv-label">' + s.label + '</span>' +
-              '<span class="inv-check" aria-hidden="true">✓</span>' +
-              '</div>'
-            );
-          })
-          .join('');
-        slots.forEach(function (s) {
-          if (s.collected && prevMap[s.id] === false) {
-            const el = document.getElementById(s.id);
-            if (el) {
-              void el.offsetWidth;
-              el.classList.add('just-picked');
-            }
-          }
-        });
-        lastHudSignature = sig;
-      }
-    }
-
-    if (dom.btnAudio) {
-      dom.btnAudio.textContent = AudioFX.isMuted() ? '🔇' : '🔊';
-    }
-    if (dom.btnHint) {
-      dom.btnHint.classList.toggle('is-active', state.hintTimer > 0);
+    if (dom.settingsAudioStatus) {
+      dom.settingsAudioStatus.textContent = muted ? '已静音' : '已开启';
+      dom.settingsAudioStatus.classList.toggle('is-muted', muted);
     }
   }
 
@@ -507,7 +475,6 @@
   function finishLevel() {
     const lv = activeLevel();
     state.phase = 'complete';
-    const secs = Math.max(1, Math.round((Date.now() - state.stats.startTime) / 1000));
     const cfg = typeof lv.getCompletionConfig === 'function' ? lv.getCompletionConfig(state) : {};
     if (dom.completeTitle) dom.completeTitle.textContent = cfg.title || '关卡完成！';
     if (dom.completeDesc) dom.completeDesc.textContent = cfg.desc || '';
@@ -520,15 +487,13 @@
     }
     if (dom.btnNextLevel) {
       if (cfg.nextLevelId && levels[cfg.nextLevelId]) {
-        dom.btnNextLevel.classList.remove('is-hidden');
+        const nextMeta = levels[cfg.nextLevelId].meta;
+        dom.btnNextLevel.textContent = nextMeta && nextMeta.numLabel ? '进入' + nextMeta.numLabel + ' →' : '进入下一关 →';
         dom.btnNextLevel.dataset.nextLevel = String(cfg.nextLevelId);
       } else {
-        dom.btnNextLevel.classList.add('is-hidden');
+        dom.btnNextLevel.textContent = '返回选关';
+        dom.btnNextLevel.dataset.nextLevel = '';
       }
-    }
-    if (dom.completeStats) {
-      dom.completeStats.textContent =
-        '用时 ' + secs + ' 秒 · 切换房间 ' + state.stats.roomChanges + ' 次 · 调查互动 ' + state.stats.inspections + ' 次';
     }
     if (dom.overlayComplete) dom.overlayComplete.classList.remove('is-hidden');
     syncHud();
@@ -588,10 +553,10 @@
     AudioFX.stopVoice();
     AudioFX.playHint();
     state = createStateForLevel(levelId);
-    lastHudSignature = '';
     levelSelectCanResume = false;
     syncLevelSelectCloseUi();
     if (dom.overlayStart) dom.overlayStart.classList.add('is-hidden');
+    if (dom.overlaySettings) dom.overlaySettings.classList.add('is-hidden');
     if (dom.overlayComplete) dom.overlayComplete.classList.add('is-hidden');
     if (dom.overlaySkin) dom.overlaySkin.classList.add('is-hidden');
     state.phase = 'playing';
@@ -633,15 +598,6 @@
 
   function resetLevel() {
     startLevel(state.level);
-  }
-
-  function triggerHint() {
-    const AudioFX = window.LydiaGame.Audio;
-    if (state.phase !== 'playing' || isGamePausedByModal()) return;
-    AudioFX.unlock();
-    AudioFX.playHint();
-    state.hintTimer = 3.2;
-    syncHud();
   }
 
   function executeHotspotAction(hs) {
@@ -983,7 +939,33 @@
         if (lvId && levels[lvId]) startLevel(lvId);
       });
     }
-    if (dom.btnLevels) dom.btnLevels.addEventListener('click', showLevelSelect);
+    if (dom.btnSettings) dom.btnSettings.addEventListener('click', openSettingsModal);
+    if (dom.btnSettingsX) dom.btnSettingsX.addEventListener('click', closeSettingsModal);
+    if (dom.btnCloseSettings) dom.btnCloseSettings.addEventListener('click', closeSettingsModal);
+    if (dom.overlaySettings) {
+      dom.overlaySettings.addEventListener('click', function (ev) {
+        if (ev.target === dom.overlaySettings) closeSettingsModal();
+      });
+    }
+    if (dom.btnSettingsLevels) {
+      dom.btnSettingsLevels.addEventListener('click', function () {
+        closeSettingsModal();
+        showLevelSelect();
+      });
+    }
+    if (dom.btnSettingsSkin) {
+      dom.btnSettingsSkin.addEventListener('click', function () {
+        closeSettingsModal();
+        openSkinModal();
+      });
+    }
+    if (dom.btnSettingsAudio) dom.btnSettingsAudio.addEventListener('click', handleMuteToggle);
+    if (dom.btnSettingsRestart) {
+      dom.btnSettingsRestart.addEventListener('click', function () {
+        closeSettingsModal();
+        resetLevel();
+      });
+    }
     if (dom.btnStartX) dom.btnStartX.addEventListener('click', closeLevelSelect);
     if (dom.btnResumeLevel) dom.btnResumeLevel.addEventListener('click', closeLevelSelect);
     if (dom.overlayStart) {
@@ -991,7 +973,6 @@
         if (ev.target === dom.overlayStart && levelSelectCanResume) closeLevelSelect();
       });
     }
-    if (dom.btnSkin) dom.btnSkin.addEventListener('click', openSkinModal);
     if (dom.btnStartSkin) dom.btnStartSkin.addEventListener('click', openSkinModal);
     if (dom.btnCloseSkin) dom.btnCloseSkin.addEventListener('click', closeSkinModal);
     if (dom.btnSkinX) dom.btnSkinX.addEventListener('click', closeSkinModal);
@@ -1007,17 +988,16 @@
         setSkin(btn.dataset.skinId, { playSound: true });
       });
     }
-    if (dom.btnBackLevels) dom.btnBackLevels.addEventListener('click', showLevelSelect);
     if (dom.btnNextLevel) {
       dom.btnNextLevel.addEventListener('click', function () {
         const nextId = Number(dom.btnNextLevel.dataset.nextLevel);
-        if (nextId && levels[nextId]) startLevel(nextId);
+        if (nextId && levels[nextId]) {
+          startLevel(nextId);
+        } else {
+          showLevelSelect();
+        }
       });
     }
-    if (dom.btnReplay) dom.btnReplay.addEventListener('click', resetLevel);
-    if (dom.btnRestart) dom.btnRestart.addEventListener('click', resetLevel);
-    if (dom.btnHint) dom.btnHint.addEventListener('click', triggerHint);
-    if (dom.btnAudio) dom.btnAudio.addEventListener('click', handleMuteToggle);
 
     window.addEventListener('keydown', function (ev) {
       if (ev.code === 'Escape') {
@@ -1027,6 +1007,9 @@
         } else if (isLevelSelectOpen() && levelSelectCanResume) {
           ev.preventDefault();
           closeLevelSelect();
+        } else if (isSettingsModalOpen()) {
+          ev.preventDefault();
+          closeSettingsModal();
         }
         return;
       }
@@ -1034,11 +1017,8 @@
         handleMuteToggle();
         return;
       }
-      if (isSkinModalOpen() || isLevelSelectOpen()) return;
-      if (ev.code === 'Space' && state.phase === 'playing') {
-        ev.preventDefault();
-        triggerHint();
-      } else if (ev.code === 'Enter' && state.phase === 'playing' && state.dialogue.blocking) {
+      if (isSkinModalOpen() || isLevelSelectOpen() || isSettingsModalOpen()) return;
+      if (ev.code === 'Enter' && state.phase === 'playing' && state.dialogue.blocking) {
         ev.preventDefault();
         Dialogue.advance(state);
       }
@@ -1049,7 +1029,6 @@
     cacheDom();
     if (!canvas || !ctx) return;
     const cfg = config || {};
-    hudIcons = cfg.hudIcons || {};
     skins = Array.isArray(cfg.skins) ? cfg.skins.slice() : [];
     renderSkinPreviewFn = typeof cfg.renderSkinPreview === 'function' ? cfg.renderSkinPreview : null;
     activeSkin = loadSavedSkin(cfg.defaultSkin);
@@ -1058,8 +1037,7 @@
       dom: {
         box: dom.dialogueBox,
         speaker: dom.dialogueSpeaker,
-        text: dom.dialogueText,
-        next: dom.dialogueNext
+        text: dom.dialogueText
       },
       speakers: cfg.speakers || {},
       defaultSpeaker: (window.LydiaGame.Constants && window.LydiaGame.Constants.DEFAULT_SPEAKER) || 'lydia'
@@ -1090,6 +1068,9 @@
     setSkin: setSkin,
     openSkinModal: openSkinModal,
     closeSkinModal: closeSkinModal,
+    openSettingsModal: openSettingsModal,
+    closeSettingsModal: closeSettingsModal,
+    finishLevel: finishLevel,
     getState: function () { return state; }
   };
 })();

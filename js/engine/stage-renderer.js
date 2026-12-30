@@ -15,64 +15,6 @@
     ctx.restore();
   }
 
-  function drawHotspotHighlights(ctx, levelDef, state, t) {
-    if (state.phase !== 'playing' || !levelDef) return;
-    const C = window.LydiaGame.Constants;
-    const P = window.LydiaGame.Art.Primitives;
-    const World = window.LydiaGame.World;
-    const hotspots = typeof levelDef.getVisibleHotspots === 'function'
-      ? levelDef.getVisibleHotspots(state.currentRoom, state)
-      : (World ? World.getVisibleHotspots(levelDef.rooms, state.currentRoom, state) : []);
-    const showAll = state.hintTimer > 0;
-
-    for (let i = 0; i < hotspots.length; i++) {
-      const hs = hotspots[i];
-      const isHovered = state.hoveredHotspotId === hs.id;
-      if (!showAll && !isHovered) continue;
-      if (showAll && !isHovered && World && World.isHotspotOffTask(state, hs)) {
-        continue;
-      }
-
-      const r = hs.rect;
-      const pulse = 0.5 + 0.5 * Math.sin(t * 6);
-      const isItem = hs.type === 'item' || hs.type === 'action';
-      const typeInfo = C.HOTSPOT_TYPES && C.HOTSPOT_TYPES[hs.type];
-      const color = typeInfo ? typeInfo.color : '#fbf5e8';
-
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = isHovered ? 3.5 : 2.8;
-      ctx.setLineDash([8, 6]);
-      ctx.lineDashOffset = -t * 18;
-      P.roundedRect(ctx, r.x + 2, r.y + 2, r.w - 4, r.h - 4, 16);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = isItem
-        ? 'rgba(242, 184, 75, ' + (0.08 + pulse * 0.08).toFixed(3) + ')'
-        : 'rgba(255, 250, 238, ' + (0.05 + pulse * 0.05).toFixed(3) + ')';
-      ctx.fill();
-
-      const labelText = (hs.actionVerb ? hs.actionVerb + ' · ' : '') + hs.label;
-      ctx.font = '700 15px ' + C.FONT_FAMILY;
-      const tw = ctx.measureText(labelText).width;
-      const pw = tw + 24;
-      const ph = 30;
-      let px = r.x + r.w / 2;
-      let py = r.y - 18;
-      if (py < 42) py = r.y + 24;
-      if (px - pw / 2 < 14) px = pw / 2 + 14;
-      if (px + pw / 2 > C.WIDTH - 14) px = C.WIDTH - pw / 2 - 14;
-
-      P.fillStrokeRounded(ctx, px - pw / 2, py - ph / 2, pw, ph, 15, 'rgba(34, 29, 40, 0.92)', color, 2);
-      ctx.fillStyle = '#fffaf0';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(labelText, px, py + 1);
-      ctx.restore();
-    }
-  }
-
   function drawParticles(ctx, particles) {
     if (!particles || !particles.length) return;
     const P = window.LydiaGame.Art.Primitives;
@@ -109,7 +51,6 @@
     }
 
     drawParticles(ctx, state.particles);
-    drawHotspotHighlights(ctx, levelDef, state, t);
 
     const tod = levelDef && typeof levelDef.getTimeOfDay === 'function' ? levelDef.getTimeOfDay(state) : 'morning';
     P.drawVignette(ctx, tod);

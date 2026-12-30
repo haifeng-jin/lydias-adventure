@@ -394,23 +394,6 @@
     ctx.restore();
   }
 
-  function drawDirectionSign(ctx, x, y, text, borderColor, t) {
-    const INK = window.LydiaGame.Constants.INK;
-    ctx.save();
-    const bob = Math.sin(t * 2.5) * 2.2;
-    ctx.translate(x, y + bob);
-    ctx.font = '700 15px ' + window.LydiaGame.Constants.FONT_FAMILY;
-    const tw = ctx.measureText(text).width;
-    const pw = tw + 24;
-    const ph = 30;
-    fillStrokeRounded(ctx, -pw / 2, -ph / 2, pw, ph, 15, 'rgba(251, 245, 232, 0.95)', borderColor || '#c98c24', 2.2);
-    ctx.fillStyle = INK;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, 0, 1);
-    ctx.restore();
-  }
-
   function drawDustMotes(ctx, t, minX, maxX) {
     ctx.save();
     for (let i = 0; i < DUST_MOTES.length; i++) {
@@ -620,7 +603,6 @@
     drawSunbeam: drawSunbeam,
     drawFourPointStar: drawFourPointStar,
     drawSparkles: drawSparkles,
-    drawDirectionSign: drawDirectionSign,
     drawDustMotes: drawDustMotes,
     drawVignette: drawVignette,
     drawWoodFloor: drawWoodFloor,

@@ -364,7 +364,6 @@
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
     ctx.stroke();
-    P.drawDirectionSign(ctx, 1144, 160, '下楼 →', '#c98c24', t);
 
     P.drawDustMotes(ctx, t, 460, 1020);
   }
@@ -514,7 +513,6 @@
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2;
     ctx.stroke();
-    P.drawDirectionSign(ctx, 132, 160, '← 上楼', '#c98c24', t);
 
     // Kitchen sunny clipped window (right-center wall)
     const wx = 706;
@@ -679,7 +677,6 @@
 
     // Door to Garage on right (matches hitbox {1072,222,164,300})
     Props.drawInteriorDoor(ctx, 1072, 222, 164, 300, '#78969e', 'left');
-    P.drawDirectionSign(ctx, 1154, 160, '车库 →', '#5d86ad', t);
 
     P.drawDustMotes(ctx, t, 460, 1040);
   }
@@ -723,7 +720,6 @@
 
     // Door back to house (matches hitbox {38,224,162,298})
     Props.drawInteriorDoor(ctx, 38, 224, 162, 298, '#dfc6a4', 'right');
-    P.drawDirectionSign(ctx, 118, 162, '← 回屋', '#c98c24', t);
 
     // Upgraded tool pegboard on left-center wall
     P.fillStrokeRounded(ctx, 232, 168, 188, 126, 8, '#d9c5a7', INK, 2.2);

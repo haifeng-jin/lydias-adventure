@@ -54,20 +54,6 @@
     if (domRefs.text) {
       domRefs.text.textContent = d.fullText.slice(0, Math.floor(d.shownChars));
     }
-    if (domRefs.next) {
-      const finished = d.shownChars >= d.fullText.length;
-      const hasMore = d.index < d.queue.length - 1;
-      const autoActive = Boolean(d.waitingForVoice || d.autoAdvanceTimer !== null);
-      const showNext = Boolean(d.blocking && ((hasMore && autoActive) || finished));
-      domRefs.next.classList.toggle('is-hidden', !showNext);
-      if (showNext) {
-        if (hasMore) {
-          domRefs.next.textContent = autoActive ? '连续播放中 · 点击跳过 ▸' : '点击继续 ▸';
-        } else {
-          domRefs.next.textContent = autoActive ? '点击跳过 ▸' : '点击关闭 ▸';
-        }
-      }
-    }
   }
 
   function setPassive(state, speaker, text) {
