@@ -634,7 +634,9 @@
     for (let i = 0; i < hotspots.length; i++) {
       const hs = hotspots[i];
       const r = hs.rect;
-      if (x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad) {
+      const topY = hs.fullHeight ? 0 : r.y - pad;
+      const botY = hs.fullHeight ? C.HEIGHT : r.y + r.h + pad;
+      if (x >= r.x - pad && x <= r.x + r.w + pad && y >= topY && y <= botY) {
         const info = C.HOTSPOT_TYPES && C.HOTSPOT_TYPES[hs.type];
         const score = info ? info.priority : 0;
         if (score > bestScore) {
@@ -671,9 +673,15 @@
     if (hs) {
       state.lydia.pendingAction = hs;
       state.lydia.targetX = hs.walkTargetX;
+      const rippleX = hs.fullHeight
+        ? Math.max(hs.rect.x + 24, Math.min(hs.rect.x + hs.rect.w - 24, pt.x))
+        : hs.rect.x + hs.rect.w / 2;
+      const rippleY = hs.fullHeight
+        ? Math.max(460, Math.min(C.WALK_Y + 26, pt.y))
+        : Math.min(C.WALK_Y + 6, hs.rect.y + hs.rect.h - 10);
       state.tapRipple = {
-        x: hs.rect.x + hs.rect.w / 2,
-        y: Math.min(C.WALK_Y + 6, hs.rect.y + hs.rect.h - 10),
+        x: rippleX,
+        y: rippleY,
         life: 0.48,
         maxLife: 0.48,
         isHotspot: true
