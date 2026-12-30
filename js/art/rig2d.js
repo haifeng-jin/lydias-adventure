@@ -125,48 +125,79 @@
   }
 
   /**
-   * Lip-synced expressive mouth renderer supporting configurable open dimensions/colors
-   * and either circular arc or gentle quadratic closed smiles.
+   * Lip-synced expressive mouth renderer with soft rounded contours, smooth
+   * tongue fade-in, subtle vowel-shape modulation, and exact path re-tracing
+   * before stroking the outer lip outline.
    */
   function drawExpressiveMouth(ctx, cx, cy, style, mouthOpen, strokeColor, opts) {
     const o = opts || {};
     const lineCol = strokeColor || '#b95a50';
     const mo = Math.max(0, Math.min(1, mouthOpen || 0));
 
-    if (mo > 0.08) {
-      const w = (o.openBaseW != null ? o.openBaseW : 5.4) + mo * (o.openAmpW != null ? o.openAmpW : 3.0);
-      const h = (o.openBaseH != null ? o.openBaseH : 2.0) + mo * (o.openAmpH != null ? o.openAmpH : 5.4);
-      const topBow = o.topBow != null ? o.topBow : 0.8;
-      const bezMul = o.bezMul != null ? o.bezMul : 1.15;
+    if (mo > 0.05) {
+      const t = Math.min(1, (mo - 0.05) / 0.95);
+      const openE = Math.pow(t, 0.85);
+      const vowelWave = o.phase != null
+        ? Math.sin(o.phase * 7.2) * 0.5 + Math.sin(o.phase * 4.1 + 1.2) * 0.5
+        : 0;
+      const widthMod = 1 - vowelWave * 0.12 * openE;
+      const heightMod = 1 + vowelWave * 0.08 * openE;
+
+      const w = ((o.openBaseW != null ? o.openBaseW : 3.8) + openE * (o.openAmpW != null ? o.openAmpW : 1.45)) * widthMod;
+      const h = ((o.openBaseH != null ? o.openBaseH : 0.7) + openE * (o.openAmpH != null ? o.openAmpH : 3.8)) * heightMod;
+      const defaultOffY = o.closedCurve === 'quad' ? 0.35 : (style === 'worried' ? 1.8 : 1.2);
+      const worried = style === 'worried';
+      const cornerY = worried ? h * 0.28 : -h * 0.06;
+
+      function traceOpenMouth() {
+        ctx.beginPath();
+        if (worried) {
+          const upperMidY = -h * 0.32;
+          const lowerY = cornerY + h * 0.72;
+          ctx.moveTo(-w, cornerY);
+          ctx.bezierCurveTo(-w * 0.55, upperMidY, w * 0.55, upperMidY, w, cornerY);
+          ctx.bezierCurveTo(w * 0.78, lowerY, -w * 0.78, lowerY, -w, cornerY);
+        } else {
+          const upperCtrlY = cornerY + (1 - openE) * (h * 0.32) - openE * (h * 0.14);
+          const lowerCtrlY = cornerY + h * 1.18;
+          ctx.moveTo(-w, cornerY);
+          ctx.bezierCurveTo(-w * 0.52, upperCtrlY, w * 0.52, upperCtrlY, w, cornerY);
+          ctx.bezierCurveTo(w * 0.78, lowerCtrlY, -w * 0.78, lowerCtrlY, -w, cornerY);
+        }
+        ctx.closePath();
+      }
+
       ctx.save();
-      ctx.translate(cx, cy + (o.openOffsetY != null ? o.openOffsetY : -0.5));
-      ctx.beginPath();
-      ctx.moveTo(-w, 0);
-      ctx.quadraticCurveTo(0, topBow, w, 0);
-      ctx.bezierCurveTo(w, h * bezMul, -w, h * bezMul, -w, 0);
-      ctx.closePath();
-      ctx.fillStyle = o.openFill || '#a84448';
+      ctx.translate(cx, cy + (o.openOffsetY != null ? o.openOffsetY : defaultOffY));
+      traceOpenMouth();
+      ctx.fillStyle = o.openFill || '#9a3e46';
       ctx.fill();
 
-      if (mo > 0.32) {
+      const tongueAlpha = Math.max(0, Math.min(1, (t - 0.22) / 0.36));
+      if (tongueAlpha > 0.01) {
         ctx.save();
+        traceOpenMouth();
         ctx.clip();
-        ctx.fillStyle = o.tongueFill || '#e88088';
+        ctx.globalAlpha = tongueAlpha * 0.9;
+        ctx.fillStyle = o.tongueFill || '#e27d85';
         ctx.beginPath();
         ctx.ellipse(
           0,
-          h * (o.tongueY != null ? o.tongueY : 0.92),
-          w * (o.tongueW != null ? o.tongueW : 0.72),
-          h * (o.tongueH != null ? o.tongueH : 0.52),
+          cornerY + h * (o.tongueY != null ? o.tongueY : 0.84),
+          w * (o.tongueW != null ? o.tongueW : 0.64),
+          Math.max(0.85, h * (o.tongueH != null ? o.tongueH : 0.44)),
           0, 0, Math.PI * 2
         );
         ctx.fill();
         ctx.restore();
       }
 
-      ctx.strokeStyle = lineCol;
-      ctx.lineWidth = o.openLw != null ? o.openLw : 1.9;
+      // Re-trace mouth contour because ctx.restore() does not restore the Canvas path
+      traceOpenMouth();
+      ctx.strokeStyle = o.openStroke || lineCol;
+      ctx.lineWidth = o.openLw != null ? o.openLw : 1.55;
       ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
       ctx.stroke();
       ctx.restore();
       return;
@@ -284,7 +315,8 @@
     // 5. Optional mouth
     if (spec.mouth) {
       const m = spec.mouth;
-      drawExpressiveMouth(ctx, m.x, m.y, m.style, m.open, m.color, m.opts);
+      const mOpts = m.phase != null ? Object.assign({}, m.opts || {}, { phase: m.phase }) : m.opts;
+      drawExpressiveMouth(ctx, m.x, m.y, m.style, m.open, m.color, mOpts);
     }
   }
 

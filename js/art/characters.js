@@ -13,11 +13,11 @@
   }
 
   const GENTLE_MOUTH_OPTS = {
-    openBaseW: 4.2, openAmpW: 2.2,
-    openBaseH: 1.6, openAmpH: 4.0,
-    openOffsetY: -0.3, topBow: 0.5, bezMul: 1.1,
-    openFill: '#a84b4e', tongueFill: '#e8868d',
-    tongueY: 0.9, tongueW: 0.7, tongueH: 0.48, openLw: 1.7,
+    openBaseW: 3.3, openAmpW: 1.25,
+    openBaseH: 0.6, openAmpH: 3.2,
+    openOffsetY: 0.25,
+    openFill: '#9c4048', tongueFill: '#e28088',
+    tongueY: 0.84, tongueW: 0.64, tongueH: 0.44, openLw: 1.45,
     closedCurve: 'quad',
     happyLw: 2.0, happyHalfW: 5.1, happyTopY: -0.3, happySag: 3.2,
     smileLw: 1.85, smileHalfW: 4.3, smileTopY: -0.1, smileSag: 2.1
@@ -2323,7 +2323,7 @@
         rx: 3.7, ry: 2.6, lookX: lookX, lookY: lookY, catchlightR: 1.1
       },
       nose: { color: '#d39a82', lw: 1.5, x: 7.6, y: -98.0, r: 2.0 },
-      mouth: { x: 6.8, y: -90.6, style: happy || eating ? 'happy' : 'smile', open: mouthOpen, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
+      mouth: { x: 6.8, y: -90.6, style: happy || eating ? 'happy' : 'smile', open: mouthOpen, phase: speech.phase, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
     });
 
     ctx.restore(); // head
@@ -2707,7 +2707,10 @@
     ctx.arc(7.8, -241.5, 2.0, 0.25, Math.PI - 0.35);
     ctx.stroke();
 
-    Rig2D.drawExpressiveMouth(ctx, 8.0, -236.0, pose === 'remind' ? 'remind' : pose === 'happy' ? 'happy' : 'smile', speech.mouthOpen, '#b86258');
+    Rig2D.drawExpressiveMouth(ctx, 8.0, -236.0, pose === 'remind' ? 'remind' : pose === 'happy' ? 'happy' : 'smile', speech.mouthOpen, '#b86258', {
+      openOffsetY: 1.4,
+      phase: speech.phase
+    });
     ctx.restore(); // head
     ctx.restore(); // upper body
     ctx.restore(); // root
@@ -3101,7 +3104,7 @@
 
     // Gentle warm smile + subtle lower lip line when closed, animated lip-sync when talking
     const dadMouthMode = pose === 'happy' ? 'happy' : 'smile';
-    if (speech.mouthOpen <= 0.08) {
+    if (speech.mouthOpen <= 0.05) {
       ctx.strokeStyle = '#a05c40';
       ctx.lineWidth = 1.35;
       ctx.beginPath();
@@ -3118,7 +3121,17 @@
       happyHalfW: 8.8,
       happyTopY: -0.6,
       happySag: 4.1,
-      happyLw: 2.1
+      happyLw: 2.1,
+      openStroke: '#6d3c34',
+      openFill: '#843439',
+      tongueFill: '#cf6d74',
+      openBaseW: 4.4,
+      openAmpW: 1.5,
+      openBaseH: 0.72,
+      openAmpH: 3.6,
+      openOffsetY: 0.45,
+      openLw: 1.6,
+      phase: speech.phase
     });
 
     ctx.restore(); // head
@@ -3379,7 +3392,7 @@
       },
       nose: { color: '#cf957b', lw: 1.4, x: 7.8, y: -241.5, r: 1.9 },
       mouth: {
-        x: 7.6, y: -235.5, style: pose === 'happy' ? 'happy' : 'smile', open: speech.mouthOpen, color: '#b56157',
+        x: 7.6, y: -235.5, style: pose === 'happy' ? 'happy' : 'smile', open: speech.mouthOpen, phase: speech.phase, color: '#b56157',
         opts: { closedCurve: 'quad', happyLw: 1.9, smileLw: 1.9, happyHalfW: 5.8, happyTopY: -0.3, happySag: 4.0, smileHalfW: 4.8, smileTopY: 0, smileSag: 2.7 }
       }
     });
@@ -3598,8 +3611,8 @@
       },
       nose: { color: '#8f5938', lw: 1.4, x: 8.0, y: -241.5, r: 1.9 },
       mouth: {
-        x: 8.0, y: -235.5, style: 'smile', open: speech.mouthOpen, color: '#6c2d35',
-        opts: { closedCurve: 'quad', smileLw: 1.85, smileHalfW: 4.8, smileTopY: 0, smileSag: 2.7 }
+        x: 8.0, y: -235.5, style: 'smile', open: speech.mouthOpen, phase: speech.phase, color: '#6c2d35',
+        opts: { closedCurve: 'quad', smileLw: 1.85, smileHalfW: 4.8, smileTopY: 0, smileSag: 2.7, openFill: '#7f2f38', tongueFill: '#c86b74' }
       }
     });
     ctx.restore(); // head
@@ -3827,7 +3840,7 @@
         rx: 3.3, ry: 2.5, catchlightR: 1.0, catchOffsetX: 0.9, catchOffsetY: -0.8
       },
       nose: { color: '#d39a82', lw: 1.3, x: 0, y: -151.8, r: 1.6 },
-      mouth: { x: 0, y: -146.5, style: 'smile', open: speech.mouthOpen, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
+      mouth: { x: 0, y: -146.5, style: 'smile', open: speech.mouthOpen, phase: speech.phase, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
     });
     ctx.restore(); // head
     ctx.restore(); // upper body
@@ -4020,7 +4033,7 @@
         rx: 3.3, ry: 2.5, catchlightR: 1.0, catchOffsetX: 0.9, catchOffsetY: -0.8
       },
       nose: { color: '#d39a82', lw: 1.3, x: 0, y: -151.8, r: 1.6 },
-      mouth: { x: 0, y: -146.5, style: 'smile', open: speech.mouthOpen, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
+      mouth: { x: 0, y: -146.5, style: 'smile', open: speech.mouthOpen, phase: speech.phase, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
     });
     ctx.restore(); // head
     ctx.restore(); // upper body
@@ -4219,7 +4232,10 @@
         rx: 3.1, ry: 2.5, catchlightR: 0.95, catchOffsetX: 0.9, catchOffsetY: -0.8
       },
       nose: { color: '#d39a82', lw: 1.3, x: -2, y: -150.2, r: 1.5 },
-      mouth: { x: -2, y: -145.5, style: helped ? 'happy' : 'worried', open: speech.mouthOpen, color: '#b86b64' }
+      mouth: {
+        x: -2, y: -145.5, style: helped ? 'happy' : 'worried', open: speech.mouthOpen, phase: speech.phase, color: '#b86b64',
+        opts: { openBaseW: 3.4, openAmpW: 1.35, openBaseH: 0.65, openAmpH: 3.2, openOffsetY: helped ? 1.5 : 1.8, openLw: 1.5 }
+      }
     });
     ctx.restore(); // head
     ctx.restore(); // upper body
@@ -4495,8 +4511,8 @@
       },
       nose: { color: '#bd8363', lw: 1.4, x: 8.0, y: -241.5, r: 2.0 },
       mouth: {
-        x: 8.0, y: -235.2, style: pose === 'happy' ? 'happy' : 'smile', open: speech.mouthOpen, color: '#9e4c49',
-        opts: { closedCurve: 'quad', happyLw: 2.0, smileLw: 2.0, happyHalfW: 7.2, happyTopY: -0.6, happySag: 5.4, smileHalfW: 6.2, smileTopY: -0.4, smileSag: 4.0 }
+        x: 8.0, y: -235.2, style: pose === 'happy' ? 'happy' : 'smile', open: speech.mouthOpen, phase: speech.phase, color: '#9e4c49',
+        opts: { closedCurve: 'quad', happyLw: 2.0, smileLw: 2.0, happyHalfW: 7.2, happyTopY: -0.6, happySag: 5.4, smileHalfW: 6.2, smileTopY: -0.4, smileSag: 4.0, openBaseW: 4.3, openAmpW: 1.55, openBaseH: 0.7, openAmpH: 3.75, openLw: 1.6 }
       }
     });
     ctx.restore(); // head

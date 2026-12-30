@@ -311,8 +311,9 @@
         sumSq += s * s;
       }
       const rms = Math.sqrt(sumSq / voiceTimeData.length);
-      const raw = Math.min(1, Math.max(0, (rms - 0.012) * 7.0));
-      smoothedVoiceLevel = smoothedVoiceLevel * 0.42 + raw * 0.58;
+      const norm = Math.max(0, rms - 0.014);
+      const raw = norm > 0 ? Math.min(1, Math.pow(norm / 0.27, 0.85)) : 0;
+      smoothedVoiceLevel = smoothedVoiceLevel * 0.48 + raw * 0.52;
       return smoothedVoiceLevel;
     }
     // HTMLAudioElement fallback is playing; signal caller to use synthetic cadence
