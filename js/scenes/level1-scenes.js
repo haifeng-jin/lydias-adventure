@@ -849,41 +849,47 @@
     // Warm morning sunbeam across concrete floor
     P.drawSunbeam(ctx, gx + 20, gy + 32, gx + gw - 10, 695, -240, 0.22);
 
-    // Mom standing beside car before boarding (single-location check via World registry)
+    // Family car (dark blue Mazda CX-30) drawn first so Mom walks visibly in front to the open driver door
     const World = window.LydiaGame.World;
     const Skel = window.LydiaGame.Skeleton;
     const momAtGarage = !World || !state.characters ? true : World.isCharacterInRoom(state, 'mom', 'garage');
     const momChar = state.characters && state.characters.mom;
     const momX = momChar && momChar.x != null ? momChar.x : 612;
+    const momFace = momChar && momChar.faceDir != null ? momChar.faceDir : -1;
     const momSpeech = Skel ? Skel.getSpeakerSpeech(state, 'mom') : null;
     const ending = state.ending || {};
-    const momInCar =
-      (state.phase === 'ending' && (ending.stage === 'boardCar' || ending.stage === 'driveAway')) ||
-      state.phase === 'complete';
-    if (momAtGarage && !momInCar) {
-      Chars.drawCharacterWithRapunzelBind(ctx, state, 'mom', momX, C.WALK_Y, t, function () {
-        Chars.drawMom(ctx, momX, C.WALK_Y, -1, plot.momPose || 'idle', t, {
-          state: state,
-          speech: momSpeech
-        });
-      });
-    }
+    const momInCar = ending.parentInCar != null && state.phase === 'ending'
+      ? Boolean(ending.parentInCar)
+      : ((state.phase === 'ending' && (ending.stage === 'boardCar' || ending.stage === 'driveAway')) || state.phase === 'complete');
 
-    // Family car (dark blue Mazda CX-30)
     Props.drawFamilyCar(ctx, {
       x: 696,
       y: 548,
       scale: 1,
       offsetX: ending.carOffsetX || 0,
       doorOpen: ending.doorOpen || 0,
+      frontDoorOpen: ending.frontDoorOpen || 0,
       headlightsOn: Boolean(ending.headlightsOn),
-      showMom: momInCar,
-      momSpeech: momSpeech,
+      driver: momInCar ? 'mom' : null,
+      driverSpeech: momSpeech,
       state: state,
       lydiaInCar: state.lydia.animState === 'inCar' || state.phase === 'complete',
       t: t,
       bouncing: ending.stage === 'driveAway'
     });
+
+    // Mom standing/walking beside car before boarding (single-location check via World registry)
+    if (momAtGarage && !momInCar) {
+      const momPose = ending.parentWalking ? 'idle' : (plot.momPose || 'idle');
+      Chars.drawCharacterWithRapunzelBind(ctx, state, 'mom', momX, C.WALK_Y, t, function () {
+        Chars.drawMom(ctx, momX, C.WALK_Y, momFace, momPose, t, {
+          state: state,
+          speech: momSpeech,
+          walking: Boolean(ending.parentWalking),
+          walkPhase: ending.parentWalkPhase || 0
+        });
+      });
+    }
 
     P.drawDustMotes(ctx, t, 480, 1200);
   }

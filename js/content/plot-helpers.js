@@ -32,6 +32,19 @@
   function startCarEnding(plotCtx, cfg) {
     const state = plotCtx.state;
     const Engine = window.LydiaGame.Engine;
+    const hasParentWalk = Boolean(cfg.parentCharId && state.characters && state.characters[cfg.parentCharId]);
+    const endingOverrides = {
+      stage: 'walkToCar',
+      headlightsOn: Boolean(cfg.initialHeadlights),
+      frontDoorOpen: 0,
+      parentInCar: !hasParentWalk,
+      parentWalking: hasParentWalk,
+      parentWalkPhase: 0,
+      parentBoardDelay: 0,
+      lydiaBoardDelay: 0,
+      frontDoorOpenedSfx: false,
+      rearDoorOpenedSfx: false
+    };
     state.phase = 'ending';
     state.hintTimer = 0;
     state.hoveredHotspotId = null;
@@ -39,19 +52,23 @@
     state.lydia.targetX = cfg.targetX;
     state.lydia.faceDir = cfg.faceDir;
     state.ending = Engine && typeof Engine.createEndingState === 'function'
-      ? Engine.createEndingState({
-          stage: 'walkToCar',
-          headlightsOn: Boolean(cfg.initialHeadlights)
-        })
-      : {
-          stage: 'walkToCar',
+      ? Engine.createEndingState(endingOverrides)
+      : Object.assign({
           timer: 0,
           carOffsetX: 0,
           doorOpen: 0,
-          headlightsOn: Boolean(cfg.initialHeadlights),
           puffTimer: 0
-        };
+        }, endingOverrides);
     state.ending._cfg = cfg;
+    if (hasParentWalk) {
+      const parent = state.characters[cfg.parentCharId];
+      parent.pose = 'idle';
+      parent.walkPhase = 0;
+      parent.stepTimer = 0;
+      if (cfg.parentTargetX != null) {
+        parent.faceDir = cfg.parentTargetX >= parent.x ? 1 : -1;
+      }
+    }
     if (cfg.passiveLine) {
       plotCtx.setPassiveDialogue(cfg.passiveLine.speaker, cfg.passiveLine.text);
       if (cfg.passiveLine.voiceId) {
@@ -67,29 +84,96 @@
     const C = window.LydiaGame.Constants;
     const end = state.ending;
     const cfg = end._cfg || {};
+    const playDoorOnce = function (flagKey) {
+      if (!end[flagKey]) {
+        end[flagKey] = true;
+        if (plotCtx.audio && typeof plotCtx.audio.playDoor === 'function') {
+          plotCtx.audio.playDoor();
+        }
+      }
+    };
 
     if (end.stage === 'walkToCar') {
-      end.doorOpen = Math.min(1, end.doorOpen + dt * 2.8);
-      const arrived = plotCtx.stepWalkTowards(state.lydia, state.lydia.targetX, {
-        speed: C.WALK_SPEED * 0.96,
-        surface: 'concrete',
-        phaseRate: 11,
-        stepInterval: 0.28,
-        threshold: 6
-      }, dt);
-      if (!arrived) {
-        state.lydia.animState = 'walk';
+      // Lydia walks to the rear door, opens it, pauses briefly, boards, and closes it
+      if (state.lydia.animState !== 'inCar') {
+        const lydiaDist = Math.abs(state.lydia.targetX - state.lydia.x);
+        if (lydiaDist <= 140) {
+          playDoorOnce('rearDoorOpenedSfx');
+          end.doorOpen = Math.min(1, (end.doorOpen || 0) + dt * 3.0);
+        }
+        const arrived = plotCtx.stepWalkTowards(state.lydia, state.lydia.targetX, {
+          speed: C.WALK_SPEED * 0.96,
+          surface: 'concrete',
+          phaseRate: 11,
+          stepInterval: 0.28,
+          threshold: 6
+        }, dt);
+        if (!arrived) {
+          state.lydia.animState = 'walk';
+        } else {
+          state.lydia.animState = 'idle';
+          if (end.doorOpen >= 0.92) {
+            end.lydiaBoardDelay = (end.lydiaBoardDelay || 0) + dt;
+            if (end.lydiaBoardDelay >= 0.14) {
+              state.lydia.animState = 'inCar';
+            }
+          }
+        }
       } else {
+        end.doorOpen = Math.max(0, (end.doorOpen || 0) - dt * 2.8);
+      }
+
+      // Parent walks to the front driver door, opens it, pauses briefly, boards, and closes it
+      if (cfg.parentCharId && !end.parentInCar) {
+        const parent = state.characters && state.characters[cfg.parentCharId];
+        if (!parent || cfg.parentTargetX == null) {
+          end.parentInCar = true;
+          end.parentWalking = false;
+        } else {
+          const parentDist = Math.abs(cfg.parentTargetX - parent.x);
+          if (parentDist <= 140) {
+            playDoorOnce('frontDoorOpenedSfx');
+            end.frontDoorOpen = Math.min(1, (end.frontDoorOpen || 0) + dt * 3.0);
+          }
+          const parentArrived = plotCtx.stepWalkTowards(parent, cfg.parentTargetX, {
+            speed: C.WALK_SPEED * 0.88,
+            surface: 'concrete',
+            phaseRate: 9.8,
+            stepInterval: 0.30,
+            threshold: 5
+          }, dt);
+          if (!parentArrived) {
+            end.parentWalking = true;
+            end.parentWalkPhase = parent.walkPhase || 0;
+          } else {
+            end.parentWalking = false;
+            parent.pose = 'idle';
+            parent.faceDir = 1;
+            if (end.frontDoorOpen >= 0.92) {
+              end.parentBoardDelay = (end.parentBoardDelay || 0) + dt;
+              if (end.parentBoardDelay >= 0.18) {
+                end.parentInCar = true;
+              }
+            }
+          }
+        }
+      } else if (end.parentInCar) {
+        end.frontDoorOpen = Math.max(0, (end.frontDoorOpen || 0) - dt * 2.8);
+      }
+
+      const lydiaReady = state.lydia.animState === 'inCar';
+      const parentReady = !cfg.parentCharId || Boolean(end.parentInCar);
+      if (lydiaReady && parentReady) {
         end.stage = 'boardCar';
         end.timer = 0;
-        state.lydia.animState = 'inCar';
         plotCtx.audio.playCarStart();
       }
     } else if (end.stage === 'boardCar') {
       end.timer += dt;
-      end.doorOpen = Math.max(0, end.doorOpen - dt * 2.4);
+      end.doorOpen = Math.max(0, (end.doorOpen || 0) - dt * 2.6);
+      end.frontDoorOpen = Math.max(0, (end.frontDoorOpen || 0) - dt * 2.6);
       if (end.timer > 0.35) end.headlightsOn = true;
-      if (end.timer >= 0.9) {
+      if (end.timer >= 0.9 && end.doorOpen <= 0.01 && end.frontDoorOpen <= 0.01) {
         end.stage = 'driveAway';
         end.timer = 0;
       }

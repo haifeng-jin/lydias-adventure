@@ -295,8 +295,9 @@
     const dadHere = Boolean(World && state.characters && World.isCharacterInRoom(state, 'dad', 'dropoff'));
     const ending = state.ending || {};
     const dadInCar = dadHere && (
-      (state.phase === 'ending' && (ending.stage === 'boardCar' || ending.stage === 'driveAway')) ||
-      state.phase === 'complete'
+      ending.parentInCar != null && state.phase === 'ending'
+        ? Boolean(ending.parentInCar)
+        : ((state.phase === 'ending' && (ending.stage === 'boardCar' || ending.stage === 'driveAway')) || state.phase === 'complete')
     );
     const carVisible = momHere || dadHere || plot.dropoffCarDeparting || state.phase === 'ending';
     const momSpeech = Skel ? Skel.getSpeakerSpeech(state, 'mom') : null;
@@ -310,6 +311,7 @@
         scale: 1,
         offsetX: plot.carOffsetX || 0,
         doorOpen: ending.doorOpen || 0,
+        frontDoorOpen: ending.frontDoorOpen || 0,
         headlightsOn: Boolean(ending.headlightsOn) || tod === 'sunset',
         driver: carDriver,
         state: state,
@@ -320,15 +322,17 @@
       });
     }
 
-    // Dad stands beside the car during classic-skin dismissal until boarding
+    // Dad stands/walks beside the car during classic-skin dismissal until boarding
     if (dadHere && !dadInCar && Chars && typeof Chars.drawDad === 'function') {
       const dc = state.characters && state.characters.dad;
       const dx = dc && dc.x != null ? dc.x : 616;
       const dFace = dc && dc.faceDir != null ? dc.faceDir : 1;
-      const dPose = (dc && dc.pose) || 'wave';
+      const dPose = ending.parentWalking ? 'idle' : ((dc && dc.pose) || 'idle');
       Chars.drawDad(ctx, dx, C.WALK_Y, dFace, dPose, t, {
         state: state,
-        speech: dadSpeech
+        speech: dadSpeech,
+        walking: Boolean(ending.parentWalking),
+        walkPhase: ending.parentWalkPhase || 0
       });
     }
 

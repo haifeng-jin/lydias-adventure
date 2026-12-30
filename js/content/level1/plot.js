@@ -5,13 +5,15 @@
   function beginEnding(plotCtx) {
     const D = window.LydiaGame.Content.Level1Dialogues;
     const PH = window.LydiaGame.Content.PlotHelpers;
-    plotCtx.state.plot.momPose = 'happy';
+    plotCtx.state.plot.momPose = 'idle';
     PH.startCarEnding(plotCtx, {
       targetX: 890,
       faceDir: 1,
       initialHeadlights: false,
       puffOriginX: 690,
       puffY: 564,
+      parentCharId: 'mom',
+      parentTargetX: 1036,
       passiveLine: D.boardingPassive
     });
   }
@@ -113,6 +115,9 @@
         state.plot.momPose = 'idle';
         if (roomId === 'garage') {
           state.plot.garageCheckedThisVisit = false;
+          if (state.phase === 'playing' && plotCtx.isCharacterInRoom('mom', 'garage')) {
+            plotCtx.moveCharacter('mom', 'garage', { x: 612, faceDir: -1, pose: 'idle' });
+          }
           if (!state.plot.garageVisited) {
             state.plot.garageVisited = true;
             plotCtx.setPassiveDialogue(D.garageFirstEnterHint.speaker, D.garageFirstEnterHint.text);

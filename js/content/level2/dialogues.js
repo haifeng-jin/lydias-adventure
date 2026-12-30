@@ -2,6 +2,31 @@
   window.LydiaGame = window.LydiaGame || {};
   window.LydiaGame.Content = window.LydiaGame.Content || {};
 
+  const dadFirstMeet = [
+    {
+      speaker: 'lydia',
+      text: '爸爸，今天怎么是你来接我？',
+      voiceId: 'l2LydiaSeeDad'
+    },
+    {
+      speaker: 'dad',
+      text: '是呀，因为爸爸很爱你的！',
+      voiceId: 'l2DadPickupReply'
+    }
+  ];
+
+  const dadPickupLine = {
+    speaker: 'dad',
+    text: '哇，这朵太阳花画得真好看！快上车吧 Lydia，爸爸带你回家咯！',
+    voiceId: 'l2DadPickup'
+  };
+
+  const lydiaGoHomeDadLine = {
+    speaker: 'lydia',
+    text: 'Ms. Meng 再见！爸爸，我今天在学校玩得超级开心！',
+    voiceId: 'l2LydiaGoHomeDad'
+  };
+
   const dialogues = {
     opening: [
       {
@@ -260,27 +285,25 @@
         voiceId: 'l2LydiaGoHome'
       }
     ],
-    readyToGoHomeDad: [
-      {
-        speaker: 'lydia',
-        text: '爸爸，今天怎么是你来接我？',
-        voiceId: 'l2LydiaSeeDad'
-      },
-      {
-        speaker: 'dad',
-        text: '是呀，因为爸爸很爱你的！',
-        voiceId: 'l2DadPickupReply'
-      },
+    dadFirstMeet: dadFirstMeet,
+    readyToGoHomeDadFirst: [
+      dadFirstMeet[0],
+      dadFirstMeet[1],
       {
         speaker: 'teacher',
         text: '东西都带齐啦！Lydia 今天找教室、画太阳花、乖乖吃午饭还帮了小伙伴，真棒！明天见哦！',
         voiceId: 'l2TeacherGoodbye'
       },
+      lydiaGoHomeDadLine
+    ],
+    readyToGoHomeDad: [
       {
-        speaker: 'lydia',
-        text: 'Ms. Meng 再见！爸爸，我今天在学校玩得超级开心！',
-        voiceId: 'l2LydiaGoHomeDad'
-      }
+        speaker: 'teacher',
+        text: '东西都带齐啦！Lydia 今天找教室、画太阳花、乖乖吃午饭还帮了小伙伴，真棒！明天见哦！',
+        voiceId: 'l2TeacherGoodbye'
+      },
+      dadPickupLine,
+      lydiaGoHomeDadLine
     ],
     sonaliWelcomeD7: [
       {
@@ -467,28 +490,39 @@
     }
   };
 
-  function getParentForgotCheck(holding, parent) {
+  function getParentForgotCheck(holding, parent, opts) {
     const bp = holding && holding.backpack ? '1' : '0';
     const lu = holding && holding.lunch ? '1' : '0';
     const art = holding && holding.artwork ? '1' : '0';
     const prompt = parent === 'dad' ? forgotCheck.dadPrompt : forgotCheck.prompt;
-    return [prompt, forgotCheck.byMask[bp + lu + art] || forgotCheck.byMask['110']];
+    const base = [prompt, forgotCheck.byMask[bp + lu + art] || forgotCheck.byMask['110']];
+    if (parent === 'dad' && opts && opts.includeFirstMeet) {
+      return dadFirstMeet.concat(base);
+    }
+    return base;
+  }
+
+  function getDadReadyDialogue(alreadyGreeted) {
+    return alreadyGreeted ? dialogues.readyToGoHomeDad : dialogues.readyToGoHomeDadFirst;
   }
 
   function getMomForgotCheck(holding) {
     return getParentForgotCheck(holding, 'mom');
   }
 
-  function getDismissalCheck(holding, isDad) {
+  function getDismissalCheck(holding, isDad, opts) {
+    const o = opts || {};
     if (holding.backpack && holding.lunch && holding.artwork) {
       return {
         outcome: 'ready',
-        lines: isDad ? dialogues.readyToGoHomeDad : dialogues.readyToGoHome
+        lines: isDad ? getDadReadyDialogue(Boolean(o.dadGreeted)) : dialogues.readyToGoHome
       };
     }
     return {
       outcome: 'missing',
-      lines: getParentForgotCheck(holding, isDad ? 'dad' : 'mom')
+      lines: getParentForgotCheck(holding, isDad ? 'dad' : 'mom', {
+        includeFirstMeet: Boolean(isDad && !o.dadGreeted)
+      })
     };
   }
 
@@ -512,6 +546,7 @@
     taskReminders: taskReminders,
     forgotCheck: forgotCheck,
     getParentForgotCheck: getParentForgotCheck,
+    getDadReadyDialogue: getDadReadyDialogue,
     getMomForgotCheck: getMomForgotCheck,
     getDismissalCheck: getDismissalCheck,
     getInspect: getInspect

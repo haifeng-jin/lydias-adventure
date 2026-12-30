@@ -516,6 +516,7 @@
     const scale = opts.scale || 1;
     const offsetX = opts.offsetX || 0;
     const doorOpen = Math.max(0, Math.min(1, opts.doorOpen || 0));
+    const frontDoorOpen = Math.max(0, Math.min(1, opts.frontDoorOpen || 0));
     const headlightsOn = Boolean(opts.headlightsOn);
     const driver = opts.driver !== undefined ? opts.driver : (opts.showMom ? 'mom' : null);
     const driverSpeech = opts.driverSpeech !== undefined ? opts.driverSpeech : opts.momSpeech;
@@ -598,6 +599,18 @@
       ctx.lineTo(276, -106);
       ctx.lineTo(144, -106);
       ctx.quadraticCurveTo(148, -158, 160, -205);
+      ctx.closePath();
+    };
+
+    const traceFrontDoorOuter = function () {
+      ctx.beginPath();
+      ctx.moveTo(286, -218);
+      ctx.quadraticCurveTo(330, -220, 370, -214);
+      ctx.quadraticCurveTo(382, -212, 394, -190);
+      ctx.lineTo(446, -104);
+      ctx.quadraticCurveTo(436, -54, 412, -24);
+      ctx.quadraticCurveTo(402, -6, 400, 16);
+      ctx.lineTo(286, 16);
       ctx.closePath();
     };
 
@@ -749,15 +762,25 @@
     traceRearQuarterWindow();
     ctx.stroke();
 
-    // Front window cabin backdrop + REAL unscaled Mom (no steering wheel!)
-    P.drawClippedShape(ctx, traceFrontWindow, '#b8d8e8', null, 0, null);
+    // Front cabin aperture behind the swinging full-height front door
     ctx.save();
-    traceFrontWindow();
+    traceFrontDoorOuter();
     ctx.clip();
-    // Dark cabin headliner strip & seatback behind Mom
+    // Dark cozy interior front cabin cavity
+    ctx.fillStyle = '#1b2330';
+    ctx.fillRect(284, -224, 168, 246);
+    // Upper far-side window glow visible through doorway/open glass
+    ctx.fillStyle = '#b8d8e8';
+    ctx.fillRect(290, -214, 158, 110);
+    // Dark cabin headliner strip & driver seatback
     ctx.fillStyle = '#263242';
-    ctx.fillRect(292, -214, 160, 14);
+    ctx.fillRect(290, -224, 158, 22);
     P.fillStrokeRounded(ctx, 300, -190, 26, 90, 10, '#2c3340', '#1d222b', 1.8);
+    P.fillStrokeRounded(ctx, 294, -128, 34, 128, 12, '#323947', '#1d222b', 2);
+    // Subtle dark floor/sill step
+    ctx.fillStyle = '#252a33';
+    ctx.fillRect(284, 0, 166, 20);
+    // REAL unscaled driver inside front cabin
     if (driver === 'dad' && Chars && typeof Chars.drawDad === 'function') {
       ctx.save();
       ctx.translate(352, 90);
@@ -777,23 +800,28 @@
       });
       ctx.restore();
     }
-    // Subtle translucent front glass sheen & white glare
-    ctx.fillStyle = 'rgba(199, 232, 245, 0.16)';
-    ctx.fillRect(292, -214, 160, 112);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(318, -198);
-    ctx.lineTo(342, -124);
-    ctx.moveTo(392, -198);
-    ctx.lineTo(414, -138);
-    ctx.stroke();
+    // Lower front seat cushion & sill rim slightly overlapping driver
+    P.fillStrokeRounded(ctx, 296, -48, 96, 28, 10, '#2c3340', '#1d222b', 2);
+    ctx.fillStyle = '#202630';
+    ctx.fillRect(296, -24, 96, 24);
+    ctx.fillStyle = cladding;
+    ctx.fillRect(284, -8, 126, 24);
     ctx.restore();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
-    traceFrontWindow();
-    ctx.stroke();
+
+    // Inner cabin doorway outline & ground shadow when front door is open
+    if (frontDoorOpen > 0.02) {
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.6;
+      traceFrontDoorOuter();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(10, 16, 26, ' + (0.28 * frontDoorOpen).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.moveTo(442, 16);
+      ctx.lineTo(442 - 156 * (1 - frontDoorOpen * 0.68), 22 + 8 * frontDoorOpen);
+      ctx.lineTo(442 - 156 * (1 - frontDoorOpen * 0.68), 16);
+      ctx.closePath();
+      ctx.fill();
+    }
 
     // Rear cabin aperture behind the swinging full-height rear door
     ctx.save();
@@ -1014,29 +1042,131 @@
     ctx.beginPath();
     ctx.moveTo(76, -106);
     ctx.lineTo(132, -105);
-    ctx.moveTo(294, -105);
-    ctx.lineTo(442, -105);
     ctx.stroke();
 
-    // Front door shut line & flush front handle
-    ctx.strokeStyle = 'rgba(15, 22, 34, 0.55)';
+    // FULL-HEIGHT swinging front driver door assembly (hinged at A-pillar x = 442)
+    ctx.save();
+    if (frontDoorOpen > 0.01) {
+      ctx.translate(442, 0);
+      ctx.scale(1 - frontDoorOpen * 0.68, 1 + frontDoorOpen * 0.02);
+      ctx.translate(-442, 0);
+    }
+    const traceFrontDoorMetal = function () {
+      ctx.beginPath();
+      ctx.moveTo(286, -218);
+      ctx.quadraticCurveTo(330, -220, 370, -214);
+      ctx.quadraticCurveTo(382, -212, 394, -190);
+      ctx.lineTo(446, -104);
+      ctx.quadraticCurveTo(436, -54, 412, -24);
+      ctx.quadraticCurveTo(402, -6, 400, 16);
+      ctx.lineTo(286, 16);
+      ctx.closePath();
+      // Transparent front window cutout
+      ctx.moveTo(296, -210);
+      ctx.quadraticCurveTo(334, -212, 368, -208);
+      ctx.quadraticCurveTo(378, -206, 388, -190);
+      ctx.lineTo(442, -106);
+      ctx.lineTo(296, -106);
+      ctx.closePath();
+    };
+    const frontDoorGrad = ctx.createLinearGradient(0, -224, 0, 18);
+    frontDoorGrad.addColorStop(0, bodyLight);
+    frontDoorGrad.addColorStop(0.28, bodyMain);
+    frontDoorGrad.addColorStop(0.62, '#24416b');
+    frontDoorGrad.addColorStop(0.84, bodyDeep);
+    frontDoorGrad.addColorStop(1, cladding);
+    ctx.fillStyle = frontDoorGrad;
+    traceFrontDoorMetal();
+    ctx.fill('evenodd');
+
+    // Clipped Kodo reflections & lower dark-charcoal cladding on swinging front door
+    ctx.save();
+    traceFrontDoorOuter();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(205, 228, 255, 0.28)';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(290, -215);
+    ctx.quadraticCurveTo(336, -216, 368, -211);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(13, 24, 42, 0.34)';
+    ctx.beginPath();
+    ctx.moveTo(284, -36);
+    ctx.bezierCurveTo(338, -36, 384, -52, 424, -74);
+    ctx.lineTo(426, -18);
+    ctx.lineTo(284, -18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(205, 228, 255, 0.16)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(284, -38);
+    ctx.bezierCurveTo(338, -38, 384, -54, 424, -76);
+    ctx.stroke();
+    ctx.fillStyle = cladding;
+    ctx.fillRect(284, -12, 130, 30);
+    ctx.strokeStyle = claddingHi;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(286, -104);
-    ctx.lineTo(286, 16);
-    ctx.moveTo(434, -104);
-    ctx.quadraticCurveTo(432, -52, 412, -24);
+    ctx.moveTo(286, -12);
+    ctx.lineTo(404, -12);
+    ctx.stroke();
+    ctx.restore();
+
+    // Translucent swinging front window glass & white glare streaks
+    ctx.save();
+    traceFrontWindow();
+    ctx.clip();
+    ctx.fillStyle = 'rgba(199, 232, 245, ' + (0.16 + frontDoorOpen * 0.22).toFixed(3) + ')';
+    ctx.fillRect(292, -214, 158, 112);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(318, -198);
+    ctx.lineTo(342, -124);
+    ctx.moveTo(392, -198);
+    ctx.lineTo(414, -138);
+    ctx.stroke();
+    ctx.restore();
+
+    // Outer front door & inner window crisp outlines
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = frontDoorOpen > 0.02 ? 2.6 : 2.1;
+    traceFrontDoorOuter();
+    ctx.stroke();
+    ctx.lineWidth = 2.4;
+    traceFrontWindow();
+    ctx.stroke();
+
+    // Chrome window beltline trim, flush front handle & side mirror moving with the door
+    ctx.strokeStyle = chrome;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(294, -105);
+    ctx.lineTo(442, -105);
     ctx.stroke();
     P.fillStrokeRounded(ctx, 308, -88, 32, 9, 4.5, bodyLight, INK, 1.8);
     ctx.fillStyle = 'rgba(235, 244, 255, 0.35)';
     ctx.fillRect(312, -86, 24, 2.2);
-
-    // Side mirror mounted cleanly on front door
     ctx.fillStyle = '#1b2028';
     ctx.fillRect(422, -106, 8, 12);
     P.fillStrokeRounded(ctx, 412, -118, 28, 16, 7, bodyLight, INK, 2);
     ctx.fillStyle = 'rgba(235, 244, 255, 0.45)';
     ctx.fillRect(418, -114, 14, 3);
+
+    // 3D inner door thickness rim along latch edge (x = 286) when swinging open
+    if (frontDoorOpen > 0.05) {
+      const edgeW = 7 + frontDoorOpen * 6;
+      ctx.fillStyle = '#14253d';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2;
+      ctx.fillRect(286 - edgeW, -218, edgeW, 234);
+      ctx.strokeRect(286 - edgeW, -218, edgeW, 234);
+    }
+    ctx.restore();
 
     // Slim horizontal LED taillight (rear)
     P.fillStrokeRounded(ctx, 6, -96, 52, 18, 7, '#b53238', INK, 2);

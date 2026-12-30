@@ -289,7 +289,7 @@
         plot.dropoffCheckedThisVisit = false;
       }
       if (!plotCtx.isCharacterInRoom('dad', 'dropoff')) {
-        plotCtx.moveCharacter('dad', 'dropoff', { x: 616, faceDir: 1, pose: 'wave' });
+        plotCtx.moveCharacter('dad', 'dropoff', { x: 616, faceDir: 1, pose: 'idle' });
       }
     } else {
       if (plotCtx.isCharacterInRoom('dad', 'dropoff')) {
@@ -360,10 +360,11 @@
     const state = plotCtx.state;
     const teacher = state.characters && state.characters.teacher;
     if (teacher) teacher.pose = 'happy';
-    if (isDadPickupActive(state)) {
+    const dadMode = isDadPickupActive(state);
+    if (dadMode) {
       const dad = state.characters && state.characters.dad;
       if (dad) {
-        dad.pose = 'happy';
+        dad.pose = 'idle';
         dad.faceDir = -1;
       }
     }
@@ -373,6 +374,8 @@
       initialHeadlights: true,
       puffOriginX: 20,
       puffY: 558,
+      parentCharId: dadMode ? 'dad' : null,
+      parentTargetX: dadMode ? 376 : undefined,
       onCarOffset: function (st, offsetX) {
         st.plot.carOffsetX = offsetX;
       }
@@ -399,17 +402,20 @@
     const h = plot.holding;
     if (h.backpack && h.lunch && h.artwork) {
       const teacherStopX = dadMode ? 815 : 745;
-      const readyLines = dadMode ? D.readyToGoHomeDad : D.readyToGoHome;
       const startReady = function () {
         state.lydia.animState = 'happy';
+        let lines = D.readyToGoHome;
         if (dadMode) {
+          const alreadyGreeted = Boolean(plot.dadGreeted);
+          plot.dadGreeted = true;
+          lines = L2D.getDadReadyDialogue(alreadyGreeted);
           state.lydia.faceDir = -1;
           const dad = state.characters && state.characters.dad;
           if (dad) dad.pose = 'idle';
         }
         const teacher = state.characters && state.characters.teacher;
         if (teacher) teacher.pose = 'happy';
-        plotCtx.startDialogue(readyLines, function () {
+        plotCtx.startDialogue(lines, function () {
           beginEnding(plotCtx);
         });
       };
@@ -441,11 +447,14 @@
     } else {
       // Keep Ms. Meng in D8 classroom; parent (Mom or Dad) prompts Lydia to remember what she forgot
       state.lydia.faceDir = -1;
+      let firstMeet = false;
       if (dadMode) {
+        firstMeet = !plot.dadGreeted;
+        if (firstMeet) plot.dadGreeted = true;
         const dad = state.characters && state.characters.dad;
         if (dad) dad.pose = 'idle';
       }
-      plotCtx.startDialogue(L2D.getParentForgotCheck(h, dadMode ? 'dad' : 'mom'));
+      plotCtx.startDialogue(L2D.getParentForgotCheck(h, dadMode ? 'dad' : 'mom', { includeFirstMeet: firstMeet }));
     }
   }
 
@@ -471,7 +480,7 @@
     createInitialCharacters: function () {
       return {
         mom: { room: 'dropoff' },
-        dad: { room: null, x: 616, faceDir: 1, pose: 'wave' },
+        dad: { room: null, x: 616, faceDir: 1, pose: 'idle' },
         teacher: { room: 'dropoff', x: 745, faceDir: -1, pose: 'wave' },
         sarah: { room: null, x: 985, faceDir: -1, pose: 'idle' },
         sonali: { room: 'classroom_d7', x: 985, faceDir: -1 },
@@ -520,6 +529,7 @@
         dropoffCarVisible: true,
         dropoffCarDeparting: false,
         dropoffCheckedThisVisit: false,
+        dadGreeted: false,
         carOffsetX: 0
       };
     },
@@ -611,7 +621,8 @@
           if (plotCtx.isCharacterInRoom('dad', 'dropoff')) {
             const dad = state.characters && state.characters.dad;
             if (dad) {
-              dad.pose = 'wave';
+              dad.x = 616;
+              dad.pose = 'idle';
               dad.faceDir = 1;
             }
           }

@@ -54,6 +54,10 @@
       timer: 0,
       carOffsetX: 0,
       doorOpen: 0,
+      frontDoorOpen: 0,
+      parentInCar: false,
+      parentWalking: false,
+      parentWalkPhase: 0,
       headlightsOn: false,
       puffTimer: 0
     }, overrides || {});
