@@ -281,6 +281,8 @@
     if (!audio) return;
     if (kind === 'elsa' && typeof audio.playSfx === 'function') {
       audio.playSfx('iceMagic');
+    } else if (kind === 'rainbow' && typeof audio.playSfx === 'function') {
+      audio.playSfx('xrayScan');
     } else if (typeof audio.playHint === 'function') {
       audio.playHint();
     }
@@ -310,7 +312,7 @@
     }
 
     freezeLydia(state, dir);
-    state.lydia.animState = kind === 'elsa' ? 'idle' : 'happy';
+    state.lydia.animState = (kind === 'elsa' || kind === 'rainbow') ? 'idle' : 'happy';
     const egg = {
       kind: kind,
       charId: cfg.charId,
@@ -372,7 +374,9 @@
         const burstY = egg.targetY - (egg.size === 'child' ? 92 : 155);
         const colors = egg.kind === 'elsa'
           ? ['#b8f3ff', '#62d7ff', '#e8fbff', '#ffffff']
-          : ['#fae068', '#fff5b8', '#f3c43c', '#ffffff'];
+          : egg.kind === 'rainbow'
+            ? ['#6ef7d8', '#7cf2ff', '#d6ff8a', '#ffffff']
+            : ['#fae068', '#fff5b8', '#f3c43c', '#ffffff'];
         plotCtx.spawnPickupParticles(egg.targetX, burstY, colors);
         plotCtx.startDialogue(egg.lines, function () {
           const active = getActiveSkinEgg(state);

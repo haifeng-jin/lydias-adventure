@@ -548,10 +548,20 @@
     friend: [{ speaker: 'friend', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2FriendElsaFreeze' }]
   };
 
+  const rainbowXrayBySpeaker = {
+    teacher: [{ speaker: 'teacher', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2TeacherRainbowXray' }],
+    sarah: [{ speaker: 'sarah', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2SarahRainbowXray' }],
+    sonali: [{ speaker: 'sonali', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2SonaliRainbowXray' }],
+    sherry: [{ speaker: 'sherry', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2SherryRainbowXray' }],
+    joyce: [{ speaker: 'joyce', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2JoyceRainbowXray' }],
+    friend: [{ speaker: 'friend', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2FriendRainbowXray' }]
+  };
+
   window.LydiaGame.Content.Level2Dialogues = {
     dialogues: dialogues,
     rapunzelHairBySpeaker: rapunzelHairBySpeaker,
     elsaFreezeBySpeaker: elsaFreezeBySpeaker,
+    rainbowXrayBySpeaker: rainbowXrayBySpeaker,
     inspect: inspect,
     taskReminders: taskReminders,
     forgotCheck: forgotCheck,

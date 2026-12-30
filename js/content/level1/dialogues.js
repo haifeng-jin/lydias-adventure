@@ -37,9 +37,18 @@
       }
     ];
 
+    const rainbowXrayScan = [
+      {
+        speaker: 'mom',
+        text: '你怎么在扫描我的骨骼啊？',
+        voiceId: 'l1MomRainbowXray'
+      }
+    ];
+
     const skinEggBySkin = {
       rapunzel: rapunzelHairTie,
-      elsa: elsaIceFreeze
+      elsa: elsaIceFreeze,
+      rainbow: rainbowXrayScan
     };
 
     const inspect = {
@@ -200,6 +209,7 @@
       boardingPassive: boardingPassive,
       rapunzelHairTie: rapunzelHairTie,
       elsaIceFreeze: elsaIceFreeze,
+      rainbowXrayScan: rainbowXrayScan,
       skinEggBySkin: skinEggBySkin,
       inspect: inspect,
       pickup: pickup,

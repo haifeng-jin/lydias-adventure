@@ -70,7 +70,8 @@
     const id = o.charId || charId;
     const effect = c.walking ? null : getCharMagicEffect(o.state, id);
     const isFrozen = !c.walking && (c.forceFrozen || effect === 'elsa');
-    const isTied = !c.walking && !isFrozen && (c.forceTied || effect === 'rapunzel');
+    const isScanned = !c.walking && !isFrozen && (c.forceScanned || effect === 'rainbow');
+    const isTied = !c.walking && !isFrozen && !isScanned && (c.forceTied || effect === 'rapunzel');
     let finalKey = poseKey;
     let finalPose = targetPose;
     if (isFrozen && Skel && typeof Skel.applyFrozenPose === 'function') {
@@ -83,6 +84,16 @@
       );
       finalKey = frozen.poseKey;
       finalPose = frozen.targetPose;
+    } else if (isScanned && Skel && typeof Skel.applyScannedPose === 'function') {
+      const scanned = Skel.applyScannedPose(
+        poseKey,
+        targetPose,
+        resolveOpts && resolveOpts.t,
+        c.boundPreset || 'adult',
+        Boolean(c.talking)
+      );
+      finalKey = scanned.poseKey;
+      finalPose = scanned.targetPose;
     } else if (isTied && Skel && typeof Skel.applyBoundPose === 'function') {
       const bound = Skel.applyBoundPose(
         poseKey,
@@ -2042,10 +2053,13 @@
     const armSwing = walking ? -Math.cos(lydia.walkPhase) : 0;
 
     const activeEgg = getActiveSkinEgg(state);
-    const elsaCasting = skin === 'elsa' && Boolean(activeEgg && activeEgg.kind === 'elsa' && (activeEgg.phase === 'cast' || activeEgg.phase === 'wrap'));
+    const handCasting = Boolean(activeEgg && (
+      (skin === 'elsa' && activeEgg.kind === 'elsa' && (activeEgg.phase === 'cast' || activeEgg.phase === 'wrap')) ||
+      (skin === 'rainbow' && activeEgg.kind === 'rainbow' && activeEgg.phase !== 'release')
+    ));
 
     let farHandTarget = { x: 20 + breath.armDrift * 12, y: -27, bendDir: -1 };
-    if (elsaCasting) {
+    if (handCasting) {
       farHandTarget = { x: 42, y: -62 + Math.sin(t * 10) * 3, bendDir: -1 };
     } else if (swinging) {
       farHandTarget = { x: 14, y: -96, bendDir: -1 };
@@ -2066,7 +2080,7 @@
     }
 
     let nearHandTarget = { x: -16 + breath.armDrift * 10, y: -25, bendDir: -1 };
-    if (elsaCasting) {
+    if (handCasting) {
       nearHandTarget = { x: 18, y: -56 + Math.cos(t * 8) * 2.5, bendDir: -1 };
     } else if (swinging) {
       nearHandTarget = { x: -4, y: -96, bendDir: -1 };
@@ -4976,12 +4990,420 @@
     ctx.restore();
   }
 
+  const RAINBOW_XRAY_PRESETS = {
+    adult: {
+      halfW: 52, height: 294, skullY: -244, skullR: 22,
+      spineTop: -214, spineBot: -118, hipY: -114, kneeY: -62, footY: -12,
+      shY: -192, armSpan: 34, ribW: 21, pelvisW: 20, boneLw: 5.0
+    },
+    child: {
+      halfW: 43, height: 198, skullY: -158, skullR: 17.5,
+      spineTop: -134, spineBot: -78, hipY: -75, kneeY: -42, footY: -12,
+      shY: -124, armSpan: 26, ribW: 16.5, pelvisW: 15.5, boneLw: 4.1
+    }
+  };
+
+  function drawRainbowXrayBack(ctx, targetX, targetY, egg, t) {
+    if (!egg) return;
+    const wrapP = Math.max(0, Math.min(1, egg.wrapProgress || 0));
+    const castP = Math.max(0, Math.min(1, egg.castProgress || 0));
+    if (wrapP <= 0.01 && castP <= 0.05) return;
+    const preset = RAINBOW_XRAY_PRESETS[egg.size === 'child' ? 'child' : 'adult'];
+    const baseY = targetY + 10;
+    const ringScale = 0.35 + 0.65 * Math.max(wrapP, castP * 0.5);
+
+    ctx.save();
+    // Glowing cyan-mint scan ring on the floor beneath target
+    const haloGrad = ctx.createRadialGradient(targetX, baseY - 2, 4, targetX, baseY - 2, preset.halfW * 1.35 * ringScale);
+    haloGrad.addColorStop(0, 'rgba(134, 255, 228, 0.65)');
+    haloGrad.addColorStop(0.55, 'rgba(64, 224, 238, 0.32)');
+    haloGrad.addColorStop(1, 'rgba(64, 224, 238, 0)');
+    ctx.fillStyle = haloGrad;
+    ctx.beginPath();
+    ctx.ellipse(targetX, baseY - 2, preset.halfW * 1.35 * ringScale, 14 * ringScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft radiographic backlight aura
+    if (wrapP > 0.02) {
+      const auraGrad = ctx.createRadialGradient(targetX, baseY - preset.height * 0.5, 10, targetX, baseY - preset.height * 0.5, preset.halfW * 1.6);
+      auraGrad.addColorStop(0, 'rgba(90, 248, 228, ' + (0.36 * wrapP).toFixed(3) + ')');
+      auraGrad.addColorStop(1, 'rgba(60, 190, 235, 0)');
+      ctx.fillStyle = auraGrad;
+      ctx.beginPath();
+      ctx.ellipse(targetX, baseY - preset.height * 0.5, preset.halfW * 1.5, preset.height * 0.56, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    void t;
+  }
+
+  function drawBoneSegment(ctx, x1, y1, x2, y2, lw, glowColor, boneColor) {
+    ctx.strokeStyle = glowColor;
+    ctx.lineWidth = lw + 4.4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.strokeStyle = boneColor;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // Cute rounded bone-joint balls
+    ctx.fillStyle = boneColor;
+    [[x1, y1], [x2, y2]].forEach(function (pt) {
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], lw * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function drawCartoonSkeleton(ctx, cx, targetY, preset, t, talking) {
+    const glow = 'rgba(92, 246, 224, 0.42)';
+    const bone = '#f2ffff';
+    const socket = '#092236';
+    const lw = preset.boneLw;
+    const isAdult = preset === RAINBOW_XRAY_PRESETS.adult;
+    const shY = targetY + preset.shY;
+    const spineTop = targetY + preset.spineTop;
+    const spineBot = targetY + preset.spineBot;
+    const hipY = targetY + preset.hipY;
+    const kneeY = targetY + preset.kneeY;
+    const footY = targetY + preset.footY;
+    const skullY = targetY + preset.skullY;
+    const r = preset.skullR;
+    const jawDrop = talking ? (0.8 + Math.abs(Math.sin((t || 0) * 11)) * 3.8) : 0;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 1. Segmented spine vertebrae beads
+    const vertCount = isAdult ? 6 : 5;
+    for (let i = 0; i < vertCount; i++) {
+      const vy = spineTop + (spineBot - spineTop) * (i / (vertCount - 1));
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.ellipse(cx, vy, lw * 1.45, lw * 0.85, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = bone;
+      ctx.beginPath();
+      ctx.ellipse(cx, vy, lw * 0.95, lw * 0.56, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    drawBoneSegment(ctx, cx, skullY + r * 0.95, cx, spineBot, lw * 0.88, glow, bone);
+
+    // 2. Clavicles & 4 pairs of friendly symmetrical curved ribs
+    drawBoneSegment(ctx, cx - preset.armSpan * 0.68, shY, cx + preset.armSpan * 0.68, shY, lw * 0.82, glow, bone);
+    const ribCount = 4;
+    for (let i = 0; i < ribCount; i++) {
+      const ry = shY + 10 + i * (isAdult ? 12.5 : 8.5);
+      const rw = preset.ribW * (0.94 + Math.sin((i / (ribCount - 1)) * Math.PI) * 0.16);
+      const sag = isAdult ? 5.5 : 3.8;
+      [-1, 1].forEach(function (side) {
+        ctx.strokeStyle = glow;
+        ctx.lineWidth = lw * 0.72 + 3.6;
+        ctx.beginPath();
+        ctx.moveTo(cx + side * 2, ry);
+        ctx.quadraticCurveTo(cx + side * rw, ry - 2, cx + side * rw * 0.86, ry + sag);
+        ctx.quadraticCurveTo(cx + side * rw * 0.4, ry + sag + 2.5, cx + side * 4, ry + sag + 1);
+        ctx.stroke();
+
+        ctx.strokeStyle = bone;
+        ctx.lineWidth = lw * 0.68;
+        ctx.beginPath();
+        ctx.moveTo(cx + side * 2, ry);
+        ctx.quadraticCurveTo(cx + side * rw, ry - 2, cx + side * rw * 0.86, ry + sag);
+        ctx.quadraticCurveTo(cx + side * rw * 0.4, ry + sag + 2.5, cx + side * 4, ry + sag + 1);
+        ctx.stroke();
+      });
+    }
+
+    // 3. Cute rounded butterfly pelvis
+    const pw = preset.pelvisW;
+    const ph = isAdult ? 13 : 10;
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.ellipse(cx - pw * 0.45, hipY, pw * 0.56, ph * 1.15, -0.25, 0, Math.PI * 2);
+    ctx.ellipse(cx + pw * 0.45, hipY, pw * 0.56, ph * 1.15, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = bone;
+    ctx.beginPath();
+    ctx.ellipse(cx - pw * 0.42, hipY, pw * 0.46, ph * 0.85, -0.25, 0, Math.PI * 2);
+    ctx.ellipse(cx + pw * 0.42, hipY, pw * 0.46, ph * 0.85, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = socket;
+    ctx.beginPath();
+    ctx.ellipse(cx - pw * 0.42, hipY + 1, pw * 0.16, ph * 0.28, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(cx + pw * 0.42, hipY + 1, pw * 0.16, ph * 0.28, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Arm bones (humerus + radius/ulna + cute tiny hand sparkle balls)
+    const armShift = Math.sin((t || 0) * 14) * 1.2;
+    [-1, 1].forEach(function (side) {
+      const sx = cx + side * preset.armSpan * 0.68;
+      const ex = cx + side * preset.armSpan * 1.02;
+      const ey = shY + (isAdult ? 26 : 18) + armShift * side;
+      const hx = cx + side * preset.armSpan * 0.90;
+      const hy = shY + (isAdult ? 46 : 33);
+      drawBoneSegment(ctx, sx, shY, ex, ey, lw * 0.78, glow, bone);
+      drawBoneSegment(ctx, ex, ey, hx, hy, lw * 0.72, glow, bone);
+      // Cute fanned finger dots
+      ctx.fillStyle = bone;
+      [-3, 0, 3].forEach(function (fo) {
+        ctx.beginPath();
+        ctx.arc(hx + side * 3 + fo * 0.4, hy + 3 + Math.abs(fo) * 0.4, lw * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    });
+
+    // 5. Leg bones (femur + tibia + small foot bones)
+    const legOff = isAdult ? 11.5 : 9;
+    [-1, 1].forEach(function (side) {
+      const lx = cx + side * legOff;
+      drawBoneSegment(ctx, lx, hipY + 4, lx, kneeY, lw * 0.88, glow, bone);
+      drawBoneSegment(ctx, lx, kneeY, lx, footY, lw * 0.82, glow, bone);
+      drawBoneSegment(ctx, lx - 2, footY, lx + side * (isAdult ? 9 : 7), footY + 2, lw * 0.62, glow, bone);
+    });
+
+    // 6. Friendly cute cartoon skull (rounded dome, soft oval eye sockets, tiny nose, gentle jaw)
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, skullY, r + 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = bone;
+    ctx.beginPath();
+    ctx.arc(cx, skullY, r, 0, Math.PI * 2);
+    ctx.fill();
+    // Cute rounded chin/jaw (animates subtly while talking!)
+    ctx.beginPath();
+    ctx.roundRect(cx - r * 0.54, skullY + r * 0.42 + jawDrop * 0.5, r * 1.08, r * 0.58 + jawDrop * 0.4, r * 0.26);
+    ctx.fill();
+
+    // Big friendly oval eye sockets
+    ctx.fillStyle = socket;
+    const eyeRx = r * 0.25;
+    const eyeRy = r * 0.29;
+    ctx.beginPath();
+    ctx.ellipse(cx - r * 0.36, skullY - r * 0.04, eyeRx, eyeRy, -0.08, 0, Math.PI * 2);
+    ctx.ellipse(cx + r * 0.36, skullY - r * 0.04, eyeRx, eyeRy, 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    // Tiny cute cyan glint inside eye sockets so it reads playful, not spooky
+    ctx.fillStyle = 'rgba(130, 255, 236, 0.72)';
+    ctx.beginPath();
+    ctx.arc(cx - r * 0.30, skullY - r * 0.14, r * 0.08, 0, Math.PI * 2);
+    ctx.arc(cx + r * 0.42, skullY - r * 0.14, r * 0.08, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tiny soft heart/triangle nose dot
+    ctx.fillStyle = socket;
+    ctx.beginPath();
+    ctx.moveTo(cx, skullY + r * 0.18);
+    ctx.lineTo(cx - r * 0.10, skullY + r * 0.36);
+    ctx.lineTo(cx + r * 0.10, skullY + r * 0.36);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cute toothy smile / open talking mouth line
+    if (talking && jawDrop > 1.8) {
+      ctx.fillStyle = socket;
+      ctx.beginPath();
+      ctx.roundRect(cx - r * 0.30, skullY + r * 0.50, r * 0.60, r * 0.24 + jawDrop * 0.45, 3);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = socket;
+      ctx.lineWidth = isAdult ? 2.0 : 1.7;
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.30, skullY + r * 0.62);
+      ctx.quadraticCurveTo(cx, skullY + r * 0.74, cx + r * 0.30, skullY + r * 0.62);
+      ctx.stroke();
+      for (let ti = -1; ti <= 1; ti++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + ti * r * 0.14, skullY + r * 0.58);
+        ctx.lineTo(cx + ti * r * 0.14, skullY + r * 0.72);
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawRainbowXrayFront(ctx, lydiaX, targetX, targetY, egg, t) {
+    if (!egg) return;
+    const C = window.LydiaGame.Constants;
+    const P = window.LydiaGame.Art.Primitives;
+    const castP = Math.max(0, Math.min(1, egg.castProgress || 0));
+    const wrapP = Math.max(0, Math.min(1, egg.wrapProgress || 0));
+    const time = t || 0;
+    const preset = RAINBOW_XRAY_PRESETS[egg.size === 'child' ? 'child' : 'adult'];
+    const dir = targetX >= lydiaX ? 1 : -1;
+    const baseY = targetY + 10;
+    const topY = baseY - preset.height;
+    const talking = Boolean(egg.phase === 'dialogue');
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 1. Hand X-ray emitter & fanning cyan-mint scanner cone
+    const showBeam = castP > 0.01 && egg.phase !== 'release';
+    if (showBeam) {
+      const startX = lydiaX + dir * 34;
+      const startY = C.WALK_Y - 118;
+      const edgeX = targetX - dir * (preset.halfW * 0.96);
+      const beamTopY = topY + 10;
+      const beamBotY = baseY - 10;
+      const curTopX = startX + (edgeX - startX) * castP;
+      const curBotX = startX + (edgeX - startX) * castP;
+      const curTopY = startY + (beamTopY - startY) * castP;
+      const curBotY = startY + (beamBotY - startY) * castP;
+
+      const coneGrad = ctx.createLinearGradient(startX, startY, curTopX, startY);
+      coneGrad.addColorStop(0, 'rgba(128, 255, 224, 0.46)');
+      coneGrad.addColorStop(0.55, 'rgba(84, 232, 255, 0.22)');
+      coneGrad.addColorStop(1, 'rgba(84, 232, 255, 0.08)');
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(curTopX, curTopY);
+      ctx.lineTo(curBotX, curBotY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bright upper/lower beam edge rays
+      ctx.strokeStyle = 'rgba(146, 255, 232, 0.72)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(curTopX, curTopY);
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(curBotX, curBotY);
+      ctx.stroke();
+
+      // Travelling scanner pulse arcs inside the beam cone
+      for (let i = 0; i < 3; i++) {
+        const u = ((time * 1.4 + i / 3) % 1) * castP;
+        if (u < 0.08) continue;
+        const ax = startX + (edgeX - startX) * u;
+        const halfH = ((beamBotY - beamTopY) * 0.5) * u;
+        ctx.strokeStyle = 'rgba(210, 255, 246, ' + (0.65 * (1 - u * 0.65)).toFixed(3) + ')';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(ax, startY - halfH * 0.85);
+        ctx.quadraticCurveTo(ax + dir * 10, startY, ax, startY + halfH * 0.85);
+        ctx.stroke();
+      }
+
+      // Glowing concentric emitter ring + subtle pastel rainbow sparkle on Lydia's hand
+      const pulse = 1 + Math.sin(time * 12) * 0.14;
+      ctx.strokeStyle = 'rgba(116, 255, 224, 0.85)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(startX, startY, 10 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#e8fffb';
+      ctx.beginPath();
+      ctx.arc(startX, startY, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+      P.drawFourPointStar(ctx, startX, startY - 12, 3.6, '#ff96c5');
+      P.drawFourPointStar(ctx, startX + dir * 10, startY + 9, 3.2, '#f9e45b');
+      P.drawFourPointStar(ctx, startX - dir * 8, startY + 7, 3.0, '#80dbd8');
+    }
+
+    // 2. Top-to-bottom X-ray radiographic film panel containing the cute glowing skeleton
+    if (wrapP > 0.01) {
+      const scanH = preset.height * wrapP;
+      const panelX = targetX - preset.halfW;
+      const panelW = preset.halfW * 2;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(panelX, topY, panelW, scanH, 14);
+      ctx.clip();
+
+      // Dark navy-teal radiographic film backdrop
+      const filmGrad = ctx.createLinearGradient(panelX, topY, panelX + panelW, baseY);
+      filmGrad.addColorStop(0, 'rgba(6, 24, 40, 0.84)');
+      filmGrad.addColorStop(0.5, 'rgba(9, 38, 56, 0.82)');
+      filmGrad.addColorStop(1, 'rgba(6, 24, 40, 0.86)');
+      ctx.fillStyle = filmGrad;
+      ctx.fillRect(panelX, topY, panelW, preset.height);
+
+      // Faint cyan medical grid lines
+      ctx.strokeStyle = 'rgba(84, 242, 218, 0.14)';
+      ctx.lineWidth = 1.0;
+      for (let gx = panelX + 16; gx < panelX + panelW; gx += 18) {
+        ctx.beginPath();
+        ctx.moveTo(gx, topY);
+        ctx.lineTo(gx, baseY);
+        ctx.stroke();
+      }
+      for (let gy = topY + 18; gy < baseY; gy += 18) {
+        ctx.beginPath();
+        ctx.moveTo(panelX, gy);
+        ctx.lineTo(panelX + panelW, gy);
+        ctx.stroke();
+      }
+
+      // Cute glowing cartoon skeleton inside X-ray panel
+      drawCartoonSkeleton(ctx, targetX, targetY, preset, time, talking);
+
+      // Tiny radiographic readout label in top-left corner
+      ctx.fillStyle = 'rgba(130, 255, 228, 0.85)';
+      ctx.font = '700 10px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('X-RAY', panelX + 10, topY + 16);
+
+      ctx.restore();
+
+      // Crisp cyan scanner border brackets [  ]
+      const bLen = 14;
+      ctx.strokeStyle = '#6ef7da';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      // Top-left & top-right
+      ctx.moveTo(panelX, topY + bLen); ctx.lineTo(panelX, topY + 8); ctx.quadraticCurveTo(panelX, topY, panelX + 8, topY); ctx.lineTo(panelX + bLen, topY);
+      ctx.moveTo(panelX + panelW - bLen, topY); ctx.lineTo(panelX + panelW - 8, topY); ctx.quadraticCurveTo(panelX + panelW, topY, panelX + panelW, topY + 8); ctx.lineTo(panelX + panelW, topY + bLen);
+      // Bottom-left & bottom-right (tracks descending scan edge)
+      const botY = topY + scanH;
+      if (scanH > bLen * 1.4) {
+        ctx.moveTo(panelX, botY - bLen); ctx.lineTo(panelX, botY - 8); ctx.quadraticCurveTo(panelX, botY, panelX + 8, botY); ctx.lineTo(panelX + bLen, botY);
+        ctx.moveTo(panelX + panelW - bLen, botY); ctx.lineTo(panelX + panelW - 8, botY); ctx.quadraticCurveTo(panelX + panelW, botY, panelX + panelW, botY - 8); ctx.lineTo(panelX + panelW, botY - bLen);
+      }
+      ctx.stroke();
+
+      // Bright horizontal scanning laser bar (rides scan front during wrap/release, sweeps gently during dialogue)
+      const laserY = talking
+        ? topY + 14 + (scanH - 28) * (0.5 + 0.5 * Math.sin(time * 2.8))
+        : topY + scanH;
+      ctx.strokeStyle = 'rgba(110, 255, 226, 0.45)';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(panelX - 6, laserY);
+      ctx.lineTo(panelX + panelW + 6, laserY);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(panelX - 4, laserY);
+      ctx.lineTo(panelX + panelW + 4, laserY);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
   function drawCharacterWithSkinMagic(ctx, state, charId, targetX, targetY, t, drawCharFn) {
     const egg = getActiveSkinEgg(state);
     const active = Boolean(egg && egg.charId === charId);
     if (active) {
       if (egg.kind === 'elsa') {
         drawElsaIceFreezeBack(ctx, targetX, targetY, egg, t);
+      } else if (egg.kind === 'rainbow') {
+        drawRainbowXrayBack(ctx, targetX, targetY, egg, t);
       } else {
         drawRapunzelHairBindBack(ctx, targetX, targetY, egg, t);
       }
@@ -4990,6 +5412,8 @@
     if (active) {
       if (egg.kind === 'elsa') {
         drawElsaIceFreezeFront(ctx, state.lydia.x, targetX, targetY, egg, t);
+      } else if (egg.kind === 'rainbow') {
+        drawRainbowXrayFront(ctx, state.lydia.x, targetX, targetY, egg, t);
       } else {
         drawRapunzelHairBindFront(ctx, state.lydia.x, targetX, targetY, egg, t);
       }
@@ -5010,6 +5434,8 @@
     drawRapunzelHairBindFront: drawRapunzelHairBindFront,
     drawElsaIceFreezeBack: drawElsaIceFreezeBack,
     drawElsaIceFreezeFront: drawElsaIceFreezeFront,
+    drawRainbowXrayBack: drawRainbowXrayBack,
+    drawRainbowXrayFront: drawRainbowXrayFront,
     drawCharacterWithSkinMagic: drawCharacterWithSkinMagic,
     drawCharacterWithRapunzelBind: drawCharacterWithSkinMagic
   };

@@ -79,6 +79,28 @@
     }
   };
 
+  const SCANNED_POSE_PRESETS = {
+    adult: {
+      farHand: { x: 34, y: -148, bendDir: -1 },
+      nearHand: { x: -30, y: -148, bendDir: -1 },
+      wiggleAmp: 0.008,
+      wiggleFreq: 14
+    },
+    childFront: {
+      leftHand: { x: -30, y: -90, bendDir: -1 },
+      rightHand: { x: 30, y: -90, bendDir: 1 },
+      wiggleAmp: 0.009,
+      wiggleFreq: 14
+    },
+    childSide: {
+      farHand: { x: 24, y: -92, bendDir: -1 },
+      nearHand: { x: -20, y: -92, bendDir: -1 },
+      zeroHop: true,
+      wiggleAmp: 0.009,
+      wiggleFreq: 14
+    }
+  };
+
   function applyStatusPose(presets, keyPrefix, poseKey, targetPose, t, presetName, isTalking) {
     const preset = presets[presetName] || presets.adult;
     const nextPose = Object.assign({}, targetPose, {
@@ -101,6 +123,10 @@
 
   function applyFrozenPose(poseKey, targetPose, t, presetName, isTalking) {
     return applyStatusPose(FROZEN_POSE_PRESETS, 'frozen', poseKey, targetPose, t, presetName, isTalking);
+  }
+
+  function applyScannedPose(poseKey, targetPose, t, presetName, isTalking) {
+    return applyStatusPose(SCANNED_POSE_PRESETS, 'scanned', poseKey, targetPose, t, presetName, isTalking);
   }
 
   /**
@@ -382,8 +408,10 @@
     EASING: EASING,
     BOUND_POSE_PRESETS: BOUND_POSE_PRESETS,
     FROZEN_POSE_PRESETS: FROZEN_POSE_PRESETS,
+    SCANNED_POSE_PRESETS: SCANNED_POSE_PRESETS,
     applyBoundPose: applyBoundPose,
     applyFrozenPose: applyFrozenPose,
+    applyScannedPose: applyScannedPose,
     solveTwoBoneIK: solveTwoBoneIK,
     solveLimbTarget: solveLimbTarget,
     computeWalkFootTarget: computeWalkFootTarget,

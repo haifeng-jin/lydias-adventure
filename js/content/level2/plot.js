@@ -23,7 +23,8 @@
       size: o.size || (isChild ? 'child' : 'adult'),
       linesBySkin: {
         rapunzel: L2D.rapunzelHairBySpeaker && L2D.rapunzelHairBySpeaker[charId],
-        elsa: L2D.elsaFreezeBySpeaker && L2D.elsaFreezeBySpeaker[charId]
+        elsa: L2D.elsaFreezeBySpeaker && L2D.elsaFreezeBySpeaker[charId],
+        rainbow: L2D.rainbowXrayBySpeaker && L2D.rainbowXrayBySpeaker[charId]
       },
       onDone: o.onDone || null
     });
