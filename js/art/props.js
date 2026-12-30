@@ -1596,10 +1596,83 @@
     ctx.restore();
   }
 
+  function drawStorybook(ctx, cx, cy, scale, opts) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const o = opts || {};
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (s !== 1) ctx.scale(s, s);
+
+    if (o.onGround) {
+      P.drawShadowEllipse(ctx, 0, 14, 30, 8, 0.24);
+      ctx.rotate(-0.16);
+    }
+
+    // Small coral bookmark ribbon peeking out bottom
+    ctx.fillStyle = '#e06d53';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(4, 18);
+    ctx.lineTo(11, 18);
+    ctx.lineTo(11, 31);
+    ctx.lineTo(7.5, 27);
+    ctx.lineTo(4, 31);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Cream page block along right/bottom edge
+    P.fillStrokeRounded(ctx, -17, -23, 40, 44, 4, '#fffdf5', INK, 2.0);
+    ctx.strokeStyle = 'rgba(130, 114, 96, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-12, 18);
+    ctx.lineTo(20, 18);
+    ctx.moveTo(19, -20);
+    ctx.lineTo(19, 17);
+    ctx.stroke();
+
+    // Vibrant sky-blue hardcover
+    P.fillStrokeRounded(ctx, -20, -26, 38, 44, 5, '#4f8ec9', INK, 2.2);
+    // Top-left cover sheen
+    P.fillStrokeRounded(ctx, -11, -24, 27, 40, 4, '#6aa7e0', null);
+    // Golden spine on left
+    P.fillStrokeRounded(ctx, -20, -26, 10, 44, 4, '#f2b84b', INK, 2.0);
+    ctx.fillStyle = '#f8d57e';
+    ctx.fillRect(-17.5, -23, 3.2, 38);
+
+    // Cute mini rainbow arc on cover
+    const rbx = 3;
+    const rby = 5;
+    [
+      [11, '#e06d53'],
+      [8.2, '#f2b84b'],
+      [5.4, '#7ab093']
+    ].forEach(function (arc) {
+      ctx.strokeStyle = arc[1];
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(rbx, rby, arc[0], Math.PI, 0, false);
+      ctx.stroke();
+    });
+
+    // Golden four-point star above rainbow
+    P.drawFourPointStar(ctx, 3, -12, 6.2, '#ffe382');
+    // Subtle white title strip
+    P.fillStrokeRounded(ctx, -7, 9, 20, 4.5, 2, '#fffdf5', null);
+
+    ctx.restore();
+  }
+
   window.LydiaGame.Art.Props = {
     drawBackpack: drawBackpack,
     drawBackpackSide: drawBackpackSide,
     drawLunchBox: drawLunchBox,
+    drawStorybook: drawStorybook,
     drawSunflowerPainting: drawSunflowerPainting,
     drawBall: drawBall,
     drawPlushBunny: drawPlushBunny,

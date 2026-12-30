@@ -9,7 +9,7 @@
   let renderSkinPreviewFn = null;
   let skinPreviewCanvases = [];
   let levelSelectCanResume = false;
-  let welcomeText = '选择第一关或第二关，陪 Lydia 一起开始今天的上学冒险吧！';
+  let welcomeText = '选择关卡，陪 Lydia 一起开始今天的上学冒险吧！';
 
   let canvas = null;
   let ctx = null;
@@ -603,6 +603,14 @@
     }
 
     if (hs.type === 'portal') {
+      if (typeof lv.onBeforePortal === 'function') {
+        const portalRes = lv.onBeforePortal(plotCtx, hs);
+        if (portalRes === false) return;
+        if (portalRes === 'remind') {
+          remindMainTask();
+          return;
+        }
+      }
       triggerRoomTransition(hs.targetRoom, hs.targetSpawnX, hs.targetFaceDir);
       return;
     }

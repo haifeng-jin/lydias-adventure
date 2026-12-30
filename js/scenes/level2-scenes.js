@@ -490,6 +490,12 @@
       ctx.fill();
     }
 
+    const plot = state.plot || {};
+    if (plot.stage === 'maze' && !plot.pickedBook) {
+      P.drawSparkles(ctx, 500, 568, 46, t);
+      Props.drawStorybook(ctx, 500, 574, 1.0, { onGround: true });
+    }
+
     P.drawSunbeam(ctx, 640, 0, 1080, 620, -180, pal.beam, pal.beamAlpha);
     P.drawDustMotes(ctx, t, 360, 1120);
   }
@@ -585,7 +591,10 @@
       false,
       'blocks'
     );
-    if (plot.stage === 'maze') {
+    if (plot.stage === 'maze' && plot.pickedBook && !plot.returnedBook) {
+      P.drawSparkles(ctx, 667, 368, 86, t);
+    }
+    if (plot.stage === 'maze' && plot.returnedBook) {
       P.drawSparkles(ctx, 987, 360, 96, t);
     }
     Props.drawSchoolDoor(ctx, 895, 225, 185, 300, 'D8 ★', 'Lydia 的教室', '#e07a5f', true, 'sunflower');
@@ -660,6 +669,7 @@
         Chars.drawSherry(ctx, 415, C.WALK_Y, t, {
           state: state,
           holdingProp: true,
+          holdingBook: Boolean(state.plot && state.plot.returnedBook),
           speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
         });
       });

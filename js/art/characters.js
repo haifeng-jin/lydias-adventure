@@ -2094,7 +2094,7 @@
       nearHandTarget = { x: 22, y: -48 + (happy ? Math.sin(t * 7) * -5 : breath.chestRise * 0.4), bendDir: -1 };
     } else if (happy) {
       nearHandTarget = { x: -26, y: -96 + Math.sin(t * 9) * 4, bendDir: 1 };
-    } else if (items.lunch || items.ball || items.paper || items.crayons) {
+    } else if (items.storybook || items.lunch || items.ball || items.paper || items.crayons) {
       nearHandTarget = { x: 11 + armSwing * 4, y: -28 + (walking ? Math.abs(armSwing) * -3 : breath.chestRise * 0.35), bendDir: -1 };
     } else if (speech.talking) {
       nearHandTarget = {
@@ -2107,7 +2107,7 @@
     }
 
     // 4. Smooth engine-level pose transition (idle <-> talk <-> walk <-> happy <-> pickup)
-    const carryProp = Boolean(items.lunch || items.ball || items.paper || items.crayons);
+    const carryProp = Boolean(items.storybook || items.lunch || items.ball || items.paper || items.crayons);
     let poseKey = 'idle';
     let transDur = 0.38;
     if (swinging) {
@@ -2242,6 +2242,12 @@
       Props.drawSunflowerPainting(ctx, hx + 16, hy - 8, 0.48);
     } else if (items.ball) {
       Props.drawBall(ctx, hx + 10, hy + 2, 15);
+    } else if (items.storybook) {
+      ctx.save();
+      ctx.translate(hx + 8, hy + 4);
+      ctx.rotate(walking ? Math.sin(lydia.walkPhase) * -0.07 : -0.06);
+      Props.drawStorybook(ctx, 0, 0, 0.56);
+      ctx.restore();
     } else if (items.lunch) {
       ctx.save();
       ctx.translate(hx + 4, hy + 15);
@@ -3735,15 +3741,23 @@
     Rig2D.drawJointedLimb(ctx, 20, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.4, 5.5, 4.9, sweatMain, sweatShade, INK, 2.0, { openStart: true });
     drawRibbedCuff(ctx, rightArmIK.endX, rightArmIK.endY, rightArmIK.ang2, sweatRib, INK);
     if (holdingBlock) {
-      ctx.save();
-      ctx.translate(rightArmIK.endX - 1, rightArmIK.endY - 9);
-      ctx.rotate(-0.07);
-      P.fillStrokeRounded(ctx, -8.5, -8.5, 17, 17, 3, '#f2b84b', INK, 1.8);
-      ctx.fillStyle = '#f8d57e';
-      ctx.fillRect(-6, -6, 12, 4);
-      ctx.fillStyle = '#e06d53';
-      ctx.fillRect(-3, -1, 6, 6);
-      ctx.restore();
+      if (o.holdingBook) {
+        ctx.save();
+        ctx.translate(rightArmIK.endX - 1, rightArmIK.endY - 10);
+        ctx.rotate(-0.08);
+        window.LydiaGame.Art.Props.drawStorybook(ctx, 0, 0, 0.52);
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.translate(rightArmIK.endX - 1, rightArmIK.endY - 9);
+        ctx.rotate(-0.07);
+        P.fillStrokeRounded(ctx, -8.5, -8.5, 17, 17, 3, '#f2b84b', INK, 1.8);
+        ctx.fillStyle = '#f8d57e';
+        ctx.fillRect(-6, -6, 12, 4);
+        ctx.fillStyle = '#e06d53';
+        ctx.fillRect(-3, -1, 6, 6);
+        ctx.restore();
+      }
       drawHand(ctx, rightArmIK.endX, rightArmIK.endY, 5.8, '#ffe0c7', INK);
     } else {
       drawHand(ctx, rightArmIK.endX, rightArmIK.endY, 6.0, '#ffe0c7', INK);

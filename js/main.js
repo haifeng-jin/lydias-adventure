@@ -14,6 +14,7 @@
 
     G.Engine.registerLevel(G.Content.Level1);
     G.Engine.registerLevel(G.Content.Level2);
+    G.Engine.registerLevel(G.Content.Level3);
 
     function renderSkinPreview(previewCanvas, skinId, t) {
       const pctx = previewCanvas.getContext('2d');

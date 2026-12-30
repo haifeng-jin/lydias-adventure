@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Lydia 的上学大冒险</title>
-  <link rel="stylesheet" href="style.css?v=20261229-17" />
+  <link rel="stylesheet" href="style.css?v=20261229-18" />
 </head>
 <body>
   <div class="game-shell">
@@ -20,7 +20,7 @@
         <div class="dialogue-header">
           <span id="dialogue-speaker" class="dialogue-speaker">Lydia</span>
         </div>
-        <p id="dialogue-text" class="dialogue-text">选择第一关或第二关，陪 Lydia 一起开始今天的上学冒险吧！</p>
+        <p id="dialogue-text" class="dialogue-text">选择关卡，陪 Lydia 一起开始今天的上学冒险吧！</p>
       </div>
     </section>
 
@@ -62,7 +62,11 @@
           </button>
           <button id="btn-start-l2" class="level-card level-card-l2" type="button">
             <span class="level-card-num">第二关</span>
-            <span class="level-card-title">🏫 学校的一天</span>
+            <span class="level-card-title">🏫 寻找 D8</span>
+          </button>
+          <button id="btn-start-l3" class="level-card level-card-l3" type="button">
+            <span class="level-card-num">第三关</span>
+            <span class="level-card-title">🎨 D8 的一天</span>
           </button>
         </div>
         <div class="start-action-row">
@@ -99,36 +103,37 @@
   </div>
 
   <!-- Core Engine (plot-agnostic) -->
-  <script src="js/engine/constants.js?v=20261229-17"></script>
-  <script src="js/engine/skeleton.js?v=20261229-17"></script>
-  <script src="js/engine/world-state.js?v=20261229-17"></script>
-  <script src="js/engine/audio.js?v=20261229-17"></script>
-  <script src="js/engine/dialogue.js?v=20261229-17"></script>
-  <script src="js/engine/stage-renderer.js?v=20261229-17"></script>
-  <script src="js/engine/game-engine.js?v=20261229-17"></script>
+  <script src="js/engine/constants.js?v=20261229-18"></script>
+  <script src="js/engine/skeleton.js?v=20261229-18"></script>
+  <script src="js/engine/world-state.js?v=20261229-18"></script>
+  <script src="js/engine/audio.js?v=20261229-18"></script>
+  <script src="js/engine/dialogue.js?v=20261229-18"></script>
+  <script src="js/engine/stage-renderer.js?v=20261229-18"></script>
+  <script src="js/engine/game-engine.js?v=20261229-18"></script>
 
   <!-- Shared Visual Art Library -->
-  <script src="js/art/primitives.js?v=20261229-17"></script>
-  <script src="js/art/rig2d.js?v=20261229-17"></script>
-  <script src="js/art/props.js?v=20261229-17"></script>
-  <script src="js/art/characters.js?v=20261229-17"></script>
-  <script src="js/art/ui-icons.js?v=20261229-17"></script>
+  <script src="js/art/primitives.js?v=20261229-18"></script>
+  <script src="js/art/rig2d.js?v=20261229-18"></script>
+  <script src="js/art/props.js?v=20261229-18"></script>
+  <script src="js/art/characters.js?v=20261229-18"></script>
+  <script src="js/art/ui-icons.js?v=20261229-18"></script>
 
   <!-- Pure Scene Renderers -->
-  <script src="js/scenes/level1-scenes.js?v=20261229-17"></script>
-  <script src="js/scenes/level2-scenes.js?v=20261229-17"></script>
+  <script src="js/scenes/level1-scenes.js?v=20261229-18"></script>
+  <script src="js/scenes/level2-scenes.js?v=20261229-18"></script>
 
   <!-- Content: Characters, Voices, Dialogues, Rooms & Plots -->
-  <script src="js/content/characters-meta.js?v=20261229-17"></script>
-  <script src="js/content/plot-helpers.js?v=20261229-17"></script>
-  <script src="js/content/level1/dialogues.js?v=20261229-17"></script>
-  <script src="js/content/level1/rooms.js?v=20261229-17"></script>
-  <script src="js/content/level1/plot.js?v=20261229-17"></script>
-  <script src="js/content/level2/dialogues.js?v=20261229-17"></script>
-  <script src="js/content/level2/rooms.js?v=20261229-17"></script>
-  <script src="js/content/level2/plot.js?v=20261229-17"></script>
+  <script src="js/content/characters-meta.js?v=20261229-18"></script>
+  <script src="js/content/plot-helpers.js?v=20261229-18"></script>
+  <script src="js/content/level1/dialogues.js?v=20261229-18"></script>
+  <script src="js/content/level1/rooms.js?v=20261229-18"></script>
+  <script src="js/content/level1/plot.js?v=20261229-18"></script>
+  <script src="js/content/level2/dialogues.js?v=20261229-18"></script>
+  <script src="js/content/level2/rooms.js?v=20261229-18"></script>
+  <script src="js/content/level2/plot.js?v=20261229-18"></script>
+  <script src="js/content/level3/plot.js?v=20261229-18"></script>
 
   <!-- Application Bootstrap -->
-  <script src="js/main.js?v=20261229-17"></script>
+  <script src="js/main.js?v=20261229-18"></script>
 </body>
 </html>

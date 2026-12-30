@@ -422,6 +422,24 @@
     return stepSkinMagicEgg(plotCtx, dt);
   }
 
+  function tryTriggerSchoolSkinTalk(plotCtx, charId, opts) {
+    const L2D = window.LydiaGame.Content.Level2Dialogues;
+    const o = opts || {};
+    const isChild = charId === 'sherry' || charId === 'joyce' || charId === 'friend';
+    return tryStartSkinMagicEgg(plotCtx, {
+      charId: charId,
+      targetX: o.targetX,
+      targetY: o.targetY,
+      size: o.size || (isChild ? 'child' : 'adult'),
+      linesBySkin: {
+        rapunzel: L2D && L2D.rapunzelHairBySpeaker && L2D.rapunzelHairBySpeaker[charId],
+        elsa: L2D && L2D.elsaFreezeBySpeaker && L2D.elsaFreezeBySpeaker[charId],
+        rainbow: L2D && L2D.rainbowXrayBySpeaker && L2D.rainbowXrayBySpeaker[charId]
+      },
+      onDone: o.onDone || null
+    });
+  }
+
   window.LydiaGame.Content.PlotHelpers = {
     freezeLydia: freezeLydia,
     grantActionFeedback: grantActionFeedback,
@@ -435,6 +453,7 @@
     startSkinMagicEgg: startSkinMagicEgg,
     tryStartSkinMagicEgg: tryStartSkinMagicEgg,
     stepSkinMagicEgg: stepSkinMagicEgg,
+    tryTriggerSchoolSkinTalk: tryTriggerSchoolSkinTalk,
     startRapunzelHairEgg: startRapunzelHairEgg,
     tryStartRapunzelHairEgg: tryStartRapunzelHairEgg,
     stepRapunzelHairEgg: stepRapunzelHairEgg

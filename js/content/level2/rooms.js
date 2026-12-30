@@ -113,11 +113,23 @@
           targetFaceDir: -1
         },
         {
+          id: 'sherry_storybook',
+          type: 'action',
+          label: 'Sherry 的故事书',
+          actionVerb: '捡起',
+          rect: { x: 456, y: 536, w: 88, h: 74 },
+          walkTargetX: 454,
+          faceDir: 1,
+          visible: function (state) {
+            return Boolean(state.plot && state.plot.stage === 'maze' && !state.plot.pickedBook);
+          }
+        },
+        {
           id: 'campus_sign',
           type: 'inspect',
           label: '校园指路牌',
           actionVerb: '查看',
-          activeTasks: ['l2_find_d8'],
+          activeTasks: ['l2_pick_book', 'l2_return_book', 'l2_find_d8'],
           rect: { x: 560, y: 315, w: 170, h: 175 },
           walkTargetX: 645,
           faceDir: 1
@@ -160,7 +172,7 @@
           type: 'inspect',
           label: 'C4 图书角',
           actionVerb: '敲门',
-          activeTasks: ['l2_find_d8'],
+          activeTasks: ['l2_pick_book', 'l2_return_book', 'l2_find_d8'],
           rect: { x: 255, y: 235, w: 165, h: 300 },
           walkTargetX: 335,
           faceDir: 1
@@ -170,7 +182,7 @@
           type: 'inspect',
           label: 'C5 音乐室',
           actionVerb: '敲门',
-          activeTasks: ['l2_find_d8'],
+          activeTasks: ['l2_pick_book', 'l2_return_book', 'l2_find_d8'],
           rect: { x: 600, y: 235, w: 165, h: 300 },
           walkTargetX: 682,
           faceDir: 1
@@ -217,7 +229,7 @@
           type: 'inspect',
           label: 'D6 科学室',
           actionVerb: '敲门',
-          activeTasks: ['l2_find_d8'],
+          activeTasks: ['l2_pick_book', 'l2_return_book', 'l2_find_d8'],
           rect: { x: 280, y: 235, w: 165, h: 300 },
           walkTargetX: 362,
           faceDir: 1
@@ -227,7 +239,7 @@
           type: 'portal',
           label: 'D7 教室',
           actionVerb: '进入',
-          activeTasks: ['l2_find_d8'],
+          activeTasks: ['l2_pick_book', 'l2_return_book', 'l2_find_d8'],
           rect: { x: 585, y: 235, w: 165, h: 300 },
           walkTargetX: 667,
           faceDir: 1,

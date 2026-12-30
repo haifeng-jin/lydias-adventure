@@ -60,7 +60,7 @@ _VOICE_TABLE = {
     "lydia": (
         "Leda",
         "a cheerful, sweet 5-year-old girl named Lydia",
-        "Pronounce 'Ms. Meng', 'Ms. Sarah', 'Ms. Sonali', 'Sherry', and 'Joyce' clearly and naturally alongside clear Putonghua pronunciation and lively emotion.",
+        "Pronounce 'Ms. Meng', 'Ms. Sarah', 'Ms. Sonali', 'Sherry', 'Joyce', and 'Show and Tell' clearly and naturally alongside clear Putonghua pronunciation and lively emotion.",
     ),
     "mom": (
         "Sulafat",
@@ -95,7 +95,7 @@ _VOICE_TABLE = {
     "sherry": (
         "Zephyr",
         "a sweet, cheerful 5-year-old girl named Sherry talking happily to her friend Lydia",
-        "Pronounce 'Sherry' and 'Lydia' clearly and naturally with lively childlike energy.",
+        "Pronounce 'Sherry', 'Lydia', and 'Show and Tell' clearly and naturally with lively childlike energy.",
     ),
     "joyce": (
         "Laomedeia",

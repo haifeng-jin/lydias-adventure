@@ -45,6 +45,46 @@
         voiceId: 'l2LydiaDropoff'
       }
     ],
+    blockEastNeedBook: [
+      {
+        speaker: 'lydia',
+        text: '等一下！中庭地上好像掉了什么东西，先去看看再走吧！',
+        voiceId: 'l2BlockEastNeedBook'
+      }
+    ],
+    pickupStorybook: [
+      {
+        speaker: 'lydia',
+        text: '咦，地上有一本故事书，封面上写着 Sherry 的名字！她今天还要用它做 Show and Tell 呢，我得赶快去还给她！',
+        voiceId: 'l2PickupStorybook'
+      }
+    ],
+    blockD8NeedBook: [
+      {
+        speaker: 'lydia',
+        text: '先不能进 D8 教室哦，我得先把故事书还给 Sherry，她还要用它做 Show and Tell 呢！',
+        voiceId: 'l2BlockD8NeedBook'
+      }
+    ],
+    returnStorybookToSherry: [
+      {
+        speaker: 'lydia',
+        text: 'Sherry！我在中庭地上捡到了你的故事书，快还给你，你今天还要用它做 Show and Tell 呢！',
+        voiceId: 'l2LydiaReturnBook'
+      },
+      {
+        speaker: 'sherry',
+        text: '哇，太谢谢你啦 Lydia！我正到处找我的故事书呢，今天 Show and Tell 全靠你啦！快去旁边的 D8 教室找 Ms. Meng 吧，下课操场见！',
+        voiceId: 'l2SherryThanksBook'
+      }
+    ],
+    foundD8Complete: [
+      {
+        speaker: 'lydia',
+        text: '故事书还给 Sherry 啦，我也顺利找到 D8 教室咯！进去找 Ms. Meng 上课吧！',
+        voiceId: 'l2FoundD8Complete'
+      }
+    ],
     teacherWelcomeD8: [
       {
         speaker: 'teacher',
@@ -403,6 +443,16 @@
   };
 
   const taskReminders = {
+    l2_pick_book: {
+      speaker: 'lydia',
+      text: '等一下！中庭地上好像掉了什么东西，先去看看再走吧！',
+      voiceId: 'l2BlockEastNeedBook'
+    },
+    l2_return_book: {
+      speaker: 'lydia',
+      text: '我现在得赶紧把故事书还给 Sherry，她今天还要用它做 Show and Tell 呢！',
+      voiceId: 'l2TaskReturnBook'
+    },
     l2_find_d8: {
       speaker: 'lydia',
       text: '我现在得先找到我的 D8 教室，Ms. Meng 还在等我呢！',
