@@ -42,15 +42,9 @@
       wiggleAmp: 0.025,
       wiggleFreq: 7.5
     },
-    childFront: {
-      leftHand: { x: -16, y: -82, bendDir: -1 },
-      rightHand: { x: 16, y: -82, bendDir: 1 },
-      wiggleAmp: 0.028,
-      wiggleFreq: 7.5
-    },
-    childSide: {
-      farHand: { x: -16, y: -80, bendDir: 1 },
-      nearHand: { x: 16, y: -80, bendDir: -1 },
+    child: {
+      farHand: { x: 14, y: -80, bendDir: -1 },
+      nearHand: { x: -12, y: -80, bendDir: -1 },
       zeroHop: true,
       wiggleAmp: 0.028,
       wiggleFreq: 7.5
@@ -64,15 +58,9 @@
       wiggleAmp: 0.012,
       wiggleFreq: 28
     },
-    childFront: {
-      leftHand: { x: -22, y: -96, bendDir: -1 },
-      rightHand: { x: 22, y: -96, bendDir: 1 },
-      wiggleAmp: 0.014,
-      wiggleFreq: 28
-    },
-    childSide: {
+    child: {
       farHand: { x: 18, y: -98, bendDir: -1 },
-      nearHand: { x: 6, y: -94, bendDir: -1 },
+      nearHand: { x: 4, y: -94, bendDir: -1 },
       zeroHop: true,
       wiggleAmp: 0.014,
       wiggleFreq: 28
@@ -86,15 +74,9 @@
       wiggleAmp: 0.008,
       wiggleFreq: 14
     },
-    childFront: {
-      leftHand: { x: -30, y: -90, bendDir: -1 },
-      rightHand: { x: 30, y: -90, bendDir: 1 },
-      wiggleAmp: 0.009,
-      wiggleFreq: 14
-    },
-    childSide: {
-      farHand: { x: 24, y: -92, bendDir: -1 },
-      nearHand: { x: -20, y: -92, bendDir: -1 },
+    child: {
+      farHand: { x: 26, y: -92, bendDir: -1 },
+      nearHand: { x: -24, y: -92, bendDir: -1 },
       zeroHop: true,
       wiggleAmp: 0.009,
       wiggleFreq: 14
@@ -108,8 +90,6 @@
     });
     if (preset.farHand) nextPose.farHand = Object.assign({}, preset.farHand);
     if (preset.nearHand) nextPose.nearHand = Object.assign({}, preset.nearHand);
-    if (preset.leftHand) nextPose.leftHand = Object.assign({}, preset.leftHand);
-    if (preset.rightHand) nextPose.rightHand = Object.assign({}, preset.rightHand);
     if (preset.zeroHop && nextPose.hop != null) nextPose.hop = 0;
     return {
       poseKey: isTalking ? keyPrefix + '_talk' : keyPrefix,

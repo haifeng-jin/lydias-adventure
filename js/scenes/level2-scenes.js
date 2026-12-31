@@ -670,6 +670,7 @@
       Chars.drawCharacterWithSkinMagic(ctx, state, 'sherry', 415, C.WALK_Y, t, function () {
         Chars.drawSherry(ctx, 415, C.WALK_Y, t, {
           state: state,
+          faceDir: -1,
           holdingProp: true,
           holdingBook: Boolean(state.plot && state.plot.returnedBook),
           speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
@@ -681,6 +682,7 @@
       Chars.drawCharacterWithSkinMagic(ctx, state, 'joyce', 705, C.WALK_Y, t, function () {
         Chars.drawJoyce(ctx, 705, C.WALK_Y, t, {
           state: state,
+          faceDir: -1,
           holdingProp: true,
           speech: Skel ? Skel.getSpeakerSpeech(state, 'joyce') : null
         });
@@ -1000,6 +1002,7 @@
       Chars.drawCharacterWithSkinMagic(ctx, state, 'sherry', 420, 584, t, function () {
         Chars.drawSherry(ctx, 420, 584, t, {
           state: state,
+          faceDir: -1,
           holdingProp: false,
           speech: Skel ? Skel.getSpeakerSpeech(state, 'sherry') : null
         });
@@ -1010,6 +1013,7 @@
       Chars.drawCharacterWithSkinMagic(ctx, state, 'joyce', 852, 584, t, function () {
         Chars.drawJoyce(ctx, 852, 584, t, {
           state: state,
+          faceDir: -1,
           holdingProp: false,
           speech: Skel ? Skel.getSpeakerSpeech(state, 'joyce') : null
         });
@@ -1021,6 +1025,7 @@
       Chars.drawCharacterWithSkinMagic(ctx, state, 'friend', 960, C.WALK_Y, t, function () {
         Chars.drawClassmate(ctx, 960, C.WALK_Y, plot.helpedFriend, t, {
           state: state,
+          faceDir: -1,
           speech: Skel ? Skel.getSpeakerSpeech(state, 'friend') : null
         });
       });
