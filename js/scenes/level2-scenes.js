@@ -520,61 +520,84 @@
     // ---------------------------------------------------------------
     // STORYBOOK CREAM-STUCCO SCHOOLHOUSE (behind brick perimeter wall)
     // ---------------------------------------------------------------
-    // Side gable wing on far left (gives depth like concept art)
+    // Side gable wing on far left (gives 3/4 depth matching concept art)
     P.drawClippedShape(ctx, function () {
       ctx.beginPath();
-      ctx.moveTo(458, 224);
-      ctx.lineTo(506, 166);
-      ctx.lineTo(548, 220);
-      ctx.lineTo(548, 342);
-      ctx.lineTo(458, 342);
+      ctx.moveTo(460, 222);
+      ctx.lineTo(504, 166);
+      ctx.lineTo(544, 220);
+      ctx.lineTo(544, 342);
+      ctx.lineTo(460, 342);
       ctx.closePath();
     }, '#ebe0cc', INK, 2.2, function () {
       ctx.fillStyle = 'rgba(130, 108, 86, 0.14)';
-      ctx.fillRect(458, 166, 90, 176);
+      ctx.fillRect(460, 166, 84, 176);
+      // Soft gable eave shadow cast under the left roof overhang
+      ctx.fillStyle = 'rgba(72, 50, 36, 0.18)';
+      ctx.beginPath();
+      ctx.moveTo(460, 222);
+      ctx.lineTo(504, 166);
+      ctx.lineTo(544, 220);
+      ctx.lineTo(544, 229);
+      ctx.lineTo(504, 176);
+      ctx.lineTo(460, 231);
+      ctx.closePath();
+      ctx.fill();
     });
     // Cute little attic arch window + green-shuttered side window
-    P.fillStrokeRounded(ctx, 495, 194, 14, 22, 7, tod === 'sunset' ? '#ffe099' : '#c6e5f5', INK, 1.5);
-    drawShutteredWindow(ctx, 488, 246, 26, 36, tod, { shutterColor: '#7ea290', shutterW: 9, flowerbox: false });
+    P.fillStrokeRounded(ctx, 496, 195, 14, 22, 7, tod === 'sunset' ? '#ffe099' : '#c6e5f5', INK, 1.5);
+    drawShutteredWindow(ctx, 489, 246, 26, 36, tod, { shutterColor: '#7ea290', shutterW: 9, flowerbox: false });
 
     // Main two-wing schoolhouse cream stucco body
     P.drawClippedShape(ctx, function () {
-      P.roundedRect(ctx, 540, 210, 466, 134, 4);
+      P.roundedRect(ctx, 542, 212, 464, 132, 4);
     }, '#f6ead6', INK, 2.3, function () {
-      const wg = ctx.createLinearGradient(540, 210, 540, 344);
+      const wg = ctx.createLinearGradient(542, 212, 542, 344);
       wg.addColorStop(0, '#fbf1e0');
       wg.addColorStop(0.7, '#f4e4ca');
       wg.addColorStop(1, '#e6d3b5');
       ctx.fillStyle = wg;
-      ctx.fillRect(540, 210, 466, 134);
+      ctx.fillRect(542, 212, 464, 132);
       // Soft eave cast shadow under main roof
       ctx.fillStyle = 'rgba(84, 58, 42, 0.14)';
-      ctx.fillRect(540, 210, 466, 14);
+      ctx.fillRect(542, 212, 464, 14);
     });
 
-    // Main pitched terracotta-shingle roof spanning left & right wings
-    drawTerracottaRoof(ctx, function () {
-      ctx.beginPath();
-      ctx.moveTo(494, 164);
-      ctx.lineTo(978, 164);
-      ctx.lineTo(1018, 220);
-      ctx.lineTo(526, 220);
-      ctx.closePath();
-    }, 494, 164, 1018, 220, tod);
-    // Left gable roof overhang fascia trim (clean join with main terracotta roof)
-    ctx.strokeStyle = '#f9eed9';
-    ctx.lineWidth = 4.5;
+    // Left gable terracotta roof overhang edge (clean V-cap meeting the ridge at 504,161)
+    ctx.fillStyle = tod === 'sunset' ? '#aa4e35' : '#b55b42';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(454, 225);
-    ctx.lineTo(506, 164);
-    ctx.lineTo(548, 220);
+    ctx.moveTo(451, 222);
+    ctx.lineTo(504, 160);
+    ctx.lineTo(510, 168);
+    ctx.lineTo(458, 228);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Main pitched terracotta-shingle roof spanning left & right wings (flush with ridge 504,160 -> eave 548,220)
+    drawTerracottaRoof(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(504, 160);
+      ctx.lineTo(976, 160);
+      ctx.lineTo(1018, 220);
+      ctx.lineTo(548, 220);
+      ctx.closePath();
+    }, 504, 160, 1018, 220, tod);
+
+    // Subtle cream soffit underside along the front gable rake for crisp storybook depth
+    ctx.strokeStyle = '#f8ecd7';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.moveTo(504, 166);
+    ctx.lineTo(544, 220);
     ctx.stroke();
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.1;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.moveTo(454, 225);
-    ctx.lineTo(506, 164);
+    ctx.moveTo(504, 160);
     ctx.lineTo(548, 220);
     ctx.stroke();
 
