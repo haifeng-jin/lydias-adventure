@@ -892,27 +892,27 @@ body {
 
   .princess-bar {
     top: 4px;
-    left: 5px;
-    gap: 4px;
-    padding: 2px 4px;
-    border-radius: 10px;
+    left: 4px;
+    gap: 3px;
+    padding: 2px 3px;
+    border-radius: 9px;
   }
 
   .princess-card {
-    gap: 3px;
-    padding: 1.5px 5px 1.5px 2px;
+    gap: 2px;
+    padding: 1.5px 4px 1.5px 2px;
     border-width: 1.5px;
-    border-radius: 8px;
+    border-radius: 7px;
   }
 
   .princess-avatar-wrap,
   .princess-avatar-canvas {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
   }
 
   .princess-card-name {
-    font-size: 9px;
+    font-size: 8.5px;
   }
 
   .dialogue-dock {

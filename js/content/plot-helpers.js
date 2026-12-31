@@ -395,7 +395,11 @@
         egg.castProgress = 1;
         if (isClassic) {
           playSkinEggSfx(plotCtx, egg.kind, 'smoke');
-          plotCtx.spawnPickupParticles(egg.targetX, egg.targetY - 12, ['#ffffff', '#f5f6f8', '#e4e8ee', '#ffe478']);
+          const popX = egg.particleX != null ? egg.particleX : egg.targetX;
+          const popY = egg.particleY != null
+            ? egg.particleY + (egg.size === 'child' ? 38 : 68)
+            : egg.targetY - 12;
+          plotCtx.spawnPickupParticles(popX, popY, ['#ffffff', '#f5f6f8', '#e4e8ee', '#ffe478']);
         }
       }
     } else if (egg.phase === 'wrap') {

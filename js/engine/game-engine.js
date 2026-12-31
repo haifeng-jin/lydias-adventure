@@ -1288,7 +1288,7 @@
         return;
       }
       if (isSkinModalOpen() || isLevelSelectOpen() || isSettingsModalOpen()) return;
-      if (state.phase === 'playing' && (ev.key === '1' || ev.key === '2' || ev.key === '3')) {
+      if (state.phase === 'playing' && /^[1-9]$/.test(ev.key)) {
         const lv = activeLevel();
         const members = lv && typeof lv.getSquadMembers === 'function' ? lv.getSquadMembers(state) : [];
         const idx = Number(ev.key) - 1;

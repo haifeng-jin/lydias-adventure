@@ -10,20 +10,20 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Lydia大冒险" />
-  <link rel="icon" href="favicon.ico?v=20261229-26" sizes="any" />
-  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=20261229-26" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261229-26" />
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261229-26" />
-  <link rel="manifest" href="manifest.webmanifest?v=20261229-26" />
+  <link rel="icon" href="favicon.ico?v=20261229-27" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=20261229-27" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261229-27" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20261229-27" />
+  <link rel="manifest" href="manifest.webmanifest?v=20261229-27" />
   <title>Lydia 的上学大冒险</title>
-  <link rel="stylesheet" href="style.css?v=20261229-26" />
+  <link rel="stylesheet" href="style.css?v=20261229-27" />
 </head>
 <body>
   <div class="game-shell">
     <main class="stage-wrap">
       <div class="canvas-frame">
         <canvas id="game-canvas" width="1280" height="720" aria-label="Lydia 的上学大冒险游戏画面"></canvas>
-        <div id="princess-bar" class="princess-bar is-hidden" role="group" aria-label="切换控制的公主"></div>
+        <div id="princess-bar" class="princess-bar is-hidden" role="group" aria-label="切换控制的角色"></div>
         <button id="btn-settings" class="stage-gear-btn" type="button" title="设置菜单" aria-label="打开设置菜单">⚙️</button>
       </div>
     </main>
@@ -142,41 +142,41 @@
   </div>
 
   <!-- Core Engine (plot-agnostic) -->
-  <script src="js/engine/constants.js?v=20261229-26"></script>
-  <script src="js/engine/skeleton.js?v=20261229-26"></script>
-  <script src="js/engine/world-state.js?v=20261229-26"></script>
-  <script src="js/engine/audio.js?v=20261229-26"></script>
-  <script src="js/engine/bgm.js?v=20261229-26"></script>
-  <script src="js/engine/dialogue.js?v=20261229-26"></script>
-  <script src="js/engine/stage-renderer.js?v=20261229-26"></script>
-  <script src="js/engine/game-engine.js?v=20261229-26"></script>
+  <script src="js/engine/constants.js?v=20261229-27"></script>
+  <script src="js/engine/skeleton.js?v=20261229-27"></script>
+  <script src="js/engine/world-state.js?v=20261229-27"></script>
+  <script src="js/engine/audio.js?v=20261229-27"></script>
+  <script src="js/engine/bgm.js?v=20261229-27"></script>
+  <script src="js/engine/dialogue.js?v=20261229-27"></script>
+  <script src="js/engine/stage-renderer.js?v=20261229-27"></script>
+  <script src="js/engine/game-engine.js?v=20261229-27"></script>
 
   <!-- Shared Visual Art Library -->
-  <script src="js/art/primitives.js?v=20261229-26"></script>
-  <script src="js/art/rig2d.js?v=20261229-26"></script>
-  <script src="js/art/props.js?v=20261229-26"></script>
-  <script src="js/art/characters.js?v=20261229-26"></script>
-  <script src="js/art/ui-icons.js?v=20261229-26"></script>
+  <script src="js/art/primitives.js?v=20261229-27"></script>
+  <script src="js/art/rig2d.js?v=20261229-27"></script>
+  <script src="js/art/props.js?v=20261229-27"></script>
+  <script src="js/art/characters.js?v=20261229-27"></script>
+  <script src="js/art/ui-icons.js?v=20261229-27"></script>
 
   <!-- Pure Scene Renderers -->
-  <script src="js/scenes/level1-scenes.js?v=20261229-26"></script>
-  <script src="js/scenes/level2-scenes.js?v=20261229-26"></script>
-  <script src="js/scenes/level4-scenes.js?v=20261229-26"></script>
+  <script src="js/scenes/level1-scenes.js?v=20261229-27"></script>
+  <script src="js/scenes/level2-scenes.js?v=20261229-27"></script>
+  <script src="js/scenes/level4-scenes.js?v=20261229-27"></script>
 
   <!-- Content: Characters, Voices, Dialogues, Rooms & Plots -->
-  <script src="js/content/characters-meta.js?v=20261229-26"></script>
-  <script src="js/content/bgm-themes.js?v=20261229-26"></script>
-  <script src="js/content/plot-helpers.js?v=20261229-26"></script>
-  <script src="js/content/level1/dialogues.js?v=20261229-26"></script>
-  <script src="js/content/level1/rooms.js?v=20261229-26"></script>
-  <script src="js/content/level1/plot.js?v=20261229-26"></script>
-  <script src="js/content/level2/dialogues.js?v=20261229-26"></script>
-  <script src="js/content/level2/rooms.js?v=20261229-26"></script>
-  <script src="js/content/level2/plot.js?v=20261229-26"></script>
-  <script src="js/content/level3/plot.js?v=20261229-26"></script>
-  <script src="js/content/level4/plot.js?v=20261229-26"></script>
+  <script src="js/content/characters-meta.js?v=20261229-27"></script>
+  <script src="js/content/bgm-themes.js?v=20261229-27"></script>
+  <script src="js/content/plot-helpers.js?v=20261229-27"></script>
+  <script src="js/content/level1/dialogues.js?v=20261229-27"></script>
+  <script src="js/content/level1/rooms.js?v=20261229-27"></script>
+  <script src="js/content/level1/plot.js?v=20261229-27"></script>
+  <script src="js/content/level2/dialogues.js?v=20261229-27"></script>
+  <script src="js/content/level2/rooms.js?v=20261229-27"></script>
+  <script src="js/content/level2/plot.js?v=20261229-27"></script>
+  <script src="js/content/level3/plot.js?v=20261229-27"></script>
+  <script src="js/content/level4/plot.js?v=20261229-27"></script>
 
   <!-- Application Bootstrap -->
-  <script src="js/main.js?v=20261229-26"></script>
+  <script src="js/main.js?v=20261229-27"></script>
 </body>
 </html>
