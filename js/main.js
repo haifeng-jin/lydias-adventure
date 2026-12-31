@@ -5,7 +5,9 @@
 
     const manifest = Meta.buildVoiceManifest([
       G.Content.Level1Dialogues,
-      G.Content.Level2Dialogues
+      G.Content.Level2Dialogues,
+      G.Content.Level4HomeDialogues,
+      G.Content.Level5DreamDialogues
     ]);
     Meta.VOICE_MANIFEST = manifest;
     G.Audio.registerVoices(manifest);
