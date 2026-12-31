@@ -1,0 +1,22 @@
+{
+  "name": "Lydia 的上学大冒险",
+  "short_name": "Lydia大冒险",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1a1e2e",
+  "theme_color": "#efe2f6",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
