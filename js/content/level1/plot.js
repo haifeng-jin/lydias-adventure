@@ -26,6 +26,7 @@
     state.lydia.faceDir = 1;
     state.lydia.pendingAction = null;
     state.plot.garageCheckedThisVisit = true;
+    window.LydiaGame.Content.PlotHelpers.markNormalTalkIfFirst(state, 'mom');
     if (result.outcome === 'ready') {
       state.lydia.animState = 'happy';
       plotCtx.startDialogue(result.lines, function () {

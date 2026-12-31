@@ -161,6 +161,7 @@
       } else if (stage === 'ready') {
         if (roomId === 'classroom_d7' && !plot.enteredD7) {
           plot.enteredD7 = true;
+          window.LydiaGame.Content.PlotHelpers.markNormalTalkIfFirst(plotCtx.state, 'sonali');
           plotCtx.startDialogue(D.sonaliWelcomeD7);
         }
       }

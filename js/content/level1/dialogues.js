@@ -50,6 +50,11 @@
         speaker: 'uncle',
         text: 'Lydia，你怎么把我变成了一个怪叔叔啊？',
         voiceId: 'classicBombWeirdUncle'
+      },
+      {
+        speaker: 'lydia',
+        text: '哈哈，我的炸弹很厉害吧？',
+        voiceId: 'classicBombLydiaLaugh'
       }
     ];
 

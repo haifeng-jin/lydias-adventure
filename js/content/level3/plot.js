@@ -376,6 +376,7 @@
     if (hasWalkTag(plot, 'teacher_to_car')) return;
     syncPickupParent(plotCtx);
     const dadMode = isDadPickupActive(state);
+    if (dadMode) PH.markNormalTalkIfFirst(state, 'dad');
     plot.dropoffCheckedThisVisit = true;
     state.lydia.pendingAction = null;
 

@@ -347,6 +347,14 @@
     playSkinEggSfx(plotCtx, kind);
   }
 
+  function markNormalTalkIfFirst(state, charId) {
+    if (!state || !state.plot || !charId) return;
+    if (!state.plot.skinTalkCounts) state.plot.skinTalkCounts = {};
+    if (!state.plot.skinTalkCounts[charId]) {
+      state.plot.skinTalkCounts[charId] = 1;
+    }
+  }
+
   function tryStartSkinMagicEgg(plotCtx, cfg) {
     const state = plotCtx.state;
     if (!state || !state.plot || hasActiveSkinEgg(state) || !cfg) {
@@ -355,6 +363,12 @@
     const skin = state.skin;
     const lines = cfg.linesBySkin ? cfg.linesBySkin[skin] : (skin === (cfg.kind || 'rapunzel') ? cfg.lines : null);
     if (!lines) return false;
+    const talkKey = cfg.talkKey || cfg.charId || '_default';
+    if (!state.plot.skinTalkCounts) state.plot.skinTalkCounts = {};
+    const nextCount = (state.plot.skinTalkCounts[talkKey] || 0) + 1;
+    state.plot.skinTalkCounts[talkKey] = nextCount;
+    // Alternate per character in a loop: normal (1, 3, 5...) -> Easter egg (2, 4, 6...)
+    if (nextCount % 2 === 1) return false;
     startSkinMagicEgg(plotCtx, Object.assign({}, cfg, { kind: skin, lines: lines }));
     return true;
   }
@@ -491,6 +505,7 @@
     stepNpcWalk: stepNpcWalk,
     getActiveSkinEgg: getActiveSkinEgg,
     hasActiveSkinEgg: hasActiveSkinEgg,
+    markNormalTalkIfFirst: markNormalTalkIfFirst,
     startSkinMagicEgg: startSkinMagicEgg,
     tryStartSkinMagicEgg: tryStartSkinMagicEgg,
     stepSkinMagicEgg: stepSkinMagicEgg,
