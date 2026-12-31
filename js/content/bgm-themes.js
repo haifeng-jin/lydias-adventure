@@ -142,6 +142,41 @@
     [42, 67, 4], [46, 69, 2]
   ], 'celesta', 0.21);
 
+  // 5. Level 4 — Special Magic Garden (C Major / Lydian bouncy PvZ-inspired 4/4, 116 BPM, 8 bars = 64 eighth steps)
+  const magicNotes = [];
+  const magicChords = [
+    [0, [48, 52, 55, 59], 36, 43],   // Cmaj7
+    [8, [48, 54, 57, 60], 38, 45],   // D/C -> playful Lydian lift
+    [16, [45, 52, 55, 60], 45, 52],  // Am7
+    [24, [41, 48, 52, 57], 41, 48],  // Fmaj7
+    [32, [48, 52, 55, 59], 36, 43],  // Cmaj7
+    [40, [43, 50, 55, 59], 43, 50],  // G
+    [48, [41, 45, 50, 57], 38, 45],  // Dm7
+    [56, [43, 47, 53, 55], 43, 50]   // G7
+  ];
+  magicChords.forEach(function (ch) {
+    addPadChord(magicNotes, ch[0], ch[1], 7.4, 0.08);
+    magicNotes.push([ch[0], ch[2], 1.2, 'pizz', 0.26]);
+    magicNotes.push([ch[0] + 2, ch[3], 1.0, 'pizz', 0.16]);
+    magicNotes.push([ch[0] + 4, ch[2], 1.2, 'pizz', 0.23]);
+    magicNotes.push([ch[0] + 6, ch[3] + 5, 1.0, 'pizz', 0.15]);
+  });
+  addLine(magicNotes, [
+    [0, 72, 1.5], [2, 76, 1.5], [4, 79, 1.5], [6, 84, 1.5],
+    [8, 81, 2], [11, 79, 1.2], [12, 78, 2], [14, 79, 1.5],
+    [16, 76, 1.5], [18, 72, 1.5], [20, 76, 2], [22, 79, 1.5],
+    [24, 77, 2], [28, 76, 1.5], [30, 74, 1.5],
+    [32, 72, 1.5], [34, 76, 1.5], [36, 79, 1.5], [38, 83, 1.5],
+    [40, 81, 2], [44, 79, 1.5], [46, 76, 1.5],
+    [48, 74, 1.5], [50, 77, 1.5], [52, 81, 2], [54, 79, 1.5],
+    [56, 79, 2], [60, 76, 1.5], [62, 74, 1.5]
+  ], 'marimba', 0.24);
+  addLine(magicNotes, [
+    [0, 84, 1.4], [6, 88, 1.4], [12, 86, 1.4], [18, 84, 1.4],
+    [24, 81, 1.4], [30, 79, 1.4], [36, 84, 1.4], [42, 83, 1.4],
+    [48, 81, 1.4], [54, 83, 1.4], [58, 86, 2.2]
+  ], 'celesta', 0.14);
+
   window.LydiaGame.Content.BgmThemes = {
     morning_home: {
       bpm: 104,
@@ -166,6 +201,12 @@
       stepDiv: 2,
       totalSteps: 48,
       notes: sunsetNotes
+    },
+    magic_garden: {
+      bpm: 116,
+      stepDiv: 2,
+      totalSteps: 64,
+      notes: magicNotes
     }
   };
 })();

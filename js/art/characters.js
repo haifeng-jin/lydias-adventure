@@ -2052,8 +2052,10 @@
     const targetHeadAngle = breath.headTilt + talk.headNod + lookY * 0.03;
     const armSwing = walking ? -Math.cos(lydia.walkPhase) : 0;
 
+    const poseId = (lydia && lydia.poseId) || 'lydia';
     const activeEgg = getActiveSkinEgg(state);
-    const handCasting = Boolean(activeEgg && (
+    const isCaster = !activeEgg || !activeEgg.casterId || activeEgg.casterId === poseId;
+    const handCasting = Boolean(activeEgg && isCaster && (
       (skin === 'elsa' && activeEgg.kind === 'elsa' && (activeEgg.phase === 'cast' || activeEgg.phase === 'wrap')) ||
       (skin === 'rainbow' && activeEgg.kind === 'rainbow' && activeEgg.phase !== 'release')
     ));
@@ -2145,7 +2147,7 @@
 
     const pose = Skel.resolvePose(
       state,
-      'lydia',
+      poseId,
       poseKey,
       {
         pelvisDrop: targetPelvisDrop,
@@ -3407,32 +3409,41 @@
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
+    const walking = Boolean(o.walking);
+    const walkPhase = o.walkPhase || 0;
+    const strideAng = walking ? Math.sin(walkPhase) * 0.28 : 0;
+    const walkBob = walking ? Math.abs(Math.cos(walkPhase)) * -5.2 : 0;
+    const armSwing = walking ? -Math.cos(walkPhase) : 0;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 3.1);
     const talk = Skel.getTalkingMotion(speech, t, 3.0);
     const blink = (t % 4.6) > 4.46;
 
     const shY = -188 + breath.shoulderLift * 0.6;
-    const farHandTarget = speech.talking
+    const farHandTarget = walking
+      ? { x: 20 - armSwing * 22, y: -134, bendDir: -1 }
+      : speech.talking
       ? { x: 54, y: -168 - talk.elbowFlex * 12 + talk.gestureWave * 0.8, bendDir: -1 }
       : { x: 60 + Math.sin(t * 5.2) * 7, y: -230, bendDir: -1 };
-    const nearHandTarget = speech.talking
+    const nearHandTarget = walking
+      ? { x: -20 + armSwing * 22, y: -134, bendDir: -1 }
+      : speech.talking
       ? { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55, bendDir: -1 }
       : { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
 
     const resolved = resolveCharacterPose(
       o,
-      'sonali',
-      speech.talking ? 'talk' : 'wave',
+      o.charId || 'sonali',
+      (walking ? 'walk' : (speech.talking ? 'talk' : 'wave')),
       {
-        upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65,
-        torsoTilt: talk.torsoLean * 0.8,
+        upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65 + walkBob,
+        torsoTilt: talk.torsoLean * 0.8 + (walking ? 0.04 : 0),
         headAngle: breath.headTilt + talk.headNod,
         farHand: farHandTarget,
         nearHand: nearHandTarget
       },
-      { t: t, duration: speech.talking ? 0.36 : 0.42 },
-      { talking: speech.talking, boundPreset: 'adult' }
+      { t: t, duration: walking ? 0.22 : (speech.talking ? 0.36 : 0.42) },
+      { walking: walking, talking: speech.talking, boundPreset: 'adult' }
     );
 
     ctx.save();
@@ -3454,14 +3465,20 @@
     const pantFar = '#e5ddce';
 
     // Cream slim cropped trousers + warm embroidered plum-brown juttis/flats
+    ctx.save();
+    if (walking) { ctx.translate(9.5, -104); ctx.rotate(strideAng); ctx.translate(-9.5, 104); }
     P.fillStrokeRounded(ctx, 2, -104, 15, 91, 7, pantFar, INK, 2.0);
     P.fillStrokeRounded(ctx, 0, -14, 24, 14, 7, '#5c344e', INK, 2.0);
     ctx.fillStyle = '#f2b84b';
     ctx.beginPath(); ctx.arc(14, -7, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    if (walking) { ctx.translate(-9.5, -104); ctx.rotate(-strideAng); ctx.translate(9.5, 104); }
     P.fillStrokeRounded(ctx, -17, -104, 15, 91, 7, pantNear, INK, 2.0);
     P.fillStrokeRounded(ctx, -18, -14, 24, 14, 7, '#6b3e5b', INK, 2.0);
     ctx.fillStyle = '#f2b84b';
     ctx.beginPath(); ctx.arc(-4, -7, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
 
     ctx.save();
     ctx.translate(0, -104 + resolved.upperOffsetY);
@@ -3626,6 +3643,11 @@
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
+    const walking = Boolean(o.walking);
+    const walkPhase = o.walkPhase || 0;
+    const strideAng = walking ? Math.sin(walkPhase) * 0.32 : 0;
+    const walkBob = walking ? Math.abs(Math.cos(walkPhase)) * -4.2 : 0;
+    const armSwing = walking ? -Math.cos(walkPhase) : 0;
     const holdingBlock = !getCharMagicEffect(o.state, o.charId || 'sherry') && o.holdingProp !== false;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 4.0);
@@ -3633,7 +3655,9 @@
     const blink = (t % 3.8) > 3.66;
 
     const shY = -114 + breath.shoulderLift * 0.6;
-    const leftHandTarget = holdingBlock
+    const leftHandTarget = walking
+      ? { x: -24 + armSwing * 14, y: -82 - Math.abs(armSwing) * 4, bendDir: 1 }
+      : holdingBlock
       ? (speech.talking
           ? { x: -46 + Math.sin(speech.phase * 6.5) * 6, y: -136 - talk.elbowFlex * 8, bendDir: 1 }
           : { x: -46 + Math.sin(t * 5.2) * 6, y: -146, bendDir: 1 })
@@ -3642,7 +3666,9 @@
           : { x: -36 + Math.sin(t * 4.2) * 5, y: -134, bendDir: 1 });
 
     // Natural block-cradling arm: elbow bends outward (+1), hand cradles underside in front of right waist/chest
-    const rightHandTarget = holdingBlock
+    const rightHandTarget = walking
+      ? { x: 24 - armSwing * 14, y: -82 - Math.abs(armSwing) * 4, bendDir: 1 }
+      : holdingBlock
       ? {
           x: 13,
           y: -89 + breath.armDrift * 8 + (speech.talking ? -talk.elbowFlex * 5 : 0),
@@ -3652,20 +3678,20 @@
           ? { x: 16 - talk.elbowFlex * 2, y: -92 - talk.gestureWave * 0.45, bendDir: 1 }
           : { x: 22 + breath.armDrift * 6, y: -80, bendDir: 1 });
 
-    const poseKey = (holdingBlock ? 'block_' : 'free_') + (speech.talking ? 'talk' : 'idle');
+    const poseKey = (walking ? 'walk_' : (holdingBlock ? 'block_' : 'free_')) + (speech.talking ? 'talk' : 'idle');
     const resolved = resolveCharacterPose(
       o,
-      'sherry',
+      o.charId || 'sherry',
       poseKey,
       {
-        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65,
+        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + walkBob,
         torsoTilt: talk.torsoLean * 0.8,
         headAngle: breath.headTilt + talk.headNod,
         leftHand: leftHandTarget,
         rightHand: rightHandTarget
       },
-      { t: t, duration: speech.talking ? 0.34 : 0.4 },
-      { talking: speech.talking, boundPreset: 'childFront' }
+      { t: t, duration: walking ? 0.2 : (speech.talking ? 0.34 : 0.4) },
+      { walking: walking, talking: speech.talking, boundPreset: 'childFront' }
     );
 
     ctx.save();
@@ -3682,18 +3708,24 @@
     const skirtShade = '#e9dec8';
 
     // Legs with white ankle socks + teal stripe + mint-teal canvas sneakers with white soles
+    ctx.save();
+    if (walking) { ctx.translate(-8, -58); ctx.rotate(strideAng); ctx.translate(8, 58); }
     P.fillStrokeRounded(ctx, -14, -58, 12, 46, 5, '#ffe0c7', INK, 2.0);
-    P.fillStrokeRounded(ctx, 2, -58, 12, 46, 5, '#ffe0c7', INK, 2.0);
     P.fillStrokeRounded(ctx, -14.5, -30, 13, 18, 3, '#fffdf8', INK, 1.6);
-    P.fillStrokeRounded(ctx, 1.5, -30, 13, 18, 3, '#fffdf8', INK, 1.6);
     ctx.fillStyle = '#5fb3a9';
     ctx.fillRect(-13.5, -27, 11, 2.6);
-    ctx.fillRect(2.5, -27, 11, 2.6);
-    // Mint canvas Mary Jane sneakers with white sole & strap
     P.fillStrokeRounded(ctx, -17, -14, 21, 14, 6, '#3d8c84', INK, 2.0);
     ctx.fillStyle = '#fffdf8'; ctx.fillRect(-15, -4, 17, 4); ctx.fillRect(-8, -12, 4, 5.5);
+    ctx.restore();
+    ctx.save();
+    if (walking) { ctx.translate(8, -58); ctx.rotate(-strideAng); ctx.translate(-8, 58); }
+    P.fillStrokeRounded(ctx, 2, -58, 12, 46, 5, '#ffe0c7', INK, 2.0);
+    P.fillStrokeRounded(ctx, 1.5, -30, 13, 18, 3, '#fffdf8', INK, 1.6);
+    ctx.fillStyle = '#5fb3a9';
+    ctx.fillRect(2.5, -27, 11, 2.6);
     P.fillStrokeRounded(ctx, 1, -14, 21, 14, 6, '#4a9e95', INK, 2.0);
     ctx.fillStyle = '#fffdf8'; ctx.fillRect(3, -4, 17, 4); ctx.fillRect(9, -12, 4, 5.5);
+    ctx.restore();
 
     ctx.save();
     ctx.translate(0, -58 + resolved.upperOffsetY);
@@ -3853,6 +3885,11 @@
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
+    const walking = Boolean(o.walking);
+    const walkPhase = o.walkPhase || 0;
+    const strideAng = walking ? Math.sin(walkPhase) * 0.32 : 0;
+    const walkBob = walking ? Math.abs(Math.cos(walkPhase)) * -4.2 : 0;
+    const armSwing = walking ? -Math.cos(walkPhase) : 0;
     const holdingBook = !getCharMagicEffect(o.state, o.charId || 'joyce') && o.holdingProp !== false;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 5.2);
@@ -3861,32 +3898,36 @@
 
     const bookLiftTarget = breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 5 : 0);
     const shY = -114 + breath.shoulderLift * 0.6;
-    const leftHandTarget = holdingBook
+    const leftHandTarget = walking
+      ? { x: -24 + armSwing * 14, y: -82 - Math.abs(armSwing) * 4, bendDir: -1 }
+      : holdingBook
       ? { x: -18, y: -82 + bookLiftTarget, bendDir: -1 }
       : (speech.talking
           ? { x: -15 - talk.elbowFlex * 2, y: -92 - talk.gestureWave * 0.45, bendDir: -1 }
           : { x: -24 - breath.armDrift * 6, y: -81, bendDir: -1 });
-    const rightHandTarget = holdingBook
+    const rightHandTarget = walking
+      ? { x: 24 - armSwing * 14, y: -82 - Math.abs(armSwing) * 4, bendDir: 1 }
+      : holdingBook
       ? { x: 18, y: -82 + bookLiftTarget, bendDir: 1 }
       : (speech.talking
           ? { x: 20 - talk.elbowFlex * 3, y: -88 + talk.gestureWave * 0.4, bendDir: 1 }
           : { x: 24 + breath.armDrift * 6, y: -81, bendDir: 1 });
 
-    const poseKey = (holdingBook ? 'book_' : 'free_') + (speech.talking ? 'talk' : 'idle');
+    const poseKey = (walking ? 'walk_' : (holdingBook ? 'book_' : 'free_')) + (speech.talking ? 'talk' : 'idle');
     const resolved = resolveCharacterPose(
       o,
-      'joyce',
+      o.charId || 'joyce',
       poseKey,
       {
-        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65,
+        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + walkBob,
         torsoTilt: talk.torsoLean * 0.75,
         headAngle: breath.headTilt + talk.headNod,
         bookLift: bookLiftTarget,
         leftHand: leftHandTarget,
         rightHand: rightHandTarget
       },
-      { t: t, duration: speech.talking ? 0.34 : 0.4 },
-      { talking: speech.talking, boundPreset: 'childFront' }
+      { t: t, duration: walking ? 0.2 : (speech.talking ? 0.34 : 0.4) },
+      { walking: walking, talking: speech.talking, boundPreset: 'childFront' }
     );
 
     ctx.save();
@@ -3901,12 +3942,18 @@
     const ribbonGold = '#f2b84b';
 
     // Cream ribbed tights + plum-violet scalloped ballet flats
+    ctx.save();
+    if (walking) { ctx.translate(-8, -58); ctx.rotate(strideAng); ctx.translate(8, 58); }
     P.fillStrokeRounded(ctx, -14, -58, 12, 46, 5, '#f6efe0', INK, 2.0);
-    P.fillStrokeRounded(ctx, 2, -58, 12, 46, 5, '#f6efe0', INK, 2.0);
     P.fillStrokeRounded(ctx, -16, -14, 20, 14, 6.5, '#745fa3', INK, 2.0);
     ctx.fillStyle = '#fffaf0'; ctx.fillRect(-9, -12, 6, 4); ctx.fillRect(-15, -4, 18, 3);
+    ctx.restore();
+    ctx.save();
+    if (walking) { ctx.translate(8, -58); ctx.rotate(-strideAng); ctx.translate(-8, 58); }
+    P.fillStrokeRounded(ctx, 2, -58, 12, 46, 5, '#f6efe0', INK, 2.0);
     P.fillStrokeRounded(ctx, 2, -14, 20, 14, 6.5, '#7b66a8', INK, 2.0);
     ctx.fillStyle = '#fffaf0'; ctx.fillRect(9, -12, 6, 4); ctx.fillRect(3, -4, 18, 3);
+    ctx.restore();
 
     ctx.save();
     ctx.translate(0, -58 + resolved.upperOffsetY);
@@ -4047,37 +4094,46 @@
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
+    const walking = Boolean(o.walking);
+    const walkPhase = o.walkPhase || 0;
+    const strideAng = walking ? Math.sin(walkPhase) * 0.34 : 0;
+    const walkBob = walking ? Math.abs(Math.cos(walkPhase)) * -4.2 : 0;
+    const armSwing = walking ? -Math.cos(walkPhase) : 0;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 6.1);
     const talk = Skel.getTalkingMotion(speech, t, 5.7);
 
     const shY = -112 + breath.shoulderLift * 0.6;
     let farHandTarget = { x: -25, y: -78 + Math.sin(t * 2.4) * 2, bendDir: 1 };
-    if (helped) {
+    if (walking) {
+      farHandTarget = { x: -20 + armSwing * 18, y: -76 - Math.abs(armSwing) * 4, bendDir: 1 };
+    } else if (helped) {
       farHandTarget = { x: -46 + Math.sin(t * 7) * 6, y: -144, bendDir: 1 };
     } else if (speech.talking) {
       farHandTarget = { x: -40, y: -112 - talk.elbowFlex * 8 + talk.gestureWave * 0.65, bendDir: 1 };
     }
     let nearHandTarget = { x: 19 + breath.armDrift * 6, y: -77, bendDir: 1 };
-    if (speech.talking) {
+    if (walking) {
+      nearHandTarget = { x: 18 - armSwing * 18, y: -76 - Math.abs(armSwing) * 4, bendDir: 1 };
+    } else if (speech.talking) {
       nearHandTarget = { x: 2 - talk.elbowFlex * 5, y: -96 - talk.gestureWave * 0.5, bendDir: 1 };
     }
 
-    const poseKey = (helped ? 'helped' : 'worried') + (speech.talking ? '_talk' : '');
+    const poseKey = (walking ? 'walk' : (helped ? 'helped' : 'worried')) + (speech.talking ? '_talk' : '');
     const resolved = resolveCharacterPose(
       o,
-      'friend',
+      o.charId || 'friend',
       poseKey,
       {
         hop: helped ? -Math.abs(Math.sin(t * 5.2)) * 7 : 0,
-        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65,
-        torsoTilt: talk.torsoLean * 0.8,
+        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + walkBob,
+        torsoTilt: talk.torsoLean * 0.8 + (walking ? -0.04 : 0),
         headAngle: breath.headTilt + talk.headNod,
         farHand: farHandTarget,
         nearHand: nearHandTarget
       },
-      { t: t, duration: speech.talking ? 0.34 : 0.4 },
-      { talking: speech.talking, boundPreset: 'childSide' }
+      { t: t, duration: walking ? 0.2 : (speech.talking ? 0.34 : 0.4) },
+      { walking: walking, talking: speech.talking, boundPreset: 'childSide' }
     );
 
     ctx.save();
@@ -4093,18 +4149,22 @@
     const capBlue = '#5d86ad';
 
     // Indigo denim rolled-cuff joggers with tan knee patches & sporty mustard sneakers
+    ctx.save();
+    if (walking) { ctx.translate(-7.5, -58); ctx.rotate(strideAng); ctx.translate(7.5, 58); }
     P.fillStrokeRounded(ctx, -14, -58, 13, 45, 5.5, pantFar, INK, 2.0);
-    P.fillStrokeRounded(ctx, 2, -58, 13, 45, 5.5, pantMain, INK, 2.0);
     P.fillStrokeRounded(ctx, -12, -40, 8.5, 8.5, 2.5, '#c6a278', INK, 1.1);
-    P.fillStrokeRounded(ctx, 4.5, -40, 8.5, 8.5, 2.5, '#d4b084', INK, 1.1);
-    // Rolled cuffs
     P.fillStrokeRounded(ctx, -15, -19, 15, 6, 2.5, '#7a98b3', INK, 1.4);
-    P.fillStrokeRounded(ctx, 1, -19, 15, 6, 2.5, '#7a98b3', INK, 1.4);
-    // Mustard sporty sneakers with crisp white soles & toe caps
     P.fillStrokeRounded(ctx, -17, -14, 21, 14, 6, '#dca33a', INK, 2.0);
     ctx.fillStyle = '#fffdf8'; ctx.fillRect(-15, -4, 17, 4); ctx.fillRect(-16, -9, 5, 5);
+    ctx.restore();
+    ctx.save();
+    if (walking) { ctx.translate(8.5, -58); ctx.rotate(-strideAng); ctx.translate(-8.5, 58); }
+    P.fillStrokeRounded(ctx, 2, -58, 13, 45, 5.5, pantMain, INK, 2.0);
+    P.fillStrokeRounded(ctx, 4.5, -40, 8.5, 8.5, 2.5, '#d4b084', INK, 1.1);
+    P.fillStrokeRounded(ctx, 1, -19, 15, 6, 2.5, '#7a98b3', INK, 1.4);
     P.fillStrokeRounded(ctx, 1, -14, 21, 14, 6, '#f2b84b', INK, 2.0);
     ctx.fillStyle = '#fffdf8'; ctx.fillRect(3, -4, 17, 4); ctx.fillRect(2, -9, 5, 5);
+    ctx.restore();
 
     ctx.save();
     ctx.translate(0, -58 + resolved.upperOffsetY);
@@ -4625,7 +4685,7 @@
     // 1. Flowing sunlit golden hair tether connecting Lydia to the target (bidirectional!)
     if (castP > 0.01) {
       const startX = lydiaX - dir * 10;
-      const startY = C.WALK_Y - 78;
+      const startY = (egg && egg.casterY != null ? egg.casterY : C.WALK_Y) - 78;
       const endX = targetX - dir * (midCoil.hw - 4);
       const endY = targetY + midCoil.yOff;
       const curX = startX + (endX - startX) * castP;
@@ -4869,7 +4929,7 @@
     const showBeam = castP > 0.01 && (egg.phase === 'cast' || egg.phase === 'wrap' || (egg.phase === 'release' && wrapP <= 0.05));
     if (showBeam) {
       const startX = lydiaX + dir * 34;
-      const startY = C.WALK_Y - 118;
+      const startY = (egg && egg.casterY != null ? egg.casterY : C.WALK_Y) - 118;
       const endX = targetX - dir * (preset.halfW * 0.52);
       const endY = targetY + preset.midY + 6;
       const curX = startX + (endX - startX) * castP;
@@ -5282,7 +5342,7 @@
     const showBeam = castP > 0.01 && egg.phase !== 'release';
     if (showBeam) {
       const startX = lydiaX + dir * 34;
-      const startY = C.WALK_Y - 118;
+      const startY = (egg && egg.casterY != null ? egg.casterY : C.WALK_Y) - 118;
       const edgeX = targetX - dir * (preset.halfW * 0.96);
       const beamTopY = topY + 10;
       const beamBotY = baseY - 10;
@@ -5429,6 +5489,7 @@
   function drawCharacterWithSkinMagic(ctx, state, charId, targetX, targetY, t, drawCharFn) {
     const egg = getActiveSkinEgg(state);
     const active = Boolean(egg && egg.charId === charId);
+    const casterX = egg && egg.casterX != null ? egg.casterX : state.lydia.x;
     if (active) {
       if (egg.kind === 'elsa') {
         drawElsaIceFreezeBack(ctx, targetX, targetY, egg, t);
@@ -5441,11 +5502,11 @@
     drawCharFn();
     if (active) {
       if (egg.kind === 'elsa') {
-        drawElsaIceFreezeFront(ctx, state.lydia.x, targetX, targetY, egg, t);
+        drawElsaIceFreezeFront(ctx, casterX, targetX, targetY, egg, t);
       } else if (egg.kind === 'rainbow') {
-        drawRainbowXrayFront(ctx, state.lydia.x, targetX, targetY, egg, t);
+        drawRainbowXrayFront(ctx, casterX, targetX, targetY, egg, t);
       } else {
-        drawRapunzelHairBindFront(ctx, state.lydia.x, targetX, targetY, egg, t);
+        drawRapunzelHairBindFront(ctx, casterX, targetX, targetY, egg, t);
       }
     }
   }

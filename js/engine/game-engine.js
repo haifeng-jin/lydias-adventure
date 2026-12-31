@@ -7,6 +7,8 @@
   let activeSkin = 'classic';
   const skinStorageKey = 'lydias_adventure_skin';
   let renderSkinPreviewFn = null;
+  let renderSkinAvatarFn = null;
+  let lastSquadKey = '';
   let skinPreviewCanvases = [];
   let levelSelectCanResume = false;
   let welcomeText = '选择关卡，陪 Lydia 一起开始今天的上学冒险吧！';
@@ -192,6 +194,7 @@
   function cacheDom() {
     dom = {
       btnSettings: document.getElementById('btn-settings'),
+      princessBar: document.getElementById('princess-bar'),
       overlaySettings: document.getElementById('overlay-settings'),
       btnSettingsX: document.getElementById('btn-settings-x'),
       btnCloseSettings: document.getElementById('btn-close-settings'),
@@ -521,6 +524,57 @@
       dom.settingsBgmStatus.classList.toggle('is-muted', !bgmOn);
     }
     syncBgmTheme();
+    syncSquadBar();
+  }
+
+  function syncSquadBar() {
+    if (!dom.princessBar) return;
+    const lv = state ? activeLevel() : null;
+    const showPhase = Boolean(
+      state &&
+      (state.phase === 'playing' || state.phase === 'loading' || state.phase === 'transition') &&
+      !isLevelSelectOpen()
+    );
+    const members = showPhase && lv && typeof lv.getSquadMembers === 'function'
+      ? lv.getSquadMembers(state)
+      : [];
+    if (!members || members.length === 0) {
+      dom.princessBar.classList.add('is-hidden');
+      return;
+    }
+    dom.princessBar.classList.remove('is-hidden');
+    const key = String(lv.id) + ':' + members.map(function (m) { return m.id + ':' + m.skin; }).join(',');
+    if (key !== lastSquadKey) {
+      lastSquadKey = key;
+      dom.princessBar.innerHTML = members
+        .map(function (m, idx) {
+          const accent = m.accent || '#e82c8b';
+          return (
+            '<button class="princess-card" type="button" data-squad-id="' + m.id + '" ' +
+            'style="--princess-accent:' + accent + ';" ' +
+            'title="切换控制' + m.name + ' (按 ' + (idx + 1) + ')" aria-pressed="false">' +
+            '<span class="princess-avatar-wrap">' +
+            '<canvas class="princess-avatar-canvas" width="108" height="108" data-avatar-skin="' + m.skin + '"></canvas>' +
+            '</span>' +
+            '<span class="princess-card-name">' + m.name + '</span>' +
+            '</button>'
+          );
+        })
+        .join('');
+      if (renderSkinAvatarFn) {
+        const canvases = dom.princessBar.querySelectorAll('.princess-avatar-canvas');
+        for (let i = 0; i < canvases.length; i++) {
+          renderSkinAvatarFn(canvases[i], canvases[i].dataset.avatarSkin);
+        }
+      }
+    }
+    const selectedId = typeof lv.getSelectedSquadId === 'function' ? lv.getSelectedSquadId(state) : null;
+    const btns = dom.princessBar.querySelectorAll('.princess-card');
+    for (let i = 0; i < btns.length; i++) {
+      const sel = btns[i].dataset.squadId === selectedId;
+      btns[i].classList.toggle('is-selected', sel);
+      btns[i].setAttribute('aria-pressed', sel ? 'true' : 'false');
+    }
   }
 
   function spawnPickupParticles(x, y, colors) {
@@ -732,6 +786,7 @@
     if (dom.overlayStart) dom.overlayStart.classList.remove('is-hidden');
     Dialogue.setPassive(state, defaultSpeaker, welcomeText);
     syncLevelSelectCloseUi();
+    syncSquadBar();
   }
 
   function closeLevelSelect() {
@@ -739,6 +794,7 @@
     levelSelectCanResume = false;
     if (dom.overlayStart) dom.overlayStart.classList.add('is-hidden');
     syncLevelSelectCloseUi();
+    syncSquadBar();
   }
 
   function resetLevel() {
@@ -833,6 +889,13 @@
     }
 
     const pt = clientToLogical(ev.clientX, ev.clientY);
+    if (typeof lv.onPointerDown === 'function') {
+      const handled = lv.onPointerDown(getPlotContext(), pt, ev);
+      if (handled) {
+        syncSquadBar();
+        return;
+      }
+    }
     const pad = ev.pointerType === 'touch' || ev.pointerType === 'pen' ? 16 : 6;
     const hs = findHotspotAt(pt.x, pt.y, pad);
     const room = lv.rooms[state.currentRoom];
@@ -877,6 +940,10 @@
       return;
     }
     if (!isTouch && pt) {
+      const lv = activeLevel();
+      if (typeof lv.onPointerMove === 'function') {
+        lv.onPointerMove(getPlotContext(), pt, ev);
+      }
       const hs = findHotspotAt(pt.x, pt.y, 6);
       state.hoveredHotspotId = hs ? hs.id : null;
     }
@@ -1097,6 +1164,10 @@
       canvas.addEventListener('pointerleave', function () {
         state.hoveredHotspotId = null;
         if (state.pointer) state.pointer.active = false;
+        const lv = state ? activeLevel() : null;
+        if (lv && typeof lv.onPointerMove === 'function') {
+          lv.onPointerMove(getPlotContext(), { x: -1, y: -1 }, null);
+        }
       });
     }
     if (dom.dialogueBox) {
@@ -1114,6 +1185,18 @@
       });
     }
     if (dom.btnSettings) dom.btnSettings.addEventListener('click', openSettingsModal);
+    if (dom.princessBar) {
+      dom.princessBar.addEventListener('click', function (ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-squad-id]') : null;
+        if (!btn) return;
+        AudioFX.unlock();
+        const lv = state ? activeLevel() : null;
+        if (lv && typeof lv.onSelectSquadMember === 'function') {
+          lv.onSelectSquadMember(getPlotContext(), btn.dataset.squadId);
+          syncSquadBar();
+        }
+      });
+    }
     if (dom.btnSettingsX) dom.btnSettingsX.addEventListener('click', closeSettingsModal);
     if (dom.btnCloseSettings) dom.btnCloseSettings.addEventListener('click', closeSettingsModal);
     if (dom.overlaySettings) {
@@ -1200,6 +1283,16 @@
         return;
       }
       if (isSkinModalOpen() || isLevelSelectOpen() || isSettingsModalOpen()) return;
+      if (state.phase === 'playing' && (ev.key === '1' || ev.key === '2' || ev.key === '3')) {
+        const lv = activeLevel();
+        const members = lv && typeof lv.getSquadMembers === 'function' ? lv.getSquadMembers(state) : [];
+        const idx = Number(ev.key) - 1;
+        if (members[idx] && typeof lv.onSelectSquadMember === 'function') {
+          lv.onSelectSquadMember(getPlotContext(), members[idx].id);
+          syncSquadBar();
+          return;
+        }
+      }
       if (ev.code === 'Enter' && state.phase === 'playing' && state.dialogue.blocking) {
         ev.preventDefault();
         Dialogue.advance(state);
@@ -1220,6 +1313,7 @@
     const cfg = config || {};
     skins = Array.isArray(cfg.skins) ? cfg.skins.slice() : [];
     renderSkinPreviewFn = typeof cfg.renderSkinPreview === 'function' ? cfg.renderSkinPreview : null;
+    renderSkinAvatarFn = typeof cfg.renderSkinAvatar === 'function' ? cfg.renderSkinAvatar : null;
     activeSkin = loadSavedSkin(cfg.defaultSkin);
     if (cfg.welcomeText) welcomeText = cfg.welcomeText;
     window.LydiaGame.Dialogue.configure({

@@ -300,22 +300,32 @@
     const ch = state.characters && state.characters[cfg.charId];
     const targetX = cfg.targetX != null ? cfg.targetX : (ch && ch.x != null ? ch.x : 745);
     const targetY = cfg.targetY != null ? cfg.targetY : C.WALK_Y;
-    const dir = targetX >= state.lydia.x ? 1 : -1;
+    const skipLydiaNudge = Boolean(cfg.skipLydiaNudge);
+    const casterX = cfg.casterX != null ? cfg.casterX : state.lydia.x;
+    const casterY = cfg.casterY != null ? cfg.casterY : C.WALK_Y;
+    const dir = targetX >= casterX ? 1 : -1;
 
-    // Ensure enough visual gap so hair tether / frost beam reads cleanly on close NPCs
-    if (Math.abs(targetX - state.lydia.x) < 76) {
-      const lv = window.LydiaGame.Engine && window.LydiaGame.Engine.getLevel(state.level);
-      const room = lv && lv.rooms && lv.rooms[state.currentRoom];
-      const bounds = room && room.walkBounds ? room.walkBounds : { minX: 120, maxX: 1120 };
-      const desiredX = targetX - dir * 82;
-      state.lydia.x = Math.max(bounds.minX, Math.min(bounds.maxX, desiredX));
+    if (!skipLydiaNudge) {
+      // Ensure enough visual gap so hair tether / frost beam reads cleanly on close NPCs
+      if (Math.abs(targetX - state.lydia.x) < 76) {
+        const lv = window.LydiaGame.Engine && window.LydiaGame.Engine.getLevel(state.level);
+        const room = lv && lv.rooms && lv.rooms[state.currentRoom];
+        const bounds = room && room.walkBounds ? room.walkBounds : { minX: 120, maxX: 1120 };
+        const desiredX = targetX - dir * 82;
+        state.lydia.x = Math.max(bounds.minX, Math.min(bounds.maxX, desiredX));
+      }
+      freezeLydia(state, dir);
+      state.lydia.animState = (kind === 'elsa' || kind === 'rainbow') ? 'idle' : 'happy';
     }
-
-    freezeLydia(state, dir);
-    state.lydia.animState = (kind === 'elsa' || kind === 'rainbow') ? 'idle' : 'happy';
     const egg = {
       kind: kind,
       charId: cfg.charId,
+      casterId: cfg.casterId || null,
+      casterX: cfg.casterX != null ? cfg.casterX : null,
+      casterY: cfg.casterY != null ? cfg.casterY : null,
+      particleX: cfg.particleX != null ? cfg.particleX : null,
+      particleY: cfg.particleY != null ? cfg.particleY : null,
+      skipLydiaNudge: skipLydiaNudge,
       size: cfg.size || 'adult',
       targetX: targetX,
       targetY: targetY,
@@ -370,14 +380,17 @@
         egg.wrapProgress = 1;
         egg.phase = 'dialogue';
         egg.timer = 0;
-        state.lydia.animState = 'idle';
-        const burstY = egg.targetY - (egg.size === 'child' ? 92 : 155);
+        if (!egg.skipLydiaNudge) state.lydia.animState = 'idle';
+        const burstX = egg.particleX != null ? egg.particleX : egg.targetX;
+        const burstY = egg.particleY != null
+          ? egg.particleY
+          : egg.targetY - (egg.size === 'child' ? 92 : 155);
         const colors = egg.kind === 'elsa'
           ? ['#b8f3ff', '#62d7ff', '#e8fbff', '#ffffff']
           : egg.kind === 'rainbow'
             ? ['#6ef7d8', '#7cf2ff', '#d6ff8a', '#ffffff']
             : ['#fae068', '#fff5b8', '#f3c43c', '#ffffff'];
-        plotCtx.spawnPickupParticles(egg.targetX, burstY, colors);
+        plotCtx.spawnPickupParticles(burstX, burstY, colors);
         plotCtx.startDialogue(egg.lines, function () {
           const active = getActiveSkinEgg(state);
           if (active) {
