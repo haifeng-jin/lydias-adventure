@@ -189,40 +189,110 @@
     ctx.translate(cx, cy);
     ctx.scale(scale, scale);
 
+    // Sculpted arched mint carry handle with small rivet mounts
     P.strokeOutlinedPath(ctx, function () {
       ctx.beginPath();
-      ctx.moveTo(-18, -22);
-      ctx.quadraticCurveTo(0, -48, 18, -22);
-    }, '#6f9e85', 3.2, INK, 6.5, 'round');
-
-    P.fillStrokeRounded(ctx, -38, -22, 76, 54, 14, '#7ab093', INK, 2.8);
-    P.fillStrokeRounded(ctx, -40, -24, 80, 22, 10, '#9dd0b4', INK, 2.6);
-    P.fillStrokeRounded(ctx, -38, 2, 76, 10, 0, '#fbf5e8', null);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
+      ctx.moveTo(-16, -24);
+      ctx.bezierCurveTo(-15, -45, 15, -45, 16, -24);
+    }, '#8ec4ab', 4.4, INK, 8.2, 'round');
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-38, 2);
-    ctx.lineTo(38, 2);
-    ctx.moveTo(-38, 12);
-    ctx.lineTo(38, 12);
+    ctx.moveTo(-10, -37);
+    ctx.quadraticCurveTo(0, -42, 10, -37);
     ctx.stroke();
 
-    P.fillStrokeRounded(ctx, -10, -8, 20, 16, 6, '#fbf5e8', INK, 2.2);
+    // Rounded dome-top retro mint-green lunchbox body
+    const traceBox = function () {
+      ctx.beginPath();
+      ctx.moveTo(-36, -6);
+      ctx.bezierCurveTo(-36, -24, -22, -29, 0, -29);
+      ctx.bezierCurveTo(22, -29, 36, -24, 36, -6);
+      ctx.lineTo(36, 20);
+      ctx.quadraticCurveTo(36, 32, 24, 32);
+      ctx.lineTo(-24, 32);
+      ctx.quadraticCurveTo(-36, 32, -36, 20);
+      ctx.closePath();
+    };
 
+    P.drawClippedShape(ctx, traceBox, '#a6d5be', INK, 2.5, function () {
+      // Soft side & bottom depth cel-shading
+      ctx.fillStyle = '#87baa2';
+      ctx.fillRect(16, -30, 24, 66);
+      ctx.fillRect(-38, 22, 76, 14);
+      // Warm morning specular highlight along top-left dome
+      ctx.fillStyle = 'rgba(240, 255, 248, 0.48)';
+      ctx.beginPath();
+      ctx.ellipse(-10, -19, 18, 6.5, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      // Cream striped belly band wrapping around lunchbox waist
+      ctx.fillStyle = '#fbf4e4';
+      ctx.fillRect(-38, -2, 76, 12);
+      ctx.fillStyle = '#ebdcb8';
+      for (let sx = -34; sx <= 34; sx += 8) {
+        ctx.fillRect(sx, -2, 3.2, 12);
+      }
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(-38, -2); ctx.lineTo(38, -2);
+      ctx.moveTo(-38, 10); ctx.lineTo(38, 10);
+      ctx.stroke();
+    });
+
+    // Cute outlined coral heart emblem centered above clasp
     ctx.save();
-    ctx.translate(0, 21);
-    ctx.fillStyle = '#e06d53';
+    ctx.translate(0, -13.5);
+    ctx.fillStyle = '#e7775e';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(0, 6);
-    ctx.bezierCurveTo(-11, -1, -11, -9, -4.5, -8.5);
-    ctx.bezierCurveTo(-1.5, -8.2, 0, -5.5, 0, -4.5);
-    ctx.bezierCurveTo(0, -5.5, 1.5, -8.2, 4.5, -8.5);
-    ctx.bezierCurveTo(11, -9, 11, -1, 0, 6);
+    ctx.moveTo(0, 5.5);
+    ctx.bezierCurveTo(-10, -0.5, -9.5, -8.2, -4.0, -7.8);
+    ctx.bezierCurveTo(-1.3, -7.5, 0, -5.0, 0, -4.0);
+    ctx.bezierCurveTo(0, -5.0, 1.3, -7.5, 4.0, -7.8);
+    ctx.bezierCurveTo(9.5, -8.2, 10, -0.5, 0, 5.5);
+    ctx.closePath();
     ctx.fill();
+    ctx.stroke();
     ctx.restore();
 
-    // Little ribbon note tag
-    P.fillStrokeRounded(ctx, 26, -6, 18, 13, 3, '#f7d88b', INK, 1.6);
+    // Detailed golden brass front latch clasp
+    P.fillStrokeRounded(ctx, -8.5, -4.5, 17, 19, 5.5, '#f2c361', INK, 1.9);
+    P.fillStrokeRounded(ctx, -4.5, -0.5, 9, 10.5, 3, '#fae09c', INK, 1.3);
+    ctx.fillStyle = '#8b6830';
+    ctx.beginPath();
+    ctx.arc(0, 4.5, 2.0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Charming butter-yellow ribbon bow tied on right side of handle!
+    ctx.save();
+    ctx.translate(18, -26);
+    ctx.fillStyle = '#f6cc63';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    // Fluttering ribbon tails
+    ctx.beginPath();
+    ctx.moveTo(0, 2);
+    ctx.lineTo(-5, 17);
+    ctx.lineTo(0, 13.5);
+    ctx.lineTo(4, 17);
+    ctx.lineTo(3, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Bow loop
+    ctx.beginPath();
+    ctx.ellipse(6.5, -3.5, 7.5, 3.6, -0.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(1.5, -0.5, 3.0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
     ctx.restore();
   }
 
@@ -269,36 +339,106 @@
     const INK = window.LydiaGame.Constants.INK;
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.3;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.save();
-    ctx.clip();
-    ctx.fillStyle = '#e06d53';
-    ctx.fillRect(-r, -r, r, r);
-    ctx.fillStyle = '#5d86ad';
-    ctx.fillRect(0, 0, r, r);
-    ctx.fillStyle = '#f2b84b';
-    ctx.fillRect(0, -r, r, r * 0.85);
-    ctx.fillStyle = '#7ab093';
-    ctx.fillRect(-r, 0, r, r);
-    // Gloss arc
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-    ctx.beginPath();
-    ctx.ellipse(-r * 0.28, -r * 0.32, r * 0.34, r * 0.18, -0.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+
+    // Offset pole for 3D spherical beach/playground ball panels (matching concept art!)
+    const px = r * 0.28;
+    const py = -r * 0.34;
 
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = '#fbf5e8';
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+    ctx.fillStyle = '#f8d56e'; // Sunny butter-yellow base
     ctx.fill();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Panel 1: Coral red (upper-left curving to bottom-left)
+    ctx.fillStyle = '#e6725a';
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.quadraticCurveTo(-r * 0.52, -r * 0.54, -r * 0.92, -r * 0.44);
+    ctx.lineTo(-r * 1.15, r * 0.58);
+    ctx.quadraticCurveTo(-r * 0.42, -r * 0.12, px, py);
+    ctx.closePath();
+    ctx.fill();
+
+    // Panel 2: Soft mint-teal (upper crown)
+    ctx.fillStyle = '#8cc9a8';
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.quadraticCurveTo(-r * 0.25, -r * 0.85, -r * 0.65, -r * 1.05);
+    ctx.lineTo(r * 0.85, -r * 1.05);
+    ctx.quadraticCurveTo(r * 0.58, -r * 0.58, px, py);
+    ctx.closePath();
+    ctx.fill();
+
+    // Panel 3: Sky blue (lower-right curving cleanly down)
+    ctx.fillStyle = '#6da8cc';
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.quadraticCurveTo(r * 0.66, r * 0.18, r * 0.58, r * 1.05);
+    ctx.lineTo(-r * 0.55, r * 1.05);
+    ctx.quadraticCurveTo(r * 0.16, r * 0.42, px, py);
+    ctx.closePath();
+    ctx.fill();
+
+    // Panel 4: Coral-rose edge peek on far right
+    ctx.fillStyle = '#e6725a';
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.quadraticCurveTo(r * 0.82, -r * 0.24, r * 1.08, -r * 0.18);
+    ctx.lineTo(r * 1.08, r * 0.78);
+    ctx.quadraticCurveTo(r * 0.74, r * 0.28, px, py);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crisp spherical seam lines radiating from pole
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(1.2, r * 0.08);
+    ctx.beginPath();
+    ctx.moveTo(px, py); ctx.quadraticCurveTo(-r * 0.42, -r * 0.12, -r * 0.86, r * 0.54);
+    ctx.moveTo(px, py); ctx.quadraticCurveTo(-r * 0.28, -r * 0.72, -r * 0.58, -r * 0.92);
+    ctx.moveTo(px, py); ctx.quadraticCurveTo(r * 0.16, r * 0.42, -r * 0.34, r * 0.96);
+    ctx.moveTo(px, py); ctx.quadraticCurveTo(r * 0.70, r * 0.22, r * 0.64, r * 0.84);
+    ctx.moveTo(px, py); ctx.quadraticCurveTo(r * 0.68, -r * 0.42, r * 0.96, -r * 0.30);
+    ctx.stroke();
+
+    // Soft spherical bottom-right crescent shade
+    const shadeGrad = ctx.createRadialGradient(-r * 0.28, -r * 0.32, r * 0.2, 0, 0, r * 1.08);
+    shadeGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    shadeGrad.addColorStop(0.68, 'rgba(44, 37, 48, 0.04)');
+    shadeGrad.addColorStop(1, 'rgba(44, 37, 48, 0.28)');
+    ctx.fillStyle = shadeGrad;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+
+    // Glossy white crescent highlight on upper-left curvature
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.46)';
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.34, -r * 0.40, r * 0.36, r * 0.16, -0.58, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.48, -r * 0.24, r * 0.10, r * 0.05, -0.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rounded cream rubber pole patch
+    ctx.fillStyle = '#fff9ee';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(1.2, r * 0.085);
+    ctx.beginPath();
+    ctx.ellipse(px, py, r * 0.25, r * 0.21, 0.45, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Re-trace outer contour cleanly after clip!
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = Math.max(1.8, r * 0.11);
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
@@ -310,34 +450,199 @@
     ctx.translate(cx, cy);
     ctx.scale(scale || 1, scale || 1);
 
-    P.fillStrokeRounded(ctx, -18, -38, 12, 30, 6, '#f6efe6', INK, 2);
-    P.fillStrokeRounded(ctx, 4, -40, 12, 32, 6, '#f6efe6', INK, 2);
-    P.fillStrokeRounded(ctx, -15, -32, 6, 18, 3, '#f3b7be', null);
-    P.fillStrokeRounded(ctx, 7, -34, 6, 18, 3, '#f3b7be', null);
+    const furMain = '#fbf4e7';
+    const furShade = '#ebd9c1';
+    const innerPink = '#f5bcc3';
+    const ribbonMain = '#f2a5b6';
+    const ribbonShade = '#de8599';
 
-    ctx.fillStyle = '#f6efe6';
+    // Fluffy cotton tail peeking behind left hip
+    ctx.fillStyle = furShade;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.1;
+    ctx.lineWidth = 1.7;
     ctx.beginPath();
-    ctx.ellipse(0, -4, 21, 18, 0, 0, Math.PI * 2);
+    ctx.arc(-15, 19, 6.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(243, 165, 175, 0.45)';
+    // Left long plush upright ear (angled gently outward)
+    ctx.save();
+    ctx.translate(-9.5, -24);
+    ctx.rotate(-0.34);
+    ctx.fillStyle = furMain;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
-    ctx.ellipse(-11, -1, 4, 2.5, 0, 0, Math.PI * 2);
-    ctx.ellipse(11, -1, 4, 2.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, -10, 6.6, 15.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = innerPink;
+    ctx.beginPath();
+    ctx.ellipse(0.5, -9, 3.4, 10.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Right plush ear with cute gently flopped-over ear tip (matching concept art!)
+    ctx.save();
+    ctx.translate(9.5, -24);
+    ctx.fillStyle = furMain;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
+    // Standing base + bent floppy tip
+    ctx.beginPath();
+    ctx.moveTo(-5.2, 2);
+    ctx.bezierCurveTo(-5.5, -13, 1.5, -22, 9.5, -19.5);
+    ctx.bezierCurveTo(16.5, -17.0, 20.5, -9.5, 16.5, -5.5);
+    ctx.bezierCurveTo(13.0, -3.5, 8.5, -9.0, 5.5, -11.5);
+    ctx.quadraticCurveTo(4.0, -4.5, 4.5, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Blush inner ear peek under fold
+    ctx.fillStyle = innerPink;
+    ctx.beginPath();
+    ctx.ellipse(1.5, -10.5, 2.8, 6.5, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Chubby seated plush body (soft rounded pear shape with subtle shade)
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-12, 2);
+      ctx.bezierCurveTo(-17, 10, -16, 25, 0, 26);
+      ctx.bezierCurveTo(16, 25, 17, 10, 12, 2);
+      ctx.closePath();
+    }, furMain, INK, 1.9, function () {
+      ctx.fillStyle = furShade;
+      ctx.beginPath();
+      ctx.ellipse(7, 19, 13, 10, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Soft stuffed arms resting at sides
+    ctx.fillStyle = furMain;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(-14.5, 10.5, 5.2, 9.2, 0.42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(14.5, 10.5, 5.2, 8.8, -0.48, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Seated chubby hind paws with cute blush pink paw pads!
+    [[-9.5, 24.5, -0.22], [10.5, 23.5, 0.32]].forEach(function (paw) {
+      ctx.save();
+      ctx.translate(paw[0], paw[1]);
+      ctx.rotate(paw[2]);
+      ctx.fillStyle = furMain;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.85;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 7.2, 9.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = innerPink;
+      ctx.beginPath();
+      ctx.ellipse(0, 1.2, 4.2, 5.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // Soft rounded plush head with subtle stitched forehead seam
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-17.5, -10);
+      ctx.bezierCurveTo(-18.5, -24, -10, -29.5, 0, -29.5);
+      ctx.bezierCurveTo(10, -29.5, 18.5, -24, 17.5, -10);
+      ctx.bezierCurveTo(18.5, -1.5, 11.5, 4.5, 0, 4.5);
+      ctx.bezierCurveTo(-11.5, 4.5, -18.5, -1.5, -17.5, -10);
+      ctx.closePath();
+    }, furMain, INK, 2.0, function () {
+      ctx.fillStyle = furShade;
+      ctx.beginPath();
+      ctx.ellipse(0, 5, 20, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Subtle plush stitch line down forehead center
+      ctx.strokeStyle = 'rgba(155, 130, 110, 0.42)';
+      ctx.lineWidth = 1.0;
+      ctx.setLineDash([2.2, 2.2]);
+      ctx.beginPath();
+      ctx.moveTo(0, -29);
+      ctx.lineTo(0, -15);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // Rosy pastel cheeks
+    ctx.fillStyle = 'rgba(243, 152, 164, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-10.2, -5.8, 3.8, 2.4, 0, 0, Math.PI * 2);
+    ctx.ellipse(10.2, -5.8, 3.8, 2.4, 0, 0, Math.PI * 2);
     ctx.fill();
 
+    // Embroidered dark button eyes with tiny glossy catchlights
     ctx.fillStyle = INK;
     ctx.beginPath();
-    ctx.arc(-7, -6, 2.4, 0, Math.PI * 2);
-    ctx.arc(7, -6, 2.4, 0, Math.PI * 2);
+    ctx.arc(-6.4, -9.8, 2.35, 0, Math.PI * 2);
+    ctx.arc(6.4, -9.8, 2.35, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#e78fa0';
+    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, -1, 3, 0, Math.PI * 2);
+    ctx.arc(-5.6, -10.6, 0.85, 0, Math.PI * 2);
+    ctx.arc(7.2, -10.6, 0.85, 0, Math.PI * 2);
     ctx.fill();
+
+    // Cute tiny pink nose + stitched bunny 'w' smile
+    ctx.fillStyle = '#e58e9e';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.ellipse(0, -6.4, 2.6, 1.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, -4.6);
+    ctx.quadraticCurveTo(-1.5, -1.5, -4.2, -2.5);
+    ctx.moveTo(0, -4.6);
+    ctx.quadraticCurveTo(1.5, -1.5, 4.2, -2.5);
+    ctx.stroke();
+
+    // Pastel pink satin ribbon bow around bunny's neck!
+    ctx.save();
+    ctx.translate(0, 4.2);
+    ctx.fillStyle = ribbonMain;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.45;
+    // Ribbon tails
+    ctx.beginPath();
+    ctx.moveTo(-1, 1); ctx.lineTo(-6.5, 11.5); ctx.lineTo(-2.5, 10); ctx.lineTo(-1, 12.5); ctx.lineTo(1, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(1, 1); ctx.lineTo(6.5, 11.5); ctx.lineTo(2.5, 10); ctx.lineTo(1, 12.5); ctx.lineTo(-1, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Bow loops
+    ctx.beginPath();
+    ctx.ellipse(-6.8, -0.5, 6.2, 3.8, -0.18, 0, Math.PI * 2);
+    ctx.ellipse(6.8, -0.5, 6.2, 3.8, 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = ribbonShade;
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
     ctx.restore();
   }
 
@@ -1394,60 +1699,174 @@
   function drawPlaygroundSlide(ctx, x, y) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
-    // Anchored so tower spans ~x..x+82 and chute lands ~x+164 (matching {195,255,165,295})
+    // Anchored so tower spans ~x..x+82 and chute lands ~x+164 (matching hitbox {195,255,165,295})
     ctx.save();
-    P.drawShadowEllipse(ctx, x + 82, y + 292, 92, 12, 0.2);
+    P.drawShadowEllipse(ctx, x + 84, y + 294, 96, 13, 0.22);
 
-    // Soft teal landing mat at bottom of chute
-    P.fillStrokeRounded(ctx, x + 114, y + 280, 62, 14, 6, '#7ab093', INK, 1.8);
+    const woodMain = '#c79260';
+    const woodLight = '#dfb07d';
+    const woodShade = '#a67448';
+    const woodDeep = '#875c38';
 
-    // Support posts
-    P.fillStrokeRounded(ctx, x + 6, y + 54, 12, 232, 4, '#a66b47', INK, 2.1);
-    P.fillStrokeRounded(ctx, x + 66, y + 54, 12, 232, 4, '#a66b47', INK, 2.1);
-
-    // Platform deck + safety rail
-    P.fillStrokeRounded(ctx, x + 2, y + 92, 82, 14, 5, '#e06d53', INK, 2.2);
-    P.fillStrokeRounded(ctx, x + 6, y + 60, 74, 32, 4, 'rgba(255, 250, 240, 0.35)', '#e06d53', 2.4);
-
-    // Cute pitched canopy roof on top!
-    ctx.fillStyle = '#e06d53';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
+    // Soft teal padded safety landing mat at bottom of chute (with beveled perspective thickness)
+    P.fillStrokeRounded(ctx, x + 114, y + 279, 66, 16, 7, '#649e8a', INK, 1.9);
+    P.fillStrokeRounded(ctx, x + 114, y + 275, 66, 12, 6, '#84bfa8', INK, 1.8);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(x - 6, y + 54);
-    ctx.lineTo(x + 42, y + 12);
-    ctx.lineTo(x + 90, y + 54);
+    ctx.moveTo(x + 122, y + 279);
+    ctx.lineTo(x + 170, y + 279);
+    ctx.stroke();
+
+    // Back depth wooden support posts & rear railing (subtle 3D storybook tower depth!)
+    P.fillStrokeRounded(ctx, x + 17, y + 48, 10, 232, 3, woodShade, INK, 1.8);
+    P.fillStrokeRounded(ctx, x + 76, y + 48, 10, 232, 3, woodShade, INK, 1.8);
+    P.fillStrokeRounded(ctx, x + 18, y + 72, 66, 7, 2.5, woodShade, INK, 1.5);
+
+    // Side angled wooden ladder rails & climbing steps (left side of tower)
+    ctx.fillStyle = woodShade;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(x - 14, y + 276);
+    ctx.lineTo(x + 8, y + 114);
+    ctx.lineTo(x + 17, y + 114);
+    ctx.lineTo(x - 5, y + 276);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    // Striped trim under canopy
-    P.fillStrokeRounded(ctx, x - 4, y + 48, 92, 10, 4, '#f2b84b', INK, 1.8);
-
-    // Ladder rungs between posts
+    // Wooden ladder rungs spanning front tower posts
     for (let r = 0; r < 5; r++) {
-      P.fillStrokeRounded(ctx, x + 16, y + 124 + r * 32, 52, 9, 4, '#fbf5e8', INK, 1.8);
+      const ry = y + 128 + r * 31;
+      P.fillStrokeRounded(ctx, x + 14, ry, 56, 9.5, 3, woodLight, INK, 1.75);
+      ctx.fillStyle = woodShade;
+      ctx.fillRect(x + 16, ry + 6, 52, 2.5);
     }
 
-    // Smooth curved slide chute with side rails
-    ctx.fillStyle = '#f6c85f';
+    // Main front oak support posts with wood-grain highlight
+    [x + 6, x + 64].forEach(function (px) {
+      P.fillStrokeRounded(ctx, px, y + 50, 12.5, 238, 3.5, woodMain, INK, 2.0);
+      ctx.fillStyle = woodLight;
+      ctx.fillRect(px + 2, y + 53, 3.5, 230);
+      ctx.strokeStyle = 'rgba(92, 58, 32, 0.25)';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(px + 8, y + 74); ctx.lineTo(px + 8, y + 185);
+      ctx.moveTo(px + 6, y + 205); ctx.lineTo(px + 6, y + 272);
+      ctx.stroke();
+    });
+
+    // Upper platform deck planks + wooden picket safety railing (matching concept art!)
+    P.fillStrokeRounded(ctx, x + 1, y + 96, 84, 14, 4, woodMain, INK, 2.1);
+    ctx.fillStyle = woodLight;
+    ctx.fillRect(x + 4, y + 98, 78, 4);
+    // Vertical safety balustrade pickets
+    for (let bx = x + 19; bx <= x + 59; bx += 10) {
+      P.fillStrokeRounded(ctx, bx, y + 66, 5.5, 30, 2, woodLight, INK, 1.45);
+    }
+    // Top horizontal railing beam with tiny bolt rivets
+    P.fillStrokeRounded(ctx, x + 4, y + 61, 74, 8.5, 3.5, woodLight, INK, 1.9);
+    ctx.fillStyle = woodDeep;
+    [x + 12, x + 70].forEach(function (rx) {
+      ctx.beginPath();
+      ctx.arc(rx, y + 65.2, 1.7, 0, Math.PI * 2);
+      ctx.arc(rx, y + 103, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Charming scalloped coral-and-cream striped fabric canopy awning roof!
+    const traceRoof = function () {
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y + 48);
+      ctx.lineTo(x + 16, y + 11);
+      ctx.quadraticCurveTo(x + 44, y + 8, x + 72, y + 11);
+      ctx.lineTo(x + 94, y + 48);
+      ctx.closePath();
+    };
+    P.drawClippedShape(ctx, traceRoof, '#fbf4e6', INK, 2.2, function () {
+      // Alternating coral-red & cream awning stripes
+      ctx.fillStyle = '#e5775d';
+      for (let i = 0; i < 6; i += 2) {
+        const sx0 = x - 6 + i * 17;
+        ctx.beginPath();
+        ctx.moveTo(sx0 + 6, y + 8);
+        ctx.lineTo(sx0 + 23, y + 8);
+        ctx.lineTo(sx0 + 18, y + 50);
+        ctx.lineTo(sx0, y + 50);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Warm sunlit soft shadow along right roof slope
+      ctx.fillStyle = 'rgba(130, 62, 46, 0.14)';
+      ctx.fillRect(x + 68, y + 8, 30, 44);
+    });
+    // Cute scalloped fabric valance scallops hanging along awning rim!
+    const numScallops = 6;
+    const scW = 100 / numScallops;
+    for (let s = 0; s < numScallops; s++) {
+      const scX = x - 6 + s * scW;
+      ctx.fillStyle = s % 2 === 0 ? '#e5775d' : '#fbf4e6';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.75;
+      ctx.beginPath();
+      ctx.moveTo(scX, y + 48);
+      ctx.lineTo(scX + scW, y + 48);
+      ctx.arc(scX + scW * 0.5, y + 48, scW * 0.5, 0, Math.PI, false);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Glossy S-curved butter-yellow slide chute with raised 3D safety side rails!
+    // Outer back rail & underside body
+    ctx.fillStyle = '#e6af3c';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 2.3;
     ctx.beginPath();
-    ctx.moveTo(x + 74, y + 98);
-    ctx.quadraticCurveTo(x + 114, y + 184, x + 168, y + 278);
-    ctx.lineTo(x + 136, y + 286);
-    ctx.quadraticCurveTo(x + 90, y + 194, x + 56, y + 106);
+    ctx.moveTo(x + 73, y + 96);
+    ctx.bezierCurveTo(x + 98, y + 104, x + 126, y + 216, x + 172, y + 264);
+    ctx.quadraticCurveTo(x + 176, y + 278, x + 165, y + 283);
+    ctx.lineTo(x + 132, y + 285);
+    ctx.bezierCurveTo(x + 106, y + 236, x + 82, y + 134, x + 55, y + 114);
+    ctx.quadraticCurveTo(x + 54, y + 100, x + 64, y + 97);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Inner slide shine track
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-    ctx.lineWidth = 5;
+    // Inner glossy butter-yellow slide bed
+    ctx.fillStyle = '#fbe07b';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x + 69, y + 101);
+    ctx.bezierCurveTo(x + 92, y + 112, x + 118, y + 220, x + 165, y + 268);
+    ctx.lineTo(x + 142, y + 274);
+    ctx.bezierCurveTo(x + 106, y + 226, x + 85, y + 126, x + 61, y + 108);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Sculpted near-side raised safety lip & exit foot
+    ctx.fillStyle = '#f2be4c';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(x + 57, y + 104);
+    ctx.bezierCurveTo(x + 83, y + 116, x + 104, y + 226, x + 142, y + 270);
+    ctx.lineTo(x + 142, y + 285);
+    ctx.lineTo(x + 132, y + 285);
+    ctx.bezierCurveTo(x + 96, y + 236, x + 76, y + 132, x + 55, y + 116);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Curved specular gloss highlight running down the sunny slide bed
+    ctx.strokeStyle = 'rgba(255, 253, 240, 0.72)';
+    ctx.lineWidth = 5.2;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(x + 70, y + 112);
-    ctx.quadraticCurveTo(x + 106, y + 190, x + 150, y + 272);
+    ctx.moveTo(x + 71, y + 114);
+    ctx.bezierCurveTo(x + 94, y + 146, x + 116, y + 224, x + 150, y + 264);
     ctx.stroke();
     ctx.restore();
   }
@@ -1456,35 +1875,130 @@
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
     ctx.save();
-    P.drawShadowEllipse(ctx, pivotX, 540, 74, 10, 0.18);
+    P.drawShadowEllipse(ctx, pivotX, 540, 82, 11, 0.20);
 
-    // Timber A-frame legs + top crossbeam
+    const woodMain = '#c6915f';
+    const woodLight = '#deb07e';
+    const woodShade = '#a47247';
+    const bracketCol = '#6688a8';
+    const bracketHi = '#84a6c4';
+
+    // Back splayed A-frame legs (drawn behind for real 3D storybook timber depth!)
     P.strokeOutlinedPath(ctx, function () {
       ctx.beginPath();
-      ctx.moveTo(pivotX - 68, 535);
-      ctx.lineTo(pivotX - 40, pivotY - 2);
-      ctx.lineTo(pivotX + 40, pivotY - 2);
-      ctx.lineTo(pivotX + 70, 535);
-    }, '#a8744c', 9, INK, 14, 'round', 'round');
+      ctx.moveTo(pivotX - 38, pivotY + 4);
+      ctx.lineTo(pivotX - 18, 526);
+      ctx.moveTo(pivotX + 38, pivotY + 4);
+      ctx.lineTo(pivotX + 20, 526);
+    }, woodShade, 8.5, INK, 12.5, 'round', 'round');
 
-    // Brackets on top bar
-    P.fillStrokeRounded(ctx, pivotX - 48, pivotY - 9, 16, 14, 4, '#5d86ad', INK, 1.8);
-    P.fillStrokeRounded(ctx, pivotX + 32, pivotY - 9, 16, 14, 4, '#5d86ad', INK, 1.8);
+    // Horizontal timber A-frame cross braces connecting front & back legs
+    P.strokeOutlinedPath(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(pivotX - 60, 444);
+      ctx.lineTo(pivotX - 24, 444);
+      ctx.moveTo(pivotX + 25, 444);
+      ctx.lineTo(pivotX + 61, 444);
+    }, woodMain, 7.5, INK, 11.2, 'round');
 
-    // Swinging ropes & seat
+    // Swinging braided hemp ropes & contoured coral swing seat (behind front legs, suspended from top bar)
     ctx.save();
     ctx.translate(pivotX, pivotY);
     ctx.rotate(swingAng);
-    ctx.strokeStyle = '#5c4b42';
-    ctx.lineWidth = 3.2;
+    [-19, 19].forEach(function (rx) {
+      // Coiled hemp rope wrap around the wooden crossbar
+      P.fillStrokeRounded(ctx, rx - 4.2, -9.5, 8.4, 17, 3.5, '#d5b384', INK, 1.5);
+      // Twisted hemp rope line
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 5.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(rx, 6);
+      ctx.lineTo(rx, 207);
+      ctx.stroke();
+      ctx.strokeStyle = '#d5b384';
+      ctx.lineWidth = 3.0;
+      ctx.stroke();
+      // Braided rope texture notches
+      ctx.strokeStyle = '#8b6844';
+      ctx.lineWidth = 1.25;
+      for (let ry = 14; ry < 204; ry += 10) {
+        ctx.beginPath();
+        ctx.moveTo(rx - 1.6, ry);
+        ctx.lineTo(rx + 1.6, ry + 3.5);
+        ctx.stroke();
+      }
+    });
+
+    // Gently curved ergonomic coral-red swing seat (matching concept art!)
+    ctx.fillStyle = '#c85b44';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
     ctx.beginPath();
-    ctx.moveTo(-18, 0);
-    ctx.lineTo(-18, 210);
-    ctx.moveTo(18, 0);
-    ctx.lineTo(18, 210);
+    ctx.moveTo(-29, 208);
+    ctx.quadraticCurveTo(0, 220, 29, 208);
+    ctx.lineTo(29, 215);
+    ctx.quadraticCurveTo(0, 227, -29, 215);
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
-    P.fillStrokeRounded(ctx, -28, 206, 56, 12, 5, '#e06d53', INK, 2);
+
+    ctx.fillStyle = '#ea7b61';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(-30, 206);
+    ctx.quadraticCurveTo(0, 216, 30, 206);
+    ctx.quadraticCurveTo(28, 214, 24, 215);
+    ctx.quadraticCurveTo(0, 223, -24, 215);
+    ctx.quadraticCurveTo(-28, 214, -30, 206);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
     ctx.restore();
+
+    // Front splayed A-frame oak legs
+    P.strokeOutlinedPath(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(pivotX - 44, pivotY + 2);
+      ctx.lineTo(pivotX - 72, 536);
+      ctx.moveTo(pivotX + 44, pivotY + 2);
+      ctx.lineTo(pivotX + 74, 536);
+    }, woodMain, 10.0, INK, 14.2, 'round', 'round');
+
+    // Warm top timber crossbar with wood-grain highlight
+    P.fillStrokeRounded(ctx, pivotX - 54, pivotY - 9, 108, 15, 4.5, woodMain, INK, 2.2);
+    ctx.fillStyle = woodLight;
+    ctx.fillRect(pivotX - 50, pivotY - 6.5, 100, 4.2);
+
+    // Slate-blue steel corner gusset brackets with rivet bolts
+    [
+      [pivotX - 48, -1],
+      [pivotX + 48, 1]
+    ].forEach(function (br) {
+      const bx = br[0];
+      const dir = br[1];
+      ctx.fillStyle = bracketCol;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.85;
+      ctx.beginPath();
+      ctx.moveTo(bx - dir * 8, pivotY - 10);
+      ctx.lineTo(bx + dir * 9, pivotY - 10);
+      ctx.lineTo(bx + dir * 13, pivotY + 18);
+      ctx.lineTo(bx - dir * 4, pivotY + 20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = bracketHi;
+      ctx.fillRect(bx - 3, pivotY - 7, 5, 22);
+      // Tiny metal rivets
+      ctx.fillStyle = '#dce6f0';
+      ctx.beginPath();
+      ctx.arc(bx + dir * 1, pivotY - 2, 1.8, 0, Math.PI * 2);
+      ctx.arc(bx + dir * 3, pivotY + 11, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
     ctx.restore();
   }
 
@@ -1492,53 +2006,427 @@
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
     ctx.save();
-    P.drawShadowEllipse(ctx, x + w / 2, y + 72, w / 2 + 8, 10, 0.2);
+    P.drawShadowEllipse(ctx, x + w * 0.5, y + 73, w * 0.54, 12, 0.22);
 
-    // Wooden box + corner posts
-    P.fillStrokeRounded(ctx, x, y, w, 70, 10, '#b6835a', INK, 2.4);
-    P.fillStrokeRounded(ctx, x + 10, y + 8, w - 20, 50, 7, '#f6dfb2', null);
-    // Sand ripples
-    ctx.strokeStyle = '#e0c08a';
-    ctx.lineWidth = 2;
+    const woodFront = '#c38c5a';
+    const woodTop = '#dca974';
+    const woodInner = '#9c6c42';
+    const sandLight = '#f9e5b9';
+    const sandMid = '#eed197';
+    const sandShade = '#d9b573';
+
+    // Outer perspective wooden sandbox box (back rim + interior sand basin)
+    P.fillStrokeRounded(ctx, x - 4, y - 2, w + 8, 72, 9, woodFront, INK, 2.3);
+    // Warm top beveled timber rim ledge
+    P.fillStrokeRounded(ctx, x - 6, y - 5, w + 12, 18, 6, woodTop, INK, 2.1);
+    // Recessed dark timber inner wall
+    P.fillStrokeRounded(ctx, x + 7, y + 6, w - 14, 46, 6, woodInner, INK, 1.8);
+
+    // Rich sunlit golden sand basin with sculpted ripples & subtle speckles
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.roundRect(x + 9, y + 12, w - 18, 40, 5);
+    }, sandLight, INK, 1.5, function () {
+      ctx.fillStyle = sandMid;
+      ctx.beginPath();
+      ctx.ellipse(x + w * 0.5, y + 48, w * 0.52, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Soft curved sand dune ripples
+      ctx.strokeStyle = sandShade;
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x + 18, y + 36); ctx.quadraticCurveTo(x + 42, y + 31, x + 64, y + 37);
+      ctx.moveTo(x + 68, y + 44); ctx.quadraticCurveTo(x + 95, y + 38, x + w - 16, y + 44);
+      ctx.stroke();
+      // Tiny warm sand grain dots
+      ctx.fillStyle = '#cfa763';
+      [[24, 24], [38, 42], [54, 28], [86, 30], [104, 46], [116, 26]].forEach(function (pt) {
+        ctx.beginPath();
+        ctx.arc(x + pt[0], y + pt[1], 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    });
+
+    // Front wooden board plank seam, wood grain & corner nail dots
+    ctx.strokeStyle = 'rgba(92, 58, 32, 0.35)';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(x + 20, y + 42);
-    ctx.quadraticCurveTo(x + 42, y + 36, x + 64, y + 42);
-    ctx.moveTo(x + 76, y + 46);
-    ctx.quadraticCurveTo(x + 98, y + 40, x + 118, y + 46);
+    ctx.moveTo(x + 6, y + 58); ctx.lineTo(x + w - 6, y + 58);
+    ctx.moveTo(x + 22, y + 63); ctx.lineTo(x + 68, y + 63);
     ctx.stroke();
+    ctx.fillStyle = '#6b472a';
+    [[x + 4, y + 59], [x + w - 4, y + 59], [x + 4, y + 65], [x + w - 4, y + 65]].forEach(function (nail) {
+      ctx.beginPath();
+      ctx.arc(nail[0], nail[1], 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
 
-    // Sandcastle + flag
-    const cx = x + w * 0.48;
-    P.fillStrokeRounded(ctx, cx - 22, y - 22, 44, 36, 4, '#e6c182', INK, 2);
-    P.fillStrokeRounded(ctx, cx - 28, y - 32, 16, 14, 2, '#e6c182', INK, 1.8);
-    P.fillStrokeRounded(ctx, cx + 12, y - 32, 16, 14, 2, '#e6c182', INK, 1.8);
-    // Castle gate arch
-    ctx.fillStyle = '#b98f55';
-    P.archPath(ctx, cx - 7, y - 4, 14, 18, 7);
+    // Sculpted fairytale 3-tower crenellated sandcastle! (matching concept art!)
+    const cx = x + w * 0.50;
+    const drawTower = function (tx, ty, tw, th, crenels) {
+      // Soft tower cylinder with sunlit left & warm shaded right
+      P.drawClippedShape(ctx, function () {
+        ctx.beginPath();
+        ctx.moveTo(tx - tw * 0.5, ty + th);
+        ctx.lineTo(tx - tw * 0.46, ty);
+        ctx.lineTo(tx + tw * 0.46, ty);
+        ctx.lineTo(tx + tw * 0.5, ty + th);
+        ctx.closePath();
+      }, sandLight, INK, 1.75, function () {
+        ctx.fillStyle = sandMid;
+        ctx.fillRect(tx, ty - 2, tw * 0.6, th + 6);
+        ctx.fillStyle = sandShade;
+        ctx.fillRect(tx + tw * 0.22, ty - 2, tw * 0.4, th + 6);
+      });
+      // Crenellated battlement crown rim
+      const crownW = tw + 4;
+      const merlonW = crownW / (crenels * 2 - 1);
+      ctx.fillStyle = sandLight;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(tx - crownW * 0.5, ty + 3);
+      ctx.lineTo(tx - crownW * 0.5, ty - 5);
+      for (let i = 0; i < crenels; i++) {
+        const mx = tx - crownW * 0.5 + i * merlonW * 2;
+        ctx.lineTo(mx, ty - 5);
+        ctx.lineTo(mx + merlonW, ty - 5);
+        if (i < crenels - 1) {
+          ctx.lineTo(mx + merlonW, ty - 1);
+          ctx.lineTo(mx + merlonW * 2, ty - 1);
+        }
+      }
+      ctx.lineTo(tx + crownW * 0.5, ty + 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    };
+
+    // Soft sand mound base under castle
+    ctx.fillStyle = sandMid;
+    ctx.beginPath();
+    ctx.ellipse(cx, y + 23, 38, 9, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Tiny pennant flag
+
+    // Tall central keep tower
+    drawTower(cx, y - 34, 24, 52, 3);
+    // Flanking left & right crenellated turrets
+    drawTower(cx - 21, y - 16, 17, 36, 3);
+    drawTower(cx + 21, y - 16, 17, 36, 3);
+    // Connecting front castle curtain wall
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.roundRect(cx - 17, y - 7, 34, 28, 2);
+    }, sandLight, INK, 1.75, function () {
+      ctx.fillStyle = sandMid;
+      ctx.fillRect(cx + 4, y - 8, 16, 32);
+    });
+    // Tiny arched castle windows + central recessed arched doorway
+    ctx.fillStyle = '#9c7442';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx, y - 22);
-    ctx.lineTo(cx, y - 46);
+    ctx.lineWidth = 1.25;
+    [[cx, y - 22, 4.5, 7], [cx - 21, y - 4, 3.6, 5.5], [cx + 21, y - 4, 3.6, 5.5]].forEach(function (win) {
+      P.archPath(ctx, win[0] - win[2] * 0.5, win[1], win[2], win[3], win[2] * 0.5);
+      ctx.fill();
+      ctx.stroke();
+    });
+    ctx.fillStyle = '#8b6336';
+    P.archPath(ctx, cx - 6.5, y + 4, 13, 17, 6.5);
+    ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#e06d53';
+
+    // Fluttering coral pennant flag perched atop central sandcastle keep!
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(cx, y - 46);
-    ctx.lineTo(cx + 15, y - 40);
-    ctx.lineTo(cx, y - 34);
+    ctx.moveTo(cx, y - 39);
+    ctx.lineTo(cx, y - 59);
+    ctx.stroke();
+    ctx.fillStyle = '#e57258';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, y - 58);
+    ctx.quadraticCurveTo(cx + 9, y - 61, cx + 17, y - 55);
+    ctx.quadraticCurveTo(cx + 10, y - 49, cx, y - 48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tilted mint-green sand pail brimming with golden sand + wire bail handle (left side)
+    ctx.save();
+    ctx.translate(x + 22, y + 18);
+    ctx.rotate(-0.14);
+    ctx.fillStyle = '#82bfa5';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(-11, -10);
+    ctx.lineTo(11, -10);
+    ctx.lineTo(8.5, 11);
+    ctx.quadraticCurveTo(0, 13.5, -8.5, 11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Sand mound peeking in top of bucket
+    ctx.fillStyle = sandLight;
+    ctx.beginPath();
+    ctx.ellipse(0, -10, 10.5, 3.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Rim & curved wire bail handle
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, -6, 10.5, 0.12, Math.PI - 0.12, false);
+    ctx.stroke();
+    ctx.restore();
+
+    // Cute coral-red plastic sand shovel with D-grip handle stuck jauntily in right sand!
+    ctx.save();
+    ctx.translate(x + w - 18, y + 14);
+    ctx.rotate(0.24);
+    // Shovel blade tucked into sand
+    P.fillStrokeRounded(ctx, -6.5, 2, 13, 14, 4, '#e57258', INK, 1.6);
+    // Shovel shaft
+    P.fillStrokeRounded(ctx, -2.0, -16, 4.0, 20, 1.5, '#e57258', INK, 1.45);
+    // D-grip handle at top
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    ctx.moveTo(-5.5, -16);
+    ctx.lineTo(5.5, -16);
+    ctx.lineTo(4.2, -23);
+    ctx.lineTo(-4.2, -23);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.strokeStyle = '#e57258';
+    ctx.lineWidth = 2.1;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawArtPaperStack(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (scale && scale !== 1) ctx.scale(scale, scale);
+
+    // Soft cast shadow on shelf
+    ctx.fillStyle = 'rgba(59, 46, 53, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(2, 24, 44, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stacked fanned thick cream drawing paper layers (matching concept art!)
+    const sheets = [
+      { ox: -3, oy: 7, rot: -0.04, fill: '#ebe0cc' },
+      { ox: 2, oy: 4, rot: 0.03, fill: '#f4ebda' },
+      { ox: -1, oy: 1, rot: -0.015, fill: '#faf4e8' }
+    ];
+    sheets.forEach(function (sh) {
+      ctx.save();
+      ctx.translate(sh.ox, sh.oy);
+      ctx.rotate(sh.rot);
+      ctx.fillStyle = sh.fill;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.moveTo(-34, -15);
+      ctx.lineTo(30, -18);
+      ctx.lineTo(36, 15);
+      ctx.lineTo(-30, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Top sheet with gently curled bottom-right corner & warm paper shading
+    ctx.fillStyle = '#fffdf8';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(-32, -19);
+    ctx.quadraticCurveTo(0, -20, 31, -18);
+    ctx.lineTo(34, 6);
+    ctx.quadraticCurveTo(28, 13, 19, 14);
+    ctx.lineTo(-30, 15);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Subtle curled paper page dog-ear flap + tiny shadow underneath
+    ctx.fillStyle = 'rgba(130, 108, 86, 0.20)';
+    ctx.beginPath();
+    ctx.moveTo(19, 14);
+    ctx.lineTo(34, 15);
+    ctx.lineTo(34, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#f2e8d5';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.moveTo(19, 14);
+    ctx.quadraticCurveTo(23, 6, 25, 4);
+    ctx.quadraticCurveTo(30, 7, 34, 6);
+    ctx.quadraticCurveTo(28, 12, 19, 14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Cute sharpened yellow wooden pencil resting diagonally beside the paper stack!
+    ctx.save();
+    ctx.translate(34, 4);
+    ctx.rotate(0.68);
+    // Pink eraser + metallic ferrule
+    ctx.fillStyle = '#f1a0a8';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(-3.2, -23, 6.4, 5.5, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#d3d9df';
+    ctx.fillRect(-3.2, -18, 6.4, 3.8);
+    ctx.strokeRect(-3.2, -18, 6.4, 3.8);
+    // Hexagonal golden-yellow pencil barrel
+    ctx.fillStyle = '#f4c654';
+    ctx.fillRect(-3.2, -14.2, 6.4, 24);
+    ctx.fillStyle = '#e2ae39';
+    ctx.fillRect(0.6, -14.2, 2.6, 24);
+    ctx.strokeRect(-3.2, -14.2, 6.4, 24);
+    // Sharpened wood cone & dark graphite tip
+    ctx.fillStyle = '#f2d9b6';
+    ctx.beginPath();
+    ctx.moveTo(-3.2, 9.8);
+    ctx.lineTo(3.2, 9.8);
+    ctx.lineTo(0, 19);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.moveTo(-1.3, 15.2);
+    ctx.lineTo(1.3, 15.2);
+    ctx.lineTo(0, 19);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawCrayonBox(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (scale && scale !== 1) ctx.scale(scale, scale);
+
+    // Soft shadow on shelf
+    ctx.fillStyle = 'rgba(59, 46, 53, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(0, 24, 36, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Open hinged top lid flipped open behind the crayons!
+    ctx.fillStyle = '#e8b94f';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(-30, -14);
+    ctx.lineTo(-24, -31);
+    ctx.quadraticCurveTo(0, -33, 27, -30);
+    ctx.lineTo(32, -14);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Lighter inner cardboard lining of open lid
+    ctx.fillStyle = '#f8dfa0';
+    ctx.beginPath();
+    ctx.moveTo(-27, -15);
+    ctx.lineTo(-22, -27);
+    ctx.lineTo(24, -26);
+    ctx.lineTo(29, -15);
     ctx.closePath();
     ctx.fill();
 
-    // Cute bucket & little shovel
-    P.fillStrokeRounded(ctx, x + w - 36, y - 10, 20, 24, 4, '#6f9e85', INK, 1.8);
-    ctx.strokeStyle = '#e06d53';
-    ctx.lineWidth = 3.5;
+    // Six colorful wax crayons with sharpened conical tips & paper wrappers!
+    const crayons = [
+      { x: -23, col: '#e36b5b', dark: '#c24f40', h: 0 },
+      { x: -13.8, col: '#f29c4b', dark: '#d47c2e', h: 2 },
+      { x: -4.6, col: '#f7d55c', dark: '#d8b236', h: 1 },
+      { x: 4.6, col: '#78ba8d', dark: '#589a6e', h: 2.5 },
+      { x: 13.8, col: '#6aa4cf', dark: '#4c84ad', h: 0.5 },
+      { x: 23, col: '#a985cc', dark: '#8864ad', h: -1 }
+    ];
+    crayons.forEach(function (cr) {
+      const topY = -26 - cr.h;
+      ctx.save();
+      ctx.translate(cr.x, 0);
+      // Conical sharpened wax tip
+      ctx.fillStyle = cr.col;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.moveTo(-3.9, topY + 8);
+      ctx.lineTo(-1.8, topY);
+      ctx.lineTo(1.8, topY);
+      ctx.lineTo(3.9, topY + 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Cylindrical crayon body + paper wrapper sleeve
+      ctx.fillStyle = cr.col;
+      ctx.fillRect(-4.1, topY + 8, 8.2, 24);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.30)';
+      ctx.fillRect(-3.2, topY + 9, 2.2, 20);
+      ctx.fillStyle = cr.dark;
+      ctx.fillRect(-4.1, topY + 12, 8.2, 2.4);
+      ctx.fillRect(-4.1, topY + 17, 8.2, 1.8);
+      ctx.strokeRect(-4.1, topY + 8, 8.2, 24);
+      ctx.restore();
+    });
+
+    // Sunny-yellow cardboard box front with charming scalloped cutout window!
+    ctx.fillStyle = '#f8d269';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
-    ctx.moveTo(x + 26, y + 26);
-    ctx.lineTo(x + 36, y + 6);
+    ctx.moveTo(-31, -13);
+    ctx.quadraticCurveTo(0, -1.5, 31, -13);
+    ctx.lineTo(31, 20);
+    ctx.quadraticCurveTo(31, 23, 27, 23);
+    ctx.lineTo(-27, 23);
+    ctx.quadraticCurveTo(-31, 23, -31, 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    // Subtle warm side & bottom cel-shading on box
+    ctx.fillStyle = '#e7b64a';
+    ctx.fillRect(19, -15, 16, 42);
+    ctx.fillRect(-32, 16, 66, 10);
+    // Crisp decorative rainbow stripe accent on lower front box
+    ctx.fillStyle = 'rgba(255, 250, 235, 0.55)';
+    ctx.fillRect(-26, 6, 52, 7);
+    ctx.restore();
+    // Re-trace outer box silhouette cleanly!
+    ctx.beginPath();
+    ctx.moveTo(-31, -13);
+    ctx.quadraticCurveTo(0, -1.5, 31, -13);
+    ctx.lineTo(31, 20);
+    ctx.quadraticCurveTo(31, 23, 27, 23);
+    ctx.lineTo(-27, 23);
+    ctx.quadraticCurveTo(-31, 23, -31, 20);
+    ctx.closePath();
     ctx.stroke();
+
     ctx.restore();
   }
 
@@ -1684,6 +2572,8 @@
     drawPlaygroundSlide: drawPlaygroundSlide,
     drawPlaygroundSwing: drawPlaygroundSwing,
     drawSandbox: drawSandbox,
+    drawArtPaperStack: drawArtPaperStack,
+    drawCrayonBox: drawCrayonBox,
     drawSignpost: drawSignpost,
     drawPottedPlant: drawPottedPlant
   };

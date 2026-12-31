@@ -807,17 +807,13 @@
 
     // Art paper stack (hitbox {485,345,105,90})
     if (plot.stage === 'art_class' && !plot.holding.paper && !plot.holding.artwork && !plot.wallHasArtwork) {
-      P.drawSparkles(ctx, 538, 386, 44, t);
-      P.fillStrokeRounded(ctx, 502, 362, 70, 46, 4, '#fffdf8', INK, 2.2);
-      P.fillStrokeRounded(ctx, 510, 354, 70, 46, 4, '#ffffff', INK, 2.2);
+      P.drawSparkles(ctx, 540, 382, 46, t);
+      Props.drawArtPaperStack(ctx, 536, 386, 1.0);
     }
     // Crayon box (hitbox {605,345,100,90})
     if (plot.stage === 'art_class' && !plot.holding.crayons && !plot.holding.artwork && !plot.wallHasArtwork) {
-      P.drawSparkles(ctx, 650, 386, 44, t);
-      P.fillStrokeRounded(ctx, 622, 368, 56, 40, 6, '#f2b84b', INK, 2.2);
-      ['#e06d53', '#6f9e85', '#5d86ad', '#d77fa1'].forEach(function (col, i) {
-        P.fillStrokeRounded(ctx, 628 + i * 11, 348, 9, 26, 2, col, INK, 1.5);
-      });
+      P.drawSparkles(ctx, 650, 380, 46, t);
+      Props.drawCrayonBox(ctx, 650, 385, 1.0);
     }
 
     // Lydia's Art Desk & wooden student chair (hitbox {525,455,155,115})
@@ -860,17 +856,61 @@
     // Sandwich & strawberry plate appear ONLY once Lydia starts eating her lunch!
     if (state.lydia.animState === 'eat') {
       Props.drawLunchBox(ctx, 756, 462, 0.56);
+      // Ceramic plate with inner rim
       ctx.fillStyle = '#fffdf8';
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.9;
       ctx.beginPath();
-      ctx.ellipse(814, 478, 34, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(814, 478, 34, 9.5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      P.fillStrokeRounded(ctx, 790, 456, 28, 22, 4, '#f8e6b8', INK, 1.8);
-      ctx.fillStyle = '#e06d53';
+      ctx.strokeStyle = '#e4dac8';
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.arc(828, 469, 8, 0, Math.PI * 2);
+      ctx.ellipse(814, 478, 25, 5.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // Cute layered triangle sandwich (golden crust + fluffy bread + lettuce + cheddar)
+      ctx.fillStyle = '#f8e6bd';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(789, 475);
+      ctx.lineTo(803, 455);
+      ctx.lineTo(820, 475);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#6fb06b';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(793, 471); ctx.quadraticCurveTo(804, 468, 816, 471);
+      ctx.stroke();
+      ctx.strokeStyle = '#f5c74c';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(795, 473.5); ctx.lineTo(815, 473.5);
+      ctx.stroke();
+      // Glossy red strawberry with leafy green crown
+      ctx.fillStyle = '#e25b4d';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(822, 465);
+      ctx.quadraticCurveTo(829, 462, 835, 465);
+      ctx.quadraticCurveTo(836, 475, 828.5, 477.5);
+      ctx.quadraticCurveTo(821, 475, 822, 465);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#67a663';
+      ctx.beginPath();
+      ctx.ellipse(828.5, 464, 5.5, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff3c4';
+      ctx.beginPath();
+      ctx.arc(826, 469, 0.9, 0, Math.PI * 2);
+      ctx.arc(831, 470, 0.9, 0, Math.PI * 2);
+      ctx.arc(828.5, 473, 0.9, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -1048,11 +1088,45 @@
       });
     }
 
-    // FIXED Lush Bush (NO spiderweb chord lines!) + peeking lost ball (hitbox {1045,410,130,140})
+    // Lush Bush + nestled colorful beach ball with foreground leafy sprigs & meadow blossoms! (hitbox {1045,410,130,140})
     P.drawLushBush(ctx, 1110, 496, 1.0, tod);
     if (!plot.holding.ball && !plot.helpedFriend) {
-      P.drawSparkles(ctx, 1105, 498, 42, t);
-      Props.drawBall(ctx, 1105, 504, 20);
+      P.drawSparkles(ctx, 1105, 492, 44, t);
+      Props.drawBall(ctx, 1105, 498, 22);
+      // Foreground bush leaves & tiny white flowers overlapping lower curve of ball so it sits tucked inside!
+      const leafMain = tod === 'sunset' ? '#6c9c5e' : '#73b367';
+      const leafLight = tod === 'sunset' ? '#85b372' : '#90cc7d';
+      const drawLeafSprig = function (lx, ly, ang, len, wid, col) {
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(ang);
+        ctx.fillStyle = col;
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(wid, -len * 0.5, 0, -len);
+        ctx.quadraticCurveTo(-wid, -len * 0.5, 0, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(44, 66, 38, 0.35)';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(0, -1); ctx.lineTo(0, -len * 0.78);
+        ctx.stroke();
+        ctx.restore();
+      };
+      drawLeafSprig(1086, 520, -0.58, 22, 8.5, leafMain);
+      drawLeafSprig(1093, 522, -0.15, 20, 7.5, leafLight);
+      drawLeafSprig(1123, 521, 0.45, 21, 8.0, leafMain);
+      drawLeafSprig(1117, 523, 0.08, 17, 6.8, leafLight);
+      // Tiny storybook white daisy blossoms nestled in the bush
+      [[1074, 508], [1135, 506], [1142, 517]].forEach(function (fl) {
+        P.drawFlower(ctx, fl[0], fl[1], {
+          petals: 5, dist: 3.4, rx: 2.3, ry: 1.8, petalColor: '#fffdf7', centerColor: '#f6cb52', centerR: 1.8
+        });
+      });
     }
 
     P.drawSunbeam(ctx, 640, 0, 1180, 620, -180, pal.beam, pal.beamAlpha);

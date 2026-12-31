@@ -163,7 +163,7 @@
     P.fillStrokeRounded(ctx, 108, 520, 244, 34, 8, '#b98258', INK, 2.4);
     P.fillStrokeRounded(ctx, 122, 434, 78, 46, 16, '#fffdf8', INK, 2.2);
 
-    Props.drawPlushBunny(ctx, 168, 424, 1.0);
+    Props.drawPlushBunny(ctx, 160, 428, 0.96);
 
     // Patchwork quilt
     P.fillStrokeRounded(ctx, 178, 460, 168, 72, 16, '#e99680', INK, 2.4);
@@ -520,146 +520,608 @@
     const ww = 188;
     const wh = 160;
     P.drawClippedWindow(ctx, wx, wy, ww, wh, 'morning', t);
-    // Cute potted herb on window sill
-    P.fillStrokeRounded(ctx, wx + 18, wy + wh - 16, 26, 24, 4, '#d97a5b', INK, 1.8);
-    ctx.fillStyle = '#6f9e85';
+    // Charming terracotta potted kitchen basil herb + wooden plant tag on window sill (matching concept art!)
+    ctx.save();
+    ctx.translate(wx + 34, wy + wh - 2);
+    // Tapered terracotta pot with thick top rim & warm cel-shade
+    ctx.fillStyle = '#d98562';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.ellipse(wx + 24, wy + wh - 24, 10, 16, -0.4, 0, Math.PI * 2);
-    ctx.ellipse(wx + 38, wy + wh - 24, 10, 16, 0.4, 0, Math.PI * 2);
+    ctx.moveTo(-13, -12);
+    ctx.lineTo(13, -12);
+    ctx.lineTo(9.5, 10);
+    ctx.quadraticCurveTo(0, 12.5, -9.5, 10);
+    ctx.closePath();
     ctx.fill();
+    ctx.stroke();
+    P.fillStrokeRounded(ctx, -15, -18, 30, 7, 2.5, '#e59573', INK, 1.7);
+    // Tiny wooden herb marker stick
+    ctx.save();
+    ctx.translate(10, -24);
+    ctx.rotate(0.24);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(0, -10); ctx.stroke();
+    P.fillStrokeRounded(ctx, -7, -17, 14, 9, 2, '#ebd1a4', INK, 1.4);
+    ctx.restore();
+    // Lush layered bright-green basil leaves with center veins
+    [
+      [-12, -23, -0.75, 9.5, 5.2, '#6ba85e'],
+      [11, -22, 0.72, 9.5, 5.2, '#6ba85e'],
+      [-7, -31, -0.38, 10.5, 5.6, '#7dc16e'],
+      [7, -30, 0.40, 10.0, 5.4, '#7dc16e'],
+      [0, -36, 0.0, 10.2, 5.4, '#92d180'],
+      [-1, -25, -0.15, 8.8, 4.8, '#87c976']
+    ].forEach(function (lf) {
+      ctx.save();
+      ctx.translate(lf[0], lf[1]);
+      ctx.rotate(lf[2]);
+      ctx.fillStyle = lf[5];
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, lf[4], lf[3], 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(42, 72, 36, 0.38)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(0, lf[3] * 0.65); ctx.lineTo(0, -lf[3] * 0.65); ctx.stroke();
+      ctx.restore();
+    });
+    ctx.restore();
 
     // Sunbeam streaming from kitchen window onto table
     P.drawSunbeam(ctx, wx + 10, wy + 12, wx + ww - 8, 635, -120, 0.2);
 
-    // Wall Clock (matches hitbox {515,150,95,95})
+    // Retro Coral-Red Wall Clock with beveled rim, cream vintage dial & brass pin (hitbox {515,150,95,95})
     ctx.save();
     ctx.translate(562, 197);
-    ctx.fillStyle = '#e06d53';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.6;
+    // Soft wall shadow
+    ctx.fillStyle = 'rgba(59, 46, 53, 0.14)';
     ctx.beginPath();
-    ctx.arc(0, 0, 42, 0, Math.PI * 2);
+    ctx.arc(3, 5, 43, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#fffdf8';
-    ctx.beginPath();
-    ctx.arc(0, 0, 34, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    // Outer retro coral casing with glossy highlight & bottom bevel
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.arc(0, 0, 43, 0, Math.PI * 2);
+    }, '#e2745a', INK, 2.5, function () {
+      ctx.fillStyle = '#c45840';
+      ctx.beginPath();
+      ctx.arc(5, 6, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e2745a';
+      ctx.beginPath();
+      ctx.arc(-2, -2, 40, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 240, 230, 0.55)';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 0, 38.5, Math.PI * 1.1, Math.PI * 1.6);
+      ctx.stroke();
+    });
+    // Recessed cream dial face with subtle inner top bezel shadow
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.arc(0, 0, 34, 0, Math.PI * 2);
+    }, '#fffbf0', INK, 2.0, function () {
+      ctx.strokeStyle = 'rgba(130, 108, 86, 0.22)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(1.5, 2, 33.5, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    // Crisp hour ticks & tiny minute dots
     for (let i = 0; i < 12; i++) {
       const a = (i * Math.PI) / 6;
+      const major = i % 3 === 0;
       ctx.strokeStyle = INK;
-      ctx.lineWidth = i % 3 === 0 ? 2.8 : 1.5;
+      ctx.lineWidth = major ? 2.6 : 1.5;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * 26, Math.sin(a) * 26);
-      ctx.lineTo(Math.cos(a) * 31, Math.sin(a) * 31);
+      ctx.moveTo(Math.cos(a) * (major ? 23.5 : 26.5), Math.sin(a) * (major ? 23.5 : 26.5));
+      ctx.lineTo(Math.cos(a) * 30.5, Math.sin(a) * 30.5);
       ctx.stroke();
     }
+    // Tapered dark vintage hands (7:30-ish morning!) + coral second hand + brass pin
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = 3.4;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(-13, 12);
-    ctx.moveTo(0, 0);
-    ctx.lineTo(-4, 22);
+    ctx.moveTo(0, 0); ctx.lineTo(-13, 11);
+    ctx.stroke();
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(-3, 22);
     ctx.stroke();
     ctx.strokeStyle = '#e06d53';
     ctx.lineWidth = 1.6;
     const secA = t * 1.1;
     ctx.beginPath();
-    ctx.moveTo(0, 0);
+    ctx.moveTo(-Math.cos(secA) * 6, -Math.sin(secA) * 6);
     ctx.lineTo(Math.cos(secA) * 25, Math.sin(secA) * 25);
+    ctx.stroke();
+    ctx.fillStyle = '#f2c15a';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
     ctx.restore();
 
-    // Kitchen cabinets & counter backdrop
-    P.fillStrokeRounded(ctx, 434, 424, 480, 18, 5, '#fdf7ec', INK, 2.2);
-    P.fillStrokeRounded(ctx, 442, 442, 464, 118, 6, '#90b6a0', INK, 2.2);
-    for (let i = 0; i < 4; i++) {
-      P.fillStrokeRounded(ctx, 456 + i * 112, 456, 94, 88, 6, '#a3c6b2', '#648974', 1.8);
-      ctx.fillStyle = '#f2b84b';
-      ctx.beginPath();
-      ctx.arc(456 + i * 112 + (i % 2 === 0 ? 78 : 16), 498, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // Cute toaster with golden toast & warm mug
-    P.fillStrokeRounded(ctx, 484, 376, 36, 16, 5, '#e8b670', INK, 1.6);
-    P.fillStrokeRounded(ctx, 474, 386, 56, 38, 12, '#f2c179', INK, 2.1);
-    P.fillStrokeRounded(ctx, 548, 398, 22, 26, 5, '#e06d53', INK, 1.8);
+    // Sage-Green Shaker Kitchen Cabinets, Warm Butcher-Block Countertop & Utensil Crock (matching concept art!)
+    // Main cabinet carcass & recessed dark toe-kick plinth
+    P.fillStrokeRounded(ctx, 442, 442, 464, 118, 4, '#8db49c', INK, 2.2);
+    ctx.fillStyle = '#6c927b';
+    ctx.fillRect(444, 546, 460, 12);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(444, 546); ctx.lineTo(904, 546); ctx.stroke();
 
-    // Pastel Refrigerator with richer kid family drawing (matches hitbox {265,230,150,345})
-    P.drawShadowEllipse(ctx, 340, 576, 82, 14, 0.22);
-    P.fillStrokeRounded(ctx, 268, 232, 144, 336, 18, '#a6cfc2', INK, 2.8);
-    P.fillStrokeRounded(ctx, 280, 246, 22, 306, 10, 'rgba(255,255,255,0.28)', null);
+    // Two wide shaker cabinet bays: top drawer (with brass half-moon cup pull) + double shaker doors (with brass knobs)
+    [454, 680].forEach(function (bayX) {
+      // Top drawer face
+      P.fillStrokeRounded(ctx, bayX, 451, 214, 24, 3, '#9ec3ac', '#5f846e', 1.7);
+      ctx.fillStyle = '#f2c361';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(bayX + 107, 462, 7.5, Math.PI, 0, false);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Left & right recessed shaker cabinet doors
+      [bayX, bayX + 110].forEach(function (dx, di) {
+        P.fillStrokeRounded(ctx, dx, 480, 104, 62, 3, '#9ec3ac', '#5f846e', 1.7);
+        P.fillStrokeRounded(ctx, dx + 9, 488, 86, 46, 2, '#91b8a0', '#6d947c', 1.3);
+        // Brass round door knob
+        ctx.fillStyle = '#f2c361';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(dx + (di === 0 ? 94 : 10), 506, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+    });
+
+    // Warm oak butcher-block countertop with wood grain & soft underside overhang shadow
+    ctx.fillStyle = 'rgba(59, 46, 53, 0.14)';
+    ctx.fillRect(442, 442, 464, 5);
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.roundRect(432, 424, 484, 19, 4);
+    }, '#e8be86', INK, 2.2, function () {
+      ctx.fillStyle = '#f5d4a2';
+      ctx.fillRect(432, 424, 484, 6);
+      ctx.fillStyle = '#cfa069';
+      ctx.fillRect(432, 437, 484, 7);
+      ctx.strokeStyle = 'rgba(130, 88, 48, 0.28)';
+      ctx.lineWidth = 1.1;
+      [485, 575, 680, 770, 855].forEach(function (gx) {
+        ctx.beginPath(); ctx.moveTo(gx, 425); ctx.lineTo(gx, 442); ctx.stroke();
+      });
+    });
+
+    // Speckled Ceramic Utensil Crock with Wooden Cooking Spoons on right counter!
+    ctx.save();
+    ctx.translate(866, 424);
+    // Wooden spoon, slotted turner & spatula rising from crock
+    [
+      { x: -7, ang: -0.22, head: 'round' },
+      { x: 0, ang: 0.02, head: 'slot' },
+      { x: 7, ang: 0.24, head: 'round' }
+    ].forEach(function (ut) {
+      ctx.save();
+      ctx.translate(ut.x, -26);
+      ctx.rotate(ut.ang);
+      ctx.fillStyle = '#cf965c';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-2.2, -16, 4.4, 24, 2);
+      ctx.fill();
+      ctx.stroke();
+      if (ut.head === 'slot') {
+        P.fillStrokeRounded(ctx, -6, -32, 12, 17, 3, '#dba46a', INK, 1.5);
+        ctx.strokeStyle = '#996839';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-2.5, -28); ctx.lineTo(-2.5, -19);
+        ctx.moveTo(2.5, -28); ctx.lineTo(2.5, -19);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#dba46a';
+        ctx.beginPath();
+        ctx.ellipse(0, -24, 5.5, 8.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+    // Ceramic crock body with warm rim & speckles
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.roundRect(-14, -30, 28, 30, 5);
+    }, '#f5efe2', INK, 1.85, function () {
+      ctx.fillStyle = '#e3d8c3';
+      ctx.fillRect(5, -30, 12, 32);
+      ctx.fillStyle = '#b49e84';
+      [[-7, -18], [-2, -11], [4, -22], [-5, -6], [6, -9]].forEach(function (sp) {
+        ctx.beginPath(); ctx.arc(sp[0], sp[1], 1.1, 0, Math.PI * 2); ctx.fill();
+      });
+    });
+    P.fillStrokeRounded(ctx, -15, -32, 30, 5, 2.5, '#fbf7ee', INK, 1.5);
+    ctx.restore();
+
+    // Retro Butter-Yellow 2-Slice Toaster with Crispy Golden Toast & Steaming Terracotta Mug (matching concept art!)
+    ctx.save();
+    ctx.translate(502, 424);
+    // Two crispy toasted bread slices popping out of toaster slots
+    [[-10, -44], [5, -47]].forEach(function (br) {
+      ctx.save();
+      ctx.translate(br[0], br[1]);
+      ctx.fillStyle = '#cf8c4a'; // Crust
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.moveTo(-12, 16);
+      ctx.lineTo(-11, 2);
+      ctx.quadraticCurveTo(-15, -6, -6, -8);
+      ctx.quadraticCurveTo(0, -10, 6, -8);
+      ctx.quadraticCurveTo(15, -6, 11, 2);
+      ctx.lineTo(12, 16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Warm golden toasted crumb interior
+      ctx.fillStyle = '#f2cf91';
+      ctx.beginPath();
+      ctx.moveTo(-8.5, 14);
+      ctx.lineTo(-8, 2);
+      ctx.quadraticCurveTo(-10, -3.5, 0, -4.8);
+      ctx.quadraticCurveTo(10, -3.5, 8, 2);
+      ctx.lineTo(8.5, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+    // Tiny chrome toaster feet
+    P.fillStrokeRounded(ctx, -25, -4, 8, 5, 2, '#9fa6ad', INK, 1.4);
+    P.fillStrokeRounded(ctx, 17, -4, 8, 5, 2, '#9fa6ad', INK, 1.4);
+    // Dome-shaped retro butter-yellow toaster body
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-30, -5);
+      ctx.lineTo(-28, -26);
+      ctx.quadraticCurveTo(-26, -38, -12, -39);
+      ctx.lineTo(12, -39);
+      ctx.quadraticCurveTo(26, -38, 28, -26);
+      ctx.lineTo(30, -5);
+      ctx.quadraticCurveTo(30, -2, 26, -2);
+      ctx.lineTo(-26, -2);
+      ctx.quadraticCurveTo(-30, -2, -30, -5);
+      ctx.closePath();
+    }, '#f9dc7e', INK, 2.1, function () {
+      ctx.fillStyle = '#e7be55';
+      ctx.fillRect(14, -40, 20, 40);
+      ctx.fillStyle = 'rgba(255, 253, 240, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(-10, -31, 14, 4.5, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      // Metallic silver lower trim skirt
+      ctx.fillStyle = '#cfd5dc';
+      ctx.fillRect(-32, -7.5, 64, 7);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-32, -7.5); ctx.lineTo(32, -7.5); ctx.stroke();
+    });
+    // Side plunger lever & tiny browning dial knob
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(268, 355);
-    ctx.lineTo(412, 355);
-    ctx.stroke();
-    P.fillStrokeRounded(ctx, 384, 280, 12, 54, 6, '#fbf5e8', INK, 2);
-    P.fillStrokeRounded(ctx, 384, 378, 12, 74, 6, '#fbf5e8', INK, 2);
+    ctx.beginPath(); ctx.moveTo(22, -26); ctx.lineTo(22, -13); ctx.stroke();
+    P.fillStrokeRounded(ctx, 18, -24, 11, 5.5, 2.5, '#f2c361', INK, 1.4);
+    ctx.fillStyle = '#f2c361';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(20, -11, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
 
-    // Kid family drawing taped on fridge (Mom, Dad, Lydia + bright sun + grass)
-    P.fillStrokeRounded(ctx, 292, 376, 78, 96, 3, '#fffdf7', INK, 1.8);
-    ctx.fillStyle = 'rgba(242, 184, 75, 0.72)';
-    ctx.fillRect(318, 369, 26, 12);
-    // Sun & meadow
-    ctx.fillStyle = '#f2b84b';
+    // Cozy Terracotta Coffee Mug with Handle & Animated Rising Steam Wisps!
+    ctx.save();
+    ctx.translate(558, 424);
+    // Curved ear handle
+    P.strokeOutlinedPath(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(10, -21);
+      ctx.bezierCurveTo(21, -21, 21, -7, 10, -8);
+    }, '#de8763', 3.4, INK, 6.4, 'round');
+    // Curved mug body
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-12, -26);
+      ctx.lineTo(12, -26);
+      ctx.quadraticCurveTo(13, -4, 8, -1);
+      ctx.quadraticCurveTo(0, 1.5, -8, -1);
+      ctx.quadraticCurveTo(-13, -4, -12, -26);
+      ctx.closePath();
+    }, '#e28c68', INK, 1.9, function () {
+      ctx.fillStyle = '#c9724e';
+      ctx.fillRect(4, -27, 12, 30);
+      ctx.fillStyle = 'rgba(255, 240, 228, 0.36)';
+      ctx.fillRect(-9, -24, 4, 19);
+    });
+    // Mug rim & rich dark coffee inside
+    ctx.fillStyle = '#f2c6ad';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(0, -26, 12, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#6c4430';
+    ctx.beginPath(); ctx.ellipse(0, -25.4, 9.2, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+    // Soft animated morning steam curls rising gently!
+    const stPhase = Math.sin(t * 2.4) * 2.5;
+    ctx.strokeStyle = 'rgba(255, 252, 244, 0.72)';
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(356, 392, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#8cc27a';
-    ctx.fillRect(295, 456, 72, 13);
-    // Three happy family stick figures
-    [
-      [310, 424, 6, '#e06d53', 28],
-      [331, 412, 7, '#6f9e85', 40],
-      [352, 415, 7, '#5d86ad', 37]
-    ].forEach(function (fig) {
-      ctx.fillStyle = fig[3];
+    ctx.moveTo(-3, -32); ctx.bezierCurveTo(-7 + stPhase, -39, 1 - stPhase, -44, -2, -52);
+    ctx.moveTo(4, -33); ctx.bezierCurveTo(8 - stPhase, -40, 1 + stPhase, -46, 5, -53);
+    ctx.stroke();
+    ctx.restore();
+
+    // Retro Rounded Pastel Mint-Green Refrigerator (Smeg-style, matches hitbox {265,230,150,345})
+    P.drawShadowEllipse(ctx, 340, 577, 84, 14, 0.22);
+    // Tiny chrome retro legs
+    P.fillStrokeRounded(ctx, 282, 562, 12, 12, 4, '#9fa8b0', INK, 1.8);
+    P.fillStrokeRounded(ctx, 386, 562, 12, 12, 4, '#9fa8b0', INK, 1.8);
+    // Sculpted rounded mint fridge body with 3D side bevel & glossy vertical highlight
+    P.drawClippedShape(ctx, function () {
       ctx.beginPath();
-      ctx.arc(fig[0], fig[1], fig[2], 0, Math.PI * 2);
+      ctx.roundRect(268, 232, 144, 334, 22);
+    }, '#a9d8c7', INK, 2.7, function () {
+      // Soft 3D left side panel depth
+      ctx.fillStyle = '#89bda9';
+      ctx.fillRect(266, 230, 22, 340);
+      ctx.strokeStyle = 'rgba(62, 98, 86, 0.32)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(288, 234); ctx.lineTo(288, 564); ctx.stroke();
+      // Glossy enamel specular highlight strip along door front
+      ctx.fillStyle = 'rgba(244, 255, 250, 0.45)';
+      ctx.beginPath();
+      ctx.roundRect(296, 246, 16, 304, 8);
       ctx.fill();
+      // Soft bottom bevel shade
+      ctx.fillStyle = 'rgba(72, 110, 96, 0.20)';
+      ctx.fillRect(266, 548, 148, 22);
+      // Crisp horizontal freezer/fridge gasket gap
+      ctx.fillStyle = '#5f8779';
+      ctx.fillRect(268, 351, 144, 6);
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.moveTo(fig[0], fig[1] + fig[2]);
-      ctx.lineTo(fig[0], fig[1] + fig[4] - 6);
+      ctx.moveTo(268, 351); ctx.lineTo(412, 351);
+      ctx.moveTo(268, 357); ctx.lineTo(412, 357);
       ctx.stroke();
     });
-    // Magnets
-    ctx.fillStyle = '#e06d53';
-    ctx.beginPath();
-    ctx.arc(312, 292, 8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#f2b84b';
-    ctx.beginPath();
-    ctx.arc(340, 310, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#5d86ad';
-    ctx.beginPath();
-    ctx.arc(356, 282, 6, 0, Math.PI * 2);
-    ctx.fill();
 
-    // Warm Wooden Dining Table (lunchbox hitbox {690,390,135,105})
-    P.drawShadowEllipse(ctx, 738, 586, 170, 18, 0.22);
-    P.fillStrokeRounded(ctx, 608, 488, 18, 92, 4, '#a67449', INK, 2.2);
-    P.fillStrokeRounded(ctx, 848, 488, 18, 92, 4, '#a67449', INK, 2.2);
-    P.fillStrokeRounded(ctx, 578, 466, 318, 28, 10, '#cf9d70', INK, 2.6);
-    // Soft table runner accent
-    ctx.fillStyle = '#f5e8d4';
-    ctx.fillRect(674, 468, 128, 24);
-    // Plate & milk cup
-    ctx.fillStyle = '#fffdf8';
+    // Sculpted retro chrome handles (tapered Smeg-style with shine!)
+    [[378, 282, 52], [378, 378, 68]].forEach(function (hd) {
+      P.fillStrokeRounded(ctx, hd[0], hd[1], 11, hd[2], 5.5, '#dde4eb', INK, 1.85);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(hd[0] + 2.5, hd[1] + 5, 3, hd[2] - 10);
+    });
+
+    // Colorful glossy 3D round fridge magnets
+    [
+      [310, 286, 7.2, '#e4725a'],
+      [340, 304, 6.8, '#f5c752'],
+      [356, 276, 6.5, '#68a2c7'],
+      [325, 266, 5.8, '#f09c5a']
+    ].forEach(function (mg) {
+      ctx.fillStyle = mg[3];
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(mg[0], mg[1], mg[2], 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath(); ctx.arc(mg[0] - mg[2] * 0.3, mg[1] - mg[2] * 0.3, mg[2] * 0.28, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Cute slightly tilted child's crayon family drawing taped with yellow washi tape at corners!
+    ctx.save();
+    ctx.translate(332, 424);
+    ctx.rotate(-0.045);
+    // Paper shadow + cream art sheet
+    ctx.fillStyle = 'rgba(59, 46, 53, 0.14)';
+    ctx.fillRect(-35, -45, 74, 94);
+    P.fillStrokeRounded(ctx, -37, -47, 74, 94, 3, '#fffdf5', INK, 1.75);
+    // Smiling crayon sun & grassy meadow
+    ctx.fillStyle = '#f5c752';
+    ctx.beginPath(); ctx.arc(20, -30, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#8cc47a';
+    ctx.fillRect(-34, 33, 68, 11);
+    // Three happy holding-hands family figures (Mom, Lydia, Dad!)
+    [
+      [-18, 2, 6.2, '#e06d53', 28],
+      [0, 11, 5.2, '#d589c8', 20],
+      [18, 0, 6.5, '#5d86ad', 30]
+    ].forEach(function (fig) {
+      ctx.fillStyle = '#f7d8be';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(fig[0], fig[1], fig[2], 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = fig[3];
+      ctx.beginPath();
+      ctx.moveTo(fig[0] - 5, fig[1] + fig[2] + 1);
+      ctx.lineTo(fig[0] + 5, fig[1] + fig[2] + 1);
+      ctx.lineTo(fig[0] + 7, fig[1] + fig[4] - 5);
+      ctx.lineTo(fig[0] - 7, fig[1] + fig[4] - 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+    // Translucent butter-yellow washi tape strips holding corners
+    ctx.fillStyle = 'rgba(244, 206, 108, 0.78)';
+    ctx.strokeStyle = 'rgba(130, 102, 48, 0.45)';
+    ctx.lineWidth = 1;
+    [[-32, -45, -0.55], [32, -45, 0.55], [-32, 44, 0.55], [32, 44, -0.55]].forEach(function (tp) {
+      ctx.save();
+      ctx.translate(tp[0], tp[1]);
+      ctx.rotate(tp[2]);
+      ctx.fillRect(-9, -3.5, 18, 7);
+      ctx.strokeRect(-9, -3.5, 18, 7);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    // Warm Oak Dining Table with Tapered Legs, Woven Fringed Runner, Flaky Croissant Plate & Glass of Milk! (lunchbox hitbox {690,390,135,105})
+    P.drawShadowEllipse(ctx, 738, 586, 174, 18, 0.22);
+    // Tapered slightly splayed oak legs (back & front depth!)
+    const drawTableLeg = function (xTop, xBot, col) {
+      ctx.fillStyle = col;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(xTop - 8, 490);
+      ctx.lineTo(xTop + 8, 490);
+      ctx.lineTo(xBot + 5.5, 580);
+      ctx.lineTo(xBot - 5.5, 580);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    };
+    drawTableLeg(632, 626, '#8d5f3a');
+    drawTableLeg(844, 850, '#8d5f3a');
+    drawTableLeg(606, 594, '#b58052');
+    drawTableLeg(870, 882, '#b58052');
+
+    // Table under-apron frame
+    P.fillStrokeRounded(ctx, 598, 488, 280, 14, 4, '#b58052', INK, 2.0);
+    // Warm oak tabletop with wood grain & beveled highlight
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.roundRect(576, 464, 324, 28, 8);
+    }, '#d9a471', INK, 2.4, function () {
+      ctx.fillStyle = '#e7b887';
+      ctx.fillRect(576, 464, 324, 9);
+      ctx.fillStyle = '#bd8755';
+      ctx.fillRect(576, 484, 324, 10);
+      ctx.strokeStyle = 'rgba(128, 84, 46, 0.26)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(588, 474); ctx.lineTo(886, 474);
+      ctx.moveTo(615, 480); ctx.lineTo(845, 480);
+      ctx.stroke();
+    });
+
+    // Soft woven cream-and-coral table runner draping over front table edge with fringe tassels!
+    ctx.save();
+    ctx.fillStyle = '#fbf3e4';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.85;
     ctx.beginPath();
-    ctx.ellipse(634, 468, 28, 8, 0, 0, Math.PI * 2);
+    ctx.roundRect(674, 464, 128, 42, 3);
     ctx.fill();
     ctx.stroke();
-    P.fillStrokeRounded(ctx, 822, 434, 24, 32, 5, '#eaf5fa', INK, 1.9);
+    // Coral woven geometric border stripes
+    ctx.fillStyle = '#e69882';
+    ctx.fillRect(675, 491, 126, 7);
+    ctx.strokeStyle = '#fbf3e4';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let tx = 678; tx < 798; tx += 10) {
+      ctx.moveTo(tx, 496.5); ctx.lineTo(tx + 5, 492.5); ctx.lineTo(tx + 10, 496.5);
+    }
+    ctx.stroke();
+    // Tiny hanging woven fringe tassels along bottom hem
+    ctx.strokeStyle = '#d8b799';
+    ctx.lineWidth = 1.4;
+    for (let fx = 678; fx <= 798; fx += 5.5) {
+      ctx.beginPath();
+      ctx.moveTo(fx, 506);
+      ctx.lineTo(fx, 513.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Ceramic Breakfast Plate with Sculpted Flaky Golden Croissant (matching concept art!)
+    ctx.save();
+    ctx.translate(634, 466);
+    ctx.fillStyle = '#fffdf8';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath(); ctx.ellipse(0, 2, 32, 9.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#e2d7c5';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(0, 2, 23, 5.2, 0, 0, Math.PI * 2); ctx.stroke();
+    // Sculpted flaky golden-brown crescent croissant!
+    ctx.fillStyle = '#e5a454';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-20, 2);
+    ctx.bezierCurveTo(-18, -14, 18, -14, 20, 2);
+    ctx.quadraticCurveTo(14, 5, 8, 2);
+    ctx.quadraticCurveTo(0, 4.5, -8, 2);
+    ctx.quadraticCurveTo(-14, 5, -20, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Pastry segment ridges & golden gloss
+    ctx.strokeStyle = '#a86728';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-9, -8); ctx.quadraticCurveTo(-11, -2, -8, 2);
+    ctx.moveTo(0, -10); ctx.quadraticCurveTo(-1, -3, 0, 3);
+    ctx.moveTo(9, -8); ctx.quadraticCurveTo(11, -2, 8, 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 240, 200, 0.50)';
+    ctx.beginPath(); ctx.ellipse(-3, -6, 7, 2.2, -0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Clear Glass of Creamy White Milk with translucent rim highlight!
+    ctx.save();
+    ctx.translate(834, 466);
+    // Glass outer silhouette
+    ctx.fillStyle = 'rgba(222, 242, 250, 0.62)';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.85;
+    ctx.beginPath();
+    ctx.moveTo(-12.5, -34);
+    ctx.lineTo(12.5, -34);
+    ctx.lineTo(10, 0);
+    ctx.quadraticCurveTo(0, 3.5, -10, 0);
+    ctx.closePath();
+    ctx.fill();
+    // Creamy milk fill inside glass
+    ctx.fillStyle = '#fffdf7';
+    ctx.beginPath();
+    ctx.moveTo(-10.5, -22);
+    ctx.lineTo(10.5, -22);
+    ctx.lineTo(8.5, -2);
+    ctx.quadraticCurveTo(0, 1.0, -8.5, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#f2ece0';
+    ctx.beginPath(); ctx.ellipse(0, -22, 10.5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+    // Re-stroke glass outline + vertical specular sheen + top rim ellipse
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.85;
+    ctx.beginPath();
+    ctx.moveTo(-12.5, -34);
+    ctx.lineTo(12.5, -34);
+    ctx.lineTo(10, 0);
+    ctx.quadraticCurveTo(0, 3.5, -10, 0);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.fillRect(-8.5, -31, 3.2, 27);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(0, -34, 12.5, 3.2, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
 
     // Collectible: LUNCH BOX (visible if not picked up)
     if (!inv.lunch) {
@@ -668,12 +1130,63 @@
       });
     }
 
-    // Cozy shoe bench near garage door
-    P.drawShadowEllipse(ctx, 992, 576, 56, 10, 0.16);
-    P.fillStrokeRounded(ctx, 940, 514, 104, 54, 8, '#c59568', INK, 2.2);
-    P.fillStrokeRounded(ctx, 944, 502, 96, 18, 8, '#e89b84', INK, 2);
-    P.fillStrokeRounded(ctx, 960, 548, 28, 16, 7, '#e06d53', INK, 1.8);
-    P.fillStrokeRounded(ctx, 996, 548, 28, 16, 7, '#f2b84b', INK, 1.8);
+    // Cozy Entryway Tufted Shoe Bench with Slatted Rack & Tiny Kids' Sneakers (matching concept art!)
+    ctx.save();
+    P.drawShadowEllipse(ctx, 992, 577, 58, 10, 0.18);
+    // Tapered wooden bench legs & slatted lower shoe shelf
+    P.fillStrokeRounded(ctx, 942, 518, 9, 54, 3, '#b58052', INK, 1.9);
+    P.fillStrokeRounded(ctx, 1033, 518, 9, 54, 3, '#b58052', INK, 1.9);
+    P.fillStrokeRounded(ctx, 944, 554, 96, 8, 3, '#c89564', INK, 1.8);
+    // Slatted rack crossbars
+    ctx.strokeStyle = '#91633d';
+    ctx.lineWidth = 1.4;
+    for (let sx = 958; sx <= 1026; sx += 11) {
+      ctx.beginPath(); ctx.moveTo(sx, 555); ctx.lineTo(sx, 561); ctx.stroke();
+    }
+    // Bench apron rail under cushion
+    P.fillStrokeRounded(ctx, 940, 514, 104, 10, 3.5, '#c89564', INK, 1.9);
+    // Plump tufted peach-coral seat cushion with button dimples!
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.roundRect(938, 496, 108, 22, 9);
+    }, '#f0a68e', INK, 2.0, function () {
+      ctx.fillStyle = '#f8c1ae';
+      ctx.fillRect(938, 496, 108, 7);
+      ctx.fillStyle = '#db8a72';
+      ctx.fillRect(938, 512, 108, 8);
+      // Tufted diamond stitch lines & dimple buttons
+      ctx.strokeStyle = 'rgba(155, 82, 62, 0.34)';
+      ctx.lineWidth = 1.1;
+      [964, 992, 1020].forEach(function (bx) {
+        ctx.beginPath();
+        ctx.moveTo(bx - 12, 505); ctx.lineTo(bx, 500); ctx.lineTo(bx + 12, 505);
+        ctx.stroke();
+        ctx.fillStyle = '#c8735b';
+        ctx.beginPath(); ctx.arc(bx, 505, 2.1, 0, Math.PI * 2); ctx.fill();
+      });
+    });
+    // Two neat miniature pairs of cute kids' sneakers on lower rack!
+    [
+      [962, '#ec8c7a', '#f7b2a4'],
+      [982, '#ec8c7a', '#f7b2a4'],
+      [1004, '#e6d7b8', '#f5ecda'],
+      [1022, '#e6d7b8', '#f5ecda']
+    ].forEach(function (sn) {
+      const sx = sn[0];
+      P.fillStrokeRounded(ctx, sx - 8, 543, 16, 12, 5, sn[1], INK, 1.5);
+      // Crisp white sneaker sole & toe cap
+      ctx.fillStyle = '#fffdf8';
+      ctx.fillRect(sx - 7, 551, 14, 3);
+      ctx.beginPath(); ctx.arc(sx + 5, 549.5, 3.2, 0, Math.PI * 2); ctx.fill();
+      // Tiny criss-cross laces
+      ctx.strokeStyle = '#fffdf8';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(sx - 3, 546); ctx.lineTo(sx + 2, 546);
+      ctx.moveTo(sx - 2, 548.5); ctx.lineTo(sx + 2, 548.5);
+      ctx.stroke();
+    });
+    ctx.restore();
 
     // Door to Garage on right (matches hitbox {1072,222,164,300})
     Props.drawInteriorDoor(ctx, 1072, 222, 164, 300, '#78969e', 'left');
