@@ -18,7 +18,15 @@
     G.Engine.registerLevel(G.Content.Level1);
     G.Engine.registerLevel(G.Content.Level2);
     G.Engine.registerLevel(G.Content.Level3);
-    if (G.Content.Level4) {
+    if (G.Content.Level4Home) {
+      G.Engine.registerLevel(G.Content.Level4Home);
+    }
+    if (G.Content.Level5Dream) {
+      G.Engine.registerLevel(G.Content.Level5Dream);
+    }
+    if (G.Content.LevelSpecial) {
+      G.Engine.registerLevel(G.Content.LevelSpecial);
+    } else if (G.Content.Level4) {
       G.Engine.registerLevel(G.Content.Level4);
     }
 

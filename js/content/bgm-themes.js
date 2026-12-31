@@ -177,6 +177,68 @@
     [48, 81, 1.4], [54, 83, 1.4], [58, 86, 2.2]
   ], 'celesta', 0.14);
 
+  // 6. Level 4 — Evening Home & Lullaby (D Major cozy 3/4 music-box lullaby, 84 BPM, 8 bars = 48 eighth steps)
+  const eveningNotes = [];
+  const eveningChords = [
+    [0, [50, 54, 57, 61], 38],   // Dmaj7
+    [6, [47, 54, 57, 62], 47],   // Bm7
+    [12, [43, 50, 54, 59], 43],  // Gmaj7
+    [18, [45, 52, 55, 57], 45],  // A7
+    [24, [50, 54, 57, 61], 38],  // Dmaj7
+    [30, [42, 49, 52, 57], 42],  // F#m7
+    [36, [43, 47, 52, 57], 43],  // Gmaj7/Em7
+    [42, [45, 49, 55, 57], 45]   // A7
+  ];
+  eveningChords.forEach(function (ch) {
+    addPadChord(eveningNotes, ch[0], ch[1], 6.0, 0.16);
+    eveningNotes.push([ch[0], ch[2], 2.2, 'pizz', 0.15]);
+    eveningNotes.push([ch[0] + 3, ch[2] + 7, 1.5, 'pizz', 0.09]);
+  });
+  addLine(eveningNotes, [
+    [0, 74, 2.5], [2, 78, 2], [4, 81, 2],
+    [6, 78, 3.5], [10, 74, 2],
+    [12, 76, 2], [14, 78, 2], [16, 74, 2],
+    [18, 73, 4], [22, 69, 2],
+    [24, 74, 2], [26, 76, 2], [28, 78, 2],
+    [30, 81, 3.5], [34, 78, 2],
+    [36, 79, 2], [38, 78, 2], [40, 76, 2],
+    [42, 73, 3.5], [46, 74, 2]
+  ], 'celesta', 0.21);
+
+  // 7. Level 5 — Dream Wonderland (Eb Major / Lydian twinkling starry 4/4 adventure, 106 BPM, 8 bars = 64 eighth steps)
+  const dreamNotes = [];
+  const dreamChords = [
+    [0, [51, 55, 58, 62], 39, 46],   // Ebmaj7
+    [8, [53, 57, 60, 62], 41, 48],   // F/Eb Lydian shimmer
+    [16, [48, 55, 58, 63], 48, 55],  // Cm7
+    [24, [44, 51, 55, 60], 44, 51],  // Abmaj7
+    [32, [51, 55, 58, 62], 39, 46],  // Ebmaj7
+    [40, [46, 53, 58, 62], 46, 53],  // Bb
+    [48, [44, 48, 53, 58], 44, 51],  // Abmaj7
+    [56, [46, 50, 56, 58], 46, 53]   // Bb7
+  ];
+  dreamChords.forEach(function (ch) {
+    addPadChord(dreamNotes, ch[0], ch[1], 7.6, 0.14);
+    dreamNotes.push([ch[0], ch[2], 1.6, 'pizz', 0.19]);
+    dreamNotes.push([ch[0] + 4, ch[3], 1.4, 'pizz', 0.14]);
+  });
+  addLine(dreamNotes, [
+    [0, 75, 2], [2, 79, 1.5], [4, 82, 2], [6, 86, 2],
+    [8, 84, 2.5], [12, 81, 2], [14, 82, 1.5],
+    [16, 79, 2], [18, 75, 1.5], [20, 79, 2], [22, 82, 1.5],
+    [24, 80, 3], [28, 79, 2], [30, 77, 1.5],
+    [32, 75, 2], [34, 79, 1.5], [36, 82, 2], [38, 87, 2],
+    [40, 86, 2.5], [44, 82, 2], [46, 79, 1.5],
+    [48, 80, 2], [50, 84, 1.5], [52, 82, 2], [54, 79, 1.5],
+    [56, 77, 3], [60, 82, 3]
+  ], 'celesta', 0.22);
+  addLine(dreamNotes, [
+    [2, 70, 1.5], [6, 74, 1.5], [10, 72, 1.5], [14, 74, 1.5],
+    [18, 70, 1.5], [22, 75, 1.5], [26, 72, 1.5], [30, 70, 1.5],
+    [34, 70, 1.5], [38, 75, 1.5], [42, 74, 1.5], [46, 70, 1.5],
+    [50, 72, 1.5], [54, 75, 1.5], [58, 74, 1.5], [62, 70, 1.5]
+  ], 'marimba', 0.13);
+
   window.LydiaGame.Content.BgmThemes = {
     morning_home: {
       bpm: 104,
@@ -207,6 +269,18 @@
       stepDiv: 2,
       totalSteps: 64,
       notes: magicNotes
+    },
+    evening_lullaby: {
+      bpm: 84,
+      stepDiv: 2,
+      totalSteps: 48,
+      notes: eveningNotes
+    },
+    dream_wonderland: {
+      bpm: 106,
+      stepDiv: 2,
+      totalSteps: 64,
+      notes: dreamNotes
     }
   };
 })();

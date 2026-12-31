@@ -132,6 +132,8 @@
       });
       if (started) {
         d.waitingForVoice = true;
+      } else {
+        AudioFX.playDialogueCue(d.speaker);
       }
     } else {
       AudioFX.playDialogueCue(d.speaker);

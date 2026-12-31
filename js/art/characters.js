@@ -2673,7 +2673,8 @@
     const Skel = window.LydiaGame.Skeleton;
 
     const lydia = state.lydia;
-    if (lydia.animState === 'inCar' || state.phase === 'complete') return;
+    if (lydia.animState === 'inCar' || (state.phase === 'complete' && !lydia.sleepInBed)) return;
+    if (lydia.animState === 'sleep' && !lydia.sleepInBed) return;
 
     const skin = (state && state.skin) || (lydia && lydia.skin) || 'classic';
     const isClassic = skin === 'classic';
@@ -2683,8 +2684,12 @@
     const picking = lydia.animState === 'pickup';
     const happy = lydia.animState === 'happy';
     const eating = lydia.animState === 'eat';
+    const drinking = lydia.animState === 'drink';
+    const brushing = lydia.animState === 'brush';
+    const sleeping = lydia.animState === 'sleep';
     const sliding = lydia.animState === 'slide';
     const swinging = lydia.animState === 'swing';
+    const hairSwinging = lydia.animState === 'hairSwing';
 
     const speech = Skel.getSpeakerSpeech(state, 'lydia');
     const breath = Skel.getBreathing(t, 0.2);
@@ -2700,7 +2705,7 @@
       drawY = 445 + p * 145;
     }
 
-    const blink = (t % 3.4) > 3.26;
+    const blink = sleeping || (t % 3.4) > 3.26;
     const swingAng = Math.sin(t * 5.2) * 0.42;
 
     const groundY = -10;
@@ -2734,7 +2739,7 @@
       targetPelvisDrop = 1.0 + Math.sin(p * Math.PI) * 14;
     } else if (happy) {
       targetPelvisDrop = -Math.abs(Math.sin(t * 7)) * 9;
-    } else if (sliding || swinging) {
+    } else if (sliding || swinging || hairSwinging || sleeping) {
       targetPelvisDrop = 0;
     }
 
@@ -2743,7 +2748,7 @@
       ? walkGait.farFoot
       : sliding
       ? { x: 22, y: -26, footAngle: 0.22 }
-      : swinging
+      : swinging || hairSwinging
       ? { x: 18, y: -24, footAngle: 0.16 }
       : happy
       ? { x: 6, y: groundY - Math.abs(Math.sin(t * 7)) * 6, footAngle: 0.08 }
@@ -2753,7 +2758,7 @@
       ? walkGait.nearFoot
       : sliding
       ? { x: 15, y: -23, footAngle: 0.2 }
-      : swinging
+      : swinging || hairSwinging
       ? { x: 11, y: -21, footAngle: 0.15 }
       : happy
       ? { x: -6, y: groundY - Math.abs(Math.sin(t * 7)) * 6, footAngle: -0.04 }
@@ -2762,7 +2767,7 @@
     // Subtle cursor look-tracking when idle
     let lookX = 0;
     let lookY = 0;
-    if (state.pointer && state.pointer.active && lydia.animState === 'idle' && !speech.talking && !sliding && !swinging) {
+    if (state.pointer && state.pointer.active && lydia.animState === 'idle' && !speech.talking && !sliding && !swinging && !hairSwinging && !sleeping) {
       const pdx = (state.pointer.x - drawX) * dirSign;
       const pdy = state.pointer.y - (drawY - 170);
       const dist = Math.hypot(pdx, pdy) || 1;
@@ -2771,8 +2776,10 @@
     }
 
     // 3. Target torso, head & arm kinematics in torso-local coords
-    const targetTorsoTilt = motion.lean + talk.torsoLean + (picking ? 0.16 : 0) + (eating ? 0.05 : 0);
-    const targetHeadAngle = breath.headTilt + talk.headNod + lookY * 0.03;
+    const targetTorsoTilt = sleeping
+      ? 0
+      : motion.lean + talk.torsoLean + (picking ? 0.16 : 0) + (eating || drinking ? 0.05 : 0);
+    const targetHeadAngle = sleeping ? 0 : (breath.headTilt + talk.headNod + lookY * 0.03);
     const armSwing = walkGait ? walkGait.armSwing : 0;
 
     const poseId = (lydia && lydia.poseId) || 'lydia';
@@ -2797,10 +2804,14 @@
       farHandTarget = { x: -16, y: -38, bendDir: -1 };
     } else if (bombPulling) {
       farHandTarget = { x: 18, y: -26, bendDir: -1 };
-    } else if (swinging) {
+    } else if (swinging || hairSwinging) {
       farHandTarget = { x: 14, y: -96, bendDir: -1 };
     } else if (sliding) {
       farHandTarget = { x: 30, y: -96, bendDir: -1 };
+    } else if (drinking) {
+      farHandTarget = { x: 16, y: -68 + Math.sin(t * 4.5) * 2.5, bendDir: -1 };
+    } else if (sleeping) {
+      farHandTarget = { x: 14, y: -56, bendDir: -1 };
     } else if (happy && !items.artwork) {
       farHandTarget = { x: 30, y: -96 + Math.sin(t * 9) * 4, bendDir: -1 };
     } else if (walkGait) {
@@ -2826,7 +2837,7 @@
     } else if (bombThrowing) {
       const u = Math.min(1, (bombCastP - 0.35) / 0.25);
       nearHandTarget = { x: 16 + u * 18, y: -56 - u * 8, bendDir: -1 };
-    } else if (swinging) {
+    } else if (swinging || hairSwinging) {
       nearHandTarget = { x: -4, y: -96, bendDir: -1 };
     } else if (sliding) {
       nearHandTarget = { x: -34, y: -94, bendDir: 1 };
@@ -2834,11 +2845,17 @@
       nearHandTarget = { x: 24, y: -14, bendDir: -1 };
     } else if (eating) {
       nearHandTarget = { x: 14, y: -66 + Math.sin(t * 9) * 3.5, bendDir: -1 };
+    } else if (drinking) {
+      nearHandTarget = { x: 12, y: -68 + Math.sin(t * 4.5) * 3.0, bendDir: -1 };
+    } else if (brushing) {
+      nearHandTarget = { x: 11 + Math.sin(t * 16) * 5.0, y: -86 + Math.cos(t * 16) * 1.6, bendDir: -1 };
+    } else if (sleeping) {
+      nearHandTarget = { x: 8, y: -52, bendDir: -1 };
     } else if (items.artwork) {
       nearHandTarget = { x: 22, y: -48 + (happy ? Math.sin(t * 7) * -5 : breath.chestRise * 0.4), bendDir: -1 };
     } else if (happy) {
       nearHandTarget = { x: -26, y: -96 + Math.sin(t * 9) * 4, bendDir: 1 };
-    } else if (items.storybook || items.lunch || items.ball || items.paper || items.crayons) {
+    } else if (items.storybook || items.lunch || items.ball || items.paper || items.crayons || items.tableware || items.milk || items.honey || items.feather || items.windchime || items.hairRibbon) {
       nearHandTarget = { x: 11 + armSwing * 4, y: -28 + (walking ? Math.abs(armSwing) * -3 : breath.chestRise * 0.35), bendDir: -1 };
     } else if (speech.talking) {
       nearHandTarget = {
@@ -2851,19 +2868,21 @@
     }
 
     // 4. Smooth engine-level pose transition (idle <-> talk <-> walk <-> happy <-> pickup)
-    const carryProp = Boolean(items.storybook || items.lunch || items.ball || items.paper || items.crayons);
+    const carryProp = Boolean(items.storybook || items.lunch || items.ball || items.paper || items.crayons || items.tableware || items.milk || items.honey || items.feather || items.windchime || items.hairRibbon);
     let poseKey = 'idle';
     let transDur = 0.38;
-    if (swinging) {
+    if (swinging || hairSwinging) {
       poseKey = 'swing';
     } else if (sliding) {
       poseKey = 'slide';
+    } else if (sleeping) {
+      poseKey = 'sleep';
     } else if (picking) {
       poseKey = 'pickup';
       transDur = 0.18;
-    } else if (eating) {
-      poseKey = 'eat';
-      transDur = 0.32;
+    } else if (eating || drinking || brushing) {
+      poseKey = lydia.animState;
+      transDur = 0.28;
     } else if (happy && items.artwork) {
       poseKey = 'happy_art';
       transDur = 0.32;
@@ -2900,7 +2919,7 @@
         farHand: farHandTarget,
         nearHand: nearHandTarget
       },
-      { t: t, duration: transDur, snap: sliding || swinging }
+      { t: t, duration: transDur, snap: sliding || swinging || hairSwinging || sleeping }
     );
 
     const hipY = -64 + pose.pelvisDrop;
@@ -2910,12 +2929,51 @@
     const nearLegIK = Skel.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 27.2, 27.2, 1);
 
     ctx.save();
-    if (!sliding && !swinging) {
+    if (!sliding && !swinging && !hairSwinging && !sleeping) {
       const shadowScale = happy ? 0.86 : 1;
       P.drawShadowEllipse(ctx, drawX, C.WALK_Y + 6, (walking ? 31 : 28) * shadowScale, 9 * shadowScale, 0.25);
     }
 
-    if (swinging) {
+    if (hairSwinging) {
+      const px = lydia.swingPivotX != null ? lydia.swingPivotX : 650;
+      const py = lydia.swingPivotY != null ? lydia.swingPivotY : 210;
+      const rad = lydia.swingRadius != null ? lydia.swingRadius : 295;
+      const ang = lydia.swingAngle != null ? lydia.swingAngle : 0;
+      ctx.translate(px, py);
+      ctx.rotate(ang);
+      // Shimmering golden Rapunzel braid rope anchored from Moon-Hook down to Lydia's crown!
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 10.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, rad - 154);
+      ctx.stroke();
+      ctx.strokeStyle = '#f5ca56';
+      ctx.lineWidth = 7.0;
+      ctx.stroke();
+      // Woven braid ridges + golden ribbon bow tied near Moon-Hook
+      ctx.strokeStyle = '#d39c2b';
+      ctx.lineWidth = 1.6;
+      for (let by = 18; by < rad - 160; by += 14) {
+        ctx.beginPath();
+        ctx.moveTo(-3, by);
+        ctx.lineTo(3, by + 6);
+        ctx.stroke();
+      }
+      // Pink silk bow from Dad's Golden Hair Ribbon fluttering on braid!
+      ctx.fillStyle = '#ff7ea8';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(-9, 24, 7.5, 4.5, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(9, 24, 7.5, 4.5, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffe078';
+      ctx.beginPath(); ctx.arc(0, 24, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.translate(0, rad);
+    } else if (swinging) {
       ctx.translate(560, 268);
       ctx.rotate(swingAng);
       ctx.translate(0, 258);
@@ -2929,7 +2987,7 @@
     const hairGloss = '#554652';
     const skinMain = '#ffe2cb';
     const skinFar = '#f2ceb4';
-    const compact = sliding || swinging;
+    const compact = sliding || swinging || hairSwinging;
 
     // Draw Far leg BEHIND, Near leg IN FRONT (skin-specific leggings/shoes)
     drawLydiaLegs(ctx, skin, hipY, farLegIK, nearLegIK, farFoot, nearFoot, INK);
@@ -2946,7 +3004,7 @@
     drawLydiaBackLayer(ctx, skin, hairLag, skirtSw, hairDeep, INK, compact);
 
     // Backpack worn behind torso (true side view) with gentle spring bounce
-    if (items.backpack && !sliding && !swinging) {
+    if (items.backpack && !sliding && !swinging && !hairSwinging && !sleeping) {
       ctx.save();
       ctx.translate(-27 + motion.hairLag * 0.25, -47 + breath.chestRise * 0.35);
       ctx.rotate(-0.08 + motion.hairLag * 0.014 + (walking ? Math.sin(lydia.walkPhase * 2) * 0.035 : 0));
@@ -2965,7 +3023,7 @@
     drawLydiaSkirt(ctx, skin, skirtSw, flare, compact, INK);
 
     // Skin-specific torso / bodice (+ backpack strap)
-    drawLydiaTorso(ctx, skin, shY, breath, items, sliding, swinging, INK);
+    drawLydiaTorso(ctx, skin, shY, breath, items, sliding, swinging || hairSwinging, INK);
 
     // Near arm (-14) — IN FRONT OF torso (+ carried props!)
     const nearArmIK = Skel.solveLimbTarget(-14, shY, pose.nearHand, 18.5, 18.5, -1);
@@ -2981,6 +3039,118 @@
       P.fillStrokeRounded(ctx, -10, -8, 22, 16, 4, '#f8e6b8', INK, 1.8);
       ctx.fillStyle = '#e06d53';
       ctx.fillRect(-8, -1, 18, 4);
+      ctx.restore();
+    } else if (drinking) {
+      // Cute warm ceramic milk mug with rising steam curls
+      ctx.save();
+      ctx.translate(hx + 6, hy - 3);
+      ctx.rotate(-0.18);
+      P.fillStrokeRounded(ctx, -8, -9, 16, 17, 4, '#fff7ec', INK, 1.8);
+      ctx.fillStyle = '#f2b8a2';
+      ctx.fillRect(-6.5, -1, 13, 4);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(8.5, -1, 4.2, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.stroke();
+      // Rising warm steam
+      ctx.strokeStyle = 'rgba(255, 252, 240, 0.78)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-3, -12); ctx.quadraticCurveTo(-5, -18, -2, -23);
+      ctx.moveTo(3, -13); ctx.quadraticCurveTo(5, -19, 2, -24);
+      ctx.stroke();
+      ctx.restore();
+    } else if (brushing) {
+      // Pink storybook toothbrush + sparkling mint bubbles!
+      ctx.save();
+      ctx.translate(hx + 4, hy - 4);
+      ctx.rotate(-0.25);
+      P.fillStrokeRounded(ctx, -14, -2.5, 26, 5, 2.2, '#f28aa8', INK, 1.5);
+      P.fillStrokeRounded(ctx, 6, -7.5, 8, 5.5, 1.8, '#e8fbff', INK, 1.3);
+      ctx.restore();
+      // Floating iridescent toothpaste foam bubbles
+      for (let bi = 0; bi < 4; bi++) {
+        const bx = hx + 10 + Math.sin(t * 7 + bi * 1.9) * 10;
+        const by = hy - 14 - ((t * 28 + bi * 11) % 26);
+        const br = 3 + (bi % 3) * 1.4;
+        ctx.fillStyle = 'rgba(232, 252, 255, 0.85)';
+        ctx.strokeStyle = '#7ec8e3';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    } else if (items.tableware) {
+      // Stack of pastel bowls & chopsticks
+      ctx.save();
+      ctx.translate(hx + 8, hy + 2);
+      P.fillStrokeRounded(ctx, -12, -5, 24, 12, 5, '#fff9ee', INK, 1.6);
+      ctx.fillStyle = '#e07a5f';
+      ctx.fillRect(-10, -1, 20, 3);
+      ctx.strokeStyle = '#a9774d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-9, -8); ctx.lineTo(14, -12);
+      ctx.moveTo(-9, -5); ctx.lineTo(14, -8);
+      ctx.stroke();
+      ctx.restore();
+    } else if (items.milk) {
+      ctx.save();
+      ctx.translate(hx + 7, hy + 1);
+      P.fillStrokeRounded(ctx, -7, -8, 14, 16, 4, '#fff7ec', INK, 1.6);
+      ctx.fillStyle = '#f2b8a2';
+      ctx.fillRect(-5.5, -1, 11, 3.5);
+      ctx.restore();
+    } else if (items.honey) {
+      ctx.save();
+      ctx.translate(hx + 8, hy + 2);
+      P.fillStrokeRounded(ctx, -9, -9, 18, 18, 5, '#f6c851', INK, 1.6);
+      P.fillStrokeRounded(ctx, -10, -12, 20, 5, 2.5, '#e07a5f', INK, 1.4);
+      ctx.restore();
+    } else if (items.feather) {
+      ctx.save();
+      ctx.translate(hx + 8, hy - 2);
+      ctx.rotate(-0.45);
+      ctx.fillStyle = '#e8d4ff';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 5.5, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    } else if (items.windchime) {
+      ctx.save();
+      ctx.translate(hx + 8, hy + 4);
+      ctx.fillStyle = '#9be2fa';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, -6, 8, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#6ec6e6';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-4, -5); ctx.lineTo(-4, 7);
+      ctx.moveTo(0, -5); ctx.lineTo(0, 10);
+      ctx.moveTo(4, -5); ctx.lineTo(4, 7);
+      ctx.stroke();
+      ctx.restore();
+    } else if (items.hairRibbon) {
+      ctx.save();
+      ctx.translate(hx + 8, hy + 1);
+      ctx.fillStyle = '#f8cb53';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(-5, 0, 6, 4, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(5, 0, 6, 4, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
       ctx.restore();
     } else if (items.artwork) {
       Props.drawSunflowerPainting(ctx, hx + 16, hy - 8, 0.48);
@@ -3011,7 +3181,7 @@
       ctx.restore();
     } else if (items.paper) {
       P.fillStrokeRounded(ctx, hx - 4, hy - 8, 22, 26, 2, '#fffdf8', INK, 1.6);
-    } else if (skin === 'wizard' && !sliding && !swinging && !picking) {
+    } else if (skin === 'wizard' && !sliding && !swinging && !hairSwinging && !picking && !sleeping) {
       drawWizardWand(ctx, hx, hy, wizardCastActive, t, INK);
     }
 
@@ -3056,6 +3226,10 @@
 
     const mouthOpen = eating
       ? Math.max(0, Math.sin(t * 11) * 0.45)
+      : brushing
+      ? 0.25 + Math.abs(Math.sin(t * 16)) * 0.2
+      : sleeping
+      ? 0
       : speech.mouthOpen;
     Rig2D.drawStorybookFace(ctx, {
       brows: {
@@ -3064,12 +3238,12 @@
       },
       blush: { color: 'rgba(236, 172, 154, 0.27)', ovals: [[-7.0, -93.8, 4.1, 2.4], [18.6, -93.8, 4.0, 2.4]] },
       eyes: {
-        color: '#241b20', closed: blink || happy || eating, closedY: -101.2, closedR: 4.3, closedLw: 2.4,
+        color: '#241b20', closed: blink || happy || eating || drinking || sleeping, closedY: -101.2, closedR: 4.3, closedLw: 2.4,
         centers: [[-2.5, -102.0, -0.05], [14.8, -102.0, 0.05]],
         rx: 3.7, ry: 2.6, lookX: lookX, lookY: lookY, catchlightR: 1.1
       },
       nose: { color: '#d39a82', lw: 1.5, x: 7.6, y: -98.0, r: 2.0 },
-      mouth: { x: 6.8, y: -90.6, style: happy || eating ? 'happy' : 'smile', open: mouthOpen, phase: speech.phase, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
+      mouth: { x: 6.8, y: -90.6, style: happy || eating || drinking || hairSwinging ? 'happy' : 'smile', open: mouthOpen, phase: speech.phase, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
     });
 
     ctx.restore(); // head

@@ -26,6 +26,8 @@ DEFAULT_KEY_FILE = os.path.expanduser("~/.gemini_tts_key")
 DIALOGUE_FILES = [
     os.path.join(PROJECT_DIR, "js", "content", "level1", "dialogues.js"),
     os.path.join(PROJECT_DIR, "js", "content", "level2", "dialogues.js"),
+    os.path.join(PROJECT_DIR, "js", "content", "level4-home", "dialogues.js"),
+    os.path.join(PROJECT_DIR, "js", "content", "level5-dream", "dialogues.js"),
 ]
 
 CANDIDATE_ENDPOINTS = [

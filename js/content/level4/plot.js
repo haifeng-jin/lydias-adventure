@@ -442,11 +442,11 @@
     }
   };
 
-  window.LydiaGame.Content.Level4 = {
-    id: 4,
+  const LevelSpecial = {
+    id: 6,
     meta: {
       numLabel: '特别关',
-      title: '✨ 魔法花园',
+      title: '🌸 魔法花园',
       cardClass: 'level-card-special'
     },
     initialRoom: 'magic_garden',
@@ -486,4 +486,7 @@
       findEncounter: findEncounter
     }
   };
+
+  window.LydiaGame.Content.LevelSpecial = LevelSpecial;
+  window.LydiaGame.Content.Level4 = LevelSpecial;
 })();

@@ -559,7 +559,7 @@
         title: '第三关完成！',
         desc: 'Lydia 在 D8 教室画了太阳花、吃光了妈妈做的午饭、帮了小伙伴，开开心心坐车回家啦！',
         chips: ['🌻 完成太阳花画作', '🥪 吃光美味午饭', '🛝 操场助人为乐'],
-        nextLevelId: null
+        nextLevelId: 4
       };
     },
     getTimeOfDay: function (state) {

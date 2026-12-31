@@ -57,6 +57,45 @@
   }
 
   function getSkyPalette(tod) {
+    if (tod === 'night') {
+      return {
+        top: '#182042',
+        mid: '#293563',
+        bot: '#434c7d',
+        sun: '#fff2b6',
+        sunGlow: 'rgba(255, 240, 178, 0.28)',
+        sunY: 0.24,
+        beam: '190, 210, 255',
+        beamAlpha: 0.12,
+        isNight: true
+      };
+    }
+    if (tod === 'evening') {
+      return {
+        top: '#394678',
+        mid: '#7a638e',
+        bot: '#e8a27c',
+        sun: '#ffe8a3',
+        sunGlow: 'rgba(255, 224, 150, 0.30)',
+        sunY: 0.30,
+        beam: '255, 214, 156',
+        beamAlpha: 0.15,
+        isNight: true
+      };
+    }
+    if (tod === 'dream') {
+      return {
+        top: '#241c4a',
+        mid: '#4d3678',
+        bot: '#9e6ca3',
+        sun: '#fff4c4',
+        sunGlow: 'rgba(255, 232, 168, 0.36)',
+        sunY: 0.24,
+        beam: '225, 198, 255',
+        beamAlpha: 0.16,
+        isNight: true
+      };
+    }
     if (tod === 'sunset') {
       return {
         top: '#df7f62',
@@ -240,23 +279,58 @@
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, w, h);
 
-    // Sun + soft halo (scaled sensibly to region height; optional for small portal peeks)
+    // Twinkling stars & glowing crescent moon for evening/night/dream skies
+    if (pal.isNight) {
+      const starCount = Math.max(10, Math.min(34, Math.floor((w * h) / 7200)));
+      for (let i = 0; i < starCount; i++) {
+        const sx = x + (((i * 197 + 43) % 997) / 997) * w;
+        const sy = y + (((i * 131 + 29) % 991) / 991) * h * 0.68;
+        const tw = 0.45 + 0.55 * Math.sin(t * (2.1 + (i % 4) * 0.6) + i * 1.7);
+        const sr = (i % 5 === 0 ? 3.2 : 1.7) * (0.7 + tw * 0.45);
+        ctx.fillStyle = 'rgba(255, 248, 214, ' + (0.35 + tw * 0.62).toFixed(3) + ')';
+        if (i % 5 === 0) {
+          drawFourPointStar(ctx, sx, sy, sr * 1.8, ctx.fillStyle);
+        } else {
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Sun or glowing crescent moon
     if (o.showSun !== false) {
       const sunR = o.sunRadius || Math.min(42, Math.max(16, h * 0.15));
       const sunX = x + w * (o.sunXRatio != null ? o.sunXRatio : 0.78);
       const sunY = y + h * (o.sunYRatio != null ? o.sunYRatio : pal.sunY);
       ctx.fillStyle = pal.sunGlow;
       ctx.beginPath();
-      ctx.arc(sunX, sunY, sunR * 1.45, 0, Math.PI * 2);
+      ctx.arc(sunX, sunY, sunR * 1.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = pal.sun;
       ctx.beginPath();
       ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
       ctx.fill();
+      if (pal.isNight) {
+        // Carve crisp crescent shadow using sky mid/top tone
+        ctx.fillStyle = tod === 'dream' ? '#36265e' : (tod === 'evening' ? '#565282' : '#212b54');
+        ctx.beginPath();
+        ctx.arc(sunX + sunR * 0.42, sunY - sunR * 0.18, sunR * 0.84, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // Soft clouds (scaled to height)
-    const cloudColor = tod === 'sunset' ? 'rgba(255, 235, 215, 0.88)' : 'rgba(255, 255, 255, 0.92)';
+    const cloudColor =
+      tod === 'dream'
+        ? 'rgba(236, 216, 255, 0.34)'
+        : tod === 'night'
+        ? 'rgba(130, 148, 198, 0.24)'
+        : tod === 'evening'
+        ? 'rgba(246, 206, 212, 0.48)'
+        : tod === 'sunset'
+        ? 'rgba(255, 235, 215, 0.88)'
+        : 'rgba(255, 255, 255, 0.92)';
     const cs = Math.min(1, h / 260);
     ctx.fillStyle = cloudColor;
     const c1 = x + ((w * 0.22 + t * (o.cloudSpeed || 7)) % (w + 140 * cs)) - 70 * cs;
