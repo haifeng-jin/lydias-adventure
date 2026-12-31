@@ -672,8 +672,8 @@
       cachedPlotCtx = {
         state: state,
         audio: AudioFX,
-        startDialogue: function (lines, onComplete) {
-          Dialogue.start(state, lines, onComplete);
+        startDialogue: function (lines, onComplete, opts) {
+          Dialogue.start(state, lines, onComplete, opts);
         },
         setPassiveDialogue: function (speaker, text) {
           Dialogue.setPassive(state, speaker, text);
@@ -879,7 +879,7 @@
 
     AudioFX.unlock();
     if (state.phase !== 'playing' || isGamePausedByModal()) return;
-    if (state.dialogue.blocking) {
+    if (state.dialogue.blocking && !lv.allowPointerDuringDialogue) {
       ev.preventDefault();
       Dialogue.advance(state);
       return;
@@ -935,17 +935,21 @@
       pt = clientToLogical(ev.clientX, ev.clientY);
       state.pointer = { x: pt.x, y: pt.y, active: true };
     }
-    if (state.phase !== 'playing' || state.dialogue.blocking || isGamePausedByModal()) {
+    const lv = activeLevel();
+    if (state.phase !== 'playing' || isGamePausedByModal() || (state.dialogue.blocking && !(lv && lv.allowPointerDuringDialogue))) {
       state.hoveredHotspotId = null;
       return;
     }
     if (!isTouch && pt) {
-      const lv = activeLevel();
-      if (typeof lv.onPointerMove === 'function') {
+      if (lv && typeof lv.onPointerMove === 'function') {
         lv.onPointerMove(getPlotContext(), pt, ev);
       }
-      const hs = findHotspotAt(pt.x, pt.y, 6);
-      state.hoveredHotspotId = hs ? hs.id : null;
+      if (!state.dialogue.blocking) {
+        const hs = findHotspotAt(pt.x, pt.y, 6);
+        state.hoveredHotspotId = hs ? hs.id : null;
+      } else {
+        state.hoveredHotspotId = null;
+      }
     }
   }
 
@@ -1189,6 +1193,7 @@
       dom.princessBar.addEventListener('click', function (ev) {
         const btn = ev.target && ev.target.closest ? ev.target.closest('[data-squad-id]') : null;
         if (!btn) return;
+        if (!state || state.phase !== 'playing' || isGamePausedByModal()) return;
         AudioFX.unlock();
         const lv = state ? activeLevel() : null;
         if (lv && typeof lv.onSelectSquadMember === 'function') {

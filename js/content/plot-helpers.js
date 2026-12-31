@@ -330,6 +330,8 @@
       targetX: targetX,
       targetY: targetY,
       lines: cfg.lines,
+      dialogueOpts: cfg.dialogueOpts || null,
+      dialogueSeqId: null,
       onDone: cfg.onDone || null,
       phase: 'cast',
       timer: 0,
@@ -398,11 +400,18 @@
             active.timer = 0;
             playSkinEggSfx(plotCtx, active.kind);
           }
-        });
+        }, egg.dialogueOpts);
+        egg.dialogueSeqId = state.dialogue ? state.dialogue.seqId : null;
       }
     } else if (egg.phase === 'dialogue') {
       egg.castProgress = 1;
       egg.wrapProgress = 1;
+      const d = state.dialogue;
+      if (!d || !d.blocking || (egg.dialogueSeqId != null && d.seqId !== egg.dialogueSeqId)) {
+        egg.phase = 'release';
+        egg.timer = 0;
+        playSkinEggSfx(plotCtx, egg.kind);
+      }
     } else if (egg.phase === 'release') {
       egg.timer += dt;
       if (egg.timer <= 0.32) {

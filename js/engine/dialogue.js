@@ -26,6 +26,7 @@
       blocking: false,
       waitingForVoice: false,
       autoAdvanceTimer: null,
+      autoFinishWhenSilent: false,
       onComplete: null
     }, overrides || {});
   }
@@ -57,6 +58,7 @@
   }
 
   function setPassive(state, speaker, text) {
+    if (state && state.dialogue && state.dialogue.blocking) return;
     state.dialogue = makeDialogueState({
       speaker: speaker || defaultSpeaker,
       fullText: text || ''
@@ -123,6 +125,8 @@
           state.dialogue.autoAdvanceTimer = endedNaturally ? 0.35 : 1.4;
         } else if (endedNaturally) {
           state.dialogue.autoAdvanceTimer = 0.45;
+        } else if (state.dialogue.autoFinishWhenSilent) {
+          state.dialogue.autoAdvanceTimer = 1.4;
         }
         syncDom(state);
       });
@@ -135,7 +139,7 @@
     syncDom(state);
   }
 
-  function start(state, lines, onComplete) {
+  function start(state, lines, onComplete, opts) {
     const AudioFX = window.LydiaGame.Audio;
     if (!lines || lines.length === 0) {
       if (typeof onComplete === 'function') onComplete();
@@ -147,6 +151,7 @@
       fullText: lines[0].text || '',
       shownChars: 0,
       blocking: true,
+      autoFinishWhenSilent: Boolean(opts && opts.autoFinishWhenSilent),
       onComplete: onComplete || null
     });
     const voiceIds = lines
@@ -193,9 +198,14 @@
         syncDom(state);
       }
     }
-    if (d.shownChars >= d.fullText.length && !d.waitingForVoice && d.autoAdvanceTimer === null && d.index < d.queue.length - 1) {
-      d.autoAdvanceTimer = Math.max(1.8, d.fullText.length * 0.08);
-      syncDom(state);
+    if (d.shownChars >= d.fullText.length && !d.waitingForVoice && d.autoAdvanceTimer === null) {
+      if (d.index < d.queue.length - 1) {
+        d.autoAdvanceTimer = Math.max(1.8, d.fullText.length * 0.08);
+        syncDom(state);
+      } else if (d.autoFinishWhenSilent) {
+        d.autoAdvanceTimer = 1.4;
+        syncDom(state);
+      }
     }
     if (d.autoAdvanceTimer !== null) {
       d.autoAdvanceTimer -= dt;

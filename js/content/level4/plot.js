@@ -172,8 +172,10 @@
   }
 
   function onSelectSquadMember(plotCtx, id) {
-    const plot = plotCtx && plotCtx.state && plotCtx.state.plot;
+    const state = plotCtx && plotCtx.state;
+    const plot = state && state.plot;
     if (!selectPrincess(plot, id)) return;
+    if (state.dialogue.blocking || PlotHelpers.hasActiveSkinEgg(state)) return;
     if (plotCtx.audio && typeof plotCtx.audio.playHint === 'function') {
       plotCtx.audio.playHint();
     }
@@ -200,9 +202,6 @@
       const p = plot.princesses[i];
       if (p.id !== plot.selectedId && p.targetRow === cell.row && p.targetCol === cell.col) {
         selectPrincess(plot, p.id);
-        if (plotCtx.audio && typeof plotCtx.audio.playHint === 'function') {
-          plotCtx.audio.playHint();
-        }
         state.tapRipple = {
           x: p.x,
           y: p.y + 4,
@@ -210,7 +209,12 @@
           maxLife: 0.42,
           isHotspot: true
         };
-        plotCtx.setPassiveDialogue('lydia', '已切换为' + p.name + '！点击草坪格子让她走过去吧。');
+        if (!state.dialogue.blocking && !PlotHelpers.hasActiveSkinEgg(state)) {
+          if (plotCtx.audio && typeof plotCtx.audio.playHint === 'function') {
+            plotCtx.audio.playHint();
+          }
+          plotCtx.setPassiveDialogue('lydia', '已切换为' + p.name + '！点击草坪格子让她走过去吧。');
+        }
         return true;
       }
     }
@@ -218,6 +222,8 @@
     // Move currently selected princess to the clicked grid cell
     const sel = plot.princesses.find(function (p) { return p.id === plot.selectedId; });
     if (sel) {
+      const activeEgg = PlotHelpers.getActiveSkinEgg(state);
+      const isCastingSel = Boolean(activeEgg && activeEgg.casterId === sel.poseId);
       sel.targetRow = cell.row;
       sel.targetCol = cell.col;
       sel.targetX = GRID.cellCenterX(cell.col);
@@ -225,9 +231,11 @@
       const dist = Math.hypot(sel.targetX - sel.x, sel.targetY - sel.y);
       if (dist > 4) {
         sel.walking = true;
-        sel.animState = 'walk';
-        if (Math.abs(sel.targetX - sel.x) > 4) {
-          sel.faceDir = sel.targetX >= sel.x ? 1 : -1;
+        if (!isCastingSel) {
+          sel.animState = 'walk';
+          if (Math.abs(sel.targetX - sel.x) > 4) {
+            sel.faceDir = sel.targetX >= sel.x ? 1 : -1;
+          }
         }
       }
       state.tapRipple = {
@@ -244,11 +252,12 @@
   function updatePrincesses(plotCtx, dt) {
     const plot = plotCtx.state.plot;
     const princesses = plot.princesses;
-    const frozen = PlotHelpers.hasActiveSkinEgg(plotCtx.state);
+    const activeEgg = PlotHelpers.getActiveSkinEgg(plotCtx.state);
 
     for (let i = 0; i < princesses.length; i++) {
       const p = princesses[i];
-      if (!frozen && p.walking) {
+      const isCasting = Boolean(activeEgg && activeEgg.casterId === p.poseId);
+      if (!isCasting && p.walking) {
         const dx = p.targetX - p.x;
         const dy = p.targetY - p.y;
         const dist = Math.hypot(dx, dy);
@@ -339,10 +348,15 @@
       skipLydiaNudge: true,
       size: walker.size,
       lines: lines,
+      dialogueOpts: { autoFinishWhenSilent: true },
       onDone: function () {
         walker.paused = false;
         princess.animState = princess.walking ? 'walk' : 'idle';
-        princess.faceDir = 1;
+        if (princess.walking && Math.abs(princess.targetX - princess.x) > 4) {
+          princess.faceDir = princess.targetX >= princess.x ? 1 : -1;
+        } else {
+          princess.faceDir = 1;
+        }
       }
     });
     if (plot.skinEgg) {
@@ -429,8 +443,9 @@
     onSelectSquadMember: onSelectSquadMember,
     onPointerDown: onPointerDown,
     onPointerMove: onPointerMove,
-    isInputBlocked: function (state) {
-      return PlotHelpers.hasActiveSkinEgg(state);
+    allowPointerDuringDialogue: true,
+    isInputBlocked: function () {
+      return false;
     },
     getInitialVoiceIds: function () {
       return ['l2TeacherRainbowXray', 'l2TeacherElsaFreeze', 'l2TeacherRapunzelHair'];
