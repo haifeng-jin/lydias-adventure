@@ -333,6 +333,7 @@
     const opts = {
       state: laneState,
       charId: w.charId,
+      faceDir: -1,
       walking: walking,
       walkPhase: w.walkPhase || 0,
       speech: speech,
@@ -343,6 +344,9 @@
       switch (w.charId) {
         case 'mom':
           Chars.drawMom(ctx, localX, localY, -1, walking ? 'idle' : 'remind', t, opts);
+          break;
+        case 'dad':
+          Chars.drawDad(ctx, localX, localY, -1, walking ? 'idle' : 'talk', t, opts);
           break;
         case 'teacher':
           Chars.drawTeacherMeng(ctx, localX, localY, -1, walking ? 'idle' : 'talk', t, opts);

@@ -120,12 +120,12 @@
 
     const footRestFar = cfg.footRestFar || { x: 6, y: -10, footAngle: 0 };
     const footRestNear = cfg.footRestNear || { x: -6, y: -10, footAngle: 0 };
-    const targetPelvisDrop = walking ? 2.5 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
+    const targetPelvisDrop = walking ? 3.5 - Math.abs(Math.cos(walkPhase)) * 6 : 0;
     const targetFarFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase, 22, 13, -10)
+      ? Skel.computeWalkFootTarget(walkPhase, 26, 18, -10)
       : { x: footRestFar.x, y: footRestFar.y, footAngle: footRestFar.footAngle || 0 };
     const targetNearFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 22, 13, -10)
+      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 26, 18, -10)
       : { x: footRestNear.x, y: footRestNear.y, footAngle: footRestNear.footAngle || 0 };
 
     const armSwing = walking ? -Math.cos(walkPhase) : 0;
@@ -193,18 +193,34 @@
     const P = window.LydiaGame.Art.Primitives;
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
-    const farLegIK = Skel.solveTwoBoneIK(6, hipY, farFoot.x, farFoot.y, 47.2, 47.2, 1);
-    const nearLegIK = Skel.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 47.2, 47.2, 1);
+    const farHipX = style.farHipX != null ? style.farHipX : 6;
+    const nearHipX = style.nearHipX != null ? style.nearHipX : -6;
+    const legLen = style.legLen || 47.2;
 
-    Rig2D.drawJointedLimb(ctx, 6, hipY, farLegIK.midX, farLegIK.midY, farLegIK.endX, farLegIK.endY, style.r0, style.r1, style.r2, style.farFill, style.farShade, INK, 2.1);
-    P.fillStrokeRounded(ctx, farLegIK.endX - 9, farLegIK.endY - 2, 24, 14, 7, style.shoeFar, INK, 2.0);
-    ctx.fillStyle = style.bowColor;
-    ctx.fillRect(farLegIK.endX + 4, farLegIK.endY + 1, 5, 3);
+    function drawOne(hipX, foot, fill, shade, shoeFill) {
+      const straightStand = Math.abs(foot.x - hipX) <= 1.5 && Math.abs(foot.footAngle || 0) <= 0.02 && foot.y >= -10.5;
+      const ik = straightStand
+        ? { midX: (hipX + foot.x) * 0.5, midY: (hipY + foot.y) * 0.5, endX: foot.x, endY: foot.y }
+        : Skel.solveTwoBoneIK(hipX, hipY, foot.x, foot.y, legLen, legLen, 1);
+      Rig2D.drawJointedLimb(ctx, hipX, hipY, ik.midX, ik.midY, ik.endX, ik.endY, style.r0, style.r1, style.r2, fill, shade, INK, 2.1);
+      ctx.save();
+      ctx.translate(ik.endX, ik.endY - 2);
+      ctx.rotate(foot.footAngle || 0);
+      P.fillStrokeRounded(ctx, -9, 0, 24, 14, 7, shoeFill, INK, 2.0);
+      if (style.dotColor) {
+        ctx.fillStyle = style.dotColor;
+        ctx.beginPath();
+        ctx.arc(5, 7, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (style.bowColor) {
+        ctx.fillStyle = style.bowColor;
+        ctx.fillRect(4, 3, 5, 3);
+      }
+      ctx.restore();
+    }
 
-    Rig2D.drawJointedLimb(ctx, -6, hipY, nearLegIK.midX, nearLegIK.midY, nearLegIK.endX, nearLegIK.endY, style.r0, style.r1, style.r2, style.nearFill, style.nearShade, INK, 2.1);
-    P.fillStrokeRounded(ctx, nearLegIK.endX - 9, nearLegIK.endY - 2, 24, 14, 7, style.shoeNear, INK, 2.0);
-    ctx.fillStyle = style.bowColor;
-    ctx.fillRect(nearLegIK.endX + 4, nearLegIK.endY + 1, 5, 3);
+    drawOne(farHipX, farFoot, style.farFill, style.farShade, style.shoeFar);
+    drawOne(nearHipX, nearFoot, style.nearFill, style.nearShade, style.shoeNear);
   }
 
   function drawAdultIKLegsWithSneakers(ctx, hipY, farFoot, nearFoot, style) {
@@ -266,6 +282,49 @@
 
     drawOne(style.farHipX, farFoot, style.farFill, style.farShade, style.farCuff, style.shoeFar, style.soleFar, style.accentFar, null, 0);
     drawOne(style.nearHipX, nearFoot, style.nearFill, style.nearShade, style.nearCuff, style.shoeNear, style.soleNear, style.accentNear, style.laceCol, style.shineAlpha || 0);
+  }
+
+  /**
+   * Shared 2-bone IK knee-bending leg renderer for child characters.
+   * Flips horizontally by `style.dir` (+1 right, -1 left) so knees & toes always point forward.
+   */
+  function drawChildIKLegs(ctx, hipY, farFoot, nearFoot, style) {
+    const INK = window.LydiaGame.Constants.INK;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const Skel = window.LydiaGame.Skeleton;
+    const legLen = style.legLen || 24.4;
+    const r0 = style.r0 != null ? style.r0 : 6.3;
+    const r1 = style.r1 != null ? style.r1 : 5.7;
+    const r2 = style.r2 != null ? style.r2 : 5.1;
+    const farHipX = style.farHipX != null ? style.farHipX : 8;
+    const nearHipX = style.nearHipX != null ? style.nearHipX : -8;
+
+    function drawOne(hipX, foot, fill, shade, isFar) {
+      const straightStand = Math.abs(foot.x - hipX) <= 1.5 && Math.abs(foot.footAngle || 0) <= 0.02 && foot.y >= -10.5;
+      const ik = straightStand
+        ? { midX: (hipX + foot.x) * 0.5, midY: (hipY + foot.y) * 0.5, endX: foot.x, endY: foot.y, ang1: Math.PI / 2, ang2: Math.PI / 2 }
+        : Skel.solveTwoBoneIK(hipX, hipY, foot.x, foot.y, legLen, legLen, 1);
+      Rig2D.drawJointedLimb(ctx, hipX, hipY, ik.midX, ik.midY, ik.endX, ik.endY, r0, r1, r2, fill, shade, INK, 2.0);
+      if (typeof style.drawShinOverlay === 'function') {
+        style.drawShinOverlay(ctx, ik, isFar);
+      }
+      if (typeof style.drawKneeOverlay === 'function') {
+        style.drawKneeOverlay(ctx, ik, isFar);
+      }
+      if (typeof style.drawShoe === 'function') {
+        ctx.save();
+        ctx.translate(ik.endX, ik.endY - 2);
+        ctx.rotate(foot.footAngle || 0);
+        style.drawShoe(ctx, foot, ik, isFar);
+        ctx.restore();
+      }
+    }
+
+    ctx.save();
+    ctx.scale(style.dir || 1, 1);
+    drawOne(farHipX, farFoot, style.farFill, style.farShade, true);
+    drawOne(nearHipX, nearFoot, style.nearFill, style.nearShade, false);
+    ctx.restore();
   }
 
   function drawRibbedCuff(ctx, x, y, ang, fill, ink) {
@@ -3409,42 +3468,24 @@
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
-    const walking = Boolean(o.walking);
-    const walkPhase = o.walkPhase || 0;
-    const strideAng = walking ? Math.sin(walkPhase) * 0.28 : 0;
-    const walkBob = walking ? Math.abs(Math.cos(walkPhase)) * -5.2 : 0;
-    const armSwing = walking ? -Math.cos(walkPhase) : 0;
-    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Skel.getBreathing(t, 3.1);
-    const talk = Skel.getTalkingMotion(speech, t, 3.0);
-    const blink = (t % 4.6) > 4.46;
-
-    const shY = -188 + breath.shoulderLift * 0.6;
-    const farHandTarget = walking
-      ? { x: 20 - armSwing * 22, y: -134, bendDir: -1 }
-      : speech.talking
-      ? { x: 54, y: -168 - talk.elbowFlex * 12 + talk.gestureWave * 0.8, bendDir: -1 }
-      : { x: 60 + Math.sin(t * 5.2) * 7, y: -230, bendDir: -1 };
-    const nearHandTarget = walking
-      ? { x: -20 + armSwing * 22, y: -134, bendDir: -1 }
-      : speech.talking
-      ? { x: 4 + talk.elbowFlex * 8, y: -158 - talk.gestureWave * 0.55, bendDir: -1 }
-      : { x: -24 - breath.armDrift * 10, y: -136, bendDir: -1 };
-
-    const resolved = resolveCharacterPose(
-      o,
-      o.charId || 'sonali',
-      (walking ? 'walk' : (speech.talking ? 'talk' : 'wave')),
-      {
-        upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65 + walkBob,
-        torsoTilt: talk.torsoLean * 0.8 + (walking ? 0.04 : 0),
-        headAngle: breath.headTilt + talk.headNod,
-        farHand: farHandTarget,
-        nearHand: nearHandTarget
-      },
-      { t: t, duration: walking ? 0.22 : (speech.talking ? 0.36 : 0.42) },
-      { walking: walking, talking: speech.talking, boundPreset: 'adult' }
-    );
+    const rig = resolveWalkingAdultRig(t, o.pose || 'wave', o, {
+      charId: o.charId || 'sonali',
+      breathSeed: 3.1,
+      talkSeed: 3.0,
+      blinkPeriod: 4.6,
+      shYBase: -188,
+      footRestFar: { x: 8, y: -10, footAngle: 0 },
+      footRestNear: { x: -8, y: -10, footAngle: 0 },
+      farWave: { x: 60, y: -230 },
+      waveFreq: 5.2,
+      farTalk: { x: 54, y: -168 },
+      nearTalk: { x: 4, y: -158 }
+    });
+    const speech = rig.speech;
+    const breath = rig.breath;
+    const blink = rig.blink;
+    const shY = rig.shY;
+    const resolved = rig.resolved;
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 36, 10, 0.24);
@@ -3464,21 +3505,15 @@
     const pantNear = '#f7f0e2';
     const pantFar = '#e5ddce';
 
-    // Cream slim cropped trousers + warm embroidered plum-brown juttis/flats
-    ctx.save();
-    if (walking) { ctx.translate(9.5, -104); ctx.rotate(strideAng); ctx.translate(-9.5, 104); }
-    P.fillStrokeRounded(ctx, 2, -104, 15, 91, 7, pantFar, INK, 2.0);
-    P.fillStrokeRounded(ctx, 0, -14, 24, 14, 7, '#5c344e', INK, 2.0);
-    ctx.fillStyle = '#f2b84b';
-    ctx.beginPath(); ctx.arc(14, -7, 1.8, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    ctx.save();
-    if (walking) { ctx.translate(-9.5, -104); ctx.rotate(-strideAng); ctx.translate(9.5, 104); }
-    P.fillStrokeRounded(ctx, -17, -104, 15, 91, 7, pantNear, INK, 2.0);
-    P.fillStrokeRounded(ctx, -18, -14, 24, 14, 7, '#6b3e5b', INK, 2.0);
-    ctx.fillStyle = '#f2b84b';
-    ctx.beginPath(); ctx.arc(-4, -7, 1.8, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    // IK legs: cream slim cropped trousers + warm embroidered plum-brown juttis/flats
+    drawAdultIKLegsWithFlats(ctx, -104 + resolved.pelvisDrop, resolved.farFoot, resolved.nearFoot, {
+      legLen: 47.2, r0: 7.8, r1: 7.2, r2: 6.6,
+      farHipX: 8, nearHipX: -8,
+      farFill: pantFar, farShade: '#d4cab8',
+      nearFill: pantNear, nearShade: '#e3d9c6',
+      shoeFar: '#5c344e', shoeNear: '#6b3e5b',
+      dotColor: '#f2b84b'
+    });
 
     ctx.save();
     ctx.translate(0, -104 + resolved.upperOffsetY);
@@ -3645,9 +3680,14 @@
     const o = opts || {};
     const walking = Boolean(o.walking);
     const walkPhase = o.walkPhase || 0;
-    const strideAng = walking ? Math.sin(walkPhase) * 0.32 : 0;
-    const walkBob = walking ? Math.abs(Math.cos(walkPhase)) * -4.2 : 0;
     const armSwing = walking ? -Math.cos(walkPhase) : 0;
+    const targetPelvisDrop = walking ? 2.8 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
+    const targetFarFoot = walking
+      ? Skel.computeWalkFootTarget(walkPhase, 19, 13, -10)
+      : { x: 8, y: -10, footAngle: 0 };
+    const targetNearFoot = walking
+      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 19, 13, -10)
+      : { x: -8, y: -10, footAngle: 0 };
     const holdingBlock = !getCharMagicEffect(o.state, o.charId || 'sherry') && o.holdingProp !== false;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 4.0);
@@ -3684,9 +3724,12 @@
       o.charId || 'sherry',
       poseKey,
       {
-        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + walkBob,
+        pelvisDrop: targetPelvisDrop,
+        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + targetPelvisDrop,
         torsoTilt: talk.torsoLean * 0.8,
         headAngle: breath.headTilt + talk.headNod,
+        farFoot: targetFarFoot,
+        nearFoot: targetNearFoot,
         leftHand: leftHandTarget,
         rightHand: rightHandTarget
       },
@@ -3707,25 +3750,37 @@
     const skirtMain = '#fbf4e6';
     const skirtShade = '#e9dec8';
 
-    // Legs with white ankle socks + teal stripe + mint-teal canvas sneakers with white soles
-    ctx.save();
-    if (walking) { ctx.translate(-8, -58); ctx.rotate(strideAng); ctx.translate(8, 58); }
-    P.fillStrokeRounded(ctx, -14, -58, 12, 46, 5, '#ffe0c7', INK, 2.0);
-    P.fillStrokeRounded(ctx, -14.5, -30, 13, 18, 3, '#fffdf8', INK, 1.6);
-    ctx.fillStyle = '#5fb3a9';
-    ctx.fillRect(-13.5, -27, 11, 2.6);
-    P.fillStrokeRounded(ctx, -17, -14, 21, 14, 6, '#3d8c84', INK, 2.0);
-    ctx.fillStyle = '#fffdf8'; ctx.fillRect(-15, -4, 17, 4); ctx.fillRect(-8, -12, 4, 5.5);
-    ctx.restore();
-    ctx.save();
-    if (walking) { ctx.translate(8, -58); ctx.rotate(-strideAng); ctx.translate(-8, 58); }
-    P.fillStrokeRounded(ctx, 2, -58, 12, 46, 5, '#ffe0c7', INK, 2.0);
-    P.fillStrokeRounded(ctx, 1.5, -30, 13, 18, 3, '#fffdf8', INK, 1.6);
-    ctx.fillStyle = '#5fb3a9';
-    ctx.fillRect(2.5, -27, 11, 2.6);
-    P.fillStrokeRounded(ctx, 1, -14, 21, 14, 6, '#4a9e95', INK, 2.0);
-    ctx.fillStyle = '#fffdf8'; ctx.fillRect(3, -4, 17, 4); ctx.fillRect(9, -12, 4, 5.5);
-    ctx.restore();
+    // IK legs with white ankle socks + teal stripe + mint-teal canvas Mary Jane sneakers
+    drawChildIKLegs(ctx, -58 + resolved.pelvisDrop, resolved.farFoot, resolved.nearFoot, {
+      dir: walking ? (o.faceDir != null ? o.faceDir : -1) : 1,
+      legLen: 24.4,
+      r0: 6.2, r1: 5.6, r2: 5.0,
+      farHipX: 8, nearHipX: -8,
+      farFill: '#efd0b7', farShade: '#dfc0a7',
+      nearFill: '#ffe0c7', nearShade: '#efd0b7',
+      drawShinOverlay: function (c, ik) {
+        const sx1 = ik.midX + (ik.endX - ik.midX) * 0.32;
+        const sy1 = ik.midY + (ik.endY - ik.midY) * 0.32;
+        const sx2 = ik.midX + (ik.endX - ik.midX) * 0.96;
+        const sy2 = ik.midY + (ik.endY - ik.midY) * 0.96;
+        const dx = sx2 - sx1;
+        const dy = sy2 - sy1;
+        const len = Math.hypot(dx, dy);
+        c.save();
+        c.translate(sx1, sy1);
+        c.rotate(Math.atan2(dy, dx) - Math.PI / 2);
+        P.fillStrokeRounded(c, -6.2, -1, 12.4, len + 2, 3, '#fffdf8', INK, 1.5);
+        c.fillStyle = '#5fb3a9';
+        c.fillRect(-5.3, 2.2, 10.6, 2.6);
+        c.restore();
+      },
+      drawShoe: function (c, foot, ik, isFar) {
+        P.fillStrokeRounded(c, -8.5, -2, 21, 14, 6, isFar ? '#3d8c84' : '#4a9e95', INK, 2.0);
+        c.fillStyle = '#fffdf8';
+        c.fillRect(-6.5, 8, 17, 4);
+        c.fillRect(0.5, 0, 4, 5.5);
+      }
+    });
 
     ctx.save();
     ctx.translate(0, -58 + resolved.upperOffsetY);
@@ -3887,9 +3942,14 @@
     const o = opts || {};
     const walking = Boolean(o.walking);
     const walkPhase = o.walkPhase || 0;
-    const strideAng = walking ? Math.sin(walkPhase) * 0.32 : 0;
-    const walkBob = walking ? Math.abs(Math.cos(walkPhase)) * -4.2 : 0;
     const armSwing = walking ? -Math.cos(walkPhase) : 0;
+    const targetPelvisDrop = walking ? 2.8 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
+    const targetFarFoot = walking
+      ? Skel.computeWalkFootTarget(walkPhase, 19, 13, -10)
+      : { x: 8, y: -10, footAngle: 0 };
+    const targetNearFoot = walking
+      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 19, 13, -10)
+      : { x: -8, y: -10, footAngle: 0 };
     const holdingBook = !getCharMagicEffect(o.state, o.charId || 'joyce') && o.holdingProp !== false;
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 5.2);
@@ -3919,10 +3979,13 @@
       o.charId || 'joyce',
       poseKey,
       {
-        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + walkBob,
+        pelvisDrop: targetPelvisDrop,
+        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + targetPelvisDrop,
         torsoTilt: talk.torsoLean * 0.75,
         headAngle: breath.headTilt + talk.headNod,
         bookLift: bookLiftTarget,
+        farFoot: targetFarFoot,
+        nearFoot: targetNearFoot,
         leftHand: leftHandTarget,
         rightHand: rightHandTarget
       },
@@ -3941,19 +4004,21 @@
     const dressShade = '#8470ad';
     const ribbonGold = '#f2b84b';
 
-    // Cream ribbed tights + plum-violet scalloped ballet flats
-    ctx.save();
-    if (walking) { ctx.translate(-8, -58); ctx.rotate(strideAng); ctx.translate(8, 58); }
-    P.fillStrokeRounded(ctx, -14, -58, 12, 46, 5, '#f6efe0', INK, 2.0);
-    P.fillStrokeRounded(ctx, -16, -14, 20, 14, 6.5, '#745fa3', INK, 2.0);
-    ctx.fillStyle = '#fffaf0'; ctx.fillRect(-9, -12, 6, 4); ctx.fillRect(-15, -4, 18, 3);
-    ctx.restore();
-    ctx.save();
-    if (walking) { ctx.translate(8, -58); ctx.rotate(-strideAng); ctx.translate(-8, 58); }
-    P.fillStrokeRounded(ctx, 2, -58, 12, 46, 5, '#f6efe0', INK, 2.0);
-    P.fillStrokeRounded(ctx, 2, -14, 20, 14, 6.5, '#7b66a8', INK, 2.0);
-    ctx.fillStyle = '#fffaf0'; ctx.fillRect(9, -12, 6, 4); ctx.fillRect(3, -4, 18, 3);
-    ctx.restore();
+    // IK legs: cream ribbed tights + plum-violet scalloped ballet flats
+    drawChildIKLegs(ctx, -58 + resolved.pelvisDrop, resolved.farFoot, resolved.nearFoot, {
+      dir: walking ? (o.faceDir != null ? o.faceDir : -1) : 1,
+      legLen: 24.4,
+      r0: 6.2, r1: 5.6, r2: 5.0,
+      farHipX: 8, nearHipX: -8,
+      farFill: '#e7dfce', farShade: '#d8cfb9',
+      nearFill: '#f6efe0', nearShade: '#e5dcc9',
+      drawShoe: function (c, foot, ik, isFar) {
+        P.fillStrokeRounded(c, -8, -2, 20, 14, 6.5, isFar ? '#745fa3' : '#7b66a8', INK, 2.0);
+        c.fillStyle = '#fffaf0';
+        c.fillRect(-1, 0, 6, 4);
+        c.fillRect(-7, 8, 18, 3);
+      }
+    });
 
     ctx.save();
     ctx.translate(0, -58 + resolved.upperOffsetY);
@@ -4096,9 +4161,14 @@
     const o = opts || {};
     const walking = Boolean(o.walking);
     const walkPhase = o.walkPhase || 0;
-    const strideAng = walking ? Math.sin(walkPhase) * 0.34 : 0;
-    const walkBob = walking ? Math.abs(Math.cos(walkPhase)) * -4.2 : 0;
     const armSwing = walking ? -Math.cos(walkPhase) : 0;
+    const targetPelvisDrop = walking ? 2.8 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
+    const targetFarFoot = walking
+      ? Skel.computeWalkFootTarget(walkPhase, 19, 13, -10)
+      : { x: 8, y: -10, footAngle: 0 };
+    const targetNearFoot = walking
+      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 19, 13, -10)
+      : { x: -8, y: -10, footAngle: 0 };
     const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
     const breath = Skel.getBreathing(t, 6.1);
     const talk = Skel.getTalkingMotion(speech, t, 5.7);
@@ -4125,10 +4195,13 @@
       o.charId || 'friend',
       poseKey,
       {
+        pelvisDrop: targetPelvisDrop,
         hop: helped ? -Math.abs(Math.sin(t * 5.2)) * 7 : 0,
-        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + walkBob,
+        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + targetPelvisDrop,
         torsoTilt: talk.torsoLean * 0.8 + (walking ? -0.04 : 0),
         headAngle: breath.headTilt + talk.headNod,
+        farFoot: targetFarFoot,
+        nearFoot: targetNearFoot,
         farHand: farHandTarget,
         nearHand: nearHandTarget
       },
@@ -4148,23 +4221,37 @@
     const pantFar = '#3f5c78';
     const capBlue = '#5d86ad';
 
-    // Indigo denim rolled-cuff joggers with tan knee patches & sporty mustard sneakers
-    ctx.save();
-    if (walking) { ctx.translate(-7.5, -58); ctx.rotate(strideAng); ctx.translate(7.5, 58); }
-    P.fillStrokeRounded(ctx, -14, -58, 13, 45, 5.5, pantFar, INK, 2.0);
-    P.fillStrokeRounded(ctx, -12, -40, 8.5, 8.5, 2.5, '#c6a278', INK, 1.1);
-    P.fillStrokeRounded(ctx, -15, -19, 15, 6, 2.5, '#7a98b3', INK, 1.4);
-    P.fillStrokeRounded(ctx, -17, -14, 21, 14, 6, '#dca33a', INK, 2.0);
-    ctx.fillStyle = '#fffdf8'; ctx.fillRect(-15, -4, 17, 4); ctx.fillRect(-16, -9, 5, 5);
-    ctx.restore();
-    ctx.save();
-    if (walking) { ctx.translate(8.5, -58); ctx.rotate(-strideAng); ctx.translate(-8.5, 58); }
-    P.fillStrokeRounded(ctx, 2, -58, 13, 45, 5.5, pantMain, INK, 2.0);
-    P.fillStrokeRounded(ctx, 4.5, -40, 8.5, 8.5, 2.5, '#d4b084', INK, 1.1);
-    P.fillStrokeRounded(ctx, 1, -19, 15, 6, 2.5, '#7a98b3', INK, 1.4);
-    P.fillStrokeRounded(ctx, 1, -14, 21, 14, 6, '#f2b84b', INK, 2.0);
-    ctx.fillStyle = '#fffdf8'; ctx.fillRect(3, -4, 17, 4); ctx.fillRect(2, -9, 5, 5);
-    ctx.restore();
+    // IK legs (Classmate natively faces LEFT, so dir: -1 bends knees & points toes leftward!)
+    drawChildIKLegs(ctx, -58 + resolved.pelvisDrop, resolved.farFoot, resolved.nearFoot, {
+      dir: -1,
+      legLen: 24.4,
+      r0: 6.5, r1: 5.9, r2: 5.4,
+      farHipX: 8, nearHipX: -8,
+      farFill: pantFar, farShade: '#324a62',
+      nearFill: pantMain, nearShade: '#3b5873',
+      drawKneeOverlay: function (c, ik, isFar) {
+        c.save();
+        c.translate(ik.midX, ik.midY);
+        c.rotate((ik.ang1 + ik.ang2) * 0.5 - Math.PI / 2);
+        P.fillStrokeRounded(c, -4.3, -4.3, 8.6, 8.6, 2.5, isFar ? '#c6a278' : '#d4b084', INK, 1.1);
+        c.restore();
+      },
+      drawShinOverlay: function (c, ik) {
+        const cx = ik.midX + (ik.endX - ik.midX) * 0.80;
+        const cy = ik.midY + (ik.endY - ik.midY) * 0.80;
+        c.save();
+        c.translate(cx, cy);
+        c.rotate(ik.ang2 - Math.PI / 2);
+        P.fillStrokeRounded(c, -7.2, -3.0, 14.4, 6.0, 2.5, '#7a98b3', INK, 1.4);
+        c.restore();
+      },
+      drawShoe: function (c, foot, ik, isFar) {
+        P.fillStrokeRounded(c, -8.5, -2, 21, 14, 6, isFar ? '#dca33a' : '#f2b84b', INK, 2.0);
+        c.fillStyle = '#fffdf8';
+        c.fillRect(-6.5, 8, 17, 4);
+        c.fillRect(7.5, 3, 5, 5);
+      }
+    });
 
     ctx.save();
     ctx.translate(0, -58 + resolved.upperOffsetY);

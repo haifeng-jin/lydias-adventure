@@ -581,6 +581,7 @@
   }
 
   const rapunzelHairBySpeaker = {
+    dad: [{ speaker: 'dad', text: 'Lydia，你的头发真长啊！', voiceId: 'l2DadRapunzelHair' }],
     teacher: dialogues.rapunzelHairTie,
     sarah: [{ speaker: 'sarah', text: 'Lydia，你的头发真长啊！', voiceId: 'l2SarahRapunzelHair' }],
     sonali: [{ speaker: 'sonali', text: 'Lydia，你的头发真长啊！', voiceId: 'l2SonaliRapunzelHair' }],
@@ -590,6 +591,7 @@
   };
 
   const elsaFreezeBySpeaker = {
+    dad: [{ speaker: 'dad', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2DadElsaFreeze' }],
     teacher: [{ speaker: 'teacher', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2TeacherElsaFreeze' }],
     sarah: [{ speaker: 'sarah', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2SarahElsaFreeze' }],
     sonali: [{ speaker: 'sonali', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2SonaliElsaFreeze' }],
@@ -599,6 +601,7 @@
   };
 
   const rainbowXrayBySpeaker = {
+    dad: [{ speaker: 'dad', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2DadRainbowXray' }],
     teacher: [{ speaker: 'teacher', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2TeacherRainbowXray' }],
     sarah: [{ speaker: 'sarah', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2SarahRainbowXray' }],
     sonali: [{ speaker: 'sonali', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2SonaliRainbowXray' }],

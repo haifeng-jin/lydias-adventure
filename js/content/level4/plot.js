@@ -17,6 +17,7 @@
 
   const NPC_POOL = [
     { charId: 'mom', size: 'adult', speed: 62 },
+    { charId: 'dad', size: 'adult', speed: 60 },
     { charId: 'teacher', size: 'adult', speed: 56 },
     { charId: 'sarah', size: 'adult', speed: 60 },
     { charId: 'sonali', size: 'adult', speed: 58 },
