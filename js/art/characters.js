@@ -37,6 +37,55 @@
     ctx.restore();
   }
 
+  // Organic illustrated storybook garment torso silhouette (replaces boxy rounded rectangles!).
+  // Renders sloping shoulders, gentle chest/waist drape, optional ribbed-hem blousing, and softly curved hem.
+  function traceGarmentTorso(ctx, g) {
+    const topY = g.topY;
+    const botY = g.botY;
+    const neckHalfW = g.neckHalfW != null ? g.neckHalfW : 12;
+    const shHalfW = g.shHalfW;
+    const shDrop = g.shDrop != null ? g.shDrop : 11;
+    const midHalfW = g.midHalfW != null ? g.midHalfW : shHalfW * 0.94;
+    const hemHalfW = g.hemHalfW != null ? g.hemHalfW : shHalfW * 0.90;
+    const ribY = g.ribH ? botY - g.ribH : null;
+    const blouseOut = g.blouseOut != null ? g.blouseOut : 2.6;
+    const hemArc = g.hemArc != null ? g.hemArc : 3.0;
+    const midY = topY + (botY - topY) * 0.54;
+
+    ctx.beginPath();
+    ctx.moveTo(-neckHalfW, topY);
+    ctx.quadraticCurveTo(0, topY - 1.6, neckHalfW, topY);
+    ctx.bezierCurveTo(
+      neckHalfW + (shHalfW - neckHalfW) * 0.56, topY + shDrop * 0.24,
+      shHalfW, topY + shDrop * 0.68,
+      shHalfW, topY + shDrop + 5
+    );
+
+    if (ribY != null) {
+      ctx.bezierCurveTo(shHalfW + 1.0, midY - 6, midHalfW + blouseOut, ribY - 13, midHalfW + blouseOut * 0.5, ribY);
+      ctx.quadraticCurveTo(hemHalfW + 1.2, ribY + (botY - ribY) * 0.55, hemHalfW, botY - 2.2);
+    } else {
+      ctx.bezierCurveTo(shHalfW + 0.5, midY - 4, midHalfW, midY + 11, hemHalfW, botY - 3.0);
+    }
+
+    ctx.quadraticCurveTo(hemHalfW * 0.55, botY + hemArc, 0, botY + hemArc);
+    ctx.quadraticCurveTo(-hemHalfW * 0.55, botY + hemArc, -hemHalfW, botY - 2.2);
+
+    if (ribY != null) {
+      ctx.quadraticCurveTo(-hemHalfW - 1.2, ribY + (botY - ribY) * 0.55, -(midHalfW + blouseOut * 0.5), ribY);
+      ctx.bezierCurveTo(-(midHalfW + blouseOut), ribY - 13, -(shHalfW + 1.0), midY - 6, -shHalfW, topY + shDrop + 5);
+    } else {
+      ctx.bezierCurveTo(-midHalfW, midY + 11, -shHalfW - 0.5, midY - 4, -shHalfW, topY + shDrop + 5);
+    }
+
+    ctx.bezierCurveTo(
+      -shHalfW, topY + shDrop * 0.68,
+      -(neckHalfW + (shHalfW - neckHalfW) * 0.56), topY + shDrop * 0.24,
+      -neckHalfW, topY
+    );
+    ctx.closePath();
+  }
+
   function drawTeacherLanyard(ctx, strapColor, badgeStripeColor, topLeftX, topRightX, badgeX, badgeW, badgeH, strapLw) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
@@ -1870,10 +1919,21 @@
       ctx.scale(breath.chestScaleX, breath.chestScaleY);
       ctx.translate(0, 22);
 
-      // Gray knitted V-neck school sweater vest
-      P.fillStrokeRounded(ctx, -23, -73, 46, 54, 13, '#8e929b', ink, 2.2);
+      // Gray knitted V-neck school sweater vest with natural shoulder slope
+      const traceWizVest = function () {
+        traceGarmentTorso(ctx, {
+          topY: -74, botY: -20, neckHalfW: 10.0, shHalfW: 22.0, shDrop: 8.0,
+          midHalfW: 21.4, hemHalfW: 20.4, ribH: 6.5, blouseOut: 1.4, hemArc: 2.0
+        });
+      };
+      ctx.fillStyle = '#8e929b';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      traceWizVest();
+      ctx.fill();
+      ctx.stroke();
       ctx.save();
-      P.roundedRect(ctx, -23, -73, 46, 54, 13);
+      traceWizVest();
       ctx.clip();
       ctx.fillStyle = '#777b84';
       ctx.fillRect(-25, -73, 14, 56);
@@ -2029,31 +2089,37 @@
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
     ctx.translate(0, 22);
 
-    P.fillStrokeRounded(ctx, -24, -74, 48, 56, 15.5, sweatMain, ink, 2.35);
-
-    ctx.save();
-    P.roundedRect(ctx, -24, -74, 48, 56, 15.5);
-    ctx.clip();
-    ctx.fillStyle = sweatShade;
-    ctx.fillRect(-26, -74, 15, 58);
-    ctx.fillStyle = 'rgba(255, 248, 255, 0.42)';
-    ctx.fillRect(10, -72, 13, 44);
-    ctx.fillStyle = sweatRib;
-    ctx.fillRect(-25, -24, 50, 7);
-    ctx.strokeStyle = 'rgba(148, 112, 156, 0.35)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(-24, -24);
-    ctx.lineTo(24, -24);
-    ctx.stroke();
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 1.6;
-    ctx.fillStyle = sweatRib;
-    ctx.beginPath();
-    ctx.ellipse(2, -74, 12.5, 6.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    drawFillStrokeThenClip(ctx, function () {
+      traceGarmentTorso(ctx, {
+        topY: -75, botY: -20, neckHalfW: 10.0, shHalfW: 23.0, shDrop: 8.5,
+        midHalfW: 22.4, hemHalfW: 20.6, ribH: 7.5, blouseOut: 2.2, hemArc: 2.3
+      });
+    }, sweatMain, ink, 2.3, function () {
+      ctx.fillStyle = sweatShade;
+      ctx.fillRect(-26, -76, 15, 60);
+      ctx.fillStyle = 'rgba(255, 248, 255, 0.42)';
+      ctx.fillRect(10, -72, 14, 44);
+      ctx.fillStyle = sweatRib;
+      ctx.fillRect(-25, -27.5, 50, 11);
+      ctx.strokeStyle = 'rgba(148, 112, 156, 0.38)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-24, -27.5);
+      ctx.quadraticCurveTo(0, -25.8, 24, -27.5);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(148, 112, 156, 0.25)';
+      ctx.lineWidth = 1.05;
+      for (let rx = -17; rx <= 17; rx += 4.5) {
+        ctx.beginPath(); ctx.moveTo(rx, -26.8); ctx.lineTo(rx, -18.5); ctx.stroke();
+      }
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.fillStyle = sweatRib;
+      ctx.beginPath();
+      ctx.ellipse(2, -74.5, 12.5, 6.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
 
     ctx.fillStyle = '#faf3fa';
     ctx.strokeStyle = ink;
@@ -3133,44 +3199,46 @@
     ctx.fill();
     ctx.stroke();
 
-    // Main white relaxed zipped hoodie body
-    P.fillStrokeRounded(ctx, -29, -208, 58, 108, 18, topMain, INK, 2.4);
-
-    ctx.save();
-    P.roundedRect(ctx, -29, -208, 58, 108, 18);
-    ctx.clip();
-    // Subtle warm-cool cel-shade back edge & crisp white front highlight
-    ctx.fillStyle = topShade;
-    ctx.fillRect(-31, -208, 16, 110);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.fillRect(13, -204, 15, 76);
-    // Ribbed bottom hem cuff
-    ctx.fillStyle = topRib;
-    ctx.fillRect(-30, -111, 60, 12);
-    ctx.strokeStyle = 'rgba(90, 82, 76, 0.24)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-29, -111);
-    ctx.lineTo(29, -111);
-    ctx.stroke();
-    // Subtle kangaroo pocket curve along lower front
-    ctx.strokeStyle = 'rgba(90, 82, 76, 0.30)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(-19, -142);
-    ctx.quadraticCurveTo(-17, -124, -4, -122);
-    ctx.moveTo(20, -142);
-    ctx.quadraticCurveTo(18, -124, 9, -122);
-    ctx.stroke();
-    ctx.restore();
+    // Main white relaxed zipped hoodie body with sloping shoulders, subtle waist shape & softly draped hem
+    const traceMomHoodie = function () {
+      traceGarmentTorso(ctx, {
+        topY: -209, botY: -102, neckHalfW: 11.5, shHalfW: 27.5, shDrop: 12.0,
+        midHalfW: 25.5, hemHalfW: 28.0, ribH: 11.0, blouseOut: 1.8, hemArc: 3.0
+      });
+    };
+    drawFillStrokeThenClip(ctx, traceMomHoodie, topMain, INK, 2.35, function () {
+      // Subtle warm-cool cel-shade back edge & crisp white front highlight
+      ctx.fillStyle = topShade;
+      ctx.fillRect(-32, -210, 16, 114);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.fillRect(12, -204, 16, 78);
+      // Ribbed bottom hem cuff following gentle hem curve
+      ctx.fillStyle = topRib;
+      ctx.fillRect(-32, -113, 64, 17);
+      ctx.strokeStyle = 'rgba(90, 82, 76, 0.28)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-30, -113);
+      ctx.quadraticCurveTo(0, -110.8, 30, -113);
+      ctx.stroke();
+      // Subtle kangaroo pocket curve along lower front
+      ctx.strokeStyle = 'rgba(90, 82, 76, 0.30)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-19, -142);
+      ctx.quadraticCurveTo(-17, -124, -4, -122);
+      ctx.moveTo(20, -142);
+      ctx.quadraticCurveTo(18, -124, 9, -122);
+      ctx.stroke();
+    });
 
     // Soft cream inner tee peek + full-length silver zipper
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(-5, -208);
-    ctx.lineTo(13, -208);
+    ctx.moveTo(-5, -209);
+    ctx.lineTo(13, -209);
     ctx.lineTo(5, -191);
     ctx.closePath();
     ctx.fill();
@@ -3179,12 +3247,12 @@
     ctx.strokeStyle = '#c8ccca';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(5, -191); ctx.lineTo(5, -101);
+    ctx.moveTo(5, -191); ctx.lineTo(5, -100);
     ctx.stroke();
     ctx.strokeStyle = '#8b908e';
     ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.moveTo(5, -191); ctx.lineTo(5, -101);
+    ctx.moveTo(5, -191); ctx.lineTo(5, -100);
     ctx.stroke();
     P.fillStrokeRounded(ctx, 2.5, -187, 5, 9, 2, '#e8ebea', '#666c68', 1.1);
 
@@ -3199,7 +3267,7 @@
 
     // Very pale lavender crossbody strap draped diagonally across hoodie (clipped cleanly!)
     ctx.save();
-    P.roundedRect(ctx, -29, -208, 58, 108, 18);
+    traceMomHoodie();
     ctx.clip();
     P.strokeOutlinedPath(ctx, function () {
       ctx.beginPath();
@@ -3453,9 +3521,9 @@
     const shoeAccent = '#697282';
     const soleCol = '#f6f5f0';
 
-    // IK legs: heathered medium-grey relaxed joggers + dark slate-grey running sneakers with gum toe tips
+    // IK legs: heathered medium-grey relaxed joggers (natural thigh-to-cuff taper) + dark slate-grey sneakers with gum toe tips
     drawAdultIKLegsWithSneakers(ctx, -106 + resolved.pelvisDrop, resolved.farFoot, resolved.nearFoot, {
-      legLen: 48.05, r0: 9.2, r1: 8.3, r2: 7.4,
+      legLen: 48.05, r0: 10.2, r1: 8.6, r2: 6.8,
       shoeW: 29.5, shoeH: 14.5,
       farHipX: 12, nearHipX: -10,
       farFill: pantFar, farShade: '#797e86', farCuff: cuffFar,
@@ -3478,58 +3546,60 @@
     drawRibbedCuff(ctx, farArmIK.endX, farArmIK.endY, Math.atan2(farArmIK.endY - farArmIK.midY, farArmIK.endX - farArmIK.midX), sweatShade, INK);
     drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.4, skinFar, INK);
 
-    // Torso: relaxed oversized slate-grey crewneck sweatshirt with ribbed collar, hem & black gothic 'ch' emblem
+    // Torso: relaxed oversized slate-grey crewneck sweatshirt with sloping shoulders, bloused drape & ribbed hem
     Rig2D.drawShoulderOutline(ctx, -21, shY, 8.8, INK, 2.1);
     ctx.save();
     ctx.translate(0, -106);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
     ctx.translate(0, 106);
 
-    P.fillStrokeRounded(ctx, -32, -215, 64, 111, 19, sweatMain, INK, 2.4);
-
-    ctx.save();
-    P.roundedRect(ctx, -32, -215, 64, 111, 19);
-    ctx.clip();
-    // Soft cel-shade back edge & subtle matte highlight on front chest
-    ctx.fillStyle = sweatShade;
-    ctx.fillRect(-34, -215, 18, 114);
-    ctx.fillStyle = 'rgba(232, 240, 243, 0.24)';
-    ctx.fillRect(13, -211, 18, 76);
-    // Gentle relaxed sweatshirt drape crease lines above the ribbed hem
-    ctx.strokeStyle = 'rgba(62, 70, 74, 0.28)';
-    ctx.lineWidth = 1.6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-14, -128); ctx.quadraticCurveTo(4, -123, 21, -131);
-    ctx.moveTo(-18, -120); ctx.quadraticCurveTo(2, -117, 17, -121);
-    ctx.stroke();
-    // Ribbed bottom hem cuff
-    ctx.fillStyle = sweatRib;
-    ctx.fillRect(-33, -116, 66, 13);
-    ctx.strokeStyle = 'rgba(54, 62, 66, 0.34)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-32, -116);
-    ctx.lineTo(32, -116);
-    ctx.stroke();
-    // Subtle vertical rib ticks along hem
-    ctx.strokeStyle = 'rgba(54, 62, 66, 0.18)';
-    ctx.lineWidth = 1.1;
-    for (let rx = -24; rx <= 26; rx += 7) {
+    const traceDadSweatshirt = function () {
+      traceGarmentTorso(ctx, {
+        topY: -216, botY: -106, neckHalfW: 13.5, shHalfW: 31.0, shDrop: 12.5,
+        midHalfW: 29.0, hemHalfW: 26.8, ribH: 12.5, blouseOut: 3.2, hemArc: 3.4
+      });
+    };
+    drawFillStrokeThenClip(ctx, traceDadSweatshirt, sweatMain, INK, 2.35, function () {
+      // Soft cel-shade back edge & subtle matte highlight on front chest
+      ctx.fillStyle = sweatShade;
+      ctx.fillRect(-35, -218, 19, 120);
+      ctx.fillStyle = 'rgba(232, 240, 243, 0.24)';
+      ctx.fillRect(13, -211, 18, 78);
+      // Gentle relaxed sweatshirt drape crease lines above the ribbed hem
+      ctx.strokeStyle = 'rgba(62, 70, 74, 0.30)';
+      ctx.lineWidth = 1.55;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(rx, -115);
-      ctx.lineTo(rx, -104);
+      ctx.moveTo(-14, -130); ctx.quadraticCurveTo(4, -124, 21, -132);
+      ctx.moveTo(-18, -121); ctx.quadraticCurveTo(2, -118, 17, -122);
       ctx.stroke();
-    }
-    // Crisp ribbed crewneck collar
-    ctx.fillStyle = sweatRib;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.ellipse(3, -214, 15.0, 7.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+      // Ribbed bottom hem cuff following the natural waist curve
+      ctx.fillStyle = sweatRib;
+      ctx.fillRect(-33, -118.5, 66, 18);
+      ctx.strokeStyle = 'rgba(54, 62, 66, 0.42)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-32, -118.5);
+      ctx.quadraticCurveTo(0, -116.2, 32, -118.5);
+      ctx.stroke();
+      // Subtle vertical rib ticks along hem
+      ctx.strokeStyle = 'rgba(54, 62, 66, 0.26)';
+      ctx.lineWidth = 1.1;
+      for (let rx = -22; rx <= 22; rx += 5.5) {
+        ctx.beginPath();
+        ctx.moveTo(rx, -117.2);
+        ctx.lineTo(rx, -102.5);
+        ctx.stroke();
+      }
+      // Crisp ribbed crewneck collar
+      ctx.fillStyle = sweatRib;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(3, -215, 15.0, 7.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
 
     // Inner ribbed crew neck opening showing warm neck/collarbone cleanly
     ctx.fillStyle = skinShadow;
@@ -3594,12 +3664,17 @@
     ctx.fillStyle = skinShadow;
     ctx.fillRect(-7, -229, 14, 5.5);
 
-    // Back hair volume behind skull/ear (clean close-cropped back)
+    // Very tight close-cropped back skull hair (stops cleanly above ear, zero back/side bulge)
     ctx.fillStyle = hairDeep;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.1;
+    ctx.lineWidth = 1.9;
     ctx.beginPath();
-    ctx.ellipse(-1.5, -260, 28.5, 28.0, 0, 0, Math.PI * 2);
+    ctx.moveTo(-20.2, -257.5);
+    ctx.bezierCurveTo(-21.8, -269.0, -19.5, -284.5, -1.5, -288.0);
+    ctx.bezierCurveTo(15.0, -290.2, 26.5, -281.5, 27.0, -267.5);
+    ctx.lineTo(24.5, -258.0);
+    ctx.lineTo(-18.5, -255.0);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
@@ -3617,49 +3692,48 @@
     ctx.fill();
     ctx.stroke();
 
-    // Neat visible near-side ear with subtle inner contour
+    // Neat visible near-side ear with subtle inner contour (cleanly exposed beside short cropped side)
     ctx.fillStyle = skinNear;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.95;
     ctx.beginPath();
-    ctx.ellipse(-20.2, -253.0, 5.0, 7.8, -0.08, 0, Math.PI * 2);
+    ctx.ellipse(-20.2, -253.0, 4.8, 7.6, -0.08, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.strokeStyle = earInner;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(-19.9, -253.0, 2.8, Math.PI * 0.55, Math.PI * 1.55);
+    ctx.arc(-19.9, -253.0, 2.7, Math.PI * 0.55, Math.PI * 1.55);
     ctx.stroke();
 
-    // Short, clean, youthful black hair with soft side-swept top & neat tapered sideburn
+    // Crisp short-back-and-sides black hair (tight tapered sides above ear, neat side-swept top)
     ctx.fillStyle = hairMain;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.0;
+    ctx.lineWidth = 1.95;
     ctx.beginPath();
-    ctx.moveTo(-24.8, -249);
-    ctx.bezierCurveTo(-31.5, -264, -26, -288, -4, -291.5);
-    ctx.bezierCurveTo(14, -294.5, 29, -285.5, 29.5, -269);
-    ctx.quadraticCurveTo(29.8, -261, 26.8, -259);
-    ctx.quadraticCurveTo(24.5, -269, 17.5, -274.5);
-    ctx.quadraticCurveTo(11.5, -276.8, 7.0, -273.8);
-    ctx.quadraticCurveTo(0.5, -277.8, -8.5, -273.5);
-    ctx.quadraticCurveTo(-15.5, -270, -17.8, -259.5);
-    ctx.lineTo(-18.8, -248.5);
-    ctx.lineTo(-22.0, -247.5);
-    ctx.quadraticCurveTo(-23.5, -251.5, -24.8, -249);
+    ctx.moveTo(-20.4, -259.5);
+    ctx.bezierCurveTo(-22.2, -270.0, -19.2, -285.2, -2.0, -288.8);
+    ctx.bezierCurveTo(13.2, -291.5, 26.2, -283.8, 27.4, -270.2);
+    ctx.quadraticCurveTo(27.8, -264.5, 26.0, -262.8);
+    ctx.quadraticCurveTo(23.5, -270.2, 17.0, -274.5);
+    ctx.quadraticCurveTo(11.2, -276.6, 6.8, -273.8);
+    ctx.quadraticCurveTo(0.2, -277.4, -8.5, -273.8);
+    ctx.quadraticCurveTo(-15.0, -270.8, -17.4, -262.5);
+    ctx.lineTo(-17.8, -256.8);
+    ctx.lineTo(-19.6, -257.4);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     // Soft charcoal hair sheen highlights
     ctx.strokeStyle = hairHighlight;
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.0;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-15, -280);
-    ctx.quadraticCurveTo(-5, -286, 5, -284);
-    ctx.moveTo(14, -282);
-    ctx.quadraticCurveTo(21, -279, 24.5, -272);
+    ctx.moveTo(-12.5, -280.5);
+    ctx.quadraticCurveTo(-4, -285.2, 5, -283.8);
+    ctx.moveTo(13, -282.2);
+    ctx.quadraticCurveTo(19.5, -279.8, 22.8, -274.0);
     ctx.stroke();
 
     // Warm storybook facial features matching Mom & Lydia's warm picture-book style
@@ -3851,16 +3925,18 @@
       ctx.stroke();
     });
 
-    // Dusty slate-blue tailored cardigan/vest torso
-    P.fillStrokeRounded(ctx, -27, -208, 54, 78, 15, cardMain, INK, 2.35);
-    ctx.save();
-    P.roundedRect(ctx, -27, -208, 54, 78, 15);
-    ctx.clip();
-    ctx.fillStyle = cardShade;
-    ctx.fillRect(-29, -208, 15, 80);
-    ctx.fillStyle = 'rgba(220, 236, 252, 0.16)';
-    ctx.fillRect(12, -204, 14, 56);
-    ctx.restore();
+    // Dusty slate-blue tailored cardigan/vest torso with sloping shoulders & gentle waist taper
+    drawFillStrokeThenClip(ctx, function () {
+      traceGarmentTorso(ctx, {
+        topY: -209, botY: -131, neckHalfW: 11.5, shHalfW: 26.5, shDrop: 11,
+        midHalfW: 24.5, hemHalfW: 26.5, hemArc: 2.6
+      });
+    }, cardMain, INK, 2.3, function () {
+      ctx.fillStyle = cardShade;
+      ctx.fillRect(-29, -210, 15, 84);
+      ctx.fillStyle = 'rgba(220, 236, 252, 0.16)';
+      ctx.fillRect(12, -204, 14, 58);
+    });
 
     // Inner tailored V-neck lapel & cream blouse front strip
     ctx.fillStyle = '#fffdf8';
@@ -4280,23 +4356,43 @@
     ctx.translate(x, y);
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
-    // Rich storybook Sherry: warm golden-ivory skin, low back ponytail + coral scrunchie, mint-teal sweater + cream corduroy skirt
+    // Rich storybook Sherry: warm golden-ivory skin, low back ponytail + coral scrunchie, pastel mint cloud sweater + pleated oatmeal skirt
     const hairMain = '#2c2123';
     const hairDeep = '#201719';
     const hairGloss = '#544246';
     const skinNear = '#f6d7bd';
     const skinFar = '#e6c3a7';
     const skinShade = '#ddb99b';
-    const sweatMain = '#5fb3a9';
-    const sweatShade = '#4a988e';
-    const sweatDeep = '#3d8279';
-    const sweatRib = '#52a399';
-    const sweatRibFar = '#438c83';
-    const skirtMain = '#fbf4e6';
-    const skirtShade = '#e9dec8';
+    const sweatMain = '#89cbc3';
+    const sweatShade = '#72b5ad';
+    const sweatDeep = '#5ea199';
+    const sweatRib = '#7dc1b9';
+    const sweatRibFar = '#69aba3';
+    const skirtMain = '#f3e5cb';
+    const skirtShade = '#e2cfa9';
     const hairSway = walking ? Math.sin(rig.walkPhase) * 2.6 : Math.sin(t * 1.7) * 0.7;
 
-    // IK legs with white ankle socks + teal stripe + mint-teal canvas Mary Jane sneakers
+    // Helper for tiny 5-point storybook stars on Sherry's sweater
+    const drawMiniStar = function (cx, cy, outerR, innerR) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + i * Math.PI / 5;
+        const r = i % 2 === 0 ? outerR : innerR;
+        if (i === 0) ctx.moveTo(Math.cos(ang) * r, Math.sin(ang) * r);
+        else ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#f8d568';
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.05;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // IK legs with white crew socks (two mint stripes) + mint-teal Mary Jane strap shoes
     drawChildIKLegs(ctx, -58 + resolved.pelvisDrop, resolved.farFoot, resolved.nearFoot, {
       legLen: 24.4,
       r0: 6.2, r1: 5.6, r2: 5.0,
@@ -4304,8 +4400,8 @@
       farFill: skinFar, farShade: skinShade,
       nearFill: skinNear, nearShade: skinFar,
       drawShinOverlay: function (c, ik) {
-        const sx1 = ik.midX + (ik.endX - ik.midX) * 0.32;
-        const sy1 = ik.midY + (ik.endY - ik.midY) * 0.32;
+        const sx1 = ik.midX + (ik.endX - ik.midX) * 0.28;
+        const sy1 = ik.midY + (ik.endY - ik.midY) * 0.28;
         const sx2 = ik.midX + (ik.endX - ik.midX) * 0.96;
         const sy2 = ik.midY + (ik.endY - ik.midY) * 0.96;
         const dx = sx2 - sx1;
@@ -4314,16 +4410,36 @@
         c.save();
         c.translate(sx1, sy1);
         c.rotate(Math.atan2(dy, dx) - Math.PI / 2);
-        P.fillStrokeRounded(c, -6.2, -1, 12.4, len + 2, 3, '#fffdf8', INK, 1.5);
-        c.fillStyle = '#5fb3a9';
-        c.fillRect(-5.3, 2.2, 10.6, 2.6);
+        P.fillStrokeRounded(c, -6.1, -1, 12.2, len + 2, 3, '#fffdf7', INK, 1.5);
+        c.fillStyle = '#79beb6';
+        c.fillRect(-5.2, 2.0, 10.4, 1.7);
+        c.fillRect(-5.2, 5.0, 10.4, 1.5);
         c.restore();
       },
       drawShoe: function (c, foot, ik, isFar) {
-        P.fillStrokeRounded(c, -8.5, -2, 21, 14, 6, isFar ? '#3d8c84' : '#4a9e95', INK, 2.0);
-        c.fillStyle = '#fffdf8';
-        c.fillRect(-6.5, 8, 17, 4);
-        c.fillRect(0.5, 0, 4, 5.5);
+        const shoeCol = isFar ? '#5c9f98' : '#6db4ac';
+        // Rounded Mary Jane shoe body
+        P.fillStrokeRounded(c, -8.5, -2.5, 21.5, 14, 6.5, shoeCol, INK, 1.9);
+        // Warm tan outsole
+        c.fillStyle = '#dcc8a6';
+        c.strokeStyle = INK;
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.roundRect(-7.5, 8.2, 19.5, 3.6, 2);
+        c.fill();
+        c.stroke();
+        // Rounded instep cutout showing white sock
+        c.fillStyle = '#fffdf7';
+        c.beginPath();
+        c.ellipse(1.5, -1.0, 5.2, 3.6, 0, 0, Math.PI);
+        c.fill();
+        // Mary Jane strap across instep
+        c.strokeStyle = INK;
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(-2.5, -1.2);
+        c.quadraticCurveTo(1.8, 1.8, 6.2, -1.0);
+        c.stroke();
       }
     });
 
@@ -4334,57 +4450,135 @@
 
     // Far/leading arm (+15) — BEHIND torso
     const farArmIK = Skel.solveLimbTarget(15, shY, resolved.farHand, 19, 18, -1);
-    Rig2D.drawJointedLimb(ctx, 15, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 6.4, 5.5, 4.9, sweatShade, sweatDeep, INK, 2.0);
+    Rig2D.drawJointedLimb(ctx, 15, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 6.8, 6.0, 5.2, sweatShade, sweatDeep, INK, 2.0);
     drawRibbedCuff(ctx, farArmIK.endX, farArmIK.endY, farArmIK.ang2, sweatRibFar, INK);
-    drawHand(ctx, farArmIK.endX, farArmIK.endY, 6.0, skinFar, INK);
+    drawHand(ctx, farArmIK.endX, farArmIK.endY, 5.9, skinFar, INK);
 
-    // Cream pleated corduroy skirt with wooden buttons + cozy mint knit sweater
-    Rig2D.drawShoulderOutline(ctx, -14, shY, 6.4, INK, 2.0);
+    // Finely pleated oatmeal-cream A-line skirt + cozy pastel mint knit sweater
+    Rig2D.drawShoulderOutline(ctx, -14, shY, 6.8, INK, 2.0);
     ctx.save();
     ctx.translate(0, -58);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
     ctx.translate(0, 58);
+
+    // Soft flared pleated oatmeal skirt with gentle wavy scalloped hem
     drawFillStrokeThenClip(ctx, function () {
       ctx.beginPath();
-      ctx.moveTo(-20, -82); ctx.lineTo(20, -82); ctx.lineTo(29, -49); ctx.lineTo(-29, -49); ctx.closePath();
-    }, skirtMain, INK, 2.2, function () {
-      ctx.fillStyle = skirtShade; ctx.fillRect(-30, -82, 16, 36);
-      ctx.strokeStyle = 'rgba(176, 152, 120, 0.35)'; ctx.lineWidth = 1.4;
-      [-9, 2, 13].forEach(function (px) { ctx.beginPath(); ctx.moveTo(px, -80); ctx.lineTo(px * 1.22, -50); ctx.stroke(); });
+      ctx.moveTo(-20, -83);
+      ctx.lineTo(20, -83);
+      ctx.quadraticCurveTo(25.5, -67, 31.5, -50.5);
+      ctx.quadraticCurveTo(24, -46.8, 16, -49.2);
+      ctx.quadraticCurveTo(8, -46.2, 0, -48.6);
+      ctx.quadraticCurveTo(-8, -46.2, -16, -49.2);
+      ctx.quadraticCurveTo(-24, -46.8, -31.5, -50.5);
+      ctx.quadraticCurveTo(-25.5, -67, -20, -83);
+      ctx.closePath();
+    }, skirtMain, INK, 2.15, function () {
+      ctx.fillStyle = skirtShade;
+      ctx.fillRect(-32, -83, 15, 38);
+      ctx.fillStyle = 'rgba(255, 250, 238, 0.42)';
+      ctx.fillRect(10, -82, 14, 34);
+      // Crisp vertical knife pleats fanning softly toward scalloped hem
+      ctx.strokeStyle = 'rgba(154, 126, 90, 0.48)';
+      ctx.lineWidth = 1.25;
+      [-16.5, -11, -5.5, 0, 5.5, 11, 16.5].forEach(function (px) {
+        ctx.beginPath();
+        ctx.moveTo(px, -82);
+        ctx.lineTo(px * 1.42, -47.5);
+        ctx.stroke();
+      });
     });
-    // Two tiny wooden skirt buttons (3/4 shifted forward toward +x)
-    ctx.fillStyle = '#b98258';
-    ctx.beginPath(); ctx.arc(-1, -73, 2.2, 0, Math.PI * 2); ctx.arc(9, -73, 2.2, 0, Math.PI * 2); ctx.fill();
 
-    // Mint-teal knit sweater with soft shading & ribbed cuffs/collar
-    P.fillStrokeRounded(ctx, -23, -128, 46, 52, 14.5, sweatMain, INK, 2.3);
-    ctx.save();
-    P.roundedRect(ctx, -23, -128, 46, 52, 14.5); ctx.clip();
-    ctx.fillStyle = sweatShade; ctx.fillRect(-25, -128, 14, 54);
-    ctx.fillStyle = 'rgba(230, 255, 250, 0.22)'; ctx.fillRect(10, -126, 12, 38);
-    ctx.fillStyle = sweatRib; ctx.fillRect(-24, -83, 48, 7);
-    ctx.restore();
-    // Ribbed crew neckline (3/4 centered at +2)
-    ctx.fillStyle = sweatRib; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.ellipse(2, -127, 11.5, 4.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#e7faf7';
-    ctx.beginPath(); ctx.ellipse(2, -127.4, 8.0, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+    // Cozy pastel mint-sage knit pullover with sloping shoulders, soft blousing & ribbed waistband
+    drawFillStrokeThenClip(ctx, function () {
+      traceGarmentTorso(ctx, {
+        topY: -129, botY: -77.5, neckHalfW: 10.5, shHalfW: 22.8, shDrop: 8.5,
+        midHalfW: 22.2, hemHalfW: 20.6, ribH: 8.0, blouseOut: 2.2, hemArc: 2.2
+      });
+    }, sweatMain, INK, 2.2, function () {
+      ctx.fillStyle = sweatShade;
+      ctx.fillRect(-26, -131, 13, 58);
+      ctx.fillStyle = 'rgba(235, 255, 250, 0.28)';
+      ctx.fillRect(9, -126, 13, 40);
+      // Soft knit drape crease above ribbed hem
+      ctx.strokeStyle = 'rgba(58, 108, 102, 0.26)';
+      ctx.lineWidth = 1.25;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-11, -89); ctx.quadraticCurveTo(2, -86.5, 13, -90);
+      ctx.stroke();
+      // Ribbed bottom sweater hem with fine knit stitch lines
+      ctx.fillStyle = sweatRib;
+      ctx.fillRect(-25, -85.5, 50, 11.5);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-24, -85.5);
+      ctx.quadraticCurveTo(0, -83.8, 24, -85.5);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(54, 96, 92, 0.42)';
+      ctx.lineWidth = 1.1;
+      for (let rx = -18; rx <= 18; rx += 4.2) {
+        ctx.beginPath();
+        ctx.moveTo(rx, -84.8);
+        ctx.lineTo(rx, -76.0);
+        ctx.stroke();
+      }
+    });
 
-    // Cute embroidered cream cloud & golden star patch (3/4 centered on chest)
-    ctx.fillStyle = '#fffcf5';
+    // Ribbed crew neckline with fine knit rib marks (3/4 centered at +2.5)
+    ctx.fillStyle = sweatRib;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(-1.5, -101, 4.5, 0, Math.PI * 2);
-    ctx.arc(4.5, -102.5, 5.2, 0, Math.PI * 2);
-    ctx.arc(9.5, -100.5, 4.0, 0, Math.PI * 2);
+    ctx.ellipse(2.5, -127.0, 12.2, 5.2, 0, 0, Math.PI * 2);
     ctx.fill();
-    P.drawFourPointStar(ctx, 4.5, -110.5, 4.6, '#f6d165');
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(54, 96, 92, 0.45)';
+    ctx.lineWidth = 1.05;
+    [-6.5, -2.5, 2.5, 7.5, 11.0].forEach(function (nx) {
+      ctx.beginPath();
+      ctx.moveTo(nx, -124.8);
+      ctx.lineTo(nx, -122.2);
+      ctx.stroke();
+    });
+    ctx.fillStyle = skinNear;
+    ctx.beginPath();
+    ctx.ellipse(2.5, -128.0, 7.8, 2.7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Puffy outlined cream cloud + two cute golden 5-point stars (matching concept art!)
+    ctx.save();
+    ctx.fillStyle = '#fffbf2';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.moveTo(-4.5, -96.5);
+    ctx.bezierCurveTo(-8.8, -96.5, -9.2, -102.8, -4.4, -103.6);
+    ctx.bezierCurveTo(-3.6, -109.0, 4.2, -110.2, 7.2, -105.4);
+    ctx.bezierCurveTo(12.2, -105.8, 14.0, -98.8, 9.5, -96.8);
+    ctx.quadraticCurveTo(3.0, -95.2, -4.5, -96.5);
+    ctx.closePath();
+    ctx.fill();
+    // Subtle warm underside tint on cloud
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = '#efe2cc';
+    ctx.fillRect(-10, -98.8, 25, 4);
     ctx.restore();
+    ctx.stroke();
+    // Two golden 5-point stars (upper-right & lower-left of cloud)
+    drawMiniStar(12.8, -109.0, 3.7, 1.65);
+    drawMiniStar(-7.2, -92.8, 3.1, 1.4);
+    ctx.restore();
+
+    ctx.restore(); // breathing chest
 
     // Near/viewer-side arm (-14) — IN FRONT OF torso (+ optional block/storybook)
     const nearL1 = holdingBlock ? 18 : 19;
     const nearL2 = holdingBlock ? 17 : 18;
     const nearArmIK = Skel.solveLimbTarget(-14, shY, resolved.nearHand, nearL1, nearL2, -1);
-    Rig2D.drawJointedLimb(ctx, -14, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.4, 5.5, 4.9, sweatMain, sweatShade, INK, 2.0, { openStart: true });
+    Rig2D.drawJointedLimb(ctx, -14, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.8, 6.0, 5.2, sweatMain, sweatShade, INK, 2.0, { openStart: true });
     drawRibbedCuff(ctx, nearArmIK.endX, nearArmIK.endY, nearArmIK.ang2, sweatRib, INK);
     if (holdingBlock) {
       if (o.holdingBook) {
@@ -4406,7 +4600,7 @@
       }
       drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 5.8, skinNear, INK);
     } else {
-      drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 6.0, skinNear, INK);
+      drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 5.9, skinNear, INK);
     }
 
     // 3/4 Head facing +x: Sherry's soft oval-heart face, wispy parted bangs, low back ponytail & coral scrunchie
@@ -4447,12 +4641,12 @@
     ctx.stroke();
     ctx.restore();
 
-    // Main hair dome (smooth rounded back crown)
+    // Main hair dome (wraps smoothly around crown and front temple so face sits snugly inside hair)
     ctx.fillStyle = hairMain;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.1;
     ctx.beginPath();
-    ctx.arc(-1.5, -164.5, 26.8, 0, Math.PI * 2);
+    ctx.arc(0, -165.0, 27.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
@@ -4461,49 +4655,53 @@
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.9;
     ctx.beginPath();
-    ctx.arc(-18.5, -152.5, 4.8, 0, Math.PI * 2);
+    ctx.arc(-19.2, -152.5, 4.7, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.strokeStyle = '#c89a7d';
     ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.arc(-18.2, -152.5, 2.2, 0.7, Math.PI * 1.4);
+    ctx.arc(-18.9, -152.5, 2.2, 0.7, Math.PI * 1.4);
     ctx.stroke();
 
-    // Sculpted soft oval-heart 3/4 face (gently tapered chin, warm golden-ivory tone)
+    // Sculpted soft oval-heart 3/4 face pulled snugly back into hair contour
     ctx.fillStyle = skinNear;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.1;
     ctx.beginPath();
-    ctx.moveTo(-17.5, -162);
-    ctx.bezierCurveTo(-18, -184, 24, -184, 25.5, -162);
-    ctx.bezierCurveTo(26.8, -148, 19.5, -133.5, 5.5, -133.2);
-    ctx.bezierCurveTo(-8.5, -133.2, -18.5, -144, -17.5, -162);
+    ctx.moveTo(-18.2, -162);
+    ctx.bezierCurveTo(-18.5, -183, 21.0, -183, 22.4, -161.5);
+    ctx.bezierCurveTo(23.2, -148, 16.5, -133.8, 2.5, -133.5);
+    ctx.bezierCurveTo(-11.0, -133.5, -19.2, -144, -18.2, -162);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Seamless crown hair cap + delicate airy wispy parted forehead bangs
+    // Seamless crown hair cap + delicate airy wispy parted forehead bangs framing both temples
     ctx.fillStyle = hairMain;
     ctx.beginPath();
-    ctx.arc(-1.2, -164.8, 26.4, Math.PI - 0.12, 0.10, false);
-    ctx.quadraticCurveTo(21.5, -166.5, 16.5, -161.5);
-    ctx.quadraticCurveTo(14.5, -168.5, 9.5, -170.5);
-    ctx.quadraticCurveTo(7.0, -163.5, 1.5, -162.5);
-    ctx.quadraticCurveTo(1.5, -169.5, -3.5, -171.0);
-    ctx.quadraticCurveTo(-7.5, -164.0, -13.0, -161.5);
-    ctx.quadraticCurveTo(-15.5, -165.0, -18.5, -155.5);
-    ctx.quadraticCurveTo(-23.0, -156.0, -26.8, -161.5);
+    ctx.arc(0, -165.2, 27.2, Math.PI - 0.14, 0.16, false);
+    ctx.quadraticCurveTo(25.2, -157.0, 21.8, -154.5);
+    ctx.quadraticCurveTo(21.5, -163.5, 16.8, -167.5);
+    ctx.quadraticCurveTo(13.5, -162.5, 9.8, -161.2);
+    ctx.quadraticCurveTo(10.0, -168.5, 5.2, -170.5);
+    ctx.quadraticCurveTo(3.0, -163.5, -2.0, -162.2);
+    ctx.quadraticCurveTo(-2.5, -169.0, -7.2, -170.5);
+    ctx.quadraticCurveTo(-11.5, -163.5, -15.5, -161.0);
+    ctx.quadraticCurveTo(-17.2, -164.5, -19.5, -155.5);
+    ctx.quadraticCurveTo(-24.0, -156.5, -27.2, -161.5);
     ctx.closePath();
     ctx.fill();
 
-    // Delicate loose wispy hair strand curving gently beside ear
+    // Delicate loose wispy hair strands framing both ear and front cheek
     ctx.strokeStyle = hairMain;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-16.5, -154);
-    ctx.quadraticCurveTo(-19.5, -145, -14.0, -139.5);
+    ctx.moveTo(-17.2, -154);
+    ctx.quadraticCurveTo(-20.2, -145, -15.0, -139.5);
+    ctx.moveTo(22.2, -156);
+    ctx.quadraticCurveTo(23.8, -148.5, 20.8, -143.5);
     ctx.stroke();
 
     // Subtle dark-espresso crown highlight
@@ -4511,25 +4709,25 @@
     ctx.lineWidth = 2.0;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-12.5, -174.5);
-    ctx.quadraticCurveTo(-1, -178.5, 10.5, -174.5);
+    ctx.moveTo(-12.0, -175.0);
+    ctx.quadraticCurveTo(0, -179.0, 12.0, -175.0);
     ctx.stroke();
 
-    // Sherry's expressive facial features: softly curved darker brows, bright almond eyes, petite gentle smile
+    // Sherry's expressive facial features shifted cleanly forward (+x) in 3/4 facing direction
     Rig2D.drawStorybookFace(ctx, {
       brows: {
         color: '#2e2224', lw: 1.65,
-        curves: [[-8.6, -161.2, -4.8, -163.2, -1.2, -161.4], [8.8, -161.4, 12.2, -163.2, 15.6, -161.2]]
+        curves: [[-7.2, -161.2, -3.5, -163.2, 0.0, -161.4], [9.4, -161.4, 12.8, -163.2, 16.0, -161.2]]
       },
-      blush: { color: 'rgba(232, 156, 138, 0.28)', ovals: [[-7.2, -147.8, 4.1, 2.3], [14.8, -147.8, 4.0, 2.3]] },
+      blush: { color: 'rgba(232, 156, 138, 0.28)', ovals: [[-6.0, -147.8, 4.0, 2.3], [15.4, -147.8, 3.8, 2.3]] },
       eyes: {
         color: '#21191c', closed: blink, closedY: -155.4, closedR: 3.8, closedLw: 2.2,
-        centers: [[-4.5, -155.6, -0.07], [11.8, -155.6, 0.07]],
-        rx: 3.25, ry: 2.35, catchlightR: 1.0, catchOffsetX: 0.9, catchOffsetY: -0.75
+        centers: [[-3.4, -155.6, -0.07], [12.6, -155.6, 0.07]],
+        rx: 3.2, ry: 2.3, catchlightR: 1.0, catchOffsetX: 0.9, catchOffsetY: -0.75
       },
-      nose: { color: '#c48d72', lw: 1.4, x: 4.4, y: -150.8, r: 1.8 },
+      nose: { color: '#c48d72', lw: 1.4, x: 5.3, y: -150.8, r: 1.75 },
       mouth: {
-        x: 4.0, y: -144.6, style: 'smile', open: speech.mouthOpen, phase: speech.phase, color: '#b4625b',
+        x: 4.8, y: -144.6, style: 'smile', open: speech.mouthOpen, phase: speech.phase, color: '#b4625b',
         opts: Object.assign({}, GENTLE_MOUTH_OPTS, { smileHalfW: 3.8, smileSag: 1.7, smileLw: 1.8 })
       }
     });
@@ -4590,29 +4788,94 @@
     ctx.translate(x, y);
     ctx.scale(faceDir >= 0 ? 1 : -1, 1);
 
-    // Rich storybook Joyce: plump rosy cheeks, cheerful high ponytail + yellow bow, lavender pinafore dress + scalloped collar + daisy pocket!
+    // Rich storybook Joyce: plump rosy cheeks, cheerful high ponytail + yellow bow, pastel lavender pinafore over cream puff-sleeve blouse + daisy pocket!
     const hairMain = '#36282a';
     const hairGloss = '#614b4f';
     const skinNear = '#fde0ca';
+    const skinShade = '#ecc8ae';
     const skinFar = '#edd0b8';
-    const dressMain = '#9e8ac7';
-    const dressShade = '#8470ad';
-    const dressDeep = '#725e99';
+    const skinDeep = '#ddb89c';
+    const blouseMain = '#fff9ec';
+    const blouseShade = '#efe2ca';
+    const dressMain = '#c2aad8';
+    const dressShade = '#ab90c4';
+    const dressLight = '#d8c5eb';
     const ribbonGold = '#f2b84b';
     const hairSway = walking ? Math.sin(rig.walkPhase) * 3.0 : Math.sin(t * 1.9 + 1.0) * 0.9;
 
-    // IK legs: cream ribbed tights + plum-violet scalloped ballet flats
+    // Short cream puff-sleeve helper oriented along the upper arm so bare forearms show below!
+    const drawPuffBlouseSleeve = function (shX, shYPos, armIK, isFar) {
+      const ang = Math.atan2(armIK.midY - shYPos, armIK.midX - shX);
+      const fillCol = isFar ? blouseShade : blouseMain;
+      const shadeCol = isFar ? '#e0d1b6' : blouseShade;
+      ctx.save();
+      ctx.translate(shX, shYPos);
+      ctx.rotate(ang);
+      // Fluffy puffed upper sleeve (extends ~13px down upper arm)
+      ctx.fillStyle = fillCol;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(-2, -6.4);
+      ctx.bezierCurveTo(3.5, -11.5, 11.5, -10.5, 13.5, -6.0);
+      ctx.quadraticCurveTo(14.8, 0, 13.5, 6.0);
+      ctx.bezierCurveTo(11.5, 10.5, 3.5, 11.5, -2, 6.4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = shadeCol;
+      ctx.fillRect(-3, 2.5, 19, 10);
+      // Soft vertical puff gather folds
+      ctx.strokeStyle = 'rgba(155, 132, 105, 0.42)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(4, -7.5); ctx.quadraticCurveTo(7.5, -3.5, 11.5, -4.5);
+      ctx.moveTo(4, 7.5); ctx.quadraticCurveTo(7.5, 3.5, 11.5, 4.5);
+      ctx.stroke();
+      ctx.restore();
+      ctx.stroke();
+      // Delicate ruffled cuff band around upper arm
+      ctx.fillStyle = fillCol;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.roundRect(11.0, -6.4, 3.6, 12.8, 1.8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // IK legs: warm cream tights + dusty-plum Mary Jane strap flats
     drawChildIKLegs(ctx, -58 + resolved.pelvisDrop, resolved.farFoot, resolved.nearFoot, {
       legLen: 24.4,
       r0: 6.2, r1: 5.6, r2: 5.0,
       farHipX: 8, nearHipX: -8,
-      farFill: '#e7dfce', farShade: '#d8cfb9',
-      nearFill: '#f6efe0', nearShade: '#e5dcc9',
+      farFill: '#eae0cc', farShade: '#dad0ba',
+      nearFill: '#f7f0de', nearShade: '#e8dec8',
       drawShoe: function (c, foot, ik, isFar) {
-        P.fillStrokeRounded(c, -8, -2, 20, 14, 6.5, isFar ? '#745fa3' : '#7b66a8', INK, 2.0);
-        c.fillStyle = '#fffaf0';
-        c.fillRect(-1, 0, 6, 4);
-        c.fillRect(-7, 8, 18, 3);
+        const shoeCol = isFar ? '#835980' : '#9a6d97';
+        P.fillStrokeRounded(c, -8.5, -2.5, 21, 14, 6.5, shoeCol, INK, 1.9);
+        // Warm beige outsole
+        c.fillStyle = '#d8c3a5';
+        c.strokeStyle = INK;
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.roundRect(-7.5, 8.2, 19.0, 3.6, 2);
+        c.fill();
+        c.stroke();
+        // Rounded Mary Jane instep cutout showing cream tights
+        c.fillStyle = isFar ? '#eae0cc' : '#f7f0de';
+        c.beginPath();
+        c.ellipse(1.5, -1.0, 5.2, 3.6, 0, 0, Math.PI);
+        c.fill();
+        // Curved plum Mary Jane strap across instep
+        c.strokeStyle = INK;
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(-2.5, -1.2);
+        c.quadraticCurveTo(1.8, 1.8, 6.2, -1.0);
+        c.stroke();
       }
     });
 
@@ -4624,42 +4887,143 @@
     const armL1 = holdingBook ? 17.5 : 18;
     const armL2 = holdingBook ? 16.5 : 17;
 
-    // Far/leading arm (+15) — BEHIND torso
+    // Far/leading arm (+15) — bare forearm below cream puff sleeve, BEHIND torso
     const farArmIK = Skel.solveLimbTarget(15, shY, resolved.farHand, armL1, armL2, -1);
-    Rig2D.drawJointedLimb(ctx, 15, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 6.0, 5.1, 4.6, dressShade, dressDeep, INK, 2.0);
-    drawRibbedCuff(ctx, farArmIK.endX, farArmIK.endY, farArmIK.ang2, '#ece6d9', INK);
-    drawHand(ctx, farArmIK.endX, farArmIK.endY, holdingBook ? 5.2 : 5.8, skinFar, INK);
+    Rig2D.drawJointedLimb(ctx, 15, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 5.5, 4.7, 4.3, skinFar, skinDeep, INK, 1.95);
+    drawHand(ctx, farArmIK.endX, farArmIK.endY, holdingBook ? 5.2 : 5.7, skinFar, INK);
+    drawPuffBlouseSleeve(15, shY - 1, farArmIK, true);
 
-    // Lavender pinafore dress layered over scalloped Peter Pan collar blouse
-    Rig2D.drawShoulderOutline(ctx, -14, shY, 6.0, INK, 2.0);
+    // Layered pastel lavender pinafore dress over cream scalloped Peter Pan collar blouse
     ctx.save();
     ctx.translate(0, -58);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
     ctx.translate(0, 58);
+
+    // Visible upper cream blouse yoke & tiny button placket beneath pinafore neckline
+    P.fillStrokeRounded(ctx, -18, -129, 36, 20, 8, blouseMain, INK, 1.9);
+    ctx.strokeStyle = 'rgba(155, 132, 105, 0.55)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(2.5, -124);
+    ctx.lineTo(2.5, -112);
+    ctx.stroke();
+    ctx.fillStyle = '#e4d5bc';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.arc(2.5, -119.5, 1.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(2.5, -115.0, 1.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Softly flared pastel lavender pinafore dress with U-scoop neckline & gentle wavy A-line hem!
     drawFillStrokeThenClip(ctx, function () {
       ctx.beginPath();
-      ctx.moveTo(-22, -128); ctx.lineTo(22, -128); ctx.lineTo(31, -49); ctx.lineTo(-31, -49); ctx.closePath();
-    }, dressMain, INK, 2.3, function () {
-      ctx.fillStyle = dressShade; ctx.fillRect(-32, -128, 16, 82);
-      ctx.fillStyle = 'rgba(240, 232, 255, 0.2)'; ctx.fillRect(10, -126, 16, 56);
-      ctx.strokeStyle = 'rgba(98, 76, 140, 0.34)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(-24, -84); ctx.lineTo(24, -84); ctx.stroke();
-      [-9, 2, 13].forEach(function (px) { ctx.beginPath(); ctx.moveTo(px, -84); ctx.lineTo(px * 1.26, -50); ctx.stroke(); });
+      // Left strap rising to shoulder, curving into pinafore bib scoop below collar
+      ctx.moveTo(-17.5, -127.5);
+      ctx.lineTo(-11.5, -127.5);
+      ctx.quadraticCurveTo(-8.0, -113.5, 2.5, -113.5);
+      ctx.quadraticCurveTo(13.0, -113.5, 14.5, -127.5);
+      ctx.lineTo(19.0, -127.5);
+      // Armhole scoops & gently flared A-line skirt sides
+      ctx.quadraticCurveTo(20.5, -108, 22.0, -88);
+      ctx.quadraticCurveTo(28.5, -70, 33.5, -51.0);
+      // Soft wavy storybook skirt hem
+      ctx.quadraticCurveTo(25.0, -46.2, 16.5, -49.2);
+      ctx.quadraticCurveTo(8.0, -45.5, 0, -48.5);
+      ctx.quadraticCurveTo(-8.0, -45.5, -16.5, -49.2);
+      ctx.quadraticCurveTo(-25.0, -46.2, -33.5, -51.0);
+      ctx.quadraticCurveTo(-28.5, -70, -22.0, -88);
+      ctx.quadraticCurveTo(-20.5, -108, -17.5, -127.5);
+      ctx.closePath();
+    }, dressMain, INK, 2.2, function () {
+      ctx.fillStyle = dressShade;
+      ctx.fillRect(-35, -129, 17, 86);
+      ctx.fillStyle = dressLight;
+      ctx.globalAlpha = 0.42;
+      ctx.fillRect(10, -125, 16, 60);
+      ctx.globalAlpha = 1;
+      // Soft gathered waist seam & gentle radiating skirt folds
+      ctx.strokeStyle = 'rgba(98, 72, 134, 0.48)';
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.moveTo(-23, -88.5);
+      ctx.quadraticCurveTo(0, -86.2, 23, -88.5);
+      ctx.stroke();
+      ctx.lineWidth = 1.15;
+      [-15, -7.5, 1, 9.5, 16.5].forEach(function (px) {
+        ctx.beginPath();
+        ctx.moveTo(px, -87.5);
+        ctx.quadraticCurveTo(px * 1.18, -68, px * 1.38, -48.5);
+        ctx.stroke();
+      });
     });
 
-    // Cute tiny pocket + daisy embroidery on front side of skirt
-    P.fillStrokeRounded(ctx, 6, -77, 13, 12, 3.5, '#b09ed6', INK, 1.3);
-    P.drawFlower(ctx, 12.5, -71, {
-      petals: 5, dist: 2.5, rx: 1.5, ry: 1.5, angleOffset: 0,
-      petalColor: '#fffdf8', centerColor: ribbonGold, centerR: 1.8
+    // Cute rounded patch pocket on front skirt (+x) with outlined white daisy + green stem & leaves!
+    ctx.save();
+    ctx.fillStyle = '#cbb4e0';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.moveTo(7.5, -78.5);
+    ctx.lineTo(21.5, -78.5);
+    ctx.lineTo(21.5, -67.5);
+    ctx.quadraticCurveTo(21.5, -61.5, 14.5, -61.5);
+    ctx.quadraticCurveTo(7.5, -61.5, 7.5, -67.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Little green stem + two leaves
+    ctx.strokeStyle = '#5c9158';
+    ctx.lineWidth = 1.35;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(14.5, -69.0);
+    ctx.lineTo(14.5, -63.5);
+    ctx.stroke();
+    ctx.fillStyle = '#7bb36d';
+    ctx.beginPath();
+    ctx.ellipse(12.2, -65.5, 2.3, 1.15, -0.45, 0, Math.PI * 2);
+    ctx.ellipse(16.8, -65.5, 2.3, 1.15, 0.45, 0, Math.PI * 2);
+    ctx.fill();
+    // Outlined daisy flower
+    P.drawFlower(ctx, 14.5, -71.5, {
+      petals: 6, dist: 2.7, rx: 1.75, ry: 1.35, angleOffset: 0.2,
+      petalColor: '#fffdf8', centerColor: '#f6cb52', centerR: 1.7
     });
-
-    // Crisp white scalloped Peter Pan collar + tiny button (3/4 shifted slightly forward toward +x)
-    ctx.fillStyle = '#fffdf8'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(-4.0, -125, 7.5, 4.6, 0.26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(9.0, -125, 7.2, 4.5, -0.26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = ribbonGold; ctx.beginPath(); ctx.arc(3.0, -112, 2.1, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+
+    // Delicate scalloped cream Peter Pan collar wrapping around neckline (3/4 shifted toward +x)
+    ctx.save();
+    ctx.fillStyle = blouseMain;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    // Left scalloped wing
+    ctx.beginPath();
+    ctx.moveTo(1.5, -125.5);
+    ctx.quadraticCurveTo(-5.5, -130.5, -14.5, -127.0);
+    ctx.quadraticCurveTo(-15.5, -122.0, -11.2, -121.2);
+    ctx.quadraticCurveTo(-8.5, -118.5, -4.8, -120.5);
+    ctx.quadraticCurveTo(-1.0, -118.2, 1.8, -122.0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Right scalloped wing
+    ctx.beginPath();
+    ctx.moveTo(2.5, -125.5);
+    ctx.quadraticCurveTo(9.5, -130.5, 17.0, -127.0);
+    ctx.quadraticCurveTo(17.8, -122.0, 13.8, -121.2);
+    ctx.quadraticCurveTo(11.2, -118.5, 7.8, -120.5);
+    ctx.quadraticCurveTo(4.2, -118.2, 2.0, -122.0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore(); // breathing chest
 
     // Open storybook held cleanly in 3/4 view between far & near hands
     const nearArmIK = Skel.solveLimbTarget(-14, shY, resolved.nearHand, armL1, armL2, -1);
@@ -4678,10 +5042,10 @@
       ctx.restore();
     }
 
-    // Near/viewer-side arm (-14) — IN FRONT OF torso
-    Rig2D.drawJointedLimb(ctx, -14, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.0, 5.1, 4.6, dressMain, dressShade, INK, 2.0, { openStart: true });
-    drawRibbedCuff(ctx, nearArmIK.endX, nearArmIK.endY, nearArmIK.ang2, '#fffdf8', INK);
-    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, holdingBook ? 5.2 : 5.8, skinNear, INK);
+    // Near/viewer-side arm (-14) — bare forearm below cream puff sleeve, IN FRONT OF torso
+    Rig2D.drawJointedLimb(ctx, -14, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 5.5, 4.7, 4.3, skinNear, skinShade, INK, 1.95);
+    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, holdingBook ? 5.2 : 5.7, skinNear, INK);
+    drawPuffBlouseSleeve(-14, shY - 1, nearArmIK, false);
 
     // 3/4 Head facing +x: Joyce's super-cute plump rosy cheeks, big sparkling eyes, high ponytail + yellow bow
     ctx.save();
@@ -4713,7 +5077,7 @@
     ctx.stroke();
     // Butter-yellow ribbon bow perched at ponytail base
     ctx.save();
-    ctx.translate(-21.5, -179.5);
+    ctx.translate(-22.0, -180.0);
     ctx.rotate(-0.55);
     ctx.fillStyle = ribbonGold;
     ctx.strokeStyle = INK;
@@ -4731,68 +5095,69 @@
     ctx.restore();
     ctx.restore();
 
-    // Soft wispy hair tufts peeking at back nape
+    // Subtle short nape wisp tucked neatly behind lower hair dome
     ctx.strokeStyle = hairMain;
-    ctx.lineWidth = 1.7;
+    ctx.lineWidth = 1.6;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-18, -142);
-    ctx.quadraticCurveTo(-23, -135, -19, -130);
-    ctx.moveTo(-14, -139);
-    ctx.quadraticCurveTo(-18, -134, -14.5, -130.5);
+    ctx.moveTo(-16.5, -143.5);
+    ctx.quadraticCurveTo(-19.0, -139.0, -16.2, -135.5);
     ctx.stroke();
 
-    // Main hair dome
+    // Main hair dome (wraps smoothly around crown and front temple so face sits snugly inside hair)
     ctx.fillStyle = hairMain;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.1;
     ctx.beginPath();
-    ctx.arc(-1.8, -164.5, 26.8, 0, Math.PI * 2);
+    ctx.arc(0, -165.0, 27.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Small viewer-side ear tucked beside face
+    // Small viewer-side ear tucked cleanly beside face
     ctx.fillStyle = skinNear;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.9;
     ctx.beginPath();
-    ctx.arc(-18.5, -152.5, 4.7, 0, Math.PI * 2);
+    ctx.arc(-19.2, -152.5, 4.6, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Sculpted 3/4 face with Joyce's extra-cute plump rounded chubby lower cheeks!
+    // Sculpted 3/4 face pulled snugly back into hair with Joyce's cute plump rounded cheeks!
     ctx.fillStyle = skinNear;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.1;
     ctx.beginPath();
-    ctx.moveTo(-17.8, -162);
-    ctx.bezierCurveTo(-17.5, -183, 24.5, -183, 26.5, -161);
-    ctx.bezierCurveTo(29.8, -146.5, 22.8, -132.5, 5.5, -132.2);
-    ctx.bezierCurveTo(-11.5, -132.2, -21.2, -143.5, -17.8, -162);
+    ctx.moveTo(-18.5, -162);
+    ctx.bezierCurveTo(-18.5, -183, 21.5, -183, 22.8, -161);
+    ctx.bezierCurveTo(24.8, -147.0, 18.2, -132.8, 2.6, -132.5);
+    ctx.bezierCurveTo(-12.5, -132.5, -20.5, -143.5, -18.5, -162);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Seamless crown hair cap + Joyce's diagonal side-parted wispy forehead bangs!
+    // Seamless crown hair cap + Joyce's diagonal side-parted wispy forehead bangs framing both temples!
     ctx.fillStyle = hairMain;
     ctx.beginPath();
-    ctx.arc(-1.5, -164.8, 26.4, Math.PI - 0.12, 0.10, false);
-    ctx.quadraticCurveTo(23.0, -165.0, 17.5, -159.5);
-    ctx.quadraticCurveTo(13.0, -166.0, 7.5, -171.0);
-    ctx.quadraticCurveTo(4.0, -163.5, -1.5, -161.5);
-    ctx.quadraticCurveTo(-4.5, -168.5, -9.5, -169.5);
-    ctx.quadraticCurveTo(-14.5, -163.5, -18.5, -154.5);
-    ctx.quadraticCurveTo(-23.2, -155.5, -27.0, -161.5);
+    ctx.arc(0, -165.2, 27.4, Math.PI - 0.14, 0.16, false);
+    ctx.quadraticCurveTo(25.2, -157.0, 21.8, -154.5);
+    ctx.quadraticCurveTo(21.2, -163.0, 15.8, -160.0);
+    ctx.quadraticCurveTo(11.5, -166.5, 6.2, -171.0);
+    ctx.quadraticCurveTo(2.5, -163.5, -2.5, -161.5);
+    ctx.quadraticCurveTo(-5.5, -168.5, -10.5, -169.5);
+    ctx.quadraticCurveTo(-15.5, -163.5, -19.2, -154.8);
+    ctx.quadraticCurveTo(-24.0, -156.0, -27.4, -161.5);
     ctx.closePath();
     ctx.fill();
 
-    // Delicate wispy side strand curving beside ear
+    // Delicate wispy side strands framing both ear and front cheek
     ctx.strokeStyle = hairMain;
     ctx.lineWidth = 1.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-16.0, -153.5);
-    ctx.quadraticCurveTo(-18.5, -145.5, -14.5, -140.0);
+    ctx.moveTo(-17.2, -153.5);
+    ctx.quadraticCurveTo(-19.8, -145.5, -15.2, -140.0);
+    ctx.moveTo(22.4, -156.0);
+    ctx.quadraticCurveTo(24.0, -148.5, 21.2, -143.5);
     ctx.stroke();
 
     // Soft warm hair gloss highlight
@@ -4800,25 +5165,25 @@
     ctx.lineWidth = 2.0;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-12.5, -174.5);
-    ctx.quadraticCurveTo(-1, -178.0, 10.5, -174.5);
+    ctx.moveTo(-12.0, -175.0);
+    ctx.quadraticCurveTo(0, -178.5, 11.5, -175.0);
     ctx.stroke();
 
-    // Joyce's radiant facial features: soft arched brows, big round sparkling eyes, rosy apple cheeks, beaming smile!
+    // Joyce's radiant facial features shifted cleanly forward (+x) in 3/4 facing direction
     Rig2D.drawStorybookFace(ctx, {
       brows: {
         color: '#463437', lw: 1.35,
-        curves: [[-8.5, -161.8, -5.0, -163.8, -1.5, -162.0], [8.5, -162.0, 12.0, -163.8, 15.5, -161.8]]
+        curves: [[-7.0, -161.8, -3.6, -163.8, -0.1, -162.0], [9.4, -162.0, 12.8, -163.8, 16.2, -161.8]]
       },
-      blush: { color: 'rgba(240, 146, 138, 0.34)', ovals: [[-7.2, -147.2, 4.8, 2.8], [15.2, -147.2, 4.6, 2.8]] },
+      blush: { color: 'rgba(240, 146, 138, 0.34)', ovals: [[-5.8, -147.2, 4.6, 2.7], [15.8, -147.2, 4.4, 2.7]] },
       eyes: {
         color: '#231a1d', closed: blink, closedY: -155.4, closedR: 4.0, closedLw: 2.2,
-        centers: [[-4.8, -155.6, -0.03], [11.6, -155.6, 0.03]],
+        centers: [[-3.2, -155.6, -0.03], [12.8, -155.6, 0.03]],
         rx: 3.45, ry: 2.95, catchlightR: 1.15, catchOffsetX: 0.95, catchOffsetY: -0.95
       },
-      nose: { color: '#d19880', lw: 1.3, x: 4.2, y: -150.6, r: 1.55 },
+      nose: { color: '#d19880', lw: 1.3, x: 5.5, y: -150.6, r: 1.55 },
       mouth: {
-        x: 4.0, y: -145.0, style: 'happy', open: speech.mouthOpen, phase: speech.phase, color: '#b8645d',
+        x: 5.1, y: -145.0, style: 'happy', open: speech.mouthOpen, phase: speech.phase, color: '#b8645d',
         opts: GENTLE_MOUTH_OPTS
       }
     });
@@ -4930,15 +5295,26 @@
     ctx.translate(0, -58);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
     ctx.translate(0, 58);
-    P.fillStrokeRounded(ctx, -23, -124, 46, 68, 14, teeGold, INK, 2.3);
-    ctx.save();
-    P.roundedRect(ctx, -23, -124, 46, 68, 14); ctx.clip();
-    ctx.fillStyle = '#fbf5e8';
-    ctx.fillRect(-24, -106, 48, 11);
-    ctx.fillRect(-24, -84, 48, 11);
-    ctx.fillStyle = 'rgba(130, 92, 24, 0.14)'; ctx.fillRect(-24, -126, 13, 70);
-    ctx.fillStyle = teeShade; ctx.fillRect(-24, -63, 48, 8);
-    ctx.restore();
+    const traceClassmateTop = function () {
+      traceGarmentTorso(ctx, {
+        topY: -125, botY: -57, neckHalfW: 9.5, shHalfW: 22.5, shDrop: 8.5,
+        midHalfW: 22.0, hemHalfW: 20.5, ribH: 8.0, blouseOut: 2.0, hemArc: 2.4
+      });
+    };
+    drawFillStrokeThenClip(ctx, traceClassmateTop, teeGold, INK, 2.25, function () {
+      ctx.fillStyle = '#fbf5e8';
+      ctx.fillRect(-25, -106, 50, 11);
+      ctx.fillRect(-25, -84, 50, 11);
+      ctx.fillStyle = 'rgba(130, 92, 24, 0.15)';
+      ctx.fillRect(-25, -126, 13, 74);
+      ctx.fillStyle = teeShade;
+      ctx.fillRect(-25, -65, 50, 11);
+      ctx.strokeStyle = 'rgba(120, 86, 24, 0.32)';
+      ctx.lineWidth = 1.1;
+      for (let rx = -17; rx <= 17; rx += 5) {
+        ctx.beginPath(); ctx.moveTo(rx, -64.5); ctx.lineTo(rx, -56.5); ctx.stroke();
+      }
+    });
     // Crisp ribbed collar & tiny blue sporty crest badge
     ctx.fillStyle = '#fbf5e8'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.ellipse(0, -123, 10.5, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -5128,8 +5504,19 @@
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
     ctx.translate(0, 104);
 
-    // Cream blouse base shoulders/upper chest
-    P.fillStrokeRounded(ctx, -27, -208, 54, 48, 15, blouseMain, INK, 2.2);
+    // Cream blouse base with sloping shoulders beneath linen smock
+    const traceArtBlouse = function () {
+      traceGarmentTorso(ctx, {
+        topY: -209, botY: -162, neckHalfW: 11, shHalfW: 26, shDrop: 10,
+        midHalfW: 25, hemHalfW: 24, hemArc: 2.0
+      });
+    };
+    ctx.fillStyle = blouseMain;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    traceArtBlouse();
+    ctx.fill();
+    ctx.stroke();
 
     // Olive-sage A-line linen art pinafore/apron smock
     drawFillStrokeThenClip(ctx, function () {
