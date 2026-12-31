@@ -70,7 +70,10 @@
           rect: { x: 540, y: 315, w: 96, h: 280 },
           walkTargetX: 525,
           faceDir: 1,
-          charInRoom: ['mom', 'dining_kitchen']
+          charInRoom: ['mom', 'dining_kitchen'],
+          visible: function (state) {
+            return !(state.plot && state.plot.momGoingUpstairs);
+          }
         },
         {
           id: 'dinner_table',

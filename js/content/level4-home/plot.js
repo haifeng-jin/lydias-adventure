@@ -5,7 +5,8 @@
   function getCarriedItems(plot) {
     return {
       tableware: Boolean(plot && plot.holdingTableware),
-      storybook: Boolean(plot && plot.hasBedtimeBook && !plot.readingStory && !plot.sleeping)
+      storybook: Boolean(plot && plot.hasBedtimeBook && !plot.readingStory && !plot.sleeping),
+      eatFood: 'dumpling'
     };
   }
 
@@ -68,6 +69,7 @@
         momServed: false,
         dadServed: false,
         dinnerDone: false,
+        momGoingUpstairs: false,
         milkDrunk: false,
         bedroomGreeted: false,
         teethBrushed: false,
@@ -160,6 +162,16 @@
       const plot = plotCtx.state.plot;
       if (hs.id === 'stairs_up' && !plot.milkDrunk) {
         return 'remind';
+      }
+      if (hs.id === 'stairs_up' && plot.momGoingUpstairs) {
+        const mom = plotCtx.state.characters && plotCtx.state.characters.mom;
+        plot.momGoingUpstairs = false;
+        if (mom) {
+          mom.walking = false;
+          mom.alpha = 1;
+          mom.stepUpY = 0;
+        }
+        plotCtx.moveCharacter('mom', 'bedroom_night', { x: 445, faceDir: 1, pose: 'idle' });
       }
       return true;
     },
@@ -394,8 +406,17 @@
           if (state.characters.mom) state.characters.mom.pose = 'idle';
           if (state.characters.dad) state.characters.dad.pose = 'idle';
           plotCtx.startDialogue(D.dinnerFinished, function () {
-            // Mom heads upstairs to wait in Lydia's bedroom, facing RIGHT toward the stairs!
-            plotCtx.moveCharacter('mom', 'bedroom_night', { x: 445, faceDir: 1, pose: 'idle' });
+            // Mom turns left and walks smoothly to the staircase to go upstairs!
+            plot.momGoingUpstairs = true;
+            const mom = state.characters && state.characters.mom;
+            if (mom) {
+              mom.faceDir = -1;
+              mom.pose = 'idle';
+              mom.walking = true;
+              mom.walkPhase = 0;
+              mom.alpha = 1;
+              mom.stepUpY = 0;
+            }
             plotCtx.syncHud();
           });
           plotCtx.syncHud();
@@ -424,8 +445,8 @@
         }
       } else if (state.lydia.animState === 'bath') {
         state.lydia.animTimer -= dt;
-        if (Math.random() < 0.35) {
-          plotCtx.spawnPickupParticles(890 + Math.random() * 65, 395 + Math.random() * 20, ['#e8fbff', '#ffffff', '#a8ecff']);
+        if (Math.random() < 0.14) {
+          plotCtx.spawnPickupParticles(958 + Math.random() * 80, 384 + Math.random() * 20, ['#e8fbff', '#ffffff', '#a8ecff']);
         }
         if (state.lydia.animTimer <= 0) {
           state.lydia.x = 815;
@@ -470,6 +491,34 @@
           if ((plot.sleepDim || 0) < targetDim) {
             plot.sleepDim = Math.min(targetDim, (plot.sleepDim || 0) + dt * 0.10);
           }
+        }
+      }
+
+      // Independent Mom upstairs walk choreography: walks left to the stairs, steps up & fades cleanly into bedroom_night!
+      if (plot.momGoingUpstairs && state.characters && state.characters.mom) {
+        const mom = state.characters.mom;
+        if (mom.room === 'dining_kitchen') {
+          mom.faceDir = -1;
+          mom.walking = true;
+          if (mom.x > 165) {
+            mom.x = Math.max(165, mom.x - 215 * dt);
+            mom.walkPhase = (mom.walkPhase || 0) + dt * 7.2;
+          } else {
+            mom.x = Math.max(116, mom.x - 88 * dt);
+            mom.stepUpY = Math.max(-52, (mom.stepUpY || 0) - 96 * dt);
+            mom.walkPhase = (mom.walkPhase || 0) + dt * 6.5;
+            mom.alpha = Math.max(0, (mom.alpha != null ? mom.alpha : 1) - dt * 1.95);
+            if (mom.alpha <= 0.02) {
+              plot.momGoingUpstairs = false;
+              mom.walking = false;
+              mom.alpha = 1;
+              mom.stepUpY = 0;
+              plotCtx.moveCharacter('mom', 'bedroom_night', { x: 445, faceDir: 1, pose: 'idle' });
+              plotCtx.syncHud();
+            }
+          }
+        } else {
+          plot.momGoingUpstairs = false;
         }
       }
 

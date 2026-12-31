@@ -2853,8 +2853,8 @@
     } else if (brushing) {
       nearHandTarget = { x: 2 + Math.sin(t * 16) * 4.2, y: -85 + Math.cos(t * 16) * 1.4, bendDir: -1 };
     } else if (bathing) {
-      farHandTarget = { x: 22, y: -64 + Math.sin(t * 10) * 9, bendDir: -1 };
-      nearHandTarget = { x: 6, y: -66 + Math.cos(t * 10) * 9, bendDir: -1 };
+      farHandTarget = { x: 14, y: -24, bendDir: -1 };
+      nearHandTarget = { x: -12, y: -24, bendDir: -1 };
     } else if (sleeping) {
       nearHandTarget = { x: 8, y: -52, bendDir: -1 };
     } else if (items.artwork) {
@@ -3043,13 +3043,59 @@
 
     // Carried props anchored cleanly to the near hand (brushing toothbrush is drawn in front of face after head!)
     if (eating) {
-      ctx.save();
-      ctx.translate(hx + 6, hy - 4);
-      ctx.rotate(-0.22);
-      P.fillStrokeRounded(ctx, -10, -8, 22, 16, 4, '#f8e6b8', INK, 1.8);
-      ctx.fillStyle = '#e06d53';
-      ctx.fillRect(-8, -1, 18, 4);
-      ctx.restore();
+      if (items.eatFood === 'dumpling') {
+        // Plump golden crescent dumpling held gently with wooden chopsticks & steam curls!
+        ctx.save();
+        ctx.translate(hx + 4, hy - 3);
+        ctx.rotate(-0.18);
+        // Wooden chopsticks gripping the dumpling
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-10, 4); ctx.lineTo(13, -6);
+        ctx.moveTo(-9, 8); ctx.lineTo(14, -1);
+        ctx.stroke();
+        ctx.strokeStyle = '#c98e55';
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+        // Plump golden pan-fried dumpling with pleated crest & crispy seared belly
+        ctx.fillStyle = '#fbe3a4';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(4, -3);
+        ctx.quadraticCurveTo(13, -15, 22, -4);
+        ctx.quadraticCurveTo(13, 3, 4, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#e8a848';
+        ctx.beginPath();
+        ctx.ellipse(13, -2.5, 6.2, 2.2, 0.05, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#c98c3a';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(9, -8); ctx.lineTo(10, -5.5);
+        ctx.moveTo(13, -9.5); ctx.lineTo(13, -6.5);
+        ctx.moveTo(17, -8); ctx.lineTo(16, -5.5);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 252, 240, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(12, -14); ctx.quadraticCurveTo(10, -19, 13, -23);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.translate(hx + 6, hy - 4);
+        ctx.rotate(-0.22);
+        P.fillStrokeRounded(ctx, -10, -8, 22, 16, 4, '#f8e6b8', INK, 1.8);
+        ctx.fillStyle = '#e06d53';
+        ctx.fillRect(-8, -1, 18, 4);
+        ctx.restore();
+      }
     } else if (drinking) {
       // Cute warm ceramic milk mug with rising steam curls
       ctx.save();
