@@ -712,7 +712,7 @@
 
     AudioFX.unlock();
     AudioFX.stopVoice();
-    AudioFX.playHint();
+    if (!o.silent) AudioFX.playHint();
     state = createStateForLevel(levelId);
     levelSelectCanResume = false;
     syncLevelSelectCloseUi();
@@ -729,6 +729,16 @@
       if (myToken !== levelLoadToken) return;
       hideLoadingOverlay();
       state.phase = 'playing';
+      if (o.fadeIn) {
+        state.transition = createTransitionState({
+          active: true,
+          alpha: 1,
+          dir: -1,
+          targetRoom: state.currentRoom,
+          targetSpawnX: state.lydia.x,
+          targetFaceDir: state.lydia.faceDir
+        });
+      }
       state.stats.startTime = Date.now();
       syncHud();
       if (typeof lv.onStart === 'function') {

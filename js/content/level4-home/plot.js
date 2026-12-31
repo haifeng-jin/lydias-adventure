@@ -16,14 +16,20 @@
     if (plot.readingStory || plot.sleeping) return;
     plot.readingStory = true;
     plot.storyRead = true;
+    plot.asleep = false;
+    plot.asleepChimePlayed = false;
+    plot.storyDone = false;
+    plot.transitionedToL5 = false;
+    plot.sleepDim = 0;
     state.lydia.animState = 'sleep';
+    state.lydia.sleepEyesClosed = false; // Awake & listening warmly until Mom finishes the story!
     state.lydia.targetX = 240;
     state.lydia.x = 240;
     state.lydia.pendingAction = null;
     const mom = state.characters && state.characters.mom;
     if (mom) {
       mom.x = 435;
-      mom.faceDir = -1;
+      mom.faceDir = -1; // Turn left toward Lydia tucked in bed!
       mom.pose = 'idle';
     }
     if (plotCtx.audio && typeof plotCtx.audio.playSfx === 'function') {
@@ -31,12 +37,10 @@
     }
     plotCtx.syncHud();
     plotCtx.startDialogue(D.bedtimeStory, function () {
+      plot.storyDone = true;
+      plot.asleep = true;
       plot.sleeping = true;
-      plot.sleepTimer = 2.4;
-      if (plotCtx.audio && typeof plotCtx.audio.playSfx === 'function') {
-        plotCtx.audio.playSfx('lullabyChime');
-      }
-      plotCtx.spawnPickupParticles(225, 420, ['#ffe994', '#fff7cf', '#d5b8ff', '#a8d8ff']);
+      state.lydia.sleepEyesClosed = true;
       plotCtx.syncHud();
     });
   }
@@ -70,6 +74,10 @@
         hasBedtimeBook: false,
         readingStory: false,
         storyRead: false,
+        storyDone: false,
+        asleep: false,
+        asleepChimePlayed: false,
+        transitionedToL5: false,
         sleeping: false,
         sleepTimer: 0,
         sleepDim: 0,
@@ -138,6 +146,7 @@
         anim === 'eat' ||
         anim === 'drink' ||
         anim === 'brush' ||
+        anim === 'bath' ||
         anim === 'sleep' ||
         Boolean(state.plot && (state.plot.readingStory || state.plot.sleeping)) ||
         window.LydiaGame.Content.PlotHelpers.hasActiveSkinEgg(state)
@@ -155,11 +164,18 @@
       return true;
     },
     onEnterRoom: function (plotCtx, roomId, stage) {
-      const plot = plotCtx.state.plot;
+      const state = plotCtx.state;
+      const plot = state.plot;
       const D = window.LydiaGame.Content.Level4HomeDialogues.dialogues;
-      if (stage === 'ready' && roomId === 'bedroom_night' && !plot.bedroomGreeted) {
-        plot.bedroomGreeted = true;
-        plotCtx.startDialogue(D.bedroomMomGreet);
+      if (roomId === 'bedroom_night') {
+        const mom = state.characters && state.characters.mom;
+        if (mom && !plot.readingStory) {
+          mom.faceDir = 1; // Face RIGHT toward Lydia coming in from the right stairs / bathroom!
+        }
+        if (stage === 'ready' && !plot.bedroomGreeted) {
+          plot.bedroomGreeted = true;
+          plotCtx.startDialogue(D.bedroomMomGreet);
+        }
       }
     },
     onHotspotAction: function (plotCtx, hs) {
@@ -348,7 +364,13 @@
       }
 
       if (hs.id === 'bubble_tub') {
-        plotCtx.startDialogue(D.inspectDuck);
+        state.lydia.animState = 'bath';
+        state.lydia.animTimer = 2.4;
+        state.lydia.pendingAction = null;
+        if (plotCtx.audio && typeof plotCtx.audio.playSfx === 'function') {
+          plotCtx.audio.playSfx('brushTeeth');
+        }
+        plotCtx.spawnPickupParticles(975, 412, ['#e8fbff', '#9be2fa', '#ffffff', '#ffe382']);
         return;
       }
 
@@ -372,8 +394,8 @@
           if (state.characters.mom) state.characters.mom.pose = 'idle';
           if (state.characters.dad) state.characters.dad.pose = 'idle';
           plotCtx.startDialogue(D.dinnerFinished, function () {
-            // Mom heads upstairs to wait in Lydia's bedroom!
-            plotCtx.moveCharacter('mom', 'bedroom_night', { x: 445, faceDir: -1, pose: 'idle' });
+            // Mom heads upstairs to wait in Lydia's bedroom, facing RIGHT toward the stairs!
+            plotCtx.moveCharacter('mom', 'bedroom_night', { x: 445, faceDir: 1, pose: 'idle' });
             plotCtx.syncHud();
           });
           plotCtx.syncHud();
@@ -400,14 +422,54 @@
             state.lydia.animState = 'idle';
           });
         }
-      } else if (plot.readingStory && !plot.sleeping) {
-        plot.sleepDim = Math.min(0.24, (plot.sleepDim || 0) + dt * 0.08);
-      } else if (plot.sleeping) {
-        plot.sleepDim = Math.min(0.56, (plot.sleepDim || 0) + dt * 0.22);
-        plot.sleepTimer -= dt;
-        if (plot.sleepTimer <= 0) {
-          plotCtx.finishLevel();
-          return true;
+      } else if (state.lydia.animState === 'bath') {
+        state.lydia.animTimer -= dt;
+        if (Math.random() < 0.35) {
+          plotCtx.spawnPickupParticles(890 + Math.random() * 65, 395 + Math.random() * 20, ['#e8fbff', '#ffffff', '#a8ecff']);
+        }
+        if (state.lydia.animTimer <= 0) {
+          state.lydia.x = 815;
+          state.lydia.targetX = 815;
+          state.lydia.faceDir = 1;
+          state.lydia.animState = 'happy';
+          plotCtx.audio.playPickup();
+          plotCtx.spawnPickupParticles(815, 510, ['#e8fbff', '#ffe382', '#ffffff']);
+          plotCtx.startDialogue(D.bathDone, function () {
+            state.lydia.animState = 'idle';
+          });
+        }
+      } else if (plot.readingStory && !plot.transitionedToL5) {
+        // Gradual bedtime-story fade: Lydia stays awake (eyes open, NO Zzz) through lines 0..3,
+        // then drifts off to sleep (eyes close + Zzz appear) during Mom's final goodnight line
+        // as the screen smoothly darkens straight into Level 5 (Dreamland)!
+        const d = state.dialogue;
+        const idx = d && d.blocking ? d.index : 5;
+        if (idx >= 4 || plot.storyDone) {
+          plot.asleep = true;
+          state.lydia.sleepEyesClosed = true;
+          if (!plot.asleepChimePlayed) {
+            plot.asleepChimePlayed = true;
+            if (plotCtx.audio && typeof plotCtx.audio.playSfx === 'function') {
+              plotCtx.audio.playSfx('lullabyChime');
+            }
+            plotCtx.spawnPickupParticles(225, 420, ['#ffe994', '#fff7cf', '#d5b8ff', '#a8d8ff']);
+          }
+          const fadeRate = plot.storyDone ? 0.58 : 0.14;
+          plot.sleepDim = Math.min(1, (plot.sleepDim || 0) + dt * fadeRate);
+          if (plot.storyDone && plot.sleepDim >= 0.99) {
+            plot.transitionedToL5 = true;
+            if (window.LydiaGame.Engine && typeof window.LydiaGame.Engine.startLevel === 'function') {
+              window.LydiaGame.Engine.startLevel(5, { silent: true, fadeIn: true });
+            } else {
+              plotCtx.finishLevel();
+            }
+            return true;
+          }
+        } else {
+          const targetDim = idx === 0 ? 0.05 : (idx === 1 ? 0.15 : (idx === 2 ? 0.27 : 0.38));
+          if ((plot.sleepDim || 0) < targetDim) {
+            plot.sleepDim = Math.min(targetDim, (plot.sleepDim || 0) + dt * 0.10);
+          }
         }
       }
 

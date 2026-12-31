@@ -68,6 +68,9 @@
     inspectDuck: [
       { speaker: 'lydia', text: '小黄鸭在泡泡浴缸里晃呀晃，晚安小黄鸭！', voiceId: 'l4InspectDuck' }
     ],
+    bathDone: [
+      { speaker: 'lydia', text: '哗啦啦——洗完泡泡澡香喷喷的好舒服呀！小黄鸭拜拜！', voiceId: 'l4BathDone' }
+    ],
     inspectMirror: [
       { speaker: 'lydia', text: '镜子里的我笑得真甜，这身打扮我也好喜欢呀！', voiceId: 'l4InspectMirror' }
     ],

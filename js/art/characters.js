@@ -2675,6 +2675,7 @@
     const lydia = state.lydia;
     if (lydia.animState === 'inCar' || (state.phase === 'complete' && !lydia.sleepInBed)) return;
     if (lydia.animState === 'sleep' && !lydia.sleepInBed) return;
+    if (lydia.animState === 'bath' && !lydia.inBathtub) return;
 
     const skin = (state && state.skin) || (lydia && lydia.skin) || 'classic';
     const isClassic = skin === 'classic';
@@ -2686,7 +2687,9 @@
     const eating = lydia.animState === 'eat';
     const drinking = lydia.animState === 'drink';
     const brushing = lydia.animState === 'brush';
+    const bathing = lydia.animState === 'bath';
     const sleeping = lydia.animState === 'sleep';
+    const eyesAsleep = sleeping && (lydia.sleepEyesClosed !== false);
     const sliding = lydia.animState === 'slide';
     const swinging = lydia.animState === 'swing';
     const hairSwinging = lydia.animState === 'hairSwing';
@@ -2705,7 +2708,7 @@
       drawY = 445 + p * 145;
     }
 
-    const blink = sleeping || (t % 3.4) > 3.26;
+    const blink = eyesAsleep || (t % 3.4) > 3.26;
     const swingAng = Math.sin(t * 5.2) * 0.42;
 
     const groundY = -10;
@@ -2848,7 +2851,10 @@
     } else if (drinking) {
       nearHandTarget = { x: 12, y: -68 + Math.sin(t * 4.5) * 3.0, bendDir: -1 };
     } else if (brushing) {
-      nearHandTarget = { x: 11 + Math.sin(t * 16) * 5.0, y: -86 + Math.cos(t * 16) * 1.6, bendDir: -1 };
+      nearHandTarget = { x: 2 + Math.sin(t * 16) * 4.2, y: -85 + Math.cos(t * 16) * 1.4, bendDir: -1 };
+    } else if (bathing) {
+      farHandTarget = { x: 22, y: -64 + Math.sin(t * 10) * 9, bendDir: -1 };
+      nearHandTarget = { x: 6, y: -66 + Math.cos(t * 10) * 9, bendDir: -1 };
     } else if (sleeping) {
       nearHandTarget = { x: 8, y: -52, bendDir: -1 };
     } else if (items.artwork) {
@@ -2877,6 +2883,8 @@
       poseKey = 'slide';
     } else if (sleeping) {
       poseKey = 'sleep';
+    } else if (bathing) {
+      poseKey = 'bath';
     } else if (picking) {
       poseKey = 'pickup';
       transDur = 0.18;
@@ -2919,7 +2927,7 @@
         farHand: farHandTarget,
         nearHand: nearHandTarget
       },
-      { t: t, duration: transDur, snap: sliding || swinging || hairSwinging || sleeping }
+      { t: t, duration: transDur, snap: sliding || swinging || hairSwinging || sleeping || bathing }
     );
 
     const hipY = -64 + pose.pelvisDrop;
@@ -2929,7 +2937,7 @@
     const nearLegIK = Skel.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 27.2, 27.2, 1);
 
     ctx.save();
-    if (!sliding && !swinging && !hairSwinging && !sleeping) {
+    if (!sliding && !swinging && !hairSwinging && !sleeping && !bathing) {
       const shadowScale = happy ? 0.86 : 1;
       P.drawShadowEllipse(ctx, drawX, C.WALK_Y + 6, (walking ? 31 : 28) * shadowScale, 9 * shadowScale, 0.25);
     }
@@ -3025,13 +3033,15 @@
     // Skin-specific torso / bodice (+ backpack strap)
     drawLydiaTorso(ctx, skin, shY, breath, items, sliding, swinging || hairSwinging, INK);
 
-    // Near arm (-14) — IN FRONT OF torso (+ carried props!)
+    // Near arm (-14) — normally IN FRONT OF torso, and while brushing drawn IN FRONT OF face too!
     const nearArmIK = Skel.solveLimbTarget(-14, shY, pose.nearHand, 18.5, 18.5, -1);
-    drawLydiaArm(ctx, skin, true, -14, shY, nearArmIK, skinMain, INK);
-
-    // Carried props anchored cleanly to the near hand!
     const hx = nearArmIK.endX;
     const hy = nearArmIK.endY;
+    if (!brushing) {
+      drawLydiaArm(ctx, skin, true, -14, shY, nearArmIK, skinMain, INK);
+    }
+
+    // Carried props anchored cleanly to the near hand (brushing toothbrush is drawn in front of face after head!)
     if (eating) {
       ctx.save();
       ctx.translate(hx + 6, hy - 4);
@@ -3053,7 +3063,6 @@
       ctx.beginPath();
       ctx.arc(8.5, -1, 4.2, -Math.PI * 0.5, Math.PI * 0.5);
       ctx.stroke();
-      // Rising warm steam
       ctx.strokeStyle = 'rgba(255, 252, 240, 0.78)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -3062,28 +3071,8 @@
       ctx.stroke();
       ctx.restore();
     } else if (brushing) {
-      // Pink storybook toothbrush + sparkling mint bubbles!
-      ctx.save();
-      ctx.translate(hx + 4, hy - 4);
-      ctx.rotate(-0.25);
-      P.fillStrokeRounded(ctx, -14, -2.5, 26, 5, 2.2, '#f28aa8', INK, 1.5);
-      P.fillStrokeRounded(ctx, 6, -7.5, 8, 5.5, 1.8, '#e8fbff', INK, 1.3);
-      ctx.restore();
-      // Floating iridescent toothpaste foam bubbles
-      for (let bi = 0; bi < 4; bi++) {
-        const bx = hx + 10 + Math.sin(t * 7 + bi * 1.9) * 10;
-        const by = hy - 14 - ((t * 28 + bi * 11) % 26);
-        const br = 3 + (bi % 3) * 1.4;
-        ctx.fillStyle = 'rgba(232, 252, 255, 0.85)';
-        ctx.strokeStyle = '#7ec8e3';
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.arc(bx, by, br, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
+      // Drawn in front of face after head below!
     } else if (items.tableware) {
-      // Stack of pastel bowls & chopsticks
       ctx.save();
       ctx.translate(hx + 8, hy + 2);
       P.fillStrokeRounded(ctx, -12, -5, 24, 12, 5, '#fff9ee', INK, 1.6);
@@ -3181,7 +3170,7 @@
       ctx.restore();
     } else if (items.paper) {
       P.fillStrokeRounded(ctx, hx - 4, hy - 8, 22, 26, 2, '#fffdf8', INK, 1.6);
-    } else if (skin === 'wizard' && !sliding && !swinging && !hairSwinging && !picking && !sleeping) {
+    } else if (skin === 'wizard' && !sliding && !swinging && !hairSwinging && !picking && !sleeping && !bathing) {
       drawWizardWand(ctx, hx, hy, wizardCastActive, t, INK);
     }
 
@@ -3227,8 +3216,8 @@
     const mouthOpen = eating
       ? Math.max(0, Math.sin(t * 11) * 0.45)
       : brushing
-      ? 0.25 + Math.abs(Math.sin(t * 16)) * 0.2
-      : sleeping
+      ? 0.28 + Math.abs(Math.sin(t * 16)) * 0.18
+      : eyesAsleep
       ? 0
       : speech.mouthOpen;
     Rig2D.drawStorybookFace(ctx, {
@@ -3238,15 +3227,51 @@
       },
       blush: { color: 'rgba(236, 172, 154, 0.27)', ovals: [[-7.0, -93.8, 4.1, 2.4], [18.6, -93.8, 4.0, 2.4]] },
       eyes: {
-        color: '#241b20', closed: blink || happy || eating || drinking || sleeping, closedY: -101.2, closedR: 4.3, closedLw: 2.4,
+        color: '#241b20', closed: blink || happy || eating || drinking || eyesAsleep, closedY: -101.2, closedR: 4.3, closedLw: 2.4,
         centers: [[-2.5, -102.0, -0.05], [14.8, -102.0, 0.05]],
         rx: 3.7, ry: 2.6, lookX: lookX, lookY: lookY, catchlightR: 1.1
       },
       nose: { color: '#d39a82', lw: 1.5, x: 7.6, y: -98.0, r: 2.0 },
-      mouth: { x: 6.8, y: -90.6, style: happy || eating || drinking || hairSwinging ? 'happy' : 'smile', open: mouthOpen, phase: speech.phase, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
+      mouth: { x: 6.8, y: -90.6, style: happy || eating || drinking || bathing || hairSwinging ? 'happy' : 'smile', open: mouthOpen, phase: speech.phase, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
     });
 
     ctx.restore(); // head
+
+    // Foreground brushing hand, pink toothbrush & sparkling mint foam bubbles — cleanly IN FRONT OF face & mouth!
+    if (brushing) {
+      // Toothbrush held cleanly in hand with bristles brushing right over her mouth
+      ctx.save();
+      ctx.translate(hx + 2, hy - 3);
+      ctx.rotate(-0.22);
+      P.fillStrokeRounded(ctx, -12, -2.6, 26, 5.2, 2.4, '#f28aa8', INK, 1.6);
+      P.fillStrokeRounded(ctx, 7, -8.0, 8.5, 6.0, 2.0, '#ffffff', INK, 1.4);
+      // Soft foam puff right on bristles
+      ctx.fillStyle = 'rgba(232, 252, 255, 0.94)';
+      ctx.strokeStyle = '#7ec8e3';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(11, -9, 4.2, 0, Math.PI * 2);
+      ctx.arc(14.5, -7, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      // Near arm & hand layered cleanly IN FRONT OF cheek gripping the toothbrush handle!
+      drawLydiaArm(ctx, skin, true, -14, shY, nearArmIK, skinMain, INK);
+      // Floating iridescent toothpaste foam bubbles drifting upward from mouth!
+      for (let bi = 0; bi < 5; bi++) {
+        const bx = hx + 9 + Math.sin(t * 7 + bi * 1.9) * 11;
+        const by = hy - 12 - ((t * 28 + bi * 10) % 28);
+        const br = 3.2 + (bi % 3) * 1.5;
+        ctx.fillStyle = 'rgba(236, 253, 255, 0.9)';
+        ctx.strokeStyle = '#7ec8e3';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
     ctx.restore(); // torso
     ctx.restore(); // root
   }

@@ -742,24 +742,37 @@
           P.fillStrokeRounded(ctx, 513 + b * 12, sy + 14, 11, 44, 2, bCols[(b + 2) % bCols.length], INK, 1.3);
         }
         if (!plot.hasBedtimeBook && !plot.storyRead) {
-          // Open golden-star storybook nestled on shelf!
+          // Upright closed bedtime storybook facing directly toward us so the starry front cover is clearly visible!
           ctx.save();
-          ctx.translate(562, sy + 46);
-          ctx.fillStyle = '#fff9e6';
+          ctx.translate(564, sy + 32);
+          // Coral ribbon bookmark peeking out bottom
+          ctx.fillStyle = '#e06d53';
           ctx.strokeStyle = INK;
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
-          ctx.moveTo(-22, 6); ctx.quadraticCurveTo(-11, -12, 0, -4);
-          ctx.quadraticCurveTo(11, -12, 22, 6);
-          ctx.quadraticCurveTo(11, 10, 0, 6);
-          ctx.quadraticCurveTo(-11, 10, -22, 6);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
-          P.drawFourPointStar(ctx, -10, -1, 4.5, '#f2b84b');
-          P.drawFourPointStar(ctx, 10, -1, 4.5, '#f2b84b');
+          ctx.moveTo(4, 24); ctx.lineTo(10, 24); ctx.lineTo(10, 31); ctx.lineTo(7, 28.5); ctx.lineTo(4, 31);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Cream page block thickness on right edge
+          P.fillStrokeRounded(ctx, -16, -24, 36, 48, 3, '#fff9eb', INK, 1.5);
+          // Royal starry-night front cover facing forward!
+          const cv = ctx.createLinearGradient(-18, -25, 16, 23);
+          cv.addColorStop(0, '#4c4696');
+          cv.addColorStop(1, '#2f2964');
+          P.fillStrokeRounded(ctx, -19, -25, 35, 49, 3.5, cv, INK, 1.8);
+          // Golden spine strip & delicate gilded frame border
+          ctx.fillStyle = '#e8b954';
+          ctx.fillRect(-18, -24, 5, 47);
+          ctx.strokeStyle = '#f2ce74';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(-11.5, -20.5, 24, 40);
+          // Cover illustration: glowing crescent moon & golden stars!
+          P.drawCrescentMoon(ctx, 1, -4, 7.2, { fill: '#ffe985', glowColor: 'rgba(255, 232, 132, 0.45)', glowRadius: 14 });
+          P.drawFourPointStar(ctx, -6, 9, 3.8, '#fff5c4');
+          P.drawFourPointStar(ctx, 7, 11, 3.2, '#ffd670');
+          P.drawFourPointStar(ctx, 6, -14, 2.8, '#fff5c4');
           ctx.restore();
           if (plot.teethBrushed) {
-            P.drawSparkles(ctx, 562, sy + 32, 42, t);
+            P.drawSparkles(ctx, 564, sy + 30, 42, t);
           }
         }
       } else {
@@ -893,26 +906,23 @@
     // Thick plush mattress & beveled wooden bedrail
     P.fillStrokeRounded(ctx, 114, 474, 232, 82, 10, '#f7f1e6', INK, 2.3);
     P.fillStrokeRounded(ctx, 108, 520, 244, 34, 6, '#b88256', INK, 2.3);
-    // Fluffy sculpted pillow with gentle crease shading
+    // Fluffy sculpted pillow with gentle crease shading (widened slightly rightward to cradle Lydia's head away from headboard!)
     P.drawClippedShape(ctx, function () {
-      P.roundedRect(ctx, 118, 430, 88, 48, 18);
+      P.roundedRect(ctx, 124, 428, 96, 48, 18);
     }, '#fffdf9', INK, 2.1, function () {
-      const pg = ctx.createLinearGradient(118, 430, 118, 478);
+      const pg = ctx.createLinearGradient(124, 428, 124, 476);
       pg.addColorStop(0, '#ffffff');
       pg.addColorStop(0.75, '#f4ece2');
       pg.addColorStop(1, '#e5d8c8');
       ctx.fillStyle = pg;
-      ctx.fillRect(118, 430, 88, 48);
+      ctx.fillRect(124, 428, 96, 48);
     });
 
-    // Plush Bunny tucked on left side of pillow
-    Props.drawPlushBunny(ctx, 142, 430, 0.86);
-
-    // If Lydia is tucked into bed, render HER EXACT SELECTED SKIN nestled on the pillow!
+    // If Lydia is tucked into bed, render HER EXACT SELECTED SKIN shifted comfortably rightward on the pillow, away from the headboard!
     if (state.lydia && state.lydia.animState === 'sleep') {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(112, 370, 234, 152);
+      ctx.rect(116, 366, 232, 158);
       ctx.clip();
       const prevSleep = state.lydia.sleepInBed;
       const prevX = state.lydia.x;
@@ -920,9 +930,9 @@
       state.lydia.sleepInBed = true;
       state.lydia.x = 0;
       state.lydia.faceDir = 1;
-      ctx.translate(292, 488);
+      ctx.translate(342, 492);
       ctx.rotate(-Math.PI * 0.43);
-      ctx.scale(0.88, 0.88);
+      ctx.scale(0.86, 0.86);
       ctx.translate(0, -C.WALK_Y);
       Chars.drawLydia(ctx, state, t, {});
       state.lydia.sleepInBed = prevSleep;
@@ -931,50 +941,50 @@
       ctx.restore();
     }
 
-    // Storybook Stitched Pastel Patchwork Quilt (coral, ochre, sage, cream, lavender) + folded cream duvet cuff
+    // Storybook Stitched Pastel Patchwork Quilt tucked cozily high over Lydia's shoulders!
     P.drawClippedShape(ctx, function () {
       ctx.beginPath();
-      ctx.moveTo(186, 456);
-      ctx.quadraticCurveTo(266, 450, 346, 458);
-      ctx.quadraticCurveTo(352, 495, 346, 532);
-      ctx.lineTo(186, 532);
-      ctx.quadraticCurveTo(180, 494, 186, 456);
+      ctx.moveTo(208, 452);
+      ctx.quadraticCurveTo(278, 446, 346, 456);
+      ctx.quadraticCurveTo(352, 494, 346, 532);
+      ctx.lineTo(208, 532);
+      ctx.quadraticCurveTo(202, 492, 208, 452);
       ctx.closePath();
     }, '#e89988', INK, 2.3, function () {
-      ctx.fillStyle = '#f2ca8f'; ctx.fillRect(236, 450, 54, 42);
-      ctx.fillStyle = '#b9a6d2'; ctx.fillRect(290, 450, 62, 42);
-      ctx.fillStyle = '#f3ece0'; ctx.fillRect(182, 492, 54, 42);
-      ctx.fillStyle = '#f2cab6'; ctx.fillRect(236, 492, 54, 42);
-      ctx.fillStyle = '#97c4ad'; ctx.fillRect(290, 492, 62, 42);
-      // Soft draped shadow near lower hem
+      ctx.fillStyle = '#f2ca8f'; ctx.fillRect(252, 446, 46, 44);
+      ctx.fillStyle = '#b9a6d2'; ctx.fillRect(298, 446, 54, 44);
+      ctx.fillStyle = '#f3ece0'; ctx.fillRect(202, 490, 50, 44);
+      ctx.fillStyle = '#f2cab6'; ctx.fillRect(252, 490, 46, 44);
+      ctx.fillStyle = '#97c4ad'; ctx.fillRect(298, 490, 54, 44);
       const qg = ctx.createLinearGradient(0, 505, 0, 534);
       qg.addColorStop(0, 'rgba(92, 54, 44, 0)');
       qg.addColorStop(1, 'rgba(92, 54, 44, 0.22)');
       ctx.fillStyle = qg;
-      ctx.fillRect(180, 505, 174, 30);
-      // Quilting stitch lines
+      ctx.fillRect(200, 505, 154, 30);
       ctx.strokeStyle = 'rgba(116, 72, 58, 0.42)';
       ctx.lineWidth = 1.4;
       ctx.setLineDash([4.5, 3.5]);
       ctx.beginPath();
-      ctx.moveTo(236, 452); ctx.lineTo(236, 532);
-      ctx.moveTo(290, 452); ctx.lineTo(290, 532);
-      ctx.moveTo(182, 492); ctx.lineTo(350, 492);
+      ctx.moveTo(252, 448); ctx.lineTo(252, 532);
+      ctx.moveTo(298, 448); ctx.lineTo(298, 532);
+      ctx.moveTo(202, 490); ctx.lineTo(350, 490);
       ctx.stroke();
       ctx.setLineDash([]);
-      // Soft folded cream duvet turn-down cuff
-      P.fillStrokeRounded(ctx, 179, 454, 20, 80, 8, '#fffdf7', INK, 1.9);
+      P.fillStrokeRounded(ctx, 201, 450, 19, 84, 8, '#fffdf7', INK, 1.9);
     });
+
+    // Plush Bunny sitting cozily on the quilt near the footboard (completely clear of Lydia's head & crown!)
+    Props.drawPlushBunny(ctx, 308, 464, 0.80);
 
     if (plot.teethBrushed && plot.hasBedtimeBook && !plot.storyRead) {
       P.drawSparkles(ctx, 232, 455, 62, t);
     }
 
-    // Mom lovingly beside the bed reading bedtime story!
+    // Mom lovingly beside the bed (faces RIGHT when greeting Lydia at door, turns LEFT when reading story!)
     if (World && World.isCharacterInRoom(state, 'mom', 'bedroom_night')) {
       const mc = state.characters.mom;
       const mx = mc && mc.x != null ? mc.x : 445;
-      const mFace = mc && mc.faceDir != null ? mc.faceDir : -1;
+      const mFace = mc && mc.faceDir != null ? mc.faceDir : 1;
       const mPose = (mc && mc.pose) || 'idle';
       Chars.drawCharacterWithSkinMagic(ctx, state, 'mom', mx, C.WALK_Y, t, function () {
         Chars.drawMom(ctx, mx, C.WALK_Y, mFace, mPose, t, {
@@ -987,20 +997,25 @@
       }
     }
 
-    // Gentle sleepy Zzz & dream stars floating up once Lydia falls asleep!
-    if (plot.sleeping || plot.sleepDim > 0.02) {
-      const dim = Math.min(0.58, plot.sleepDim || 0);
-      ctx.fillStyle = 'rgba(18, 22, 54, ' + dim.toFixed(3) + ')';
+    // Gradual dreamy night fade-out as Mom reads & Lydia drifts off to sleep!
+    if (plot.sleepDim > 0.01) {
+      const dim = Math.max(0, Math.min(1, plot.sleepDim || 0));
+      ctx.fillStyle = 'rgba(24, 27, 42, ' + dim.toFixed(3) + ')';
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    }
+
+    // Floating dreamy golden Zzz & dream stars ONLY once Lydia has actually drifted off to sleep (plot.asleep)!
+    if (plot.asleep) {
       ctx.save();
       ctx.font = '800 26px ' + C.FONT_FAMILY;
       ctx.textAlign = 'center';
+      const fadeOut = Math.max(0.18, 1 - Math.max(0, (plot.sleepDim || 0) - 0.65) * 2.2);
       for (let zi = 0; zi < 3; zi++) {
         const zp = ((t * 0.45 + zi * 0.33) % 1);
-        const zx = 212 + Math.sin(zp * 5 + zi) * 18 + zi * 12;
-        const zy = 410 - zp * 130;
-        const za = Math.sin(zp * Math.PI);
-        ctx.globalAlpha = za * 0.92;
+        const zx = 218 + Math.sin(zp * 5 + zi) * 18 + zi * 12;
+        const zy = 406 - zp * 126;
+        const za = Math.sin(zp * Math.PI) * fadeOut;
+        ctx.globalAlpha = za * 0.94;
         ctx.fillStyle = '#ffe994';
         ctx.fillText(zi === 1 ? 'Z' : 'z', zx, zy);
         P.drawFourPointStar(ctx, zx + 26, zy - 12, 6 * za + 2, '#fff5c4');
@@ -1267,10 +1282,39 @@
     P.drawCircleCluster(ctx, tubBubbles, '#93c8dc', 2.0);
     P.drawCircleCluster(ctx, tubBubbles, '#f8feff', 0);
 
+    // If Lydia hopped into the bubble bathtub, render HER EXACT SELECTED SKIN happily splashing inside!
+    const isBathing = Boolean(state.lydia && state.lydia.animState === 'bath');
+    if (isBathing) {
+      const Chars = window.LydiaGame.Art.Characters;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(840, 220, 330, 214);
+      ctx.clip();
+      const prevBath = state.lydia.inBathtub;
+      const prevX = state.lydia.x;
+      const prevFace = state.lydia.faceDir;
+      state.lydia.inBathtub = true;
+      state.lydia.x = 0;
+      state.lydia.faceDir = 1;
+      const splashBob = Math.sin(t * 7.5) * 3.5;
+      ctx.translate(918, 502 + splashBob);
+      ctx.scale(0.92, 0.92);
+      ctx.translate(0, -C.WALK_Y);
+      Chars.drawLydia(ctx, state, t, {});
+      state.lydia.inBathtub = prevBath;
+      state.lydia.x = prevX;
+      state.lydia.faceDir = prevFace;
+      ctx.restore();
+      // Foreground bubbly suds hugging Lydia's waist inside the tub!
+      const frontSuds = [[878, 422, 18], [904, 426, 17], [932, 424, 18], [958, 422, 16]];
+      P.drawCircleCluster(ctx, frontSuds, '#93c8dc', 1.8);
+      P.drawCircleCluster(ctx, frontSuds, '#ffffff', 0);
+    }
+
     // Sculpted Yellow Rubber Ducky bobbing happily in the bubbles!
     const duckY = 406 + Math.sin(t * 2.8) * 3;
     ctx.save();
-    ctx.translate(1038, duckY);
+    ctx.translate(isBathing ? 1054 : 1038, duckY);
     ctx.fillStyle = '#ffd54f';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.8;

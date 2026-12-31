@@ -215,11 +215,11 @@
         },
         {
           id: 'bubble_tub',
-          type: 'inspect',
+          type: 'action',
           label: '泡泡浴缸与小黄鸭',
-          actionVerb: '看看',
+          actionVerb: '洗泡泡澡',
           rect: { x: 836, y: 372, w: 338, h: 180 },
-          walkTargetX: 835,
+          walkTargetX: 815,
           faceDir: 1
         }
       ]
