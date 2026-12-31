@@ -204,6 +204,102 @@
     };
   }
 
+  const WALK_PRESETS = {
+    adult: {
+      strideLen: 26,
+      liftHeight: 18,
+      groundY: -10,
+      pelvisBase: 3.5,
+      pelvisAmp: 6.0,
+      farSwingAmp: 20,
+      nearSwingAmp: 20,
+      armLiftFwd: 10,
+      armLiftBack: 2,
+      torsoLean: 0.04
+    },
+    child: {
+      strideLen: 19,
+      liftHeight: 13,
+      groundY: -10,
+      pelvisBase: 2.8,
+      pelvisAmp: 5.5,
+      farSwingAmp: 17,
+      nearSwingAmp: 19,
+      armLiftFwd: 8,
+      armLiftBack: 2,
+      torsoLean: 0.04
+    }
+  };
+
+  /**
+   * Unified walking gait solver shared by all humanoid skeletons (adults, Lydia, child NPCs).
+   * Produces counter-phase foot trajectories, anatomically phased pelvis bounce (lowest at
+   * wide stance, highest at mid-stance passing), forward lean, and counter-phase arm targets
+   * with orientation-correct elbow bendDir (-forwardDir).
+   */
+  function computeWalkGait(walkPhase, cfg) {
+    const c = cfg || {};
+    const preset = WALK_PRESETS[c.preset] || WALK_PRESETS.child;
+    const phase = walkPhase || 0;
+    const forwardDir = c.forwardDir != null ? (c.forwardDir >= 0 ? 1 : -1) : 1;
+
+    const strideLen = c.strideLen != null ? c.strideLen : preset.strideLen;
+    const liftHeight = c.liftHeight != null ? c.liftHeight : preset.liftHeight;
+    const groundY = c.groundY != null ? c.groundY : preset.groundY;
+    const pelvisBase = c.pelvisBase != null ? c.pelvisBase : preset.pelvisBase;
+    const pelvisAmp = c.pelvisAmp != null ? c.pelvisAmp : preset.pelvisAmp;
+
+    const farSwingAmp = c.farSwingAmp != null
+      ? c.farSwingAmp
+      : (c.armSwingAmp != null ? c.armSwingAmp : preset.farSwingAmp);
+    const nearSwingAmp = c.nearSwingAmp != null
+      ? c.nearSwingAmp
+      : (c.armSwingAmp != null ? c.armSwingAmp : preset.nearSwingAmp);
+    const farLiftFwd = c.farArmLiftFwd != null
+      ? c.farArmLiftFwd
+      : (c.armLiftFwd != null ? c.armLiftFwd : preset.armLiftFwd);
+    const nearLiftFwd = c.nearArmLiftFwd != null
+      ? c.nearArmLiftFwd
+      : (c.armLiftFwd != null ? c.armLiftFwd : preset.armLiftFwd);
+    const armLiftBack = c.armLiftBack != null ? c.armLiftBack : preset.armLiftBack;
+    const torsoLean = c.torsoLean != null ? c.torsoLean : preset.torsoLean;
+
+    const farHandCenterX = c.farHandCenterX != null ? c.farHandCenterX : forwardDir * 16;
+    const nearHandCenterX = c.nearHandCenterX != null ? c.nearHandCenterX : -forwardDir * 14;
+    const farHandY = c.farHandY != null ? c.farHandY : (c.handY != null ? c.handY : -80);
+    const nearHandY = c.nearHandY != null ? c.nearHandY : (c.handY != null ? c.handY : -80);
+
+    // At phase=0 far leg is back (-strideLen) and near leg is forward (+strideLen):
+    // armSwing = -cos(phase) = -1 => far arm swings forward (+1), near arm swings back (-1).
+    const armSwing = -Math.cos(phase);
+    const farForward = -armSwing;
+    const nearForward = armSwing;
+    const elbowBendDir = -forwardDir;
+
+    // Pelvis is lowest at wide double-support (phase = 0, PI) and highest at passing (PI/2, 3PI/2).
+    const pelvisDrop = pelvisBase - Math.sin(Math.abs(Math.sin(phase)) * Math.PI * 0.5) * pelvisAmp;
+
+    return {
+      armSwing: armSwing,
+      forwardDir: forwardDir,
+      elbowBendDir: elbowBendDir,
+      pelvisDrop: pelvisDrop,
+      torsoTilt: forwardDir * torsoLean,
+      farFoot: computeWalkFootTarget(phase, strideLen, liftHeight, groundY),
+      nearFoot: computeWalkFootTarget(phase + Math.PI, strideLen, liftHeight, groundY),
+      farHand: {
+        x: farHandCenterX + forwardDir * farForward * farSwingAmp,
+        y: farHandY - Math.max(0, farForward) * farLiftFwd - Math.max(0, -farForward) * armLiftBack,
+        bendDir: elbowBendDir
+      },
+      nearHand: {
+        x: nearHandCenterX + forwardDir * nearForward * nearSwingAmp,
+        y: nearHandY - Math.max(0, nearForward) * nearLiftFwd - Math.max(0, -nearForward) * armLiftBack,
+        bendDir: elbowBendDir
+      }
+    };
+  }
+
   /**
    * Multi-harmonic organic breathing (slightly slower exhale than inhale, ~3.0s period).
    */
@@ -415,6 +511,8 @@
     solveTwoBoneIK: solveTwoBoneIK,
     solveLimbTarget: solveLimbTarget,
     computeWalkFootTarget: computeWalkFootTarget,
+    WALK_PRESETS: WALK_PRESETS,
+    computeWalkGait: computeWalkGait,
     getBreathing: getBreathing,
     getSpeakerSpeech: getSpeakerSpeech,
     getTalkingMotion: getTalkingMotion,

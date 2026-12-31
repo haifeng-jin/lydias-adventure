@@ -120,15 +120,6 @@
 
     const footRestFar = cfg.footRestFar || { x: 6, y: -10, footAngle: 0 };
     const footRestNear = cfg.footRestNear || { x: -6, y: -10, footAngle: 0 };
-    const targetPelvisDrop = walking ? 3.5 - Math.abs(Math.cos(walkPhase)) * 6 : 0;
-    const targetFarFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase, 26, 18, -10)
-      : { x: footRestFar.x, y: footRestFar.y, footAngle: footRestFar.footAngle || 0 };
-    const targetNearFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 26, 18, -10)
-      : { x: footRestNear.x, y: footRestNear.y, footAngle: footRestNear.footAngle || 0 };
-
-    const armSwing = walking ? -Math.cos(walkPhase) : 0;
     const shYBase = cfg.shYBase != null ? cfg.shYBase : -188;
     const shY = shYBase + breath.shoulderLift * 0.6;
     const farRest = cfg.farRest || { x: 28, y: -136 };
@@ -139,9 +130,28 @@
     const waveOnHappy = cfg.waveOnHappy !== false;
     const waveFreq = cfg.waveFreq || 6;
 
+    const gait = walking
+      ? Skel.computeWalkGait(walkPhase, {
+          preset: 'adult',
+          forwardDir: 1,
+          farHandCenterX: cfg.farWalkX != null ? cfg.farWalkX : 20,
+          nearHandCenterX: cfg.nearWalkX != null ? cfg.nearWalkX : -20,
+          farHandY: farRest.y + 2,
+          nearHandY: nearRest.y + 2
+        })
+      : null;
+
+    const targetPelvisDrop = gait ? gait.pelvisDrop : 0;
+    const targetFarFoot = gait
+      ? gait.farFoot
+      : { x: footRestFar.x, y: footRestFar.y, footAngle: footRestFar.footAngle || 0 };
+    const targetNearFoot = gait
+      ? gait.nearFoot
+      : { x: footRestNear.x, y: footRestNear.y, footAngle: footRestNear.footAngle || 0 };
+
     let farHandTarget = { x: farRest.x + breath.armDrift * 14, y: farRest.y, bendDir: -1 };
-    if (walking) {
-      farHandTarget = { x: (cfg.farWalkX != null ? cfg.farWalkX : 20) - armSwing * 20, y: farRest.y + 2, bendDir: -1 };
+    if (gait) {
+      farHandTarget = gait.farHand;
     } else if (pose === 'remind') {
       farHandTarget = { x: 58, y: farRest.y - 22 + Math.sin(t * 4) * 5, bendDir: -1 };
     } else if (pose === 'wave' || (waveOnHappy && pose === 'happy')) {
@@ -151,8 +161,8 @@
     }
 
     let nearHandTarget = { x: nearRest.x - breath.armDrift * 10, y: nearRest.y, bendDir: -1 };
-    if (walking) {
-      nearHandTarget = { x: (cfg.nearWalkX != null ? cfg.nearWalkX : -20) + armSwing * 20, y: nearRest.y + 2, bendDir: -1 };
+    if (gait) {
+      nearHandTarget = gait.nearHand;
     } else if (pose === 'happy' && cfg.nearHappy) {
       nearHandTarget = { x: cfg.nearHappy.x, y: cfg.nearHappy.y, bendDir: -1 };
     } else if (speech.talking) {
@@ -167,7 +177,7 @@
       {
         pelvisDrop: targetPelvisDrop,
         upperOffsetY: breath.chestRise + talk.torsoBounce * 0.65 + targetPelvisDrop,
-        torsoTilt: talk.torsoLean * 0.8 + (walking ? 0.04 : 0),
+        torsoTilt: talk.torsoLean * 0.8 + (gait ? gait.torsoTilt : 0),
         headAngle: breath.headTilt + talk.headNod,
         farFoot: targetFarFoot,
         nearFoot: targetNearFoot,
@@ -186,6 +196,106 @@
 
   function resolveWalkingAdultRig(t, pose, opts, cfg) {
     return resolveAdultRig(t, pose, opts, Object.assign({ waveOnHappy: true }, cfg));
+  }
+
+  /**
+   * Shared rig resolver for child NPCs (Sherry, Joyce, Classmate), delegating all walking
+   * kinematics to Skeleton.computeWalkGait so every child walks with identical gait physics
+   * and anatomically correct arm swing & elbow bend direction.
+   */
+  function resolveChildRig(t, opts, cfg) {
+    const Skel = window.LydiaGame.Skeleton;
+    const o = opts || {};
+    const charId = o.charId || cfg.charId;
+    const walking = Boolean(o.walking);
+    const walkPhase = o.walkPhase || 0;
+    const walkDir = cfg.fixedWalkDir != null
+      ? cfg.fixedWalkDir
+      : (o.faceDir != null ? (o.faceDir >= 0 ? 1 : -1) : -1);
+    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
+    const breath = Skel.getBreathing(t, cfg.breathSeed);
+    const talk = Skel.getTalkingMotion(speech, t, cfg.talkSeed);
+    const blink = cfg.blinkPeriod ? (t % cfg.blinkPeriod) > (cfg.blinkPeriod - 0.14) : false;
+    const shY = (cfg.shYBase != null ? cfg.shYBase : -114) + breath.shoulderLift * 0.6;
+
+    const farShX = walkDir * (cfg.walkFarShOffset != null ? cfg.walkFarShOffset : 15);
+    const nearShX = -walkDir * (cfg.walkNearShOffset != null ? cfg.walkNearShOffset : 14);
+    const gait = walking
+      ? Skel.computeWalkGait(walkPhase, {
+          preset: 'child',
+          forwardDir: walkDir,
+          farHandCenterX: cfg.walkFarCenterX != null ? cfg.walkFarCenterX : farShX,
+          nearHandCenterX: cfg.walkNearCenterX != null ? cfg.walkNearCenterX : nearShX,
+          handY: cfg.walkHandY != null ? cfg.walkHandY : -78,
+          farSwingAmp: cfg.farSwingAmp,
+          nearSwingAmp: cfg.nearSwingAmp
+        })
+      : null;
+
+    const targetPelvisDrop = gait ? gait.pelvisDrop : 0;
+    const targetFarFoot = gait ? gait.farFoot : { x: 8, y: -10, footAngle: 0 };
+    const targetNearFoot = gait ? gait.nearFoot : { x: -8, y: -10, footAngle: 0 };
+    const leanFactor = cfg.talkLeanFactor != null ? cfg.talkLeanFactor : 0.8;
+
+    const poseSpec = {
+      pelvisDrop: targetPelvisDrop,
+      upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + targetPelvisDrop,
+      torsoTilt: talk.torsoLean * leanFactor + (gait ? gait.torsoTilt : 0),
+      headAngle: breath.headTilt + talk.headNod,
+      farFoot: targetFarFoot,
+      nearFoot: targetNearFoot
+    };
+
+    if (cfg.mode === 'front') {
+      if (gait) {
+        poseSpec.leftHand = walkDir < 0 ? gait.farHand : gait.nearHand;
+        poseSpec.rightHand = walkDir < 0 ? gait.nearHand : gait.farHand;
+      } else {
+        const idleHands = cfg.getIdleHands(breath, talk, speech);
+        poseSpec.leftHand = idleHands.leftHand;
+        poseSpec.rightHand = idleHands.rightHand;
+      }
+    } else {
+      if (gait) {
+        poseSpec.farHand = gait.farHand;
+        poseSpec.nearHand = gait.nearHand;
+      } else {
+        const idleHands = cfg.getIdleHands(breath, talk, speech);
+        poseSpec.farHand = idleHands.farHand;
+        poseSpec.nearHand = idleHands.nearHand;
+      }
+    }
+
+    if (typeof cfg.extendPose === 'function') {
+      cfg.extendPose(poseSpec, breath, talk, speech);
+    }
+
+    const posePrefix = walking ? 'walk' : (cfg.idlePosePrefix || 'idle');
+    const poseKey = posePrefix + '_' + (speech.talking ? 'talk' : 'idle');
+    const resolved = resolveCharacterPose(
+      o,
+      charId,
+      poseKey,
+      poseSpec,
+      { t: t, duration: walking ? 0.2 : (speech.talking ? 0.34 : 0.4) },
+      { walking: walking, talking: speech.talking, boundPreset: cfg.boundPreset || 'childFront' }
+    );
+
+    return {
+      walking: walking,
+      walkPhase: walkPhase,
+      walkDir: walkDir,
+      farSide: walkDir < 0 ? 'left' : 'right',
+      farShX: farShX,
+      nearShX: nearShX,
+      elbowBendDir: gait ? gait.elbowBendDir : null,
+      speech: speech,
+      breath: breath,
+      talk: talk,
+      blink: blink,
+      shY: shY,
+      resolved: resolved
+    };
   }
 
   function drawAdultIKLegsWithFlats(ctx, hipY, farFoot, nearFoot, style) {
@@ -2556,10 +2666,32 @@
     const blink = (t % 3.4) > 3.26;
     const swingAng = Math.sin(t * 5.2) * 0.42;
 
+    const groundY = -10;
+    const walkGait = walking
+      ? Skel.computeWalkGait(lydia.walkPhase, {
+          preset: 'child',
+          strideLen: 20,
+          liftHeight: 13,
+          groundY: groundY,
+          pelvisBase: 2.8,
+          pelvisAmp: 6.5,
+          forwardDir: 1,
+          farHandCenterX: 14,
+          nearHandCenterX: -12,
+          farSwingAmp: 18,
+          nearSwingAmp: 20,
+          handY: -26,
+          farArmLiftFwd: 8,
+          nearArmLiftFwd: 9,
+          armLiftBack: 0,
+          torsoLean: 0
+        })
+      : null;
+
     // 1. Target pelvis vertical motion (standing legs relaxed & straight; walk/pickup crouch bend smoothly!)
     let targetPelvisDrop = breath.chestRise * 0.28 + talk.torsoBounce * 0.3;
-    if (walking) {
-      targetPelvisDrop = 2.8 - Math.sin(Math.abs(Math.sin(lydia.walkPhase)) * Math.PI * 0.5) * 6.5;
+    if (walkGait) {
+      targetPelvisDrop = walkGait.pelvisDrop;
     } else if (picking) {
       const p = Math.max(0, Math.min(1, lydia.animTimer / 0.48));
       targetPelvisDrop = 1.0 + Math.sin(p * Math.PI) * 14;
@@ -2570,11 +2702,8 @@
     }
 
     // 2. Target foot positions (far leg +6 directly under hip when standing, near leg -6)
-    const groundY = -10;
-    const strideLen = 20;
-    const liftHeight = 13;
-    const targetFarFoot = walking
-      ? Skel.computeWalkFootTarget(lydia.walkPhase, strideLen, liftHeight, groundY)
+    const targetFarFoot = walkGait
+      ? walkGait.farFoot
       : sliding
       ? { x: 22, y: -26, footAngle: 0.22 }
       : swinging
@@ -2583,8 +2712,8 @@
       ? { x: 6, y: groundY - Math.abs(Math.sin(t * 7)) * 6, footAngle: 0.08 }
       : { x: 6, y: groundY, footAngle: 0 };
 
-    const targetNearFoot = walking
-      ? Skel.computeWalkFootTarget(lydia.walkPhase + Math.PI, strideLen, liftHeight, groundY)
+    const targetNearFoot = walkGait
+      ? walkGait.nearFoot
       : sliding
       ? { x: 15, y: -23, footAngle: 0.2 }
       : swinging
@@ -2607,7 +2736,7 @@
     // 3. Target torso, head & arm kinematics in torso-local coords
     const targetTorsoTilt = motion.lean + talk.torsoLean + (picking ? 0.16 : 0) + (eating ? 0.05 : 0);
     const targetHeadAngle = breath.headTilt + talk.headNod + lookY * 0.03;
-    const armSwing = walking ? -Math.cos(lydia.walkPhase) : 0;
+    const armSwing = walkGait ? walkGait.armSwing : 0;
 
     const poseId = (lydia && lydia.poseId) || 'lydia';
     const activeEgg = getActiveSkinEgg(state);
@@ -2637,8 +2766,8 @@
       farHandTarget = { x: 30, y: -96, bendDir: -1 };
     } else if (happy && !items.artwork) {
       farHandTarget = { x: 30, y: -96 + Math.sin(t * 9) * 4, bendDir: -1 };
-    } else if (walking) {
-      farHandTarget = { x: 14 - armSwing * 18, y: -26 - Math.max(0, -armSwing) * 8, bendDir: -1 };
+    } else if (walkGait) {
+      farHandTarget = walkGait.farHand;
     } else if (speech.talking) {
       farHandTarget = {
         x: 26 + Math.sin(speech.phase * 5.2) * 4 * speech.energy,
@@ -2680,8 +2809,8 @@
         y: -46 - talk.elbowFlex * 8 - talk.gestureWave * 0.65,
         bendDir: -1
       };
-    } else if (walking) {
-      nearHandTarget = { x: -12 + armSwing * 20, y: -26 - Math.max(0, armSwing) * 9, bendDir: -1 };
+    } else if (walkGait) {
+      nearHandTarget = walkGait.nearHand;
     }
 
     // 4. Smooth engine-level pose transition (idle <-> talk <-> walk <-> happy <-> pickup)
@@ -4198,63 +4327,46 @@
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
     const walking = Boolean(o.walking);
-    const walkPhase = o.walkPhase || 0;
-    const armSwing = walking ? -Math.cos(walkPhase) : 0;
-    const targetPelvisDrop = walking ? 2.8 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
-    const targetFarFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase, 19, 13, -10)
-      : { x: 8, y: -10, footAngle: 0 };
-    const targetNearFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 19, 13, -10)
-      : { x: -8, y: -10, footAngle: 0 };
-    const holdingBlock = !getCharMagicEffect(o.state, o.charId || 'sherry') && o.holdingProp !== false;
-    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Skel.getBreathing(t, 4.0);
-    const talk = Skel.getTalkingMotion(speech, t, 3.8);
-    const blink = (t % 3.8) > 3.66;
+    const holdingBlock = !walking && !getCharMagicEffect(o.state, o.charId || 'sherry') && o.holdingProp !== false;
 
-    const shY = -114 + breath.shoulderLift * 0.6;
-    const leftHandTarget = walking
-      ? { x: -24 + armSwing * 14, y: -82 - Math.abs(armSwing) * 4, bendDir: 1 }
-      : holdingBlock
-      ? (speech.talking
-          ? { x: -46 + Math.sin(speech.phase * 6.5) * 6, y: -136 - talk.elbowFlex * 8, bendDir: 1 }
-          : { x: -46 + Math.sin(t * 5.2) * 6, y: -146, bendDir: 1 })
-      : (speech.talking
-          ? { x: -44 + Math.sin(speech.phase * 6.5) * 6, y: -136 - talk.elbowFlex * 8, bendDir: 1 }
-          : { x: -36 + Math.sin(t * 4.2) * 5, y: -134, bendDir: 1 });
-
-    // Natural block-cradling arm: elbow bends outward (+1), hand cradles underside in front of right waist/chest
-    const rightHandTarget = walking
-      ? { x: 24 - armSwing * 14, y: -82 - Math.abs(armSwing) * 4, bendDir: 1 }
-      : holdingBlock
-      ? {
-          x: 13,
-          y: -89 + breath.armDrift * 8 + (speech.talking ? -talk.elbowFlex * 5 : 0),
-          bendDir: 1
-        }
-      : (speech.talking
-          ? { x: 16 - talk.elbowFlex * 2, y: -92 - talk.gestureWave * 0.45, bendDir: 1 }
-          : { x: 22 + breath.armDrift * 6, y: -80, bendDir: 1 });
-
-    const poseKey = (walking ? 'walk_' : (holdingBlock ? 'block_' : 'free_')) + (speech.talking ? 'talk' : 'idle');
-    const resolved = resolveCharacterPose(
-      o,
-      o.charId || 'sherry',
-      poseKey,
-      {
-        pelvisDrop: targetPelvisDrop,
-        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + targetPelvisDrop,
-        torsoTilt: talk.torsoLean * 0.8,
-        headAngle: breath.headTilt + talk.headNod,
-        farFoot: targetFarFoot,
-        nearFoot: targetNearFoot,
-        leftHand: leftHandTarget,
-        rightHand: rightHandTarget
-      },
-      { t: t, duration: walking ? 0.2 : (speech.talking ? 0.34 : 0.4) },
-      { walking: walking, talking: speech.talking, boundPreset: 'childFront' }
-    );
+    const rig = resolveChildRig(t, o, {
+      charId: 'sherry',
+      mode: 'front',
+      breathSeed: 4.0,
+      talkSeed: 3.8,
+      blinkPeriod: 3.8,
+      shYBase: -114,
+      walkFarShOffset: 15,
+      walkNearShOffset: 14,
+      walkHandY: -78,
+      idlePosePrefix: holdingBlock ? 'block' : 'free',
+      boundPreset: 'childFront',
+      getIdleHands: function (breath, talk, speech) {
+        const leftHand = holdingBlock
+          ? (speech.talking
+              ? { x: -46 + Math.sin(speech.phase * 6.5) * 6, y: -136 - talk.elbowFlex * 8, bendDir: 1 }
+              : { x: -46 + Math.sin(t * 5.2) * 6, y: -146, bendDir: 1 })
+          : (speech.talking
+              ? { x: -44 + Math.sin(speech.phase * 6.5) * 6, y: -136 - talk.elbowFlex * 8, bendDir: 1 }
+              : { x: -36 + Math.sin(t * 4.2) * 5, y: -134, bendDir: 1 });
+        // Natural block-cradling arm: elbow bends outward (+1), hand cradles underside in front of right waist/chest
+        const rightHand = holdingBlock
+          ? {
+              x: 13,
+              y: -89 + breath.armDrift * 8 + (speech.talking ? -talk.elbowFlex * 5 : 0),
+              bendDir: 1
+            }
+          : (speech.talking
+              ? { x: 16 - talk.elbowFlex * 2, y: -92 - talk.gestureWave * 0.45, bendDir: 1 }
+              : { x: 22 + breath.armDrift * 6, y: -80, bendDir: 1 });
+        return { leftHand: leftHand, rightHand: rightHand };
+      }
+    });
+    const speech = rig.speech;
+    const breath = rig.breath;
+    const blink = rig.blink;
+    const shY = rig.shY;
+    const resolved = rig.resolved;
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
@@ -4265,13 +4377,15 @@
     const hairGloss = '#56444b';
     const sweatMain = '#5fb3a9';
     const sweatShade = '#4a988e';
+    const sweatDeep = '#3d8279';
     const sweatRib = '#52a399';
+    const sweatRibFar = '#438c83';
     const skirtMain = '#fbf4e6';
     const skirtShade = '#e9dec8';
 
     // IK legs with white ankle socks + teal stripe + mint-teal canvas Mary Jane sneakers
     drawChildIKLegs(ctx, -58 + resolved.pelvisDrop, resolved.farFoot, resolved.nearFoot, {
-      dir: walking ? (o.faceDir != null ? o.faceDir : -1) : 1,
+      dir: walking ? rig.walkDir : 1,
       legLen: 24.4,
       r0: 6.2, r1: 5.6, r2: 5.0,
       farHipX: 8, nearHipX: -8,
@@ -4306,9 +4420,54 @@
     ctx.rotate(resolved.torsoTilt);
     ctx.translate(0, 58);
 
+    const drawSherryArm = function (side, isFar) {
+      const isLeft = side === 'left';
+      const shX = walking ? (isFar ? rig.farShX : rig.nearShX) : (isLeft ? -20 : 20);
+      const handTarget = isLeft ? resolved.leftHand : resolved.rightHand;
+      const l1 = !isLeft && holdingBlock ? 18 : 19;
+      const l2 = !isLeft && holdingBlock ? 17 : 18;
+      const defaultBend = walking ? rig.elbowBendDir : 1;
+      const armIK = Skel.solveLimbTarget(shX, shY, handTarget, l1, l2, defaultBend);
+      const fill = isFar ? sweatShade : sweatMain;
+      const shade = isFar ? sweatDeep : sweatShade;
+      const cuff = isFar ? sweatRibFar : sweatRib;
+      const skinCol = isFar ? '#f3cfb4' : '#ffe0c7';
+      Rig2D.drawJointedLimb(ctx, shX, shY, armIK.midX, armIK.midY, armIK.endX, armIK.endY, 6.4, 5.5, 4.9, fill, shade, INK, 2.0, isFar ? undefined : { openStart: true });
+      drawRibbedCuff(ctx, armIK.endX, armIK.endY, armIK.ang2, cuff, INK);
+      if (!isLeft && holdingBlock) {
+        if (o.holdingBook) {
+          ctx.save();
+          ctx.translate(armIK.endX - 1, armIK.endY - 10);
+          ctx.rotate(-0.08);
+          window.LydiaGame.Art.Props.drawStorybook(ctx, 0, 0, 0.52);
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.translate(armIK.endX - 1, armIK.endY - 9);
+          ctx.rotate(-0.07);
+          P.fillStrokeRounded(ctx, -8.5, -8.5, 17, 17, 3, '#f2b84b', INK, 1.8);
+          ctx.fillStyle = '#f8d57e';
+          ctx.fillRect(-6, -6, 12, 4);
+          ctx.fillStyle = '#e06d53';
+          ctx.fillRect(-3, -1, 6, 6);
+          ctx.restore();
+        }
+        drawHand(ctx, armIK.endX, armIK.endY, 5.8, skinCol, INK);
+      } else {
+        drawHand(ctx, armIK.endX, armIK.endY, 6.0, skinCol, INK);
+      }
+    };
+
+    // When walking, draw far/leading arm BEHIND torso for true 3/4 side-walk depth
+    if (walking) {
+      drawSherryArm(rig.farSide, true);
+      Rig2D.drawShoulderOutline(ctx, rig.nearShX, shY, 6.4, INK, 2.0);
+    } else {
+      Rig2D.drawShoulderOutline(ctx, -20, shY, 6.4, INK, 2.0);
+      Rig2D.drawShoulderOutline(ctx, 20, shY, 6.4, INK, 2.0);
+    }
+
     // Cream pleated corduroy skirt with wooden buttons + cozy mint knit sweater
-    Rig2D.drawShoulderOutline(ctx, -20, shY, 6.4, INK, 2.0);
-    Rig2D.drawShoulderOutline(ctx, 20, shY, 6.4, INK, 2.0);
     ctx.save();
     ctx.translate(0, -58);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
@@ -4349,37 +4508,11 @@
     P.drawFourPointStar(ctx, 1.5, -110.5, 4.6, '#f6d165');
     ctx.restore();
 
-    // Left waving arm (-20) with ribbed cuff
-    const leftArmIK = Skel.solveLimbTarget(-20, shY, resolved.leftHand, 19, 18, 1);
-    Rig2D.drawJointedLimb(ctx, -20, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 6.4, 5.5, 4.9, sweatMain, sweatShade, INK, 2.0, { openStart: true });
-    drawRibbedCuff(ctx, leftArmIK.endX, leftArmIK.endY, leftArmIK.ang2, sweatRib, INK);
-    drawHand(ctx, leftArmIK.endX, leftArmIK.endY, 6.0, '#ffe0c7', INK);
-
-    // Right arm (+20): cradles wooden block in classroom, completely free on playground!
-    const rightArmIK = Skel.solveLimbTarget(20, shY, resolved.rightHand, holdingBlock ? 18 : 19, holdingBlock ? 17 : 18, 1);
-    Rig2D.drawJointedLimb(ctx, 20, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.4, 5.5, 4.9, sweatMain, sweatShade, INK, 2.0, { openStart: true });
-    drawRibbedCuff(ctx, rightArmIK.endX, rightArmIK.endY, rightArmIK.ang2, sweatRib, INK);
-    if (holdingBlock) {
-      if (o.holdingBook) {
-        ctx.save();
-        ctx.translate(rightArmIK.endX - 1, rightArmIK.endY - 10);
-        ctx.rotate(-0.08);
-        window.LydiaGame.Art.Props.drawStorybook(ctx, 0, 0, 0.52);
-        ctx.restore();
-      } else {
-        ctx.save();
-        ctx.translate(rightArmIK.endX - 1, rightArmIK.endY - 9);
-        ctx.rotate(-0.07);
-        P.fillStrokeRounded(ctx, -8.5, -8.5, 17, 17, 3, '#f2b84b', INK, 1.8);
-        ctx.fillStyle = '#f8d57e';
-        ctx.fillRect(-6, -6, 12, 4);
-        ctx.fillStyle = '#e06d53';
-        ctx.fillRect(-3, -1, 6, 6);
-        ctx.restore();
-      }
-      drawHand(ctx, rightArmIK.endX, rightArmIK.endY, 5.8, '#ffe0c7', INK);
+    if (walking) {
+      drawSherryArm(rig.farSide === 'left' ? 'right' : 'left', false);
     } else {
-      drawHand(ctx, rightArmIK.endX, rightArmIK.endY, 6.0, '#ffe0c7', INK);
+      drawSherryArm('left', false);
+      drawSherryArm('right', false);
     }
 
     // Head with breathing delay & talking nod
@@ -4443,7 +4576,7 @@
       eyes: {
         color: '#241b20', closed: blink, closedY: -155.8, closedR: 3.9, closedLw: 2.2,
         centers: [[-8.2, -156.0, -0.04], [8.2, -156.0, 0.04]],
-        rx: 3.3, ry: 2.5, catchlightR: 1.0, catchOffsetX: 0.9, catchOffsetY: -0.8
+        rx: 3.3, ry: 2.5, lookX: walking ? rig.walkDir * 1.4 : 0, catchlightR: 1.0, catchOffsetX: 0.9, catchOffsetY: -0.8
       },
       nose: { color: '#d39a82', lw: 1.3, x: 0, y: -151.8, r: 1.6 },
       mouth: { x: 0, y: -146.5, style: 'smile', open: speech.mouthOpen, phase: speech.phase, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
@@ -4460,57 +4593,46 @@
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
     const walking = Boolean(o.walking);
-    const walkPhase = o.walkPhase || 0;
-    const armSwing = walking ? -Math.cos(walkPhase) : 0;
-    const targetPelvisDrop = walking ? 2.8 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
-    const targetFarFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase, 19, 13, -10)
-      : { x: 8, y: -10, footAngle: 0 };
-    const targetNearFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 19, 13, -10)
-      : { x: -8, y: -10, footAngle: 0 };
-    const holdingBook = !getCharMagicEffect(o.state, o.charId || 'joyce') && o.holdingProp !== false;
-    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Skel.getBreathing(t, 5.2);
-    const talk = Skel.getTalkingMotion(speech, t, 4.9);
-    const blink = (t % 4.1) > 3.96;
+    const holdingBook = !walking && !getCharMagicEffect(o.state, o.charId || 'joyce') && o.holdingProp !== false;
 
-    const bookLiftTarget = breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 5 : 0);
-    const shY = -114 + breath.shoulderLift * 0.6;
-    const leftHandTarget = walking
-      ? { x: -24 + armSwing * 14, y: -82 - Math.abs(armSwing) * 4, bendDir: -1 }
-      : holdingBook
-      ? { x: -18, y: -82 + bookLiftTarget, bendDir: -1 }
-      : (speech.talking
-          ? { x: -15 - talk.elbowFlex * 2, y: -92 - talk.gestureWave * 0.45, bendDir: -1 }
-          : { x: -24 - breath.armDrift * 6, y: -81, bendDir: -1 });
-    const rightHandTarget = walking
-      ? { x: 24 - armSwing * 14, y: -82 - Math.abs(armSwing) * 4, bendDir: 1 }
-      : holdingBook
-      ? { x: 18, y: -82 + bookLiftTarget, bendDir: 1 }
-      : (speech.talking
-          ? { x: 20 - talk.elbowFlex * 3, y: -88 + talk.gestureWave * 0.4, bendDir: 1 }
-          : { x: 24 + breath.armDrift * 6, y: -81, bendDir: 1 });
-
-    const poseKey = (walking ? 'walk_' : (holdingBook ? 'book_' : 'free_')) + (speech.talking ? 'talk' : 'idle');
-    const resolved = resolveCharacterPose(
-      o,
-      o.charId || 'joyce',
-      poseKey,
-      {
-        pelvisDrop: targetPelvisDrop,
-        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + targetPelvisDrop,
-        torsoTilt: talk.torsoLean * 0.75,
-        headAngle: breath.headTilt + talk.headNod,
-        bookLift: bookLiftTarget,
-        farFoot: targetFarFoot,
-        nearFoot: targetNearFoot,
-        leftHand: leftHandTarget,
-        rightHand: rightHandTarget
+    const rig = resolveChildRig(t, o, {
+      charId: 'joyce',
+      mode: 'front',
+      breathSeed: 5.2,
+      talkSeed: 4.9,
+      blinkPeriod: 4.1,
+      shYBase: -114,
+      walkFarShOffset: 15,
+      walkNearShOffset: 14,
+      walkHandY: -80,
+      farSwingAmp: 16,
+      nearSwingAmp: 18,
+      talkLeanFactor: 0.75,
+      idlePosePrefix: holdingBook ? 'book' : 'free',
+      boundPreset: 'childFront',
+      getIdleHands: function (breath, talk, speech) {
+        const bookLiftTarget = breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 5 : 0);
+        const leftHand = holdingBook
+          ? { x: -18, y: -82 + bookLiftTarget, bendDir: -1 }
+          : (speech.talking
+              ? { x: -15 - talk.elbowFlex * 2, y: -92 - talk.gestureWave * 0.45, bendDir: -1 }
+              : { x: -24 - breath.armDrift * 6, y: -81, bendDir: -1 });
+        const rightHand = holdingBook
+          ? { x: 18, y: -82 + bookLiftTarget, bendDir: 1 }
+          : (speech.talking
+              ? { x: 20 - talk.elbowFlex * 3, y: -88 + talk.gestureWave * 0.4, bendDir: 1 }
+              : { x: 24 + breath.armDrift * 6, y: -81, bendDir: 1 });
+        return { leftHand: leftHand, rightHand: rightHand };
       },
-      { t: t, duration: walking ? 0.2 : (speech.talking ? 0.34 : 0.4) },
-      { walking: walking, talking: speech.talking, boundPreset: 'childFront' }
-    );
+      extendPose: function (poseSpec, breath, talk, speech) {
+        poseSpec.bookLift = breath.armDrift * 10 + (speech.talking ? -talk.elbowFlex * 5 : 0);
+      }
+    });
+    const speech = rig.speech;
+    const breath = rig.breath;
+    const blink = rig.blink;
+    const shY = rig.shY;
+    const resolved = rig.resolved;
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
@@ -4521,11 +4643,12 @@
     const hairGloss = '#63494f';
     const dressMain = '#9e8ac7';
     const dressShade = '#8470ad';
+    const dressDeep = '#725e99';
     const ribbonGold = '#f2b84b';
 
     // IK legs: cream ribbed tights + plum-violet scalloped ballet flats
     drawChildIKLegs(ctx, -58 + resolved.pelvisDrop, resolved.farFoot, resolved.nearFoot, {
-      dir: walking ? (o.faceDir != null ? o.faceDir : -1) : 1,
+      dir: walking ? rig.walkDir : 1,
       legLen: 24.4,
       r0: 6.2, r1: 5.6, r2: 5.0,
       farHipX: 8, nearHipX: -8,
@@ -4544,9 +4667,40 @@
     ctx.rotate(resolved.torsoTilt);
     ctx.translate(0, 58);
 
+    const armL1 = holdingBook ? 17.5 : 18;
+    const armL2 = holdingBook ? 16.5 : 17;
+    const solveJoyceArm = function (side, isFar) {
+      const isLeft = side === 'left';
+      const shX = walking ? (isFar ? rig.farShX : rig.nearShX) : (isLeft ? -21 : 21);
+      const handTarget = isLeft ? resolved.leftHand : resolved.rightHand;
+      const defaultBend = walking ? rig.elbowBendDir : (isLeft ? -1 : 1);
+      return {
+        shX: shX,
+        ik: Skel.solveLimbTarget(shX, shY, handTarget, armL1, armL2, defaultBend)
+      };
+    };
+    const drawJoyceSleeve = function (arm, isFar, withHand) {
+      const fill = isFar ? dressShade : dressMain;
+      const shade = isFar ? dressDeep : dressShade;
+      const cuff = isFar ? '#ece6d9' : '#fffdf8';
+      const skinCol = isFar ? '#f3cfb4' : '#ffe0c7';
+      Rig2D.drawJointedLimb(ctx, arm.shX, shY, arm.ik.midX, arm.ik.midY, arm.ik.endX, arm.ik.endY, 6.0, 5.1, 4.6, fill, shade, INK, 2.0, isFar ? undefined : { openStart: true });
+      drawRibbedCuff(ctx, arm.ik.endX, arm.ik.endY, arm.ik.ang2, cuff, INK);
+      if (withHand) {
+        drawHand(ctx, arm.ik.endX, arm.ik.endY, 5.8, skinCol, INK);
+      }
+    };
+
+    // When walking, draw far/leading arm BEHIND torso for true 3/4 side-walk depth
+    if (walking) {
+      drawJoyceSleeve(solveJoyceArm(rig.farSide, true), true, true);
+      Rig2D.drawShoulderOutline(ctx, rig.nearShX, shY, 6.0, INK, 2.0);
+    } else {
+      Rig2D.drawShoulderOutline(ctx, -21, shY, 6.0, INK, 2.0);
+      Rig2D.drawShoulderOutline(ctx, 21, shY, 6.0, INK, 2.0);
+    }
+
     // Lavender pinafore dress layered over scalloped Peter Pan collar blouse
-    Rig2D.drawShoulderOutline(ctx, -21, shY, 6.0, INK, 2.0);
-    Rig2D.drawShoulderOutline(ctx, 21, shY, 6.0, INK, 2.0);
     ctx.save();
     ctx.translate(0, -58);
     ctx.scale(breath.chestScaleX, breath.chestScaleY);
@@ -4577,28 +4731,25 @@
     ctx.restore();
 
     // Bent 2-bone IK arms with crisp cream blouse cuffs!
-    const bookLift = resolved.bookLift;
-    const armL1 = holdingBook ? 17.5 : 18;
-    const armL2 = holdingBook ? 16.5 : 17;
-    const leftArmIK = Skel.solveLimbTarget(-21, shY, resolved.leftHand, armL1, armL2, -1);
-    const rightArmIK = Skel.solveLimbTarget(21, shY, resolved.rightHand, armL1, armL2, 1);
-    Rig2D.drawJointedLimb(ctx, -21, shY, leftArmIK.midX, leftArmIK.midY, leftArmIK.endX, leftArmIK.endY, 6.0, 5.1, 4.6, dressMain, dressShade, INK, 2.0, { openStart: true });
-    Rig2D.drawJointedLimb(ctx, 21, shY, rightArmIK.midX, rightArmIK.midY, rightArmIK.endX, rightArmIK.endY, 6.0, 5.1, 4.6, dressMain, dressShade, INK, 2.0, { openStart: true });
-    drawRibbedCuff(ctx, leftArmIK.endX, leftArmIK.endY, leftArmIK.ang2, '#fffdf8', INK);
-    drawRibbedCuff(ctx, rightArmIK.endX, rightArmIK.endY, rightArmIK.ang2, '#fffdf8', INK);
-    if (holdingBook) {
-      P.fillStrokeRounded(ctx, -22, -96 + bookLift, 44, 24, 3, '#fffdf8', INK, 2);
-      ctx.fillStyle = '#e5def5'; ctx.fillRect(-20, -94 + bookLift, 18, 20);
-      ctx.fillStyle = '#f8e6bd'; ctx.fillRect(2, -94 + bookLift, 18, 20);
-      ctx.strokeStyle = '#7b66a8'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, -96 + bookLift); ctx.lineTo(0, -72 + bookLift); ctx.stroke();
-      ctx.fillStyle = '#9e8ac7'; ctx.fillRect(-16, -88 + bookLift, 11, 2); ctx.fillRect(-16, -83 + bookLift, 9, 2);
-      ctx.fillStyle = '#e06d53'; ctx.beginPath(); ctx.arc(11, -84 + bookLift, 3.6, 0, Math.PI * 2); ctx.fill();
-      drawHand(ctx, leftArmIK.endX, leftArmIK.endY, 5.2, '#ffe0c7', INK);
-      drawHand(ctx, rightArmIK.endX, rightArmIK.endY, 5.2, '#ffe0c7', INK);
+    if (walking) {
+      drawJoyceSleeve(solveJoyceArm(rig.farSide === 'left' ? 'right' : 'left', false), false, true);
     } else {
-      drawHand(ctx, leftArmIK.endX, leftArmIK.endY, 5.8, '#ffe0c7', INK);
-      drawHand(ctx, rightArmIK.endX, rightArmIK.endY, 5.8, '#ffe0c7', INK);
+      const bookLift = resolved.bookLift;
+      const leftArm = solveJoyceArm('left', false);
+      const rightArm = solveJoyceArm('right', false);
+      drawJoyceSleeve(leftArm, false, !holdingBook);
+      drawJoyceSleeve(rightArm, false, !holdingBook);
+      if (holdingBook) {
+        P.fillStrokeRounded(ctx, -22, -96 + bookLift, 44, 24, 3, '#fffdf8', INK, 2);
+        ctx.fillStyle = '#e5def5'; ctx.fillRect(-20, -94 + bookLift, 18, 20);
+        ctx.fillStyle = '#f8e6bd'; ctx.fillRect(2, -94 + bookLift, 18, 20);
+        ctx.strokeStyle = '#7b66a8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, -96 + bookLift); ctx.lineTo(0, -72 + bookLift); ctx.stroke();
+        ctx.fillStyle = '#9e8ac7'; ctx.fillRect(-16, -88 + bookLift, 11, 2); ctx.fillRect(-16, -83 + bookLift, 9, 2);
+        ctx.fillStyle = '#e06d53'; ctx.beginPath(); ctx.arc(11, -84 + bookLift, 3.6, 0, Math.PI * 2); ctx.fill();
+        drawHand(ctx, leftArm.ik.endX, leftArm.ik.endY, 5.2, '#ffe0c7', INK);
+        drawHand(ctx, rightArm.ik.endX, rightArm.ik.endY, 5.2, '#ffe0c7', INK);
+      }
     }
 
     // Head with breathing delay & conversational nod
@@ -4661,7 +4812,7 @@
       eyes: {
         color: '#241b20', closed: blink, closedY: -155.8, closedR: 3.9, closedLw: 2.2,
         centers: [[-8.2, -156.0, -0.04], [8.2, -156.0, 0.04]],
-        rx: 3.3, ry: 2.5, catchlightR: 1.0, catchOffsetX: 0.9, catchOffsetY: -0.8
+        rx: 3.3, ry: 2.5, lookX: walking ? rig.walkDir * 1.4 : 0, catchlightR: 1.0, catchOffsetX: 0.9, catchOffsetY: -0.8
       },
       nose: { color: '#d39a82', lw: 1.3, x: 0, y: -151.8, r: 1.6 },
       mouth: { x: 0, y: -146.5, style: 'smile', open: speech.mouthOpen, phase: speech.phase, color: '#b86b64', opts: GENTLE_MOUTH_OPTS }
@@ -4678,55 +4829,42 @@
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const Skel = window.LydiaGame.Skeleton;
     const o = opts || {};
-    const walking = Boolean(o.walking);
-    const walkPhase = o.walkPhase || 0;
-    const armSwing = walking ? -Math.cos(walkPhase) : 0;
-    const targetPelvisDrop = walking ? 2.8 - Math.abs(Math.cos(walkPhase)) * 5 : 0;
-    const targetFarFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase, 19, 13, -10)
-      : { x: 8, y: -10, footAngle: 0 };
-    const targetNearFoot = walking
-      ? Skel.computeWalkFootTarget(walkPhase + Math.PI, 19, 13, -10)
-      : { x: -8, y: -10, footAngle: 0 };
-    const speech = o.speech || { talking: false, mouthOpen: 0, energy: 0, phase: 0 };
-    const breath = Skel.getBreathing(t, 6.1);
-    const talk = Skel.getTalkingMotion(speech, t, 5.7);
 
-    const shY = -112 + breath.shoulderLift * 0.6;
-    let farHandTarget = { x: -25, y: -78 + Math.sin(t * 2.4) * 2, bendDir: 1 };
-    if (walking) {
-      farHandTarget = { x: -20 + armSwing * 18, y: -76 - Math.abs(armSwing) * 4, bendDir: 1 };
-    } else if (helped) {
-      farHandTarget = { x: -46 + Math.sin(t * 7) * 6, y: -144, bendDir: 1 };
-    } else if (speech.talking) {
-      farHandTarget = { x: -40, y: -112 - talk.elbowFlex * 8 + talk.gestureWave * 0.65, bendDir: 1 };
-    }
-    let nearHandTarget = { x: 19 + breath.armDrift * 6, y: -77, bendDir: 1 };
-    if (walking) {
-      nearHandTarget = { x: 18 - armSwing * 18, y: -76 - Math.abs(armSwing) * 4, bendDir: 1 };
-    } else if (speech.talking) {
-      nearHandTarget = { x: 2 - talk.elbowFlex * 5, y: -96 - talk.gestureWave * 0.5, bendDir: 1 };
-    }
-
-    const poseKey = (walking ? 'walk' : (helped ? 'helped' : 'worried')) + (speech.talking ? '_talk' : '');
-    const resolved = resolveCharacterPose(
-      o,
-      o.charId || 'friend',
-      poseKey,
-      {
-        pelvisDrop: targetPelvisDrop,
-        hop: helped ? -Math.abs(Math.sin(t * 5.2)) * 7 : 0,
-        upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + targetPelvisDrop,
-        torsoTilt: talk.torsoLean * 0.8 + (walking ? -0.04 : 0),
-        headAngle: breath.headTilt + talk.headNod,
-        farFoot: targetFarFoot,
-        nearFoot: targetNearFoot,
-        farHand: farHandTarget,
-        nearHand: nearHandTarget
+    const rig = resolveChildRig(t, o, {
+      charId: 'friend',
+      mode: 'side',
+      fixedWalkDir: -1,
+      breathSeed: 6.1,
+      talkSeed: 5.7,
+      shYBase: -112,
+      walkFarShOffset: 20,
+      walkNearShOffset: 18,
+      walkHandY: -76,
+      farSwingAmp: 18,
+      nearSwingAmp: 18,
+      idlePosePrefix: helped ? 'helped' : 'worried',
+      boundPreset: 'childSide',
+      getIdleHands: function (breath, talk, speech) {
+        let farHand = { x: -25, y: -78 + Math.sin(t * 2.4) * 2, bendDir: 1 };
+        if (helped) {
+          farHand = { x: -46 + Math.sin(t * 7) * 6, y: -144, bendDir: 1 };
+        } else if (speech.talking) {
+          farHand = { x: -40, y: -112 - talk.elbowFlex * 8 + talk.gestureWave * 0.65, bendDir: 1 };
+        }
+        let nearHand = { x: 19 + breath.armDrift * 6, y: -77, bendDir: 1 };
+        if (speech.talking) {
+          nearHand = { x: 2 - talk.elbowFlex * 5, y: -96 - talk.gestureWave * 0.5, bendDir: 1 };
+        }
+        return { farHand: farHand, nearHand: nearHand };
       },
-      { t: t, duration: walking ? 0.2 : (speech.talking ? 0.34 : 0.4) },
-      { walking: walking, talking: speech.talking, boundPreset: 'childSide' }
-    );
+      extendPose: function (poseSpec) {
+        poseSpec.hop = helped ? -Math.abs(Math.sin(t * 5.2)) * 7 : 0;
+      }
+    });
+    const speech = rig.speech;
+    const breath = rig.breath;
+    const shY = rig.shY;
+    const resolved = rig.resolved;
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
