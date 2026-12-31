@@ -57,45 +57,54 @@
     P.drawCeilingLamp(ctx, 540, 44, '#f0be7a');
     P.drawBunting(ctx, 84, 412, 66, 22, ['#e99680', '#f6c85f', '#8dbba3', '#b8a4d4']);
 
-    // Cozy round rug in middle
+    // Cozy woven braided oval rug in middle
     ctx.save();
     ctx.translate(650, 616);
     ctx.fillStyle = '#e7b9a4';
     ctx.strokeStyle = '#c97e64';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 235, 42, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(0, 0, 236, 42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#f6e3d3';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 175, 29, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 0, 178, 30, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(201, 126, 100, 0.45)';
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.ellipse(0, 0, 206, 36, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
     ctx.restore();
 
-    // Framed kid drawings on left wall above bed
-    P.fillStrokeRounded(ctx, 130, 155, 86, 108, 6, '#fbf5e8', '#8d6447', 6);
-    ctx.fillStyle = '#d7ecfa';
-    ctx.fillRect(142, 167, 62, 84);
-    ctx.fillStyle = '#f2b84b';
+    // Mitered oak-framed children's drawings on left wall above bed
+    ctx.fillStyle = 'rgba(59, 46, 53, 0.12)';
+    ctx.fillRect(133, 159, 86, 108);
+    P.fillStrokeRounded(ctx, 130, 155, 86, 108, 4, '#c28d5b', INK, 2.0);
+    P.fillStrokeRounded(ctx, 137, 162, 72, 94, 2, '#fbf5e8', INK, 1.3);
+    ctx.fillStyle = '#d4ecf7'; ctx.fillRect(143, 168, 60, 82);
+    // Sun & rolling green hills inside left painting
+    ctx.fillStyle = '#f6c85f';
+    ctx.beginPath(); ctx.arc(174, 193, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#8cc27a';
     ctx.beginPath();
-    ctx.arc(173, 194, 13, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#6f9e85';
-    ctx.fillRect(142, 224, 62, 27);
+    ctx.moveTo(143, 250); ctx.lineTo(143, 224);
+    ctx.quadraticCurveTo(164, 212, 185, 226); ctx.quadraticCurveTo(195, 218, 203, 224);
+    ctx.lineTo(203, 250); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#6da665';
+    ctx.beginPath();
+    ctx.moveTo(143, 250); ctx.lineTo(143, 236);
+    ctx.quadraticCurveTo(174, 224, 203, 238); ctx.lineTo(203, 250); ctx.closePath(); ctx.fill();
 
-    P.fillStrokeRounded(ctx, 240, 180, 96, 82, 6, '#fbf5e8', '#8d6447', 6);
-    ctx.fillStyle = '#fff3e2';
-    ctx.fillRect(251, 191, 74, 60);
-    ctx.fillStyle = '#e06d53';
-    ctx.beginPath();
-    ctx.moveTo(288, 200);
-    ctx.lineTo(312, 220);
-    ctx.lineTo(264, 220);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#f7d88b';
-    ctx.fillRect(270, 220, 36, 26);
+    // Right framed cottage drawing
+    ctx.fillStyle = 'rgba(59, 46, 53, 0.12)';
+    ctx.fillRect(243, 184, 96, 82);
+    P.fillStrokeRounded(ctx, 240, 180, 96, 82, 4, '#c28d5b', INK, 2.0);
+    P.fillStrokeRounded(ctx, 247, 187, 82, 68, 2, '#fbf5e8', INK, 1.3);
+    ctx.fillStyle = '#fff5e4'; ctx.fillRect(252, 192, 72, 58);
+    ctx.fillStyle = '#92c47e'; ctx.fillRect(252, 238, 72, 12);
+    ctx.fillStyle = '#e5775d'; ctx.strokeStyle = INK; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(288, 200); ctx.lineTo(312, 220); ctx.lineTo(264, 220); ctx.closePath(); ctx.fill(); ctx.stroke();
+    P.fillStrokeRounded(ctx, 270, 220, 36, 26, 2, '#f8dc94', INK, 1.2);
+    P.fillStrokeRounded(ctx, 283, 230, 10, 16, 2, '#b88255', INK, 1.0);
+    P.fillStrokeRounded(ctx, 274, 225, 7, 7, 1, '#c7e8f5', INK, 1.0);
+    P.fillStrokeRounded(ctx, 295, 225, 7, 7, 1, '#c7e8f5', INK, 1.0);
 
     // Tall sunlit clipped window (matches hitbox {680,140,225,230})
     const wx = 688;
@@ -104,119 +113,154 @@
     const wh = 212;
     P.drawClippedWindow(ctx, wx, wy, ww, wh, 'morning', t, { showSill: false });
 
-    // Soft fluttering curtains
-    const sway = Math.sin(t * 1.4) * 5;
-    ctx.fillStyle = '#f5d2be';
-    ctx.strokeStyle = '#c88d73';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(wx - 22, wy - 6);
-    ctx.lineTo(wx + 30, wy - 6);
-    ctx.quadraticCurveTo(wx + 16 + sway, wy + 100, wx + 22 + sway, wy + wh + 26);
-    ctx.lineTo(wx - 28 + sway * 0.4, wy + wh + 24);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    // Soft pleated fluttering peach curtains with ribbon tie-backs & subtle vertical folds!
+    const sway = Math.sin(t * 1.4) * 4.5;
+    [-1, 1].forEach(function (side) {
+      const outerX = side < 0 ? wx - 22 : wx + ww + 22;
+      const innerX = side < 0 ? wx + 32 : wx + ww - 32;
+      const tieX = side < 0 ? wx - 6 : wx + ww + 6;
+      const sOff = side < 0 ? sway : -sway;
+      ctx.fillStyle = '#f6d4c0';
+      ctx.strokeStyle = '#b97e64';
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(outerX, wy - 6);
+      ctx.lineTo(innerX, wy - 6);
+      ctx.quadraticCurveTo(tieX + side * -12 + sOff * 0.4, wy + 115, tieX + side * -4, wy + 146);
+      ctx.quadraticCurveTo(innerX + sOff, wy + 190, innerX - side * 4 + sOff, wy + wh + 26);
+      ctx.lineTo(outerX + side * 6 + sOff * 0.35, wy + wh + 24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Subtle curtain fold line & coral tie-back band
+      ctx.strokeStyle = 'rgba(185, 126, 100, 0.38)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo((outerX + innerX) * 0.5, wy);
+      ctx.quadraticCurveTo(tieX + sOff * 0.3, wy + 125, (outerX + innerX) * 0.5 + sOff * 0.5, wy + wh + 20);
+      ctx.stroke();
+      P.fillStrokeRounded(ctx, Math.min(outerX, tieX) - 2, wy + 142, Math.abs(tieX - outerX) + 8, 7, 3, '#e58870', INK, 1.3);
+    });
 
-    ctx.beginPath();
-    ctx.moveTo(wx + ww + 22, wy - 6);
-    ctx.lineTo(wx + ww - 30, wy - 6);
-    ctx.quadraticCurveTo(wx + ww - 16 - sway, wy + 100, wx + ww - 22 - sway, wy + wh + 26);
-    ctx.lineTo(wx + ww + 28 - sway * 0.4, wy + wh + 24);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Curtain rod & window sill
+    // Curtain rod with wooden ball finials & beveled window sill
     P.fillStrokeRounded(ctx, wx - 38, wy - 14, ww + 76, 8, 4, '#a67652', INK, 1.8);
+    [wx - 40, wx + ww + 40].forEach(function (fx) {
+      ctx.fillStyle = '#c49166'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(fx, wy - 10, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
     P.fillStrokeRounded(ctx, wx - 18, wy + wh + 6, ww + 36, 14, 5, '#fff9f0', INK, 2);
 
     // Diagonal sunbeam from window
     P.drawSunbeam(ctx, wx + 10, wy + 10, wx + ww - 10, 660, -180, 0.24);
 
-    // Bookshelf (decor) between window & stairs
+    // Warm beveled oak Bookshelf topped with upgraded storybook PottedPlant!
     P.drawShadowEllipse(ctx, 976, 565, 58, 12, 0.16);
-    P.fillStrokeRounded(ctx, 926, 260, 100, 298, 8, '#b6835a', INK, 2.4);
-    // Cute potted succulent on top of bookshelf
-    P.fillStrokeRounded(ctx, 962, 236, 28, 24, 4, '#d97a5b', INK, 1.8);
-    ctx.fillStyle = '#6f9e85';
-    ctx.beginPath();
-    ctx.ellipse(970, 228, 9, 14, -0.35, 0, Math.PI * 2);
-    ctx.ellipse(982, 228, 9, 14, 0.35, 0, Math.PI * 2);
-    ctx.fill();
+    P.fillStrokeRounded(ctx, 926, 260, 100, 298, 6, '#bd895e', INK, 2.3);
+    P.fillStrokeRounded(ctx, 921, 254, 110, 12, 4, '#d19e71', INK, 2.0);
+    Props.drawPottedPlant(ctx, 976, 228, 0.72);
     const shelfColors = ['#e06d53', '#6f9e85', '#f2b84b', '#5d86ad', '#d79bb4'];
     for (let s = 0; s < 4; s++) {
       const sy = 282 + s * 66;
-      P.fillStrokeRounded(ctx, 935, sy, 82, 54, 4, '#875c3c', null);
+      P.fillStrokeRounded(ctx, 935, sy, 82, 54, 3, '#855a3b', null);
       for (let b = 0; b < 5; b++) {
         const bw = 13;
         const bh = 36 + ((s + b) % 3) * 6;
-        P.fillStrokeRounded(ctx, 940 + b * 14.5, sy + 52 - bh, bw, bh, 2, shelfColors[(b + s) % shelfColors.length], INK, 1.3);
+        const bx = 940 + b * 14.5;
+        const by = sy + 52 - bh;
+        P.fillStrokeRounded(ctx, bx, by, bw, bh, 2, shelfColors[(b + s) % shelfColors.length], INK, 1.3);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.fillRect(bx + 2, by + 5, bw - 4, 3);
       }
     }
 
-    // Bed + cute plush bunny (matches hitbox {95,395,270,175})
+    // Cozy Sculpted Wooden Bed with Turned Finials, Plump Pillow, Plush Bunny & Stitched Patchwork Quilt! (hitbox {95,395,270,175})
     P.drawShadowEllipse(ctx, 228, 578, 148, 18, 0.22);
-    P.fillStrokeRounded(ctx, 92, 345, 28, 225, 10, '#b98258', INK, 2.5);
-    P.fillStrokeRounded(ctx, 340, 445, 22, 126, 8, '#b98258', INK, 2.5);
-    P.fillStrokeRounded(ctx, 114, 475, 232, 82, 10, '#fbf5e8', INK, 2.4);
-    P.fillStrokeRounded(ctx, 108, 520, 244, 34, 8, '#b98258', INK, 2.4);
-    P.fillStrokeRounded(ctx, 122, 434, 78, 46, 16, '#fffdf8', INK, 2.2);
+    // Headboard & footboard posts with turned wooden ball finials
+    P.fillStrokeRounded(ctx, 94, 352, 24, 218, 6, '#bd8559', INK, 2.3);
+    P.fillStrokeRounded(ctx, 342, 448, 20, 122, 6, '#bd8559', INK, 2.3);
+    [[106, 346, 13], [352, 442, 10]].forEach(function (fn) {
+      ctx.fillStyle = '#d39c6f'; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(fn[0], fn[1], fn[2], 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    // Crisp mattress with soft rounded edge
+    P.fillStrokeRounded(ctx, 114, 475, 232, 82, 10, '#fbf5e8', INK, 2.3);
+    // Sculpted side bed frame rail with recessed panel highlight
+    P.fillStrokeRounded(ctx, 108, 520, 244, 34, 6, '#bd8559', INK, 2.3);
+    P.fillStrokeRounded(ctx, 118, 528, 224, 18, 4, '#d19b6e', '#8c5e3a', 1.4);
+    // Plump soft pillow with gentle center crease
+    P.fillStrokeRounded(ctx, 120, 434, 80, 46, 16, '#fffdf8', INK, 2.1);
+    ctx.strokeStyle = 'rgba(160, 145, 130, 0.35)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(132, 456); ctx.quadraticCurveTo(160, 462, 188, 456); ctx.stroke();
 
     Props.drawPlushBunny(ctx, 160, 428, 0.96);
 
-    // Patchwork quilt
-    P.fillStrokeRounded(ctx, 178, 460, 168, 72, 16, '#e99680', INK, 2.4);
-    ctx.save();
-    P.roundedRect(ctx, 178, 460, 168, 72, 16);
-    ctx.clip();
-    ctx.fillStyle = '#f6c88a';
-    ctx.fillRect(236, 460, 54, 38);
-    ctx.fillStyle = '#9ac6b0';
-    ctx.fillRect(290, 494, 60, 40);
-    ctx.fillStyle = '#f4ede1';
-    ctx.fillRect(178, 494, 58, 40);
-    ctx.restore();
-    P.roundedRect(ctx, 178, 460, 168, 72, 16);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
+    // Rich Stitched Patchwork Quilt with Folded Cream Cuff & Quilting Dashes!
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.roundRect(178, 460, 168, 72, 14);
+    }, '#e99680', INK, 2.3, function () {
+      ctx.fillStyle = '#f6c88a'; ctx.fillRect(236, 460, 54, 38);
+      ctx.fillStyle = '#9ac6b0'; ctx.fillRect(290, 494, 60, 40);
+      ctx.fillStyle = '#f4ede1'; ctx.fillRect(178, 494, 58, 40);
+      ctx.fillStyle = '#f5d2be'; ctx.fillRect(236, 494, 54, 40);
+      // Warm quilting stitch dashes along patch seams
+      ctx.strokeStyle = 'rgba(120, 74, 60, 0.38)';
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([4, 3.5]);
+      ctx.beginPath();
+      ctx.moveTo(236, 460); ctx.lineTo(236, 532);
+      ctx.moveTo(290, 460); ctx.lineTo(290, 532);
+      ctx.moveTo(178, 494); ctx.lineTo(346, 494);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Soft folded cream sheet cuff along left edge of quilt
+      P.fillStrokeRounded(ctx, 174, 458, 16, 76, 6, '#fffdf7', INK, 1.8);
+    });
 
-    // Nightstand + alarm clock (clock hitbox {375,425,85,75})
+    // Beveled Oak Nightstand with Drawer & Brass Cup Pull + Upgraded Twin-Bell Alarm Clock (hitbox {375,425,85,75})
     P.drawShadowEllipse(ctx, 417, 574, 42, 10, 0.2);
-    P.fillStrokeRounded(ctx, 378, 488, 78, 82, 8, '#cb986d', INK, 2.3);
-    P.fillStrokeRounded(ctx, 386, 502, 62, 26, 5, '#e2b78f', INK, 1.8);
-    ctx.fillStyle = '#f2b84b';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(417, 515, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    P.fillStrokeRounded(ctx, 378, 488, 78, 82, 6, '#c79367', INK, 2.2);
+    P.fillStrokeRounded(ctx, 374, 484, 86, 10, 3.5, '#d9a67a', INK, 2.0);
+    P.fillStrokeRounded(ctx, 386, 502, 62, 26, 4, '#e3b88e', '#946742', 1.6);
+    P.fillStrokeRounded(ctx, 386, 535, 62, 26, 4, '#9e6f49', '#7d5536', 1.5);
+    // Brass half-moon drawer pull
+    ctx.fillStyle = '#f2c361'; ctx.strokeStyle = INK; ctx.lineWidth = 1.35;
+    ctx.beginPath(); ctx.arc(417, 514, 6.2, Math.PI, 0, false); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    Props.drawAlarmClock(ctx, 417, 462, 1.0);
+    Props.drawAlarmClock(ctx, 417, 460, 1.0);
 
-    // Study desk & stool (backdrop for Backpack hitbox {510,405,125,145})
-    P.drawShadowEllipse(ctx, 578, 574, 92, 14, 0.18);
-    P.fillStrokeRounded(ctx, 502, 466, 152, 16, 6, '#c69368', INK, 2.2);
-    P.fillStrokeRounded(ctx, 514, 482, 14, 88, 3, '#a9774d', INK, 2);
-    P.fillStrokeRounded(ctx, 628, 482, 14, 88, 3, '#a9774d', INK, 2);
-    P.fillStrokeRounded(ctx, 622, 434, 22, 32, 4, '#8dbba3', INK, 1.8);
-    ctx.strokeStyle = '#e06d53';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(628, 434);
-    ctx.lineTo(625, 417);
-    ctx.stroke();
-    ctx.strokeStyle = '#f2b84b';
-    ctx.beginPath();
-    ctx.moveTo(637, 434);
-    ctx.lineTo(641, 418);
-    ctx.stroke();
-
-    P.fillStrokeRounded(ctx, 515, 514, 110, 14, 6, '#d9ab82', INK, 2);
-    P.fillStrokeRounded(ctx, 526, 528, 12, 44, 3, '#a9774d', INK, 2);
-    P.fillStrokeRounded(ctx, 602, 528, 12, 44, 3, '#a9774d', INK, 2);
+    // Tapered-Leg Oak Study Desk, Wooden Stool & Striped Ceramic Pencil Cup (backdrop for Backpack hitbox {510,405,125,145})
+    P.drawShadowEllipse(ctx, 578, 574, 94, 14, 0.18);
+    // Tapered angled desk legs
+    [[518, 512], [638, 644]].forEach(function (lg) {
+      ctx.fillStyle = '#a9774d'; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(lg[0] - 6, 480); ctx.lineTo(lg[0] + 6, 480);
+      ctx.lineTo(lg[1] + 4.5, 570); ctx.lineTo(lg[1] - 4.5, 570);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+    P.fillStrokeRounded(ctx, 500, 466, 156, 16, 5, '#d19e71', INK, 2.2);
+    ctx.fillStyle = '#e5b88c'; ctx.fillRect(504, 468, 148, 4.5);
+    // Striped mint ceramic pencil cup with sharpened colored pencils
+    [[-3, -18, -0.14, '#e5725a'], [3, -20, 0.12, '#f6cc5e'], [7, -16, 0.24, '#6aa4cf']].forEach(function (pc) {
+      ctx.save();
+      ctx.translate(632 + pc[0], 438);
+      ctx.rotate(pc[2]);
+      P.fillStrokeRounded(ctx, -2.5, pc[1], 5, 22, 1.5, pc[3], INK, 1.2);
+      ctx.restore();
+    });
+    P.fillStrokeRounded(ctx, 621, 436, 24, 30, 4, '#8dbba3', INK, 1.8);
+    ctx.fillStyle = '#fbf5e8'; ctx.fillRect(622.5, 446, 21, 5);
+    // Tapered wooden stool
+    [[530, 524], [608, 614]].forEach(function (sl) {
+      ctx.fillStyle = '#a9774d'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(sl[0] - 5, 526); ctx.lineTo(sl[0] + 5, 526);
+      ctx.lineTo(sl[1] + 4, 572); ctx.lineTo(sl[1] - 4, 572);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    });
+    P.fillStrokeRounded(ctx, 515, 514, 110, 14, 5, '#dfb288', INK, 2.0);
 
     // Collectible: BACKPACK (visible if not picked up)
     if (!inv.backpack) {
@@ -1234,62 +1278,76 @@
     // Door back to house (matches hitbox {38,224,162,298})
     Props.drawInteriorDoor(ctx, 38, 224, 162, 298, '#dfc6a4', 'right');
 
-    // Upgraded tool pegboard on left-center wall
-    P.fillStrokeRounded(ctx, 232, 168, 188, 126, 8, '#d9c5a7', INK, 2.2);
+    // Framed wooden tool pegboard with richly illustrated tools!
+    P.fillStrokeRounded(ctx, 226, 162, 200, 138, 7, '#a8784e', INK, 2.2);
+    P.fillStrokeRounded(ctx, 234, 170, 184, 122, 4, '#e5d4b7', INK, 1.7);
     ctx.fillStyle = 'rgba(70, 56, 42, 0.24)';
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 8; c++) {
         ctx.beginPath();
-        ctx.arc(250 + c * 21, 186 + r * 28, 2.1, 0, Math.PI * 2);
+        ctx.arc(250 + c * 21, 186 + r * 28, 1.9, 0, Math.PI * 2);
         ctx.fill();
       }
     }
-    // Wrench with jaw
-    ctx.fillStyle = '#5c6b78';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.6;
-    P.fillStrokeRounded(ctx, 263, 210, 10, 56, 4, '#6d7d8a', INK, 1.5);
+    // Open-end steel wrench with beveled highlight
+    P.fillStrokeRounded(ctx, 260, 210, 10, 54, 4, '#8d9ba8', INK, 1.5);
+    ctx.fillStyle = '#b4c0cb'; ctx.fillRect(262.5, 213, 3, 48);
+    ctx.fillStyle = '#8d9ba8'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(268, 204, 11, 0.45, Math.PI * 2 - 0.45);
-    ctx.lineTo(268, 204);
+    ctx.arc(265, 203, 11.5, 0.48, Math.PI * 2 - 0.48);
+    ctx.lineTo(265, 203);
     ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    // Claw hammer
-    P.fillStrokeRounded(ctx, 308, 198, 32, 14, 4, '#5c6b78', INK, 1.6);
-    P.fillStrokeRounded(ctx, 319, 212, 10, 54, 4, '#e06d53', INK, 1.6);
-    // Screwdriver
-    P.fillStrokeRounded(ctx, 360, 196, 12, 28, 5, '#f2b84b', INK, 1.5);
-    ctx.strokeStyle = '#5c6b78';
-    ctx.lineWidth = 3.5;
+    ctx.fill(); ctx.stroke();
+    // Curved claw hammer with wood handle & red rubber grip
+    ctx.fillStyle = '#6c7985'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(366, 224);
-    ctx.lineTo(366, 266);
-    ctx.stroke();
-    // Tape roll
-    ctx.strokeStyle = '#6f9e85';
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.arc(394, 240, 13, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(394, 240, 16.5, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.moveTo(298, 198); ctx.lineTo(324, 198);
+    ctx.quadraticCurveTo(334, 200, 336, 210);
+    ctx.quadraticCurveTo(328, 205, 322, 208);
+    ctx.lineTo(298, 209);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    P.fillStrokeRounded(ctx, 309, 208, 9, 56, 3.5, '#d6a16c', INK, 1.5);
+    P.fillStrokeRounded(ctx, 308, 238, 11, 27, 4, '#e06d53', INK, 1.5);
+    // Yellow-handled Phillips screwdriver
+    P.fillStrokeRounded(ctx, 351, 194, 13, 28, 5, '#f6cc5e', INK, 1.6);
+    ctx.strokeStyle = '#c4962e'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(355, 197); ctx.lineTo(355, 219); ctx.moveTo(360, 197); ctx.lineTo(360, 219); ctx.stroke();
+    P.fillStrokeRounded(ctx, 355.5, 222, 4, 42, 1.5, '#aeb8c2', INK, 1.3);
+    // Masking tape roll & small red-handled hand saw hanging right
+    ctx.fillStyle = '#7bb89a'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(392, 210, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e5d4b7';
+    ctx.beginPath(); ctx.arc(392, 210, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Little wooden peg shelf at bottom of pegboard
+    P.fillStrokeRounded(ctx, 376, 252, 34, 16, 4, '#e7876f', INK, 1.5);
+    ctx.fillStyle = '#fffdf8'; ctx.fillRect(383, 256, 20, 6);
 
-    // Organized metal storage rack
-    P.fillStrokeRounded(ctx, 438, 214, 152, 316, 6, '#909ca6', INK, 2.2);
+    // Industrial steel shelving rack with beveled pastel bins & taped cardboard boxes!
+    P.drawShadowEllipse(ctx, 514, 534, 80, 9, 0.18);
+    // Side upright steel rails with tiny holes
+    P.fillStrokeRounded(ctx, 438, 214, 10, 316, 3, '#7b8894', INK, 2.0);
+    P.fillStrokeRounded(ctx, 580, 214, 10, 316, 3, '#7b8894', INK, 2.0);
+    P.fillStrokeRounded(ctx, 438, 214, 152, 10, 3, '#8f9ca8', INK, 2.0);
+    const binCols = [['#7ab598', '#629c7f'], ['#f4c66c', '#dca94c'], ['#7a9ec2', '#6084a8']];
     for (let s = 0; s < 3; s++) {
       const sy = 250 + s * 90;
-      ctx.fillStyle = '#6f7c87';
-      ctx.fillRect(444, sy + 52, 140, 10);
-      P.fillStrokeRounded(ctx, 456, sy + 4, 62, 48, 6, s === 0 ? '#7ab093' : s === 1 ? '#f2c179' : '#7a9ec2', INK, 1.8);
-      P.fillStrokeRounded(ctx, 472, sy + 18, 30, 12, 3, '#fffdf8', INK, 1.2);
-      P.fillStrokeRounded(ctx, 526, sy + 14, 48, 38, 6, '#e7b9a4', INK, 1.8);
+      // Steel shelf ledge with front bevel
+      P.fillStrokeRounded(ctx, 444, sy + 52, 140, 10, 2, '#9aa6b2', INK, 1.7);
+      // Labeled lidded plastic storage tote bin
+      P.fillStrokeRounded(ctx, 454, sy + 6, 66, 46, 5, binCols[s][0], INK, 1.8);
+      P.fillStrokeRounded(ctx, 451, sy + 1, 72, 9, 3.5, binCols[s][1], INK, 1.6);
+      P.fillStrokeRounded(ctx, 471, sy + 20, 32, 13, 2.5, '#fffdf7', INK, 1.2);
+      ctx.strokeStyle = 'rgba(80, 72, 66, 0.35)'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(476, sy + 26.5); ctx.lineTo(498, sy + 26.5); ctx.stroke();
+      // Taped kraft cardboard box beside tote
+      P.fillStrokeRounded(ctx, 526, sy + 14, 50, 38, 3, '#dfb685', INK, 1.75);
+      ctx.fillStyle = '#c89b68'; ctx.fillRect(558, sy + 15, 17, 36);
+      ctx.fillStyle = 'rgba(244, 214, 152, 0.78)'; ctx.fillRect(545, sy + 14, 12, 14);
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.2; ctx.strokeRect(545, sy + 14, 12, 14);
     }
 
-    // Lydia's cute pink scooter (matches hitbox {250,425,145,155})
+    // Lydia's cute upgraded pink scooter (matches hitbox {250,425,145,155})
     Props.drawPinkScooter(ctx, 320, 552, 1.0);
 
     // Open sunlit garage door bay on right
@@ -1305,52 +1363,68 @@
 
     P.drawSkyAndClouds(ctx, gx, gy, gw, gh, 'morning', t, { sunRadius: 40, sunXRatio: 0.84, sunYRatio: 0.22 });
 
-    // Continuous rolling distant & foreground hills (NO white gap wedge!)
-    ctx.fillStyle = '#7bb470';
+    // Layered rolling distant & foreground hills
+    ctx.fillStyle = '#97c988';
     ctx.beginPath();
     ctx.moveTo(gx, gy + gh);
-    ctx.lineTo(gx, gy + 290);
-    ctx.quadraticCurveTo(gx + 170, gy + 240, gx + 340, gy + 286);
-    ctx.quadraticCurveTo(gx + 500, gy + 246, gx + gw, gy + 276);
+    ctx.lineTo(gx, gy + 268);
+    ctx.quadraticCurveTo(gx + 210, gy + 220, gx + 420, gy + 260);
+    ctx.quadraticCurveTo(gx + 540, gy + 235, gx + gw, gy + 258);
     ctx.lineTo(gx + gw, gy + gh);
     ctx.closePath();
     ctx.fill();
 
-    // Distant neighborhood house with cozy window & chimney
-    P.fillStrokeRounded(ctx, gx + 172, gy + 206, 14, 34, 2, '#c86c58', '#8d5144', 1.4);
-    P.fillStrokeRounded(ctx, gx + 110, gy + 245, 92, 68, 4, '#f7ede0', '#b7a087', 1.8);
-    ctx.fillStyle = '#d8836c';
+    ctx.fillStyle = '#7bb470';
     ctx.beginPath();
-    ctx.moveTo(gx + 98, gy + 247);
-    ctx.lineTo(gx + 156, gy + 206);
-    ctx.lineTo(gx + 214, gy + 247);
+    ctx.moveTo(gx, gy + gh);
+    ctx.lineTo(gx, gy + 292);
+    ctx.quadraticCurveTo(gx + 170, gy + 244, gx + 340, gy + 288);
+    ctx.quadraticCurveTo(gx + 500, gy + 250, gx + gw, gy + 278);
+    ctx.lineTo(gx + gw, gy + gh);
     ctx.closePath();
     ctx.fill();
-    P.fillStrokeRounded(ctx, gx + 132, gy + 266, 20, 22, 3, '#c7e8f5', '#8d755e', 1.4);
-    P.fillStrokeRounded(ctx, gx + 162, gy + 266, 20, 22, 3, '#c7e8f5', '#8d755e', 1.4);
 
-    // Sunlit layered trees (separate paths so no unintended chord connects circles)
-    [
-      [340, 258, 46, '#5e9669'],
-      [408, 274, 38, '#5e9669'],
-      [565, 248, 56, '#5e9669'],
-      [328, 246, 30, '#79b37c'],
-      [552, 236, 38, '#79b37c']
-    ].forEach(function (tr) {
-      ctx.fillStyle = tr[3];
-      ctx.beginPath();
-      ctx.arc(gx + tr[0], gy + tr[1], tr[2], 0, Math.PI * 2);
-      ctx.fill();
+    // Charming neighborhood house with terracotta tiled roof, shutters & brick chimney
+    P.fillStrokeRounded(ctx, gx + 172, gy + 204, 15, 36, 2, '#c86c58', '#8d5144', 1.4);
+    P.fillStrokeRounded(ctx, gx + 108, gy + 244, 96, 70, 4, '#f7ede0', '#9f8872', 1.8);
+    ctx.fillStyle = '#d8836c';
+    ctx.strokeStyle = '#8d5144';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(gx + 96, gy + 246);
+    ctx.lineTo(gx + 156, gy + 202);
+    ctx.lineTo(gx + 216, gy + 246);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    P.fillStrokeRounded(ctx, gx + 130, gy + 264, 21, 24, 3, '#c7e8f5', '#8d755e', 1.4);
+    P.fillStrokeRounded(ctx, gx + 161, gy + 264, 21, 24, 3, '#c7e8f5', '#8d755e', 1.4);
+
+    // Sunlit layered trees with trunks
+    [[344, 258, 46], [562, 248, 54]].forEach(function (tr) {
+      ctx.fillStyle = '#8c6244';
+      ctx.fillRect(gx + tr[0] - 6, gy + tr[1] + 24, 12, 48);
+      ctx.fillStyle = '#5a9465';
+      ctx.beginPath(); ctx.arc(gx + tr[0], gy + tr[1], tr[2], 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#75b279';
+      ctx.beginPath(); ctx.arc(gx + tr[0] - 10, gy + tr[1] - 10, tr[2] * 0.66, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#92ca88';
+      ctx.beginPath(); ctx.arc(gx + tr[0] - 16, gy + tr[1] - 18, tr[2] * 0.36, 0, Math.PI * 2); ctx.fill();
     });
 
-    // Foreground meadow & paved driveway strip
+    // Foreground meadow, cute low neighborhood fence & paved driveway strip
     ctx.fillStyle = '#8cc27a';
     ctx.fillRect(gx, gy + 298, gw, 38);
-    ctx.fillStyle = '#c8c3b9';
+    ctx.fillStyle = '#fffaf0';
+    for (let fx = gx + 12; fx < gx + gw; fx += 24) {
+      ctx.fillRect(fx, gy + 292, 7, 20);
+    }
+    ctx.fillRect(gx, gy + 298, gw, 4);
+    ctx.fillStyle = '#cbc4b8';
     ctx.fillRect(gx, gy + 328, gw, 76);
     ctx.restore();
 
-    // Raised segmented garage door lip at top of opening
+    // Raised segmented garage door lip with paneled slats at top of opening
     P.fillStrokeRounded(ctx, gx, gy, gw, 32, 0, '#fbf5e8', INK, 2.2);
     ctx.strokeStyle = '#d3cbbd';
     ctx.lineWidth = 2;
@@ -1358,6 +1432,10 @@
     ctx.moveTo(gx, gy + 16);
     ctx.lineTo(gx + gw, gy + 16);
     ctx.stroke();
+    for (let px = gx + 28; px < gx + gw - 60; px += 140) {
+      ctx.strokeRect(px, gy + 4, 110, 8);
+      ctx.strokeRect(px, gy + 20, 110, 8);
+    }
 
     // Warm morning sunbeam across concrete floor
     P.drawSunbeam(ctx, gx + 20, gy + 32, gx + gw - 10, 695, -240, 0.22);

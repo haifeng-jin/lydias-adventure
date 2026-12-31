@@ -5213,10 +5213,15 @@
       nearSwingAmp: 18,
       idlePosePrefix: helped ? 'helped' : 'worried',
       getIdleHands: function (breath, talk, speech) {
-        let farHand = { x: 25, y: -78 + Math.sin(t * 2.4) * 2, bendDir: -1 };
         if (helped) {
-          farHand = { x: 46 + Math.sin(t * 7) * 6, y: -144, bendDir: -1 };
-        } else if (speech.talking) {
+          const ballLift = breath.armDrift * 6 + (speech.talking ? -talk.elbowFlex * 5 : 0);
+          return {
+            farHand: { x: 27, y: -88 + ballLift, bendDir: -1 },
+            nearHand: { x: 9, y: -84 + ballLift, bendDir: -1 }
+          };
+        }
+        let farHand = { x: 25, y: -78 + Math.sin(t * 2.4) * 2, bendDir: -1 };
+        if (speech.talking) {
           farHand = { x: 40, y: -112 - talk.elbowFlex * 8 + talk.gestureWave * 0.65, bendDir: -1 };
         }
         let nearHand = { x: -19 - breath.armDrift * 6, y: -77, bendDir: -1 };
@@ -5283,7 +5288,7 @@
     ctx.rotate(resolved.torsoTilt);
     ctx.translate(0, 58);
 
-    // Far/leading arm (+20) — BEHIND torso
+    // Far/leading arm (+20) — BEHIND torso and ball
     const farArmIK = Skel.solveLimbTarget(20, shY, resolved.farHand, 19, 18, -1);
     Rig2D.drawJointedLimb(ctx, 20, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 6.4, 5.5, 4.9, '#e8c266', '#d6b054', INK, 2.0);
     drawRibbedCuff(ctx, farArmIK.endX, farArmIK.endY, farArmIK.ang2, '#d4aa4d', INK);
@@ -5324,15 +5329,20 @@
     ctx.beginPath(); ctx.arc(9, -113, 1.8, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    // Near/viewer-side arm (-18) — IN FRONT OF torso
+    // Near/viewer-side arm (-18) — solve IK before drawing ball so ball sits anchored between his hands!
     const nearArmIK = Skel.solveLimbTarget(-18, shY, resolved.nearHand, 19, 18, -1);
+
+    // Ball cradled securely between far hand (behind) and near hand (in front) — never floating!
+    if (helped) {
+      const ballX = o.walking ? nearArmIK.endX + 6 : (farArmIK.endX + nearArmIK.endX) * 0.5 + 3;
+      const ballY = o.walking ? nearArmIK.endY - 4 : (farArmIK.endY + nearArmIK.endY) * 0.5 - 3;
+      Props.drawBall(ctx, ballX, ballY, 16.5);
+    }
+
+    // Near/viewer-side arm & hand drawn IN FRONT of ball so he visibly holds it!
     Rig2D.drawJointedLimb(ctx, -18, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 6.4, 5.5, 4.9, teeGold, teeShade, INK, 2.0, { openStart: true });
     drawRibbedCuff(ctx, nearArmIK.endX, nearArmIK.endY, nearArmIK.ang2, teeShade, INK);
     drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 6.0, '#ffe0c7', INK);
-
-    if (helped) {
-      Props.drawBall(ctx, 34, -84, 17);
-    }
 
     // 3/4 Head facing +x with breathing delay & conversational nod
     ctx.save();

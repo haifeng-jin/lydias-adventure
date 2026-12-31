@@ -12,27 +12,142 @@
     gold: '#f2b84b'
   };
 
-  function drawDoorShell(ctx, cfg) {
+  // Unified storybook door frame with molded top cornice pediment, fluted side trim & base plinths!
+  function drawDoorFrame(ctx, cfg) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
-    P.fillStrokeRounded(ctx, cfg.frameX, cfg.frameY, cfg.frameW, cfg.frameH, 12, cfg.frameFill, INK, 2.6);
-    P.fillStrokeRounded(ctx, cfg.slabX, cfg.slabY, cfg.slabW, cfg.slabH, cfg.slabR, cfg.color, INK, cfg.slabLw);
-    P.fillStrokeRounded(ctx, cfg.winX, cfg.winY, cfg.winW, cfg.winH, cfg.winR, cfg.winFill, INK, cfg.winLw);
-    ctx.strokeStyle = cfg.glareColor;
-    ctx.lineWidth = cfg.glareW;
+    const fx = cfg.frameX;
+    const fy = cfg.frameY;
+    const fw = cfg.frameW;
+    const fh = cfg.frameH;
+    const fill = cfg.frameFill || '#fff7ec';
+
+    // Main outer casing
+    P.fillStrokeRounded(ctx, fx, fy, fw, fh, 5, fill, INK, 2.3);
+    // Subtle inner casing fluting lines along vertical trim
+    ctx.strokeStyle = 'rgba(130, 112, 92, 0.28)';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(cfg.glare[0], cfg.glare[1]);
-    ctx.lineTo(cfg.glare[2], cfg.glare[3]);
+    ctx.moveTo(fx + 5, fy + 10); ctx.lineTo(fx + 5, fy + fh - 16);
+    ctx.moveTo(fx + fw - 5, fy + 10); ctx.lineTo(fx + fw - 5, fy + fh - 16);
     ctx.stroke();
-    if (cfg.onWindow) cfg.onWindow();
-    P.fillStrokeRounded(ctx, cfg.panelX, cfg.panelY, cfg.panelW, cfg.panelH, 6, 'rgba(0, 0, 0, 0.08)', cfg.panelStroke, 1.8);
-    ctx.fillStyle = '#f2b84b';
+    // Base plinth blocks anchoring frame to floor
+    P.fillStrokeRounded(ctx, fx - 2, fy + fh - 18, 15, 18, 2, '#f2e8d8', INK, 1.6);
+    P.fillStrokeRounded(ctx, fx + fw - 13, fy + fh - 18, 15, 18, 2, '#f2e8d8', INK, 1.6);
+    // Stepped molded top cornice pediment header!
+    P.fillStrokeRounded(ctx, fx - 5, fy - 4, fw + 10, 9, 3, '#f2e8d8', INK, 1.9);
+    P.fillStrokeRounded(ctx, fx - 9, fy - 11, fw + 18, 9, 3, '#fffaf0', INK, 2.0);
+  }
+
+  // Unified storybook painted wooden door slab (shared by ALL interior, classroom & swinging doors!)
+  function drawDoorSlab(ctx, cfg) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const sx = cfg.slabX;
+    const sy = cfg.slabY;
+    const sw = cfg.slabW;
+    const sh = cfg.slabH;
+    const knobLeft = cfg.knobSide === 'left';
+
+    // Main painted wood slab with subtle top-left light sheen & bottom-right bevel shade
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.roundRect(sx, sy, sw, sh, 4);
+    }, cfg.color, INK, cfg.slabLw || 2.2, function () {
+      ctx.fillStyle = 'rgba(255, 252, 245, 0.16)';
+      ctx.fillRect(sx, sy, 10, sh);
+      ctx.fillRect(sx, sy, sw, 8);
+      ctx.fillStyle = 'rgba(42, 28, 24, 0.14)';
+      ctx.fillRect(sx + sw - 9, sy, 11, sh);
+      ctx.fillRect(sx, sy + sh - 10, sw, 12);
+      // Subtle vertical wood grain lines
+      ctx.strokeStyle = 'rgba(42, 28, 24, 0.08)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(sx + sw * 0.28, sy + 14); ctx.lineTo(sx + sw * 0.28, sy + sh - 14);
+      ctx.moveTo(sx + sw * 0.72, sy + 14); ctx.lineTo(sx + sw * 0.72, sy + sh - 14);
+      ctx.stroke();
+    });
+
+    // Arched-top storybook frosted glass window with wood surround & warm diagonal sunlight glare!
+    const wx = cfg.winX;
+    const wy = cfg.winY;
+    const ww = cfg.winW;
+    const wh = cfg.winH;
+    const archR = Math.min(ww * 0.48, wh * 0.48);
+    // Outer wooden molding around arched window
+    ctx.fillStyle = 'rgba(42, 28, 24, 0.16)';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cfg.knobX, cfg.knobY, cfg.knobR, 0, Math.PI * 2);
+    ctx.lineWidth = 1.5;
+    P.archPath(ctx, wx - 4, wy - 4, ww + 8, wh + 8, archR + 4);
     ctx.fill();
     ctx.stroke();
+
+    // Clipped glass pane with diagonal warm reflection bands & optional school icon
+    P.drawClippedShape(ctx, function () {
+      P.archPath(ctx, wx, wy, ww, wh, archR);
+    }, cfg.winFill || '#dceef6', INK, 1.9, function () {
+      const gGrad = ctx.createLinearGradient(wx, wy, wx + ww, wy + wh);
+      gGrad.addColorStop(0, '#eef7fb');
+      gGrad.addColorStop(1, '#c8e0ec');
+      ctx.fillStyle = gGrad;
+      ctx.fillRect(wx, wy, ww, wh);
+      // Warm diagonal frosted glass sheen bands
+      ctx.fillStyle = 'rgba(255, 253, 240, 0.52)';
+      ctx.beginPath();
+      ctx.moveTo(wx - 8, wy + wh * 0.62);
+      ctx.lineTo(wx + ww * 0.64, wy - 6);
+      ctx.lineTo(wx + ww * 0.96, wy - 6);
+      ctx.lineTo(wx + ww * 0.24, wy + wh + 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 253, 240, 0.32)';
+      ctx.beginPath();
+      ctx.moveTo(wx + ww * 0.38, wy + wh + 6);
+      ctx.lineTo(wx + ww + 8, wy + wh * 0.18);
+      ctx.lineTo(wx + ww + 8, wy + wh * 0.42);
+      ctx.lineTo(wx + ww * 0.62, wy + wh + 6);
+      ctx.closePath();
+      ctx.fill();
+      if (cfg.onWindow) cfg.onWindow();
+    });
+
+    // Beveled recessed lower wooden wainscot panel
+    const px = cfg.panelX;
+    const py = cfg.panelY;
+    const pw = cfg.panelW;
+    const ph = cfg.panelH;
+    if (ph > 16) {
+      P.fillStrokeRounded(ctx, px, py, pw, ph, 4, 'rgba(42, 28, 24, 0.10)', 'rgba(42, 28, 24, 0.34)', 1.7);
+      P.fillStrokeRounded(ctx, px + 6, py + 6, pw - 12, ph - 12, 2.5, 'rgba(255, 250, 240, 0.12)', 'rgba(255, 252, 244, 0.26)', 1.2);
+    }
+
+    // Two neat brass barrel hinges along hinge side
+    const hingeX = knobLeft ? sx + sw - 5.5 : sx + 1.5;
+    [sy + 48, sy + sh - 56].forEach(function (hy) {
+      P.fillStrokeRounded(ctx, hingeX, hy, 4.2, 20, 1.8, '#e8bc58', INK, 1.25);
+    });
+
+    // Golden brass doorknob mounted on oval brass escutcheon backplate with tiny keyhole!
+    const kx = knobLeft ? sx + 16 : sx + sw - 16;
+    const ky = cfg.knobY;
+    P.fillStrokeRounded(ctx, kx - 5.5, ky - 11, 11, 29, 5.5, '#e8bc58', INK, 1.5);
+    // Tiny dark keyhole below knob
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(kx, ky + 9.5, 1.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(kx - 0.9, ky + 10.5, 1.8, 3.6);
+    // Round glossy brass doorknob
+    ctx.fillStyle = '#f6cf66';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(kx, ky, 6.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 253, 236, 0.68)';
+    ctx.beginPath(); ctx.arc(kx - 2.0, ky - 2.0, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawDoorShell(ctx, cfg) {
+    drawDoorFrame(ctx, cfg);
+    drawDoorSlab(ctx, cfg);
   }
 
   function drawBackpack(ctx, cx, cy, scale) {
@@ -43,56 +158,105 @@
     ctx.translate(cx, cy);
     ctx.scale(scale, scale);
 
-    // Top handle
+    // Subtle shoulder strap arches peeking behind top corners (matching concept art!)
     P.strokeOutlinedPath(ctx, function () {
       ctx.beginPath();
-      ctx.moveTo(-16, -42);
-      ctx.quadraticCurveTo(0, -64, 16, -42);
-    }, BC.handle, 3, INK, 6, 'round');
+      ctx.moveTo(-26, -34); ctx.quadraticCurveTo(-36, -50, -18, -42);
+      ctx.moveTo(26, -34); ctx.quadraticCurveTo(36, -50, 18, -42);
+    }, '#e7876f', 5.0, INK, 8.6, 'round');
 
-    // Side pockets
-    P.fillStrokeRounded(ctx, -46, 0, 18, 36, 8, BC.pocket, INK, 2.4);
-    P.fillStrokeRounded(ctx, 28, 0, 18, 36, 8, BC.pocket, INK, 2.4);
+    // Top padded carry handle
+    P.strokeOutlinedPath(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-13, -40);
+      ctx.bezierCurveTo(-13, -62, 13, -62, 13, -40);
+    }, '#f2c17d', 4.0, INK, 7.6, 'round');
 
-    // Main body with clipped navy base, flap & sheen (stroke before & after clip matches baseline AA)
-    P.fillStrokeRounded(ctx, -38, -42, 76, 86, 22, BC.body, INK, 2.8);
+    // Navy side pockets with snapped flaps
+    [[-45, 0], [29, 0]].forEach(function (sp) {
+      P.fillStrokeRounded(ctx, sp[0], sp[1], 16, 35, 7, BC.pocket, INK, 2.2);
+      P.fillStrokeRounded(ctx, sp[0] - 1, sp[1] - 2, 18, 12, 5, '#4d6485', INK, 1.8);
+      ctx.fillStyle = BC.gold;
+      ctx.beginPath(); ctx.arc(sp[0] + 8, sp[1] + 5, 2.1, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Organic softly tapered coral-red backpack body (narrower crown, fuller base!)
+    const traceBody = function () {
+      ctx.beginPath();
+      ctx.moveTo(-26, -42);
+      ctx.quadraticCurveTo(0, -47, 26, -42);
+      ctx.bezierCurveTo(37, -38, 40, -12, 39, 26);
+      ctx.quadraticCurveTo(38, 44, 18, 44);
+      ctx.lineTo(-18, 44);
+      ctx.quadraticCurveTo(-38, 44, -39, 26);
+      ctx.bezierCurveTo(-40, -12, -37, -38, -26, -42);
+      ctx.closePath();
+    };
+    P.drawClippedShape(ctx, traceBody, BC.body, INK, 2.6, function () {
+      // Soft side cel-shading & navy reinforced bottom base
+      ctx.fillStyle = '#cf5c43';
+      ctx.fillRect(20, -48, 24, 96);
+      ctx.fillStyle = BC.navy;
+      ctx.fillRect(-42, 26, 84, 24);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-42, 26); ctx.lineTo(42, 26); ctx.stroke();
+
+      // Sculpted rounded top flap with stitched seam & soft shadow under flap
+      ctx.fillStyle = 'rgba(62, 28, 22, 0.18)';
+      ctx.beginPath();
+      ctx.moveTo(-40, -44); ctx.lineTo(40, -44); ctx.lineTo(38, -4);
+      ctx.quadraticCurveTo(0, 10, -38, -4); ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#eb7d63';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      ctx.moveTo(-40, -46);
+      ctx.lineTo(40, -46);
+      ctx.lineTo(36, -10);
+      ctx.quadraticCurveTo(0, 3, -36, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Top flap gloss & dashed stitch trim
+      ctx.fillStyle = 'rgba(255, 242, 234, 0.28)';
+      ctx.beginPath(); ctx.ellipse(-6, -34, 22, 5.5, -0.05, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(130, 52, 36, 0.35)';
+      ctx.lineWidth = 1.1;
+      ctx.setLineDash([3, 2.5]);
+      ctx.beginPath(); ctx.moveTo(-32, -13); ctx.quadraticCurveTo(0, -2, 32, -13); ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // Cream front zippered pocket with zipper line, pull tab & golden 5-point star patch!
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.roundRect(-24, 5, 48, 32, 9);
+    }, BC.cream, INK, 2.1, function () {
+      ctx.fillStyle = '#eadec9';
+      ctx.fillRect(-25, 29, 50, 10);
+      // Zipper track across upper pocket
+      ctx.strokeStyle = '#b59d7e';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([2.2, 2]);
+      ctx.beginPath(); ctx.moveTo(-22, 13); ctx.lineTo(22, 13); ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    // Tiny brass zipper pull tab
+    P.fillStrokeRounded(ctx, -18, 13, 5, 8, 2, BC.gold, INK, 1.3);
+
+    // Cute outlined golden 5-point star patch
     ctx.save();
-    P.roundedRect(ctx, -38, -42, 76, 86, 22);
-    ctx.clip();
-    ctx.fillStyle = BC.navy;
-    ctx.fillRect(-40, 22, 80, 28);
-    ctx.fillStyle = BC.flap;
-    ctx.beginPath();
-    ctx.moveTo(-40, -45);
-    ctx.lineTo(40, -45);
-    ctx.lineTo(40, -10);
-    ctx.quadraticCurveTo(0, 6, -40, -10);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-    ctx.fillRect(-28, -36, 56, 10);
-    ctx.restore();
-    P.roundedRect(ctx, -38, -42, 76, 86, 22);
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.8;
-    ctx.stroke();
-
-    // Front cream pocket
-    P.fillStrokeRounded(ctx, -24, 4, 48, 28, 10, BC.cream, INK, 2.2);
-
-    // Golden star badge
-    ctx.save();
-    ctx.translate(0, 18);
-    ctx.fillStyle = BC.gold;
+    ctx.translate(9, 25);
+    ctx.fillStyle = '#f8d262';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
       const a = -Math.PI / 2 + (i * Math.PI) / 5;
-      const rr = i % 2 === 0 ? 10 : 4.6;
+      const rr = i % 2 === 0 ? 8.8 : 4.2;
       if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
       else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
     }
@@ -101,9 +265,14 @@
     ctx.stroke();
     ctx.restore();
 
-    // Brass clasps
-    P.fillStrokeRounded(ctx, -21, -18, 9, 14, 4, BC.gold, INK, 1.8);
-    P.fillStrokeRounded(ctx, 12, -18, 9, 14, 4, BC.gold, INK, 1.8);
+    // Two tan leather flap straps with golden brass roller buckles!
+    [-16, 16].forEach(function (bx) {
+      P.fillStrokeRounded(ctx, bx - 4.5, -23, 9, 26, 3.5, '#eab97a', INK, 1.65);
+      P.fillStrokeRounded(ctx, bx - 5.5, -13, 11, 8.5, 2.5, BC.gold, INK, 1.5);
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(bx, -13); ctx.lineTo(bx, -4.5); ctx.stroke();
+    });
     ctx.restore();
   }
 
@@ -120,17 +289,16 @@
       ctx.beginPath();
       ctx.moveTo(1, -41);
       ctx.quadraticCurveTo(9, -60, 16, -40);
-    }, BC.handle, 2.8, INK, 5.6, 'round');
+    }, '#f2c17d', 3.4, INK, 6.4, 'round');
 
-    // Protruding outer cream pocket on -x outer face
-    P.fillStrokeRounded(ctx, -34, 4, 20, 30, 8, BC.cream, INK, 2.5);
+    // Protruding outer cream zippered pocket on -x outer face
+    P.fillStrokeRounded(ctx, -34, 4, 20, 30, 8, BC.cream, INK, 2.4);
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#d4cbb8';
+    ctx.strokeStyle = '#c5b49a';
     ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-28, 7);
-    ctx.lineTo(-28, 31);
-    ctx.stroke();
+    ctx.setLineDash([2.2, 2]);
+    ctx.beginPath(); ctx.moveTo(-28, 7); ctx.lineTo(-28, 31); ctx.stroke();
+    ctx.setLineDash([]);
     P.fillStrokeRounded(ctx, -32, 13, 6, 8, 2.5, BC.gold, INK, 1.5);
 
     // Slimmer side-profile main body (+x flat padded back against Lydia, -x outer curve)
@@ -146,11 +314,11 @@
       ctx.lineTo(-24, -22);
       ctx.quadraticCurveTo(-24, -43, -6, -43);
       ctx.closePath();
-    }, BC.body, INK, 2.8, function () {
+    }, BC.body, INK, 2.6, function () {
       ctx.fillStyle = BC.navy;
       ctx.fillRect(-26, 23, 52, 24);
       ctx.fillRect(13, -44, 14, 90);
-      ctx.fillStyle = BC.flap;
+      ctx.fillStyle = '#eb7d63';
       ctx.beginPath();
       ctx.moveTo(-26, -46);
       ctx.lineTo(14, -46);
@@ -159,25 +327,21 @@
       ctx.closePath();
       ctx.fill();
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-      ctx.fillRect(-20, -37, 28, 9);
+      ctx.fillStyle = 'rgba(255, 242, 234, 0.24)';
+      ctx.fillRect(-20, -37, 28, 8);
     });
 
-    // Outer brass flap clasp
-    P.fillStrokeRounded(ctx, -26, -18, 9, 14, 4, BC.gold, INK, 1.8);
+    // Outer leather strap + brass buckle clasp
+    P.fillStrokeRounded(ctx, -25.5, -22, 8.5, 22, 3.5, '#eab97a', INK, 1.6);
+    P.fillStrokeRounded(ctx, -26.5, -15, 10.5, 8, 2.5, BC.gold, INK, 1.5);
 
-    // Camera-facing side pocket with elastic top rim & subtle center pleat
-    P.fillStrokeRounded(ctx, -13, 2, 22, 32, 7, BC.pocket, INK, 2.2);
-    P.fillStrokeRounded(ctx, -13, 2, 22, 6, 3, '#52688a', INK, 1.4);
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-2, 10);
-    ctx.lineTo(-2, 31);
-    ctx.stroke();
+    // Camera-facing navy side pocket with snap flap
+    P.fillStrokeRounded(ctx, -13, 2, 22, 32, 7, BC.pocket, INK, 2.1);
+    P.fillStrokeRounded(ctx, -14, 0, 24, 10, 4.5, '#4d6485', INK, 1.6);
+    ctx.fillStyle = BC.gold;
+    ctx.beginPath(); ctx.arc(-2, 6, 2.1, 0, Math.PI * 2); ctx.fill();
 
     ctx.restore();
   }
@@ -297,41 +461,80 @@
   }
 
   function drawSunflowerPainting(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(scale, scale);
 
-    P.fillStrokeRounded(ctx, -36, -42, 72, 84, 5, '#fffdf5', '#9c6e46', 4.5);
-    ctx.fillStyle = '#cfeaf7';
-    ctx.fillRect(-31, -37, 62, 74);
-    ctx.fillStyle = '#7bb079';
-    ctx.fillRect(-31, 16, 62, 21);
+    // Warm mitered oak wood picture frame with beveled border & soft shadow
+    ctx.fillStyle = 'rgba(59, 46, 53, 0.16)';
+    ctx.fillRect(-35, -40, 74, 86);
+    P.fillStrokeRounded(ctx, -38, -44, 76, 88, 4, '#c28d5b', INK, 2.2);
+    // Mitered corner join lines
+    ctx.strokeStyle = 'rgba(92, 58, 32, 0.45)';
+    ctx.lineWidth = 1.2;
+    [[-38, -44, -31, -37], [38, -44, 31, -37], [-38, 44, -31, 37], [38, 44, 31, 37]].forEach(function (m) {
+      ctx.beginPath(); ctx.moveTo(m[0], m[1]); ctx.lineTo(m[2], m[3]); ctx.stroke();
+    });
+    // Cream gallery mat & pastel sky-blue watercolor painting canvas
+    P.fillStrokeRounded(ctx, -31, -37, 62, 74, 2, '#fbf4e6', INK, 1.4);
+    ctx.fillStyle = '#d4ecf7';
+    ctx.fillRect(-26, -32, 52, 64);
+    ctx.fillStyle = 'rgba(255, 253, 245, 0.45)';
+    ctx.beginPath(); ctx.ellipse(-6, -16, 18, 12, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(130, 114, 96, 0.45)';
+    ctx.lineWidth = 1.0;
+    ctx.strokeRect(-26, -32, 52, 64);
 
-    ctx.strokeStyle = '#3f7d47';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(0, 28);
-    ctx.lineTo(0, -8);
-    ctx.stroke();
+    // Leafy green stem & veined leaves
+    ctx.strokeStyle = '#4e8c4c';
+    ctx.lineWidth = 4.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 31); ctx.quadraticCurveTo(1, 14, 0, -5); ctx.stroke();
+    [[-11, 17, -0.58], [11, 12, 0.56]].forEach(function (lf) {
+      ctx.save();
+      ctx.translate(lf[0], lf[1]);
+      ctx.rotate(lf[2]);
+      ctx.fillStyle = '#79b86c';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.ellipse(0, 0, 9.5, 5.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(42, 74, 38, 0.4)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(7, 0); ctx.stroke();
+      ctx.restore();
+    });
 
-    ctx.fillStyle = '#5da160';
-    ctx.beginPath();
-    ctx.ellipse(-10, 12, 9, 5, -0.5, 0, Math.PI * 2);
-    ctx.ellipse(10, 8, 9, 5, 0.5, 0, Math.PI * 2);
-    ctx.fill();
+    // Double-layered golden-orange & sunny-yellow sunflower petals!
+    P.drawFlower(ctx, 0, -7, { petals: 12, dist: 14.5, rx: 4.5, ry: 8.5, angleOffset: 0.26, petalColor: '#e8a638', centerColor: '#7a4d2c', centerR: 10.5 });
+    P.drawFlower(ctx, 0, -7, { petals: 12, dist: 13.5, rx: 4.8, ry: 8.2, angleOffset: 0, petalColor: '#fae06b', centerColor: '#8c5a36', centerR: 10.2 });
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, -7, 10.2, 0, Math.PI * 2); ctx.stroke();
+    // Cute smiling sunflower face + rosy cheeks
+    ctx.fillStyle = 'rgba(240, 146, 138, 0.45)';
+    ctx.beginPath(); ctx.ellipse(-5.5, -5.5, 2.2, 1.3, 0, 0, Math.PI * 2); ctx.ellipse(5.5, -5.5, 2.2, 1.3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-3.5, -8.5, 1.5, 0, Math.PI * 2); ctx.arc(3.5, -8.5, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(0, -6.5, 3.0, 0.2, Math.PI - 0.2); ctx.stroke();
 
-    P.drawFlower(ctx, 0, -12, { petals: 10, dist: 16, rx: 6.5, ry: 10, petalColor: '#f2b84b', centerColor: '#784e30', centerR: 11 });
-    ctx.fillStyle = '#fff3cf';
-    ctx.beginPath();
-    ctx.arc(-4, -14, 1.8, 0, Math.PI * 2);
-    ctx.arc(4, -14, 1.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#fff3cf';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(0, -11, 4, 0.2, Math.PI - 0.2);
-    ctx.stroke();
+    // Adorable tiny striped honeybee buzzing in top-right corner (matching concept art!)
+    ctx.save();
+    ctx.translate(16.5, -23.5);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.ellipse(-1, -3.5, 2.6, 1.7, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f6cf54';
+    ctx.beginPath(); ctx.ellipse(0, 0, 4.2, 2.8, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(-1, -2.5); ctx.lineTo(-1, 2.5); ctx.moveTo(1.5, -2.3); ctx.lineTo(1.5, 2.3); ctx.stroke();
+    ctx.restore();
+
     ctx.restore();
   }
 
@@ -648,49 +851,106 @@
 
   function drawAlarmClock(ctx, cx, cy, scale) {
     const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(scale || 1, scale || 1);
 
+    // Top curved brass carry wire arch & central bell hammer post
+    P.strokeOutlinedPath(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-14, -19);
+      ctx.bezierCurveTo(-12, -33, 12, -33, 14, -19);
+    }, '#e5be60', 2.4, INK, 5.0, 'round');
+    // Striker hammer in center
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(-12, 18);
-    ctx.lineTo(-17, 25);
-    ctx.moveTo(12, 18);
-    ctx.lineTo(17, 25);
-    ctx.stroke();
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(0, -25); ctx.stroke();
+    P.fillStrokeRounded(ctx, -4.5, -27.5, 9, 4, 2, '#f2c65e', INK, 1.4);
 
-    ctx.fillStyle = '#f2b84b';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.1;
-    ctx.beginPath();
-    ctx.arc(-15, -18, 9, 0, Math.PI * 2);
-    ctx.arc(15, -18, 9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    // Angled golden metal feet
+    [[-13, 17, -18, 25], [13, 17, 18, 25]].forEach(function (ft) {
+      P.strokeOutlinedPath(ctx, function () {
+        ctx.beginPath();
+        ctx.moveTo(ft[0], ft[1]);
+        ctx.lineTo(ft[2], ft[3]);
+      }, '#e5b84f', 3.4, INK, 6.4, 'round');
+    });
 
-    ctx.fillStyle = '#f6c85f';
-    ctx.beginPath();
-    ctx.arc(0, 0, 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#fffdf8';
-    ctx.beginPath();
-    ctx.arc(0, 0, 16, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    // Twin tilted glossy golden dome bells (matching concept art!)
+    [[-15.5, -17.5, -0.58], [15.5, -17.5, 0.58]].forEach(function (bl) {
+      ctx.save();
+      ctx.translate(bl[0], bl[1]);
+      ctx.rotate(bl[2]);
+      P.drawClippedShape(ctx, function () {
+        ctx.beginPath();
+        ctx.arc(0, 2, 10.5, Math.PI, 0, false);
+        ctx.quadraticCurveTo(0, 5, -10.5, 2);
+        ctx.closePath();
+      }, '#f6cc60', INK, 1.9, function () {
+        ctx.fillStyle = '#dfa93a';
+        ctx.fillRect(2, -10, 11, 16);
+        ctx.fillStyle = 'rgba(255, 252, 234, 0.60)';
+        ctx.beginPath();
+        ctx.ellipse(-3.5, -4, 4.2, 2.0, -0.35, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    });
 
-    // 7:30 hands
+    // Glossy beveled golden clock housing
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.arc(0, 0, 22.5, 0, Math.PI * 2);
+    }, '#f7ce63', INK, 2.2, function () {
+      ctx.fillStyle = '#dfa73a';
+      ctx.beginPath(); ctx.arc(3.5, 4, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f7ce63';
+      ctx.beginPath(); ctx.arc(-1.5, -1.5, 20.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 253, 240, 0.60)';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, 19.5, Math.PI * 1.08, Math.PI * 1.55); ctx.stroke();
+    });
+
+    // Cream vintage clock face with subtle top bezel shadow
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.arc(0, 0, 17.2, 0, Math.PI * 2);
+    }, '#fffbf0', INK, 1.8, function () {
+      ctx.strokeStyle = 'rgba(130, 104, 72, 0.22)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(1, 1.5, 16.8, 0, Math.PI * 2); ctx.stroke();
+    });
+
+    // Crisp hour tick marks
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      const major = i % 3 === 0;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = major ? 1.9 : 1.0;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (major ? 11.2 : 12.8), Math.sin(a) * (major ? 11.2 : 12.8));
+      ctx.lineTo(Math.cos(a) * 14.8, Math.sin(a) * 14.8);
+      ctx.stroke();
+    }
+
+    // 7:30 tapered hands + brass center cap
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(-7, 7);
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, 11);
+    ctx.moveTo(0, 0); ctx.lineTo(-6.5, 6.8);
     ctx.stroke();
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(0, 11.5);
+    ctx.stroke();
+    ctx.fillStyle = '#e5b242';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(0, 0, 2.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.restore();
   }
 
@@ -700,38 +960,115 @@
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(scale || 1, scale || 1);
-    P.drawShadowEllipse(ctx, 0, 14, 58, 10, 0.24);
+    P.drawShadowEllipse(ctx, 0, 15, 60, 10, 0.24);
 
-    // Wheels
+    // Dual dark rubber wheels with pastel pink rims & center axle bolts
     [-40, 40].forEach(function (wx) {
-      ctx.fillStyle = '#3c3a44';
+      ctx.fillStyle = '#48454f';
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(wx, 0, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#ffbfd1';
-      ctx.beginPath();
-      ctx.arc(wx, 0, 6, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(wx, 0, 13.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(wx, 0, 10.2, Math.PI * 1.1, Math.PI * 1.7); ctx.stroke();
+      ctx.fillStyle = '#f8b9cb';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(wx, 0, 7.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#9aa2ab';
+      ctx.beginPath(); ctx.arc(wx, 0, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     });
 
-    // Deck
-    P.fillStrokeRounded(ctx, -46, -8, 92, 11, 5, '#f280a1', INK, 2);
-    // Rear brake fender
-    P.fillStrokeRounded(ctx, -50, -14, 18, 8, 4, '#e05d86', INK, 1.6);
+    // Arched rear brake fender hugging the rear wheel
+    ctx.fillStyle = '#f49cb5';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(-40, 0, 16.5, Math.PI * 1.15, Math.PI * 1.88, false);
+    ctx.lineTo(-27, -4);
+    ctx.arc(-40, 0, 12.5, Math.PI * 1.85, Math.PI * 1.18, true);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
 
-    // Stem
+    // Sculpted pastel-pink deck with angled front neck connector & underside thickness
+    ctx.fillStyle = '#df7999';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(-40, -7);
+    ctx.lineTo(14, -7);
+    ctx.lineTo(31, -30);
+    ctx.lineTo(37, -25);
+    ctx.lineTo(19, 3);
+    ctx.lineTo(-40, 3);
+    ctx.quadraticCurveTo(-46, 3, -46, -2);
+    ctx.quadraticCurveTo(-46, -7, -40, -7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Soft pink upper deck highlight strip
+    P.fillStrokeRounded(ctx, -44, -8.5, 62, 7, 3.5, '#f9b3c8', INK, 1.7);
+
+    // Front wheel fender cap & angled steering fork/stem
+    ctx.fillStyle = '#f49cb5';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.arc(40, 0, 16, Math.PI * 1.25, Math.PI * 1.82, false);
+    ctx.lineTo(44, -12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Main angled pink stem + silver telescoping upper tube
     P.strokeOutlinedPath(ctx, function () {
       ctx.beginPath();
-      ctx.moveTo(36, -6);
-      ctx.lineTo(18, -110);
-    }, '#ff9bb8', 6, INK, 10, 'round');
+      ctx.moveTo(39, -3);
+      ctx.lineTo(24, -76);
+    }, '#f7a8c0', 7.2, INK, 11.2, 'round');
+    P.strokeOutlinedPath(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(24, -76);
+      ctx.lineTo(18, -108);
+    }, '#d2dae2', 5.2, INK, 8.8, 'round');
 
-    // Handlebar grips + tiny star emblem
-    P.fillStrokeRounded(ctx, 3, -116, 32, 10, 5, '#f2b84b', INK, 1.8);
-    P.drawFourPointStar(ctx, 25, -72, 6, '#ffe588');
+    // Silver stem clamp collars
+    P.fillStrokeRounded(ctx, 27, -44, 11, 7, 2.5, '#c7d0d9', INK, 1.5);
+    P.fillStrokeRounded(ctx, 18.5, -80, 10, 6, 2.5, '#c7d0d9', INK, 1.5);
+
+    // Cute outlined golden 5-point star decal on lower pink neck!
+    ctx.save();
+    ctx.translate(34, -30);
+    ctx.fillStyle = '#f7d560';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const rr = i % 2 === 0 ? 5.8 : 2.6;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Silver T-bar & ribbed sunny-yellow rubber handlebar grips!
+    ctx.save();
+    ctx.translate(18, -108);
+    ctx.rotate(-0.18);
+    P.fillStrokeRounded(ctx, -18, -3, 36, 6, 2.5, '#c7d0d9', INK, 1.5);
+    P.fillStrokeRounded(ctx, -22, -5.2, 16, 10.4, 4.5, '#f6cc5e', INK, 1.7);
+    P.fillStrokeRounded(ctx, 6, -5.2, 16, 10.4, 4.5, '#f6cc5e', INK, 1.7);
+    ctx.strokeStyle = 'rgba(130, 92, 26, 0.35)';
+    ctx.lineWidth = 1.1;
+    [-16, -12, 12, 16].forEach(function (gx) {
+      ctx.beginPath(); ctx.moveTo(gx, -4); ctx.lineTo(gx, 4); ctx.stroke();
+    });
+    ctx.restore();
+
     ctx.restore();
   }
 
@@ -1516,48 +1853,44 @@
 
   function drawInteriorDoor(ctx, x, y, w, h, color, knobSide, doorOpen) {
     const innerPad = 12;
+    const sx = x + innerPad;
+    const sy = y + innerPad;
     const dw = w - innerPad * 2;
     const dh = h - innerPad;
     const open = Math.max(0, Math.min(1, doorOpen || 0));
+    const hingeLeft = knobSide !== 'left';
+    const doorCfg = {
+      frameX: x, frameY: y, frameW: w, frameH: h, frameFill: '#fff7ec',
+      slabX: sx, slabY: sy, slabW: dw, slabH: dh, color: color, slabLw: 2.2,
+      winX: sx + 14, winY: sy + 20, winW: dw - 28, winH: 82, winFill: '#e0f0f6',
+      panelX: sx + 14, panelY: sy + 124, panelW: dw - 28, panelH: dh - 144,
+      knobSide: hingeLeft ? 'right' : 'left',
+      knobY: sy + 144
+    };
+
     if (open <= 0.01) {
-      drawDoorShell(ctx, {
-        frameX: x, frameY: y, frameW: w, frameH: h, frameFill: '#fff7ec',
-        slabX: x + innerPad, slabY: y + innerPad, slabW: dw, slabH: dh, slabR: 7, color: color, slabLw: 2.2,
-        winX: x + innerPad + 14, winY: y + innerPad + 22, winW: dw - 28, winH: 78, winR: 6, winFill: '#e0f0f6', winLw: 1.9,
-        glareColor: 'rgba(255, 255, 255, 0.65)', glareW: 3.5,
-        glare: [x + innerPad + 26, y + innerPad + 36, x + innerPad + 44, y + innerPad + 82],
-        panelX: x + innerPad + 14, panelY: y + innerPad + 122, panelW: dw - 28, panelH: dh - 144,
-        panelStroke: 'rgba(0, 0, 0, 0.22)',
-        knobX: knobSide === 'left' ? x + innerPad + 18 : x + w - innerPad - 18,
-        knobY: y + innerPad + 142, knobR: 7.5
-      });
+      drawDoorShell(ctx, doorCfg);
       return;
     }
 
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
-    const sx = x + innerPad;
-    const sy = y + innerPad;
 
-    // Outer doorframe
-    P.fillStrokeRounded(ctx, x, y, w, h, 12, '#fff7ec', INK, 2.6);
+    // Unified molded cornice doorframe
+    drawDoorFrame(ctx, doorCfg);
 
-    // Sunlit D-corridor interior doorway opening
+    // Sunlit interior corridor opening revealed behind swinging slab
     ctx.save();
     P.roundedRect(ctx, sx, sy, dw, dh, 4);
     ctx.clip();
-    // Warm sunlit hallway upper wall
     ctx.fillStyle = '#ede2cc';
     ctx.fillRect(sx, sy, dw, dh);
-    // Cool corridor wainscoting & subtle dado rail
     ctx.fillStyle = '#d4dfe4';
     ctx.fillRect(sx, sy + dh * 0.56, dw, dh * 0.44);
     ctx.fillStyle = '#b9c8cf';
     ctx.fillRect(sx, sy + dh * 0.56, dw, 4);
-    // Warm floor threshold
     ctx.fillStyle = '#d8c2a0';
     ctx.fillRect(sx, sy + dh - 36, dw, 36);
-    // Soft interior depth shadow along top & hinge edge
     const depthGrad = ctx.createLinearGradient(sx, sy, sx + dw * 0.65, sy);
     depthGrad.addColorStop(0, 'rgba(62, 48, 40, 0.30)');
     depthGrad.addColorStop(1, 'rgba(62, 48, 40, 0.04)');
@@ -1574,7 +1907,7 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Subtle warm hallway light spill onto classroom floor below threshold
+    // Subtle warm hallway light spill onto floor below threshold
     ctx.fillStyle = 'rgba(255, 245, 214, ' + (0.22 * open).toFixed(3) + ')';
     ctx.beginPath();
     ctx.moveTo(sx, sy + dh);
@@ -1584,45 +1917,21 @@
     ctx.closePath();
     ctx.fill();
 
-    // Hinged swinging door slab pivoted at hinge edge
-    const hingeLeft = knobSide !== 'left';
+    // Hinged swinging door slab rendered via the exact same unified drawDoorSlab helper!
     const hingeX = hingeLeft ? sx : sx + dw;
     ctx.save();
     ctx.translate(hingeX, sy);
     ctx.scale(1 - open * 0.72, 1);
     ctx.translate(-hingeX, -sy);
-
-    P.fillStrokeRounded(ctx, sx, sy, dw, dh, 7, color, INK, 2.2);
-    P.fillStrokeRounded(ctx, sx + 14, sy + 22, dw - 28, 78, 6, '#e0f0f6', INK, 1.9);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
-    ctx.lineWidth = 3.5;
-    ctx.beginPath();
-    ctx.moveTo(sx + 26, sy + 36);
-    ctx.lineTo(sx + 44, sy + 82);
-    ctx.stroke();
-    P.fillStrokeRounded(ctx, sx + 14, sy + 122, dw - 28, dh - 144, 6, 'rgba(0, 0, 0, 0.08)', 'rgba(0, 0, 0, 0.22)', 1.8);
-    ctx.fillStyle = '#f2b84b';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(hingeLeft ? sx + dw - 18 : sx + 18, sy + 142, 7.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Shaded 3D wooden edge strip along the free (knob-side) edge
+    drawDoorSlab(ctx, doorCfg);
+    // Shaded 3D wooden thickness edge along the free (knob-side) edge
     const edgeW = 7;
     ctx.fillStyle = 'rgba(42, 28, 22, 0.35)';
-    if (hingeLeft) {
-      ctx.fillRect(sx + dw - edgeW, sy + 2, edgeW, dh - 4);
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(sx + dw - edgeW, sy + 2, edgeW, dh - 4);
-    } else {
-      ctx.fillRect(sx, sy + 2, edgeW, dh - 4);
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(sx, sy + 2, edgeW, dh - 4);
-    }
+    const edgeX = hingeLeft ? sx + dw - edgeW : sx;
+    ctx.fillRect(edgeX, sy + 2, edgeW, dh - 4);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(edgeX, sy + 2, edgeW, dh - 4);
     ctx.restore();
   }
 
@@ -1632,28 +1941,34 @@
     ctx.save();
     ctx.translate(cx, cy);
     if (iconType === 'books') {
-      P.fillStrokeRounded(ctx, -26, -16, 14, 34, 2, '#e06d53', INK, 1.5);
-      P.fillStrokeRounded(ctx, -10, -20, 14, 38, 2, '#f2b84b', INK, 1.5);
-      P.fillStrokeRounded(ctx, 6, -14, 14, 32, 2, '#5d86ad', INK, 1.5);
+      P.fillStrokeRounded(ctx, -26, -14, 14, 34, 2.5, '#e06d53', INK, 1.5);
+      P.fillStrokeRounded(ctx, -10, -18, 14, 38, 2.5, '#f2b84b', INK, 1.5);
+      P.fillStrokeRounded(ctx, 6, -12, 14, 32, 2.5, '#5d86ad', INK, 1.5);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillRect(-23, -8, 8, 3);
+      ctx.fillRect(-7, -11, 8, 3);
+      ctx.fillRect(9, -6, 8, 3);
     } else if (iconType === 'music') {
       ctx.fillStyle = '#5a4e7c';
       ctx.strokeStyle = '#5a4e7c';
       ctx.lineWidth = 3.5;
       ctx.beginPath();
-      ctx.arc(-10, 12, 7, 0, Math.PI * 2);
-      ctx.arc(14, 8, 7, 0, Math.PI * 2);
+      ctx.arc(-10, 12, 6.8, 0, Math.PI * 2);
+      ctx.arc(14, 8, 6.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
       ctx.moveTo(-4, 12);
-      ctx.lineTo(-4, -18);
-      ctx.lineTo(20, -22);
+      ctx.lineTo(-4, -17);
+      ctx.lineTo(20, -21);
       ctx.lineTo(20, 8);
       ctx.stroke();
     } else if (iconType === 'science') {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
       ctx.strokeStyle = '#476657';
       ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.arc(-4, -4, 13, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
       ctx.lineWidth = 5;
       ctx.lineCap = 'round';
@@ -1666,7 +1981,7 @@
       P.fillStrokeRounded(ctx, 0, 0, 18, 18, 3, '#5d86ad', INK, 1.5);
       P.fillStrokeRounded(ctx, -11, -18, 18, 18, 3, '#f2b84b', INK, 1.5);
     } else if (iconType === 'sunflower') {
-      P.drawFlower(ctx, 0, 0, { petals: 8, dist: 12, rx: 5, ry: 8, petalColor: '#f2b84b', centerColor: '#784e30', centerR: 8 });
+      P.drawFlower(ctx, 0, 2, { petals: 8, dist: 12, rx: 5, ry: 8, petalColor: '#f2b84b', centerColor: '#784e30', centerR: 8 });
     }
     ctx.restore();
   }
@@ -1675,18 +1990,16 @@
     const C = window.LydiaGame.Constants;
     const P = window.LydiaGame.Art.Primitives;
     drawDoorShell(ctx, {
-      frameX: x - 8, frameY: y - 8, frameW: w + 16, frameH: h + 10, frameFill: '#fff9f0',
-      slabX: x, slabY: y, slabW: w, slabH: h, slabR: 8, color: color, slabLw: 2.4,
-      winX: x + 22, winY: y + 32, winW: w - 44, winH: 86, winR: 8, winFill: '#dceef6', winLw: 2,
-      glareColor: 'rgba(255, 255, 255, 0.55)', glareW: 4,
-      glare: [x + 34, y + 44, x + 54, y + 104],
-      onWindow: iconType ? function () { drawDoorWindowIcon(ctx, x + w / 2, y + 75, iconType); } : null,
-      panelX: x + 22, panelY: y + 186, panelW: w - 44, panelH: 82,
-      panelStroke: 'rgba(0, 0, 0, 0.2)',
-      knobX: x + 26, knobY: y + 178, knobR: 8
+      frameX: x - 10, frameY: y - 10, frameW: w + 20, frameH: h + 10, frameFill: '#fff9f0',
+      slabX: x, slabY: y, slabW: w, slabH: h, color: color, slabLw: 2.3,
+      winX: x + 22, winY: y + 26, winW: w - 44, winH: 92, winFill: '#dceef6',
+      onWindow: iconType ? function () { drawDoorWindowIcon(ctx, x + w / 2, y + 76, iconType); } : null,
+      panelX: x + 22, panelY: y + 186, panelW: w - 44, panelH: h - 208,
+      knobSide: 'left',
+      knobY: y + 178
     });
 
-    P.drawLabelBox(ctx, x + w / 2 - 58, y - 52, 116, 36, code, {
+    P.drawLabelBox(ctx, x + w / 2 - 58, y - 58, 116, 36, code, {
       radius: 10, fill: highlight ? '#f2b84b' : '#fbf5e8', stroke: C.INK, lw: 2.2,
       font: '800 17px ' + C.FONT_FAMILY
     });
@@ -2432,40 +2745,99 @@
 
   function drawArrowBoard(ctx, cx, topY, dir, bodyLen, tipLen, color, label, textOffset) {
     const C = window.LydiaGame.Constants;
-    ctx.fillStyle = color;
-    ctx.strokeStyle = C.INK;
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    ctx.moveTo(cx, topY);
-    ctx.lineTo(cx + dir * bodyLen, topY);
-    ctx.lineTo(cx + dir * (bodyLen + tipLen), topY + 20);
-    ctx.lineTo(cx + dir * bodyLen, topY + 40);
-    ctx.lineTo(cx, topY + 40);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    const INK = C.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const tilt = dir < 0 ? -0.025 : 0.025;
+    ctx.save();
+    ctx.translate(cx, topY + 20);
+    ctx.rotate(tilt);
+
+    const tracePlank = function () {
+      ctx.beginPath();
+      ctx.moveTo(0, -20);
+      ctx.lineTo(dir * bodyLen, -20);
+      ctx.lineTo(dir * (bodyLen + tipLen), 0);
+      ctx.lineTo(dir * bodyLen, 20);
+      ctx.lineTo(0, 20);
+      ctx.closePath();
+    };
+    P.drawClippedShape(ctx, tracePlank, color, INK, 2.2, function () {
+      // Soft top highlight & lower wood bevel shade
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.20)';
+      ctx.fillRect(Math.min(0, dir * (bodyLen + tipLen)), -20, bodyLen + tipLen, 7);
+      ctx.fillStyle = 'rgba(44, 30, 26, 0.16)';
+      ctx.fillRect(Math.min(0, dir * (bodyLen + tipLen)), 13, bodyLen + tipLen, 9);
+      // Subtle wood grain strokes
+      ctx.strokeStyle = 'rgba(44, 30, 26, 0.16)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(dir * 10, -8); ctx.lineTo(dir * (bodyLen - 6), -8);
+      ctx.moveTo(dir * 16, 10); ctx.lineTo(dir * (bodyLen + 4), 10);
+      ctx.stroke();
+    });
+
     ctx.fillStyle = '#fffaf0';
     ctx.font = '800 16px ' + C.FONT_FAMILY;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(label, cx + dir * textOffset, topY + 21);
+    ctx.fillText(label, dir * textOffset, 1);
+    ctx.restore();
   }
 
   function drawSignpost(ctx, cx, bottomY) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
     ctx.save();
-    P.drawShadowEllipse(ctx, cx, bottomY, 36, 8, 0.22);
-    P.fillStrokeRounded(ctx, cx - 9, bottomY - 192, 18, 192, 5, '#9d6f49', INK, 2.2);
+    P.drawShadowEllipse(ctx, cx, bottomY + 1, 40, 9, 0.22);
 
-    drawArrowBoard(ctx, cx, bottomY - 180, -1, 78, 20, '#5d86ad', '← C 区', 44);
-    drawArrowBoard(ctx, cx, bottomY - 130, 1, 80, 20, '#e06d53', 'D 区 →', 45);
+    // Warm textured oak timber post with beveled top & wood grain
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.roundRect(cx - 10, bottomY - 196, 20, 196, 4);
+    }, '#b88558', INK, 2.2, function () {
+      ctx.fillStyle = '#cfa071';
+      ctx.fillRect(cx - 10, bottomY - 196, 6, 196);
+      ctx.fillStyle = '#966740';
+      ctx.fillRect(cx + 4, bottomY - 196, 8, 196);
+      ctx.strokeStyle = 'rgba(72, 46, 28, 0.26)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 2, bottomY - 188); ctx.lineTo(cx - 2, bottomY - 82);
+      ctx.moveTo(cx + 2, bottomY - 110); ctx.lineTo(cx + 2, bottomY - 10);
+      ctx.stroke();
+    });
 
-    ctx.fillStyle = '#f2b84b';
+    // Painted wooden arrow boards with warm rivets
+    drawArrowBoard(ctx, cx, bottomY - 180, -1, 80, 20, '#6898bf', '← C 区', 45);
+    drawArrowBoard(ctx, cx, bottomY - 128, 1, 82, 20, '#e3745b', 'D 区 →', 46);
+
+    // Brass mounting bolts on post
+    [bottomY - 166, bottomY - 154, bottomY - 114, bottomY - 102].forEach(function (by) {
+      ctx.fillStyle = '#f2c361';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, by, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Cute grass blades & two tiny white meadow daisies at signpost base (matching concept art!)
+    ctx.strokeStyle = '#5e9c58';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.arc(cx, bottomY - 160, 3, 0, Math.PI * 2);
-    ctx.arc(cx, bottomY - 110, 3, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(cx - 20, bottomY); ctx.quadraticCurveTo(cx - 24, bottomY - 12, cx - 28, bottomY - 16);
+    ctx.moveTo(cx - 14, bottomY); ctx.quadraticCurveTo(cx - 16, bottomY - 14, cx - 12, bottomY - 20);
+    ctx.moveTo(cx + 12, bottomY); ctx.quadraticCurveTo(cx + 14, bottomY - 13, cx + 19, bottomY - 18);
+    ctx.moveTo(cx + 20, bottomY); ctx.quadraticCurveTo(cx + 24, bottomY - 10, cx + 28, bottomY - 12);
+    ctx.stroke();
+    [[cx - 22, bottomY - 15], [cx + 21, bottomY - 16]].forEach(function (fl) {
+      P.drawFlower(ctx, fl[0], fl[1], {
+        petals: 5, dist: 3.4, rx: 2.3, ry: 1.7, petalColor: '#fffdf7', centerColor: '#f6cb52', centerR: 1.9
+      });
+    });
+
     ctx.restore();
   }
 
@@ -2475,12 +2847,60 @@
     ctx.save();
     ctx.translate(x, y);
     if (scale && scale !== 1) ctx.scale(scale, scale);
-    P.fillStrokeRounded(ctx, -18, 0, 36, 36, 6, '#d97a5b', INK, 2.1);
-    ctx.fillStyle = '#6f9e85';
+
+    // Tapered terracotta ceramic planter pot with thick rim & cel-shading
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-17, 2);
+      ctx.lineTo(17, 2);
+      ctx.lineTo(12.5, 34);
+      ctx.quadraticCurveTo(0, 38, -12.5, 34);
+      ctx.closePath();
+    }, '#d9835f', INK, 2.0, function () {
+      ctx.fillStyle = '#bf6a47';
+      ctx.fillRect(5, 0, 14, 40);
+      ctx.fillStyle = 'rgba(255, 235, 220, 0.30)';
+      ctx.fillRect(-13, 6, 5, 24);
+    });
+    P.fillStrokeRounded(ctx, -20, -4, 40, 8.5, 3.5, '#e69470', INK, 1.9);
+
+    // Rich dark soil bed
+    ctx.fillStyle = '#6c4f3d';
     ctx.beginPath();
-    ctx.ellipse(-12, -16, 12, 20, -0.4, 0, Math.PI * 2);
-    ctx.ellipse(12, -14, 12, 18, 0.45, 0, Math.PI * 2);
+    ctx.ellipse(0, -4, 15.5, 3.2, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Lush layered heart-shaped glossy indoor leaves with delicate veins!
+    const leaves = [
+      [-17, -14, -0.88, 12, 7.2, '#5a9957'],
+      [17, -14, 0.88, 12, 7.2, '#5a9957'],
+      [-11, -24, -0.45, 13, 7.8, '#6eb065'],
+      [11, -23, 0.48, 12.5, 7.5, '#6eb065'],
+      [0, -30, 0.0, 13.5, 8.0, '#80c273'],
+      [-5, -16, -0.22, 10.5, 6.4, '#88c97b'],
+      [6, -15, 0.24, 10.2, 6.2, '#7bc06f']
+    ];
+    leaves.forEach(function (lf) {
+      ctx.save();
+      ctx.translate(lf[0], lf[1]);
+      ctx.rotate(lf[2]);
+      ctx.fillStyle = lf[5];
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.55;
+      ctx.beginPath();
+      ctx.moveTo(0, lf[3] * 0.72);
+      ctx.bezierCurveTo(-lf[4] * 1.15, lf[3] * 0.15, -lf[4] * 0.85, -lf[3] * 0.55, 0, -lf[3] * 0.92);
+      ctx.bezierCurveTo(lf[4] * 0.85, -lf[3] * 0.55, lf[4] * 1.15, lf[3] * 0.15, 0, lf[3] * 0.72);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(38, 72, 34, 0.36)';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(0, lf[3] * 0.55); ctx.lineTo(0, -lf[3] * 0.68);
+      ctx.stroke();
+      ctx.restore();
+    });
     ctx.restore();
   }
 
@@ -2494,64 +2914,95 @@
     if (s !== 1) ctx.scale(s, s);
 
     if (o.onGround) {
-      P.drawShadowEllipse(ctx, 0, 14, 30, 8, 0.24);
+      P.drawShadowEllipse(ctx, 0, 15, 32, 8.5, 0.24);
       ctx.rotate(-0.16);
     }
 
-    // Small coral bookmark ribbon peeking out bottom
-    ctx.fillStyle = '#e06d53';
+    // Notched coral silk bookmark ribbon peeking out bottom
+    ctx.fillStyle = '#e5725a';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(4, 18);
+    ctx.moveTo(3, 18);
     ctx.lineTo(11, 18);
-    ctx.lineTo(11, 31);
-    ctx.lineTo(7.5, 27);
-    ctx.lineTo(4, 31);
+    ctx.lineTo(11, 32);
+    ctx.lineTo(7, 27.5);
+    ctx.lineTo(3, 32);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Cream page block along right/bottom edge
-    P.fillStrokeRounded(ctx, -17, -23, 40, 44, 4, '#fffdf5', INK, 2.0);
-    ctx.strokeStyle = 'rgba(130, 114, 96, 0.35)';
-    ctx.lineWidth = 1.2;
+    // Layered cream page block along right & bottom edge
+    P.fillStrokeRounded(ctx, -17, -23, 40, 44, 4, '#fffcf2', INK, 2.0);
+    ctx.strokeStyle = 'rgba(130, 110, 88, 0.38)';
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.moveTo(-12, 18);
-    ctx.lineTo(20, 18);
-    ctx.moveTo(19, -20);
-    ctx.lineTo(19, 17);
+    ctx.moveTo(-12, 16.5); ctx.lineTo(20, 16.5);
+    ctx.moveTo(-12, 19); ctx.lineTo(20, 19);
+    ctx.moveTo(19, -20); ctx.lineTo(19, 17);
+    ctx.moveTo(21, -19); ctx.lineTo(21, 16);
     ctx.stroke();
 
-    // Vibrant sky-blue hardcover
-    P.fillStrokeRounded(ctx, -20, -26, 38, 44, 5, '#4f8ec9', INK, 2.2);
-    // Top-left cover sheen
-    P.fillStrokeRounded(ctx, -11, -24, 27, 40, 4, '#6aa7e0', null);
-    // Golden spine on left
-    P.fillStrokeRounded(ctx, -20, -26, 10, 44, 4, '#f2b84b', INK, 2.0);
-    ctx.fillStyle = '#f8d57e';
-    ctx.fillRect(-17.5, -23, 3.2, 38);
+    // Soft sky-blue hardcover with subtle watercolor sheen & golden corner protectors!
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.roundRect(-20, -26, 38, 44, 5);
+    }, '#6ea9d6', INK, 2.1, function () {
+      ctx.fillStyle = '#8cc2e8';
+      ctx.beginPath();
+      ctx.ellipse(-2, -12, 22, 16, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(42, 74, 108, 0.16)';
+      ctx.fillRect(-20, 11, 40, 8);
+      // Golden metallic corner protectors (matching concept art!)
+      ctx.fillStyle = '#f2c35a';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.3;
+      // Top-right corner
+      ctx.beginPath();
+      ctx.moveTo(8, -26); ctx.lineTo(18, -26); ctx.lineTo(18, -16);
+      ctx.quadraticCurveTo(12, -20, 8, -26);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Bottom-right corner
+      ctx.beginPath();
+      ctx.moveTo(8, 18); ctx.lineTo(18, 18); ctx.lineTo(18, 8);
+      ctx.quadraticCurveTo(12, 12, 8, 18);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    });
 
-    // Cute mini rainbow arc on cover
-    const rbx = 3;
+    // Raised ribbed golden fabric book spine on left
+    P.fillStrokeRounded(ctx, -20, -26, 10.5, 44, 4, '#f0be52', INK, 2.0);
+    ctx.fillStyle = '#fae094';
+    ctx.fillRect(-17.8, -23, 3.2, 38);
+    ctx.strokeStyle = 'rgba(130, 90, 26, 0.42)';
+    ctx.lineWidth = 1.2;
+    [-16, -4, 8].forEach(function (ry) {
+      ctx.beginPath(); ctx.moveTo(-19.5, ry); ctx.lineTo(-10, ry); ctx.stroke();
+    });
+
+    // Soft pastel rainbow arc on cover
+    const rbx = 3.5;
     const rby = 5;
     [
-      [11, '#e06d53'],
-      [8.2, '#f2b84b'],
-      [5.4, '#7ab093']
+      [11.2, '#e87860'],
+      [8.6, '#f6cf66'],
+      [6.0, '#7fc29b'],
+      [3.6, '#a592d6']
     ].forEach(function (arc) {
       ctx.strokeStyle = arc[1];
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 2.4;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.arc(rbx, rby, arc[0], Math.PI, 0, false);
       ctx.stroke();
     });
 
-    // Golden four-point star above rainbow
-    P.drawFourPointStar(ctx, 3, -12, 6.2, '#ffe382');
-    // Subtle white title strip
-    P.fillStrokeRounded(ctx, -7, 9, 20, 4.5, 2, '#fffdf5', null);
+    // Golden four-point sparkles around rainbow
+    P.drawFourPointStar(ctx, 3.5, -13, 5.2, '#ffe582');
+    P.drawFourPointStar(ctx, -4.5, -6, 3.2, '#fff0ad');
+    P.drawFourPointStar(ctx, 12.5, -4, 3.0, '#fff0ad');
 
     ctx.restore();
   }

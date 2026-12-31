@@ -81,22 +81,32 @@
     drawCloud(ctx, 790 - drift * 0.2, 34, 0.92);
     drawCloud(ctx, 1010 + drift * 0.12, 58, 0.62);
 
-    // Lush green hedge wall along top of lawn
+    // Lush green hedge wall along top of lawn (layered storybook foliage tufts)
     const hedgeGrad = ctx.createLinearGradient(0, 82, 0, GRID.TOP + 6);
     hedgeGrad.addColorStop(0, '#4e9b47');
-    hedgeGrad.addColorStop(0.55, '#3f843a');
-    hedgeGrad.addColorStop(1, '#2f6a2d');
+    hedgeGrad.addColorStop(0.55, '#3d8239');
+    hedgeGrad.addColorStop(1, '#2b6129');
     ctx.fillStyle = hedgeGrad;
     ctx.fillRect(0, 96, C.WIDTH, GRID.TOP - 90);
-    for (let hx = 16; hx < C.WIDTH + 30; hx += 46) {
-      const bumpR = 24 + Math.sin(hx * 0.13) * 5;
-      ctx.fillStyle = hx % 92 === 16 ? '#54a44b' : '#479440';
+    // Outlined leafy crown silhouettes along top hedge
+    for (let hx = 14; hx < C.WIDTH + 34; hx += 44) {
+      const bumpR = 25 + Math.sin(hx * 0.13) * 5;
+      ctx.fillStyle = hx % 88 === 14 ? '#55a64d' : '#479440';
+      ctx.strokeStyle = 'rgba(42, 74, 38, 0.55)';
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(hx, 99, bumpR, 0, Math.PI * 2);
+      ctx.arc(hx, 99, bumpR, Math.PI * 0.92, Math.PI * 2.08);
       ctx.fill();
-      ctx.fillStyle = 'rgba(155, 224, 120, 0.22)';
+      ctx.stroke();
+      // Sunlit leaf highlight puff
+      ctx.fillStyle = 'rgba(164, 228, 124, 0.34)';
       ctx.beginPath();
-      ctx.arc(hx - 6, 91, bumpR * 0.45, 0, Math.PI * 2);
+      ctx.arc(hx - 6, 91, bumpR * 0.46, 0, Math.PI * 2);
+      ctx.fill();
+      // Subtle lower leaf shadow scalloped curve
+      ctx.fillStyle = 'rgba(34, 78, 32, 0.24)';
+      ctx.beginPath();
+      ctx.arc(hx + 8, 118, bumpR * 0.55, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -105,47 +115,73 @@
     for (let i = 0; i < 16; i++) {
       const fx = 62 + i * 76 + Math.sin(i * 1.9) * 14;
       const fy = 104 + (i % 3) * 9;
-      drawFlower(ctx, fx, fy, blossomCols[i % blossomCols.length], '#fff6b0', 4.6);
+      drawFlower(ctx, fx, fy, blossomCols[i % blossomCols.length], '#fff6b0', 4.8);
     }
 
-    // Left sunlit garden porch/turf edge
+    // Left sunlit garden porch/turf edge with subtle stone tile joints
     const leftGrad = ctx.createLinearGradient(0, GRID.TOP, GRID.LEFT, GRID.TOP);
-    leftGrad.addColorStop(0, '#e9dcc5');
+    leftGrad.addColorStop(0, '#ece0ca');
     leftGrad.addColorStop(0.76, '#dfd0b5');
-    leftGrad.addColorStop(1, '#c9b796');
+    leftGrad.addColorStop(1, '#c8b695');
     ctx.fillStyle = leftGrad;
     ctx.fillRect(0, GRID.TOP, GRID.LEFT, C.HEIGHT - GRID.TOP);
+    ctx.strokeStyle = 'rgba(128, 112, 88, 0.22)';
+    ctx.lineWidth = 1.2;
+    for (let ty = GRID.TOP + 56; ty < GRID.BOTTOM; ty += 56) {
+      ctx.beginPath(); ctx.moveTo(0, ty); ctx.lineTo(GRID.LEFT - 32, ty); ctx.stroke();
+    }
 
-    // Cozy white picket fence along the left boundary
-    ctx.fillStyle = '#d7ccb8';
-    ctx.fillRect(GRID.LEFT - 26, GRID.TOP - 4, 24, GRID.BOTTOM - GRID.TOP + 8);
-    ctx.fillStyle = '#fffaf0';
-    ctx.fillRect(GRID.LEFT - 34, GRID.TOP + 12, 26, 8);
-    ctx.fillRect(GRID.LEFT - 34, GRID.BOTTOM - 28, 26, 8);
+    // Cozy white picket fence along the left boundary with bevels & post shadow
+    ctx.fillStyle = 'rgba(59, 46, 53, 0.14)';
+    ctx.fillRect(GRID.LEFT - 14, GRID.TOP, 14, GRID.BOTTOM - GRID.TOP);
+    ctx.fillStyle = '#ddd2be';
+    ctx.fillRect(GRID.LEFT - 28, GRID.TOP - 4, 24, GRID.BOTTOM - GRID.TOP + 8);
+    // Horizontal support rails
+    ctx.fillStyle = '#f8f2e4';
+    ctx.strokeStyle = 'rgba(116, 102, 82, 0.48)';
+    ctx.lineWidth = 1.3;
+    ctx.fillRect(GRID.LEFT - 34, GRID.TOP + 10, 22, GRID.BOTTOM - GRID.TOP - 20);
     for (let py = GRID.TOP + 4; py < GRID.BOTTOM - 4; py += 28) {
-      ctx.fillStyle = '#fffdf7';
-      ctx.strokeStyle = 'rgba(130, 118, 98, 0.45)';
+      ctx.fillStyle = '#fffdf8';
+      ctx.strokeStyle = 'rgba(104, 90, 74, 0.56)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(GRID.LEFT - 36, py + 4);
       ctx.lineTo(GRID.LEFT - 12, py + 4);
-      ctx.lineTo(GRID.LEFT - 4, py + 12);
+      ctx.lineTo(GRID.LEFT - 3, py + 12);
       ctx.lineTo(GRID.LEFT - 12, py + 20);
       ctx.lineTo(GRID.LEFT - 36, py + 20);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      // Crisp lower edge bevel & nail dots
+      ctx.fillStyle = 'rgba(196, 182, 160, 0.35)';
+      ctx.fillRect(GRID.LEFT - 35, py + 16.5, 22, 2.5);
+      ctx.fillStyle = 'rgba(120, 106, 88, 0.45)';
+      ctx.beginPath();
+      ctx.arc(GRID.LEFT - 28, py + 12, 1.3, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    // Small welcoming flower beds beside the porch
+    // Lush welcoming porch flower beds with layered green leaves
     for (let r = 0; r < GRID.ROWS; r++) {
       const cy = GRID.TOP + (r + 0.5) * GRID.CELL_H;
-      drawFlower(ctx, 36, cy - 18, blossomCols[r % blossomCols.length], '#ffe680', 6.5);
-      drawFlower(ctx, 56, cy + 16, blossomCols[(r + 2) % blossomCols.length], '#fff6b0', 5.2);
-      ctx.fillStyle = 'rgba(84, 152, 64, 0.72)';
+      // Soft leafy cluster behind flowers
+      ctx.fillStyle = '#539c4c';
+      ctx.strokeStyle = 'rgba(42, 74, 38, 0.42)';
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.ellipse(38, cy + 12, 16, 8, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(38, cy + 4, 22, 15, -0.15, 0, Math.PI * 2);
+      ctx.ellipse(54, cy + 16, 16, 11, 0.2, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#73be62';
+      ctx.beginPath();
+      ctx.ellipse(34, cy - 2, 13, 8, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+      drawFlower(ctx, 35, cy - 16, blossomCols[r % blossomCols.length], '#ffe680', 6.6);
+      drawFlower(ctx, 56, cy + 16, blossomCols[(r + 2) % blossomCols.length], '#fff6b0', 5.4);
+      drawFlower(ctx, 26, cy + 12, '#fffdf5', '#ffe169', 4.0);
     }
 
     // Right warm cobblestone entrance walkway where friends & teachers stroll in
