@@ -50,6 +50,10 @@
       levelDef.renderHero(ctx, state, t);
     }
 
+    if (levelDef && typeof levelDef.renderForeground === 'function') {
+      levelDef.renderForeground(ctx, state, t);
+    }
+
     drawParticles(ctx, state.particles);
 
     const tod = levelDef && typeof levelDef.getTimeOfDay === 'function' ? levelDef.getTimeOfDay(state) : 'morning';

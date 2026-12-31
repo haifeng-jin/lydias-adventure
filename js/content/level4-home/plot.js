@@ -89,8 +89,8 @@
     },
     createInitialCharacters: function () {
       return {
-        mom: { room: 'dining_kitchen', x: 585, faceDir: 1, pose: 'idle' },
-        dad: { room: 'dining_kitchen', x: 968, faceDir: -1, pose: 'idle' }
+        mom: { room: 'dining_kitchen', x: 548, faceDir: 1, pose: 'idle' },
+        dad: { room: 'dining_kitchen', x: 1008, faceDir: -1, pose: 'idle' }
       };
     },
     getMainTask: function (state) {
@@ -141,6 +141,11 @@
     },
     renderHero: function (ctx, state, t) {
       window.LydiaGame.Art.Characters.drawLydia(ctx, state, t, getCarriedItems(state.plot));
+    },
+    renderForeground: function (ctx, state, t) {
+      if (window.LydiaGame.Scenes.Level4Home && typeof window.LydiaGame.Scenes.Level4Home.renderForeground === 'function') {
+        window.LydiaGame.Scenes.Level4Home.renderForeground(ctx, state, t, getCarriedItems(state.plot));
+      }
     },
     isInputBlocked: function (state) {
       const anim = state && state.lydia && state.lydia.animState;
@@ -223,13 +228,24 @@
           return;
         }
         if (!plot.dinnerDone) {
-          // Sit & enjoy family dinner together!
+          // Seat all three family members around the dining table together!
+          state.lydia.x = 778;
+          state.lydia.targetX = 778;
+          state.lydia.faceDir = 1;
           state.lydia.animState = 'eat';
           state.lydia.animTimer = 2.6;
-          if (state.characters.mom) state.characters.mom.pose = 'happy';
-          if (state.characters.dad) state.characters.dad.pose = 'happy';
+          if (state.characters.mom) {
+            state.characters.mom.x = 606;
+            state.characters.mom.faceDir = 1;
+            state.characters.mom.pose = 'sit';
+          }
+          if (state.characters.dad) {
+            state.characters.dad.x = 950;
+            state.characters.dad.faceDir = -1;
+            state.characters.dad.pose = 'sit';
+          }
           if (plotCtx.audio && typeof plotCtx.audio.playYum === 'function') plotCtx.audio.playYum();
-          plotCtx.spawnPickupParticles(795, 460, ['#ffe382', '#e06d53', '#f2b84b', '#9ac9ae']);
+          plotCtx.spawnPickupParticles(778, 464, ['#ffe382', '#e06d53', '#f2b84b', '#9ac9ae']);
           plotCtx.startDialogue(D.dinnerStart, function () {
             // Wait for eat animation or finish cleanly
             if (state.lydia.animState === 'eat' && state.lydia.animTimer > 0.35) {
@@ -250,7 +266,7 @@
           plot.momServed = true;
           if (state.characters.mom) state.characters.mom.pose = 'happy';
           PH.markNormalTalkIfFirst(state, 'mom');
-          PH.grantActionFeedback(plotCtx, 760, 460, D.momServeSoup, {
+          PH.grantActionFeedback(plotCtx, 738, 464, D.momServeSoup, {
             colors: ['#ffe382', '#e07a5f', '#fff7cf'],
             onComplete: function () {
               if (state.characters.mom) state.characters.mom.pose = 'idle';
@@ -260,7 +276,7 @@
         }
         if (PH.tryStartSkinMagicEgg(plotCtx, {
           charId: 'mom',
-          targetX: 585,
+          targetX: 548,
           size: 'adult',
           linesBySkin: L1D && L1D.skinEggBySkin
         })) return;
@@ -276,7 +292,7 @@
           plot.dadServed = true;
           if (state.characters.dad) state.characters.dad.pose = 'happy';
           PH.markNormalTalkIfFirst(state, 'dad');
-          PH.grantActionFeedback(plotCtx, 836, 464, D.dadServeDish, {
+          PH.grantActionFeedback(plotCtx, 828, 466, D.dadServeDish, {
             colors: ['#ffe382', '#f2b84b', '#6fb06b'],
             onComplete: function () {
               if (state.characters.dad) state.characters.dad.pose = 'idle';
@@ -285,11 +301,11 @@
           return;
         }
         if (plot.milkDrunk) {
-          if (PH.tryTriggerSchoolSkinTalk(plotCtx, 'dad', { targetX: 968, size: 'adult' })) return;
+          if (PH.tryTriggerSchoolSkinTalk(plotCtx, 'dad', { targetX: 1008, size: 'adult' })) return;
           plotCtx.startDialogue(D.dadAfterMilk);
           return;
         }
-        if (PH.tryTriggerSchoolSkinTalk(plotCtx, 'dad', { targetX: 968, size: 'adult' })) return;
+        if (PH.tryTriggerSchoolSkinTalk(plotCtx, 'dad', { targetX: 1008, size: 'adult' })) return;
         return 'remind';
       }
 
@@ -402,9 +418,20 @@
         state.lydia.animTimer -= dt;
         if (state.lydia.animTimer <= 0) {
           state.lydia.animState = 'idle';
+          state.lydia.x = 612;
+          state.lydia.targetX = 612;
+          state.lydia.faceDir = 1;
           plot.dinnerDone = true;
-          if (state.characters.mom) state.characters.mom.pose = 'idle';
-          if (state.characters.dad) state.characters.dad.pose = 'idle';
+          if (state.characters.mom) {
+            state.characters.mom.x = 548;
+            state.characters.mom.faceDir = 1;
+            state.characters.mom.pose = 'idle';
+          }
+          if (state.characters.dad) {
+            state.characters.dad.x = 1008;
+            state.characters.dad.faceDir = -1;
+            state.characters.dad.pose = 'idle';
+          }
           plotCtx.startDialogue(D.dinnerFinished, function () {
             // Mom turns left and walks smoothly to the staircase to go upstairs!
             plot.momGoingUpstairs = true;

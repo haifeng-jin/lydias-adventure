@@ -298,22 +298,42 @@
     const P = window.LydiaGame.Art.Primitives;
     ctx.save();
     ctx.translate(cx, baseY);
-    // Backrest angled slightly outward with slatted spindles
-    const out = side * 6;
-    P.fillStrokeRounded(ctx, -18 + out * 0.4, -124, 36, 13, 4, '#d9a46c', INK, 1.8);
-    // Side stiles
-    P.fillStrokeRounded(ctx, -16 + out * 0.3, -120, 6.5, 48, 2.5, '#c48d57', INK, 1.6);
-    P.fillStrokeRounded(ctx, 9.5 + out * 0.3, -120, 6.5, 48, 2.5, '#c48d57', INK, 1.6);
-    // Vertical backrest spindles
-    [-5, 3].forEach(function (sx) {
-      P.fillStrokeRounded(ctx, sx + out * 0.3, -112, 4.5, 38, 2, '#dfb07d', INK, 1.2);
+    // Character-proportioned oak side dining chair (side = -1 left chair facing right; +1 right chair facing left)
+    const bx = side < 0 ? -28 : 16;
+    const bxInner = side < 0 ? -22 : 12;
+    // Tall curved backrest stile on outer edge
+    P.fillStrokeRounded(ctx, bx, -158, 12, 82, 4, '#c48d57', INK, 2.0);
+    P.fillStrokeRounded(ctx, bx - 2, -164, 16, 14, 5, '#d9a46c', INK, 2.0);
+    // Backrest horizontal slats
+    P.fillStrokeRounded(ctx, bxInner, -138, 10, 10, 3, '#dfb07d', INK, 1.4);
+    P.fillStrokeRounded(ctx, bxInner, -114, 10, 10, 3, '#dfb07d', INK, 1.4);
+    // Thick beveled wooden seat plank (seat top at y = -84 -> world y = 532!)
+    P.fillStrokeRounded(ctx, -30, -84, 60, 13, 5, '#e3b27a', INK, 2.1);
+    // Soft seat cushion pad
+    P.fillStrokeRounded(ctx, -24, -89, 48, 8, 4, '#f6e4d2', INK, 1.6);
+    // Tapered sturdy chair legs + lower stretcher rail
+    P.fillStrokeRounded(ctx, -24, -72, 9, 72, 3, '#b67f4c', INK, 1.9);
+    P.fillStrokeRounded(ctx, 15, -72, 9, 72, 3, '#b67f4c', INK, 1.9);
+    P.fillStrokeRounded(ctx, -18, -28, 36, 6, 2.5, '#a36e3f', INK, 1.5);
+    ctx.restore();
+  }
+
+  function drawCenterDiningChair(ctx, cx, baseY) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    ctx.save();
+    ctx.translate(cx, baseY);
+    // Front-facing oak dining chair behind the table with slatted backrest & coral toddler booster cushion!
+    P.fillStrokeRounded(ctx, -30, -158, 60, 16, 5, '#d9a46c', INK, 2.0);
+    P.fillStrokeRounded(ctx, -28, -148, 9, 70, 3, '#c48d57', INK, 1.9);
+    P.fillStrokeRounded(ctx, 19, -148, 9, 70, 3, '#c48d57', INK, 1.9);
+    [-10, 4].forEach(function (sx) {
+      P.fillStrokeRounded(ctx, sx, -144, 6, 62, 2.5, '#dfb07d', INK, 1.4);
     });
-    // Seat cushion/plank
-    P.fillStrokeRounded(ctx, -20, -76, 40, 10, 4, '#e3b27a', INK, 1.9);
-    // Tapered wooden legs + crossbar stretcher
-    P.fillStrokeRounded(ctx, -16, -66, 6.5, 66, 2.5, '#b67f4c', INK, 1.6);
-    P.fillStrokeRounded(ctx, 9.5, -66, 6.5, 66, 2.5, '#b67f4c', INK, 1.6);
-    P.fillStrokeRounded(ctx, -12, -26, 24, 4.5, 2, '#a36e3f', INK, 1.3);
+    P.fillStrokeRounded(ctx, -32, -84, 64, 13, 5, '#e3b27a', INK, 2.0);
+    P.fillStrokeRounded(ctx, -26, -96, 52, 14, 6, '#f4b5a0', INK, 1.7);
+    P.fillStrokeRounded(ctx, -25, -72, 9, 72, 3, '#b67f4c', INK, 1.8);
+    P.fillStrokeRounded(ctx, 16, -72, 9, 72, 3, '#b67f4c', INK, 1.8);
     ctx.restore();
   }
 
@@ -489,12 +509,12 @@
 
     // Counter Items: Stacked Tableware (before set) OR Steaming Warm Milk Mug (after dinner)
     if (!plot.tableSet && !plot.holdingTableware) {
-      P.drawSparkles(ctx, 496, 404, 44, t);
-      drawStackedTableware(ctx, 496, 412);
+      P.drawSparkles(ctx, 480, 404, 44, t);
+      drawStackedTableware(ctx, 480, 412);
     }
     if (plot.dinnerDone && !plot.milkDrunk) {
-      P.drawSparkles(ctx, 496, 404, 48, t);
-      drawSteamingDish(ctx, 496, 410, 'milk', t);
+      P.drawSparkles(ctx, 480, 404, 48, t);
+      drawSteamingDish(ctx, 480, 410, 'milk', t);
     }
     // Steaming soup pot waiting on counter before Mom serves it
     if (!plot.momServed) {
@@ -504,77 +524,12 @@
     // Garage door on right (closed for evening)
     Props.drawInteriorDoor(ctx, 1072, 222, 164, 300, '#8ba896', 'left');
 
-    // Family Oak Dining Table + Slatted Wooden Chairs (hitbox {660,445,250,150})
-    P.drawShadowEllipse(ctx, 795, 588, 142, 16, 0.22);
-    drawDiningChair(ctx, 678, 578, -1);
-    drawDiningChair(ctx, 912, 578, 1);
-    // Table legs & recessed wood apron
-    P.fillStrokeRounded(ctx, 690, 502, 14, 78, 3, '#a97549', INK, 2.0);
-    P.fillStrokeRounded(ctx, 886, 502, 14, 78, 3, '#a97549', INK, 2.0);
-    P.fillStrokeRounded(ctx, 694, 498, 202, 16, 3, '#b88255', INK, 1.8);
-    // Beveled oak tabletop with subtle woodgrain lines
-    P.drawClippedShape(ctx, function () {
-      P.roundedRect(ctx, 666, 478, 258, 24, 7);
-    }, '#dca870', INK, 2.3, function () {
-      const tg = ctx.createLinearGradient(0, 478, 0, 502);
-      tg.addColorStop(0, '#ebbd86');
-      tg.addColorStop(0.6, '#d9a268');
-      tg.addColorStop(1, '#bc854f');
-      ctx.fillStyle = tg;
-      ctx.fillRect(666, 478, 258, 24);
-      ctx.strokeStyle = 'rgba(130, 82, 42, 0.26)';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(680, 486); ctx.lineTo(910, 486);
-      ctx.moveTo(695, 493); ctx.lineTo(895, 493);
-      ctx.stroke();
-    });
+    const eatingDinner = Boolean(state.lydia && state.lydia.animState === 'eat');
 
-    // Draped Cream-and-Coral Gingham Table Runner with scalloped hem & cloth fold shadows
-    P.drawClippedShape(ctx, function () {
-      ctx.beginPath();
-      ctx.moveTo(718, 478);
-      ctx.lineTo(872, 478);
-      ctx.lineTo(876, 536);
-      ctx.quadraticCurveTo(852, 542, 834, 536);
-      ctx.quadraticCurveTo(814, 542, 795, 536);
-      ctx.quadraticCurveTo(776, 542, 756, 536);
-      ctx.quadraticCurveTo(738, 542, 714, 536);
-      ctx.closePath();
-    }, '#fff8ed', INK, 1.9, function () {
-      ctx.fillStyle = '#f3bca7';
-      for (let gx = 712; gx < 880; gx += 18) {
-        for (let gy = 478; gy < 542; gy += 18) {
-          ctx.fillRect(gx, gy, 9, 9);
-          ctx.fillRect(gx + 9, gy + 9, 9, 9);
-        }
-      }
-      // Subtle top crease shadow where runner drapes over table rim
-      ctx.fillStyle = 'rgba(140, 84, 62, 0.16)';
-      ctx.fillRect(712, 499, 170, 7);
-    });
-
-    if (plot.holdingTableware || (plot.tableSet && plot.momServed && plot.dadServed && !plot.dinnerDone)) {
-      P.drawSparkles(ctx, 795, 464, 74, t);
-    }
-
-    // Place settings & steaming dishes on dining table
-    if (plot.tableSet) {
-      drawPlaceSetting(ctx, 704, 476, plot.dinnerDone, '#dcebe2');
-      drawPlaceSetting(ctx, 795, 480, plot.dinnerDone, '#fde3d8');
-      drawPlaceSetting(ctx, 886, 476, plot.dinnerDone, '#e2e9f4');
-    }
-    if (plot.momServed && !plot.dinnerDone) {
-      drawSteamingDish(ctx, 758, 462, 'soup', t);
-    }
-    if (plot.dadServed && !plot.dinnerDone) {
-      drawSteamingDish(ctx, 838, 465, 'dumplings', t);
-    }
-
-    // Mom & Dad in kitchen (strictly single-location checked!)
-    if (World && World.isCharacterInRoom(state, 'mom', 'dining_kitchen')) {
+    // Mom & Dad standing/walking in kitchen (during seated dinner they render seated at the foreground table!)
+    if (!eatingDinner && World && World.isCharacterInRoom(state, 'mom', 'dining_kitchen')) {
       const mc = state.characters.mom;
-      const mx = mc && mc.x != null ? mc.x : 585;
+      const mx = mc && mc.x != null ? mc.x : 548;
       const mFace = mc && mc.faceDir != null ? mc.faceDir : 1;
       const mPose = (mc && mc.pose) || 'idle';
       const mWalking = Boolean(mc && mc.walking);
@@ -595,9 +550,9 @@
       ctx.restore();
     }
 
-    if (World && World.isCharacterInRoom(state, 'dad', 'dining_kitchen')) {
+    if (!eatingDinner && World && World.isCharacterInRoom(state, 'dad', 'dining_kitchen')) {
       const dc = state.characters.dad;
-      const dx = dc && dc.x != null ? dc.x : 968;
+      const dx = dc && dc.x != null ? dc.x : 1008;
       const dFace = dc && dc.faceDir != null ? dc.faceDir : -1;
       const dPose = (dc && dc.pose) || 'idle';
       if (plot.tableSet && plot.momServed && !plot.dadServed) P.drawSparkles(ctx, dx, 430, 56, t);
@@ -610,6 +565,118 @@
     }
 
     P.drawDustMotes(ctx, t, 360, 1020);
+  }
+
+  /* -------------------------------------------------------------
+   * ROOM 1 FOREGROUND: Scaled-up Family Dining Table, Chairs & Seated Dinner!
+   * Drawn AFTER walking hero so characters walking past pass naturally BEHIND the table & chairs!
+   * ----------------------------------------------------------- */
+  function drawDiningKitchenForeground(ctx, state, t, carriedItems) {
+    const C = window.LydiaGame.Constants;
+    const INK = C.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const Chars = window.LydiaGame.Art.Characters;
+    const Skel = window.LydiaGame.Skeleton;
+    const World = window.LydiaGame.World;
+    const plot = state.plot || {};
+    const eatingDinner = Boolean(state.lydia && state.lydia.animState === 'eat');
+
+    // Grounded foreground shadow beneath the scaled-up dining set (baseY = 616, in front of WALK_Y = 602!)
+    P.drawShadowEllipse(ctx, 778, 622, 206, 19, 0.24);
+
+    // 1. Center dining chair (behind table)
+    drawCenterDiningChair(ctx, 778, 610);
+
+    // 2. If eating dinner, Lydia sits on the center chair facing the dishes!
+    if (eatingDinner) {
+      const prevSeated = state.lydia.seatedAtTable;
+      state.lydia.seatedAtTable = true;
+      Chars.drawLydia(ctx, state, t, carriedItems || { eatFood: 'dumpling' });
+      state.lydia.seatedAtTable = prevSeated;
+    }
+
+    // 3. Left & Right character-proportioned dining chairs (+ seated Mom & Dad during dinner!)
+    drawDiningChair(ctx, 600, 616, -1);
+    if (eatingDinner && World && World.isCharacterInRoom(state, 'mom', 'dining_kitchen')) {
+      const mc = state.characters.mom;
+      const mx = mc && mc.x != null ? mc.x : 606;
+      Chars.drawMom(ctx, mx, C.WALK_Y + 4, 1, 'sit', t, {
+        state: state,
+        speech: Skel ? Skel.getSpeakerSpeech(state, 'mom') : null
+      });
+    }
+
+    drawDiningChair(ctx, 956, 616, 1);
+    if (eatingDinner && World && World.isCharacterInRoom(state, 'dad', 'dining_kitchen')) {
+      const dc = state.characters.dad;
+      const dx = dc && dc.x != null ? dc.x : 950;
+      Chars.drawDad(ctx, dx, C.WALK_Y + 4, -1, 'sit', t, {
+        state: state,
+        speech: Skel ? Skel.getSpeakerSpeech(state, 'dad') : null
+      });
+    }
+
+    // 4. Scaled-up Foreground Oak Dining Table (x=632..924, width 292px, top y=478, legs down to y=616!)
+    P.fillStrokeRounded(ctx, 650, 504, 17, 112, 4, '#a97549', INK, 2.2);
+    P.fillStrokeRounded(ctx, 889, 504, 17, 112, 4, '#a97549', INK, 2.2);
+    P.fillStrokeRounded(ctx, 654, 498, 248, 20, 4, '#b88255', INK, 2.0);
+    // Beveled oak tabletop with warm woodgrain lines
+    P.drawClippedShape(ctx, function () {
+      P.roundedRect(ctx, 630, 476, 296, 28, 8);
+    }, '#dca870', INK, 2.4, function () {
+      const tg = ctx.createLinearGradient(0, 476, 0, 504);
+      tg.addColorStop(0, '#ebbd86');
+      tg.addColorStop(0.6, '#d9a268');
+      tg.addColorStop(1, '#bc854f');
+      ctx.fillStyle = tg;
+      ctx.fillRect(630, 476, 296, 28);
+      ctx.strokeStyle = 'rgba(130, 82, 42, 0.26)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(646, 486); ctx.lineTo(910, 486);
+      ctx.moveTo(664, 494); ctx.lineTo(892, 494);
+      ctx.stroke();
+    });
+
+    // Draped Cream-and-Coral Gingham Table Runner with scalloped hem & cloth fold shadow
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(690, 476);
+      ctx.lineTo(866, 476);
+      ctx.lineTo(870, 548);
+      ctx.quadraticCurveTo(844, 555, 822, 548);
+      ctx.quadraticCurveTo(800, 555, 778, 548);
+      ctx.quadraticCurveTo(756, 555, 734, 548);
+      ctx.quadraticCurveTo(712, 555, 686, 548);
+      ctx.closePath();
+    }, '#fff8ed', INK, 2.0, function () {
+      ctx.fillStyle = '#f3bca7';
+      for (let gx = 684; gx < 874; gx += 18) {
+        for (let gy = 476; gy < 556; gy += 18) {
+          ctx.fillRect(gx, gy, 9, 9);
+          ctx.fillRect(gx + 9, gy + 9, 9, 9);
+        }
+      }
+      ctx.fillStyle = 'rgba(140, 84, 62, 0.16)';
+      ctx.fillRect(684, 502, 192, 8);
+    });
+
+    if (plot.holdingTableware || (plot.tableSet && plot.momServed && plot.dadServed && !plot.dinnerDone && !eatingDinner)) {
+      P.drawSparkles(ctx, 778, 462, 82, t);
+    }
+
+    // Place settings & steaming dishes on the scaled-up dining table
+    if (plot.tableSet) {
+      drawPlaceSetting(ctx, 672, 474, plot.dinnerDone, '#dcebe2');
+      drawPlaceSetting(ctx, 778, 478, plot.dinnerDone, '#fde3d8');
+      drawPlaceSetting(ctx, 884, 474, plot.dinnerDone, '#e2e9f4');
+    }
+    if (plot.momServed && !plot.dinnerDone) {
+      drawSteamingDish(ctx, 736, 460, 'soup', t);
+    }
+    if (plot.dadServed && !plot.dinnerDone) {
+      drawSteamingDish(ctx, 828, 463, 'dumplings', t);
+    }
   }
 
   /* -------------------------------------------------------------
@@ -915,24 +982,24 @@
     // Thick plush mattress & beveled wooden bedrail
     P.fillStrokeRounded(ctx, 114, 474, 232, 82, 10, '#f7f1e6', INK, 2.3);
     P.fillStrokeRounded(ctx, 108, 520, 244, 34, 6, '#b88256', INK, 2.3);
-    // Fluffy sculpted pillow with gentle crease shading (widened slightly rightward to cradle Lydia's head away from headboard!)
+    // Fluffy sculpted pillow with gentle crease shading cradling Lydia's head
     P.drawClippedShape(ctx, function () {
-      P.roundedRect(ctx, 124, 428, 96, 48, 18);
+      P.roundedRect(ctx, 122, 420, 96, 52, 18);
     }, '#fffdf9', INK, 2.1, function () {
-      const pg = ctx.createLinearGradient(124, 428, 124, 476);
+      const pg = ctx.createLinearGradient(122, 420, 122, 472);
       pg.addColorStop(0, '#ffffff');
       pg.addColorStop(0.75, '#f4ece2');
       pg.addColorStop(1, '#e5d8c8');
       ctx.fillStyle = pg;
-      ctx.fillRect(124, 428, 96, 48);
+      ctx.fillRect(122, 420, 96, 52);
     });
 
-    // If Lydia is tucked into bed, render HER EXACT SELECTED SKIN nestled on the pillow close to (but clear of) the headboard!
+    // If Lydia is tucked into bed, render HER EXACT SELECTED SKIN resting squarely ON TOP OF the pillow with her FULL face clear!
     const inBed = Boolean(state.lydia && state.lydia.animState === 'sleep');
     if (inBed) {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(116, 366, 232, 158);
+      ctx.rect(114, 344, 236, 182);
       ctx.clip();
       const prevSleep = state.lydia.sleepInBed;
       const prevX = state.lydia.x;
@@ -940,7 +1007,7 @@
       state.lydia.sleepInBed = true;
       state.lydia.x = 0;
       state.lydia.faceDir = 1;
-      ctx.translate(324, 498);
+      ctx.translate(314, 476);
       ctx.rotate(-Math.PI * 0.43);
       ctx.scale(0.86, 0.86);
       ctx.translate(0, -C.WALK_Y);
@@ -951,54 +1018,54 @@
       ctx.restore();
     }
 
-    // Storybook Stitched Pastel Patchwork Quilt — lies neat when empty, puffs up cozily over Lydia's tucked-in body when she's in bed!
+    // Storybook Stitched Pastel Patchwork Quilt — sits high and puffed over Lydia's body when in bed (full face exposed on pillow!)
     const quiltBreath = inBed ? Math.sin(t * 2.0) * 1.4 : 0;
-    const qLeftX = inBed ? 198 : 208;
-    const qLeftY = inBed ? 434 + quiltBreath : 452;
-    const qPeakY = inBed ? 418 + quiltBreath : 446;
-    const qRightY = inBed ? 448 + quiltBreath * 0.4 : 456;
+    const qLeftX = inBed ? 196 : 208;
+    const qLeftY = inBed ? 416 + quiltBreath : 452;
+    const qPeakY = inBed ? 402 + quiltBreath : 446;
+    const qRightY = inBed ? 434 + quiltBreath * 0.4 : 456;
+    const qBotY = inBed ? 524 : 532;
     P.drawClippedShape(ctx, function () {
       ctx.beginPath();
       ctx.moveTo(qLeftX, qLeftY);
       ctx.quadraticCurveTo(270, qPeakY, 346, qRightY);
-      ctx.quadraticCurveTo(352, 492, 346, 532);
-      ctx.lineTo(qLeftX, 532);
-      ctx.quadraticCurveTo(qLeftX - 7, (qLeftY + 532) * 0.5, qLeftX, qLeftY);
+      ctx.quadraticCurveTo(352, (qRightY + qBotY) * 0.5, 346, qBotY);
+      ctx.lineTo(qLeftX, qBotY);
+      ctx.quadraticCurveTo(qLeftX - 7, (qLeftY + qBotY) * 0.5, qLeftX, qLeftY);
       ctx.closePath();
     }, '#e89988', INK, 2.3, function () {
-      const midY = inBed ? 482 : 490;
-      ctx.fillStyle = '#f2ca8f'; ctx.fillRect(250, 412, 48, midY - 412);
-      ctx.fillStyle = '#b9a6d2'; ctx.fillRect(298, 412, 54, midY - 412);
-      ctx.fillStyle = '#f3ece0'; ctx.fillRect(qLeftX - 8, midY, 250 - (qLeftX - 8), 54);
-      ctx.fillStyle = '#f2cab6'; ctx.fillRect(250, midY, 48, 54);
-      ctx.fillStyle = '#97c4ad'; ctx.fillRect(298, midY, 54, 54);
-      // Soft top highlight & lower shadow to give real 3D puffy blanket volume over Lydia!
+      const midY = inBed ? 468 : 490;
+      ctx.fillStyle = '#f2ca8f'; ctx.fillRect(248, 396, 50, midY - 396);
+      ctx.fillStyle = '#b9a6d2'; ctx.fillRect(298, 396, 54, midY - 396);
+      ctx.fillStyle = '#f3ece0'; ctx.fillRect(qLeftX - 8, midY, 248 - (qLeftX - 8), 64);
+      ctx.fillStyle = '#f2cab6'; ctx.fillRect(248, midY, 50, 64);
+      ctx.fillStyle = '#97c4ad'; ctx.fillRect(298, midY, 54, 64);
       if (inBed) {
-        const hi = ctx.createLinearGradient(0, 420, 0, 456);
-        hi.addColorStop(0, 'rgba(255, 253, 245, 0.34)');
+        const hi = ctx.createLinearGradient(0, 404, 0, 444);
+        hi.addColorStop(0, 'rgba(255, 253, 245, 0.36)');
         hi.addColorStop(1, 'rgba(255, 253, 245, 0)');
         ctx.fillStyle = hi;
-        ctx.fillRect(qLeftX - 6, 420, 160, 38);
+        ctx.fillRect(qLeftX - 6, 404, 162, 42);
       }
-      const qg = ctx.createLinearGradient(0, 502, 0, 534);
+      const qg = ctx.createLinearGradient(0, qBotY - 28, 0, qBotY + 2);
       qg.addColorStop(0, 'rgba(92, 54, 44, 0)');
       qg.addColorStop(1, 'rgba(92, 54, 44, 0.24)');
       ctx.fillStyle = qg;
-      ctx.fillRect(qLeftX - 8, 502, 164, 34);
+      ctx.fillRect(qLeftX - 8, qBotY - 28, 164, 34);
       ctx.strokeStyle = 'rgba(116, 72, 58, 0.42)';
       ctx.lineWidth = 1.4;
       ctx.setLineDash([4.5, 3.5]);
       ctx.beginPath();
-      ctx.moveTo(250, 420); ctx.lineTo(250, 532);
-      ctx.moveTo(298, 424); ctx.lineTo(298, 532);
+      ctx.moveTo(248, 404); ctx.lineTo(248, qBotY);
+      ctx.moveTo(298, 408); ctx.lineTo(298, qBotY);
       ctx.moveTo(qLeftX - 6, midY); ctx.lineTo(350, midY);
       ctx.stroke();
       ctx.setLineDash([]);
-      P.fillStrokeRounded(ctx, qLeftX - 7, qLeftY - 2, 19, 534 - qLeftY, 8, '#fffdf7', INK, 1.9);
+      P.fillStrokeRounded(ctx, qLeftX - 7, qLeftY - 2, 18, qBotY - qLeftY + 2, 8, '#fffdf7', INK, 1.9);
     });
 
     // Plush Bunny sitting cozily on top of the quilt near the footboard (completely clear of Lydia's head!)
-    Props.drawPlushBunny(ctx, 308, inBed ? 446 + quiltBreath * 0.5 : 464, 0.80);
+    Props.drawPlushBunny(ctx, 304, inBed ? 430 + quiltBreath * 0.5 : 464, 0.80);
 
     if (plot.teethBrushed && plot.hasBedtimeBook && !plot.storyRead) {
       P.drawSparkles(ctx, 232, 455, 62, t);
@@ -1306,7 +1373,7 @@
     P.drawCircleCluster(ctx, tubBubbles, '#93c8dc', 2.0);
     P.drawCircleCluster(ctx, tubBubbles, '#f8feff', 0);
 
-    // If Lydia hopped into the bubble bathtub, sink her down so bubbles reach right up to her neck (zero clothes visible, zero feet below tub!)
+    // If Lydia hopped into the bubble bathtub, sculpt a lush foam mound hiding 100% of her collar/clothes so only her adorable upper face peeks out!
     const isBathing = Boolean(state.lydia && state.lydia.animState === 'bath');
     if (isBathing) {
       const Chars = window.LydiaGame.Art.Characters;
@@ -1320,8 +1387,8 @@
       state.lydia.inBathtub = true;
       state.lydia.x = 0;
       state.lydia.faceDir = 1;
-      const splashBob = Math.sin(t * 7.0) * 2.2;
-      ctx.translate(918, 528 + splashBob);
+      const splashBob = Math.sin(t * 6.5) * 1.8;
+      ctx.translate(918, 534 + splashBob);
       ctx.scale(0.92, 0.92);
       ctx.translate(0, -C.WALK_Y);
       Chars.drawLydia(ctx, state, t, {});
@@ -1329,9 +1396,10 @@
       state.lydia.x = prevX;
       state.lydia.faceDir = prevFace;
       ctx.restore();
-      // Fluffy foreground bubbly suds reaching snugly right up to Lydia's neck (leaving her full smiling face clear!)
+      // Lush sculpted bubble-foam cloud rising cleanly across her lower cheeks/collar (zero clothes visible, upper half of face clear!)
       const frontSuds = [
-        [876, 422, 16], [898, 421, 15], [918, 422, 14], [938, 421, 15], [960, 423, 15]
+        [876, 420, 18], [895, 415, 17], [912, 412, 16], [926, 412, 16],
+        [942, 416, 17], [960, 421, 16], [918, 420, 17]
       ];
       P.drawCircleCluster(ctx, frontSuds, '#93c8dc', 1.8);
       P.drawCircleCluster(ctx, frontSuds, '#ffffff', 0);
@@ -1442,7 +1510,14 @@
     else drawDiningKitchen(ctx, state, t);
   }
 
+  function renderForeground(ctx, state, t, carriedItems) {
+    if (state.currentRoom === 'dining_kitchen') {
+      drawDiningKitchenForeground(ctx, state, t, carriedItems);
+    }
+  }
+
   window.LydiaGame.Scenes.Level4Home = {
-    render: render
+    render: render,
+    renderForeground: renderForeground
   };
 })();

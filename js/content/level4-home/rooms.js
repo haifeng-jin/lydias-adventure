@@ -43,8 +43,8 @@
           type: 'item',
           label: '碗筷餐具',
           actionVerb: '拿起',
-          rect: { x: 458, y: 376, w: 78, h: 58 },
-          walkTargetX: 486,
+          rect: { x: 444, y: 376, w: 76, h: 58 },
+          walkTargetX: 478,
           faceDir: 1,
           visible: function (state) {
             return !state.plot.tableSet && !state.plot.holdingTableware;
@@ -55,8 +55,8 @@
           type: 'action',
           label: '睡前热牛奶',
           actionVerb: '喝牛奶',
-          rect: { x: 462, y: 372, w: 72, h: 64 },
-          walkTargetX: 486,
+          rect: { x: 446, y: 372, w: 72, h: 64 },
+          walkTargetX: 478,
           faceDir: 1,
           visible: function (state) {
             return Boolean(state.plot.dinnerDone && !state.plot.milkDrunk);
@@ -67,8 +67,8 @@
           type: 'npc',
           label: '妈妈',
           actionVerb: '帮忙',
-          rect: { x: 540, y: 315, w: 96, h: 280 },
-          walkTargetX: 525,
+          rect: { x: 506, y: 315, w: 88, h: 280 },
+          walkTargetX: 486,
           faceDir: 1,
           charInRoom: ['mom', 'dining_kitchen'],
           visible: function (state) {
@@ -80,8 +80,8 @@
           type: 'action',
           label: '家庭餐桌',
           actionVerb: '摆桌/开饭',
-          rect: { x: 668, y: 448, w: 254, h: 140 },
-          walkTargetX: 650,
+          rect: { x: 624, y: 454, w: 308, h: 162 },
+          walkTargetX: 778,
           faceDir: 1
         },
         {
@@ -89,8 +89,8 @@
           type: 'npc',
           label: '爸爸',
           actionVerb: '说话',
-          rect: { x: 922, y: 300, w: 96, h: 295 },
-          walkTargetX: 890,
+          rect: { x: 964, y: 300, w: 92, h: 295 },
+          walkTargetX: 938,
           faceDir: 1,
           charInRoom: ['dad', 'dining_kitchen']
         },

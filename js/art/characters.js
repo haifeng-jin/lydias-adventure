@@ -236,12 +236,17 @@
         })
       : null;
 
-    const targetPelvisDrop = gait ? gait.pelvisDrop : 0;
+    const isSeated = !gait && pose === 'sit';
+    const targetPelvisDrop = gait ? gait.pelvisDrop : (isSeated ? 42 : 0);
     const targetFarFoot = gait
       ? gait.farFoot
+      : isSeated
+      ? { x: 42, y: -12, footAngle: 0.04 }
       : { x: footRestFar.x, y: footRestFar.y, footAngle: footRestFar.footAngle || 0 };
     const targetNearFoot = gait
       ? gait.nearFoot
+      : isSeated
+      ? { x: 30, y: -10, footAngle: 0 }
       : { x: footRestNear.x, y: footRestNear.y, footAngle: footRestNear.footAngle || 0 };
 
     let farHandTarget;
@@ -249,6 +254,9 @@
     if (gait) {
       farHandTarget = gait.farHand;
       nearHandTarget = gait.nearHand;
+    } else if (isSeated) {
+      farHandTarget = { x: 46, y: -154 + Math.sin(t * 6.5) * 4, bendDir: -1 };
+      nearHandTarget = { x: 34, y: -148 + Math.cos(t * 6.5) * 3, bendDir: -1 };
     } else if (typeof cfg.getIdleHands === 'function') {
       const idleHands = cfg.getIdleHands(breath, talk, speech);
       farHandTarget = idleHands.farHand;
@@ -2685,6 +2693,8 @@
     const picking = lydia.animState === 'pickup';
     const happy = lydia.animState === 'happy';
     const eating = lydia.animState === 'eat';
+    const seatedDinner = eating && items.eatFood === 'dumpling';
+    if (seatedDinner && !lydia.seatedAtTable) return;
     const drinking = lydia.animState === 'drink';
     const brushing = lydia.animState === 'brush';
     const bathing = lydia.animState === 'bath';
@@ -2701,7 +2711,7 @@
 
     const dirSign = lydia.faceDir >= 0 ? 1 : -1;
     let drawX = lydia.x;
-    let drawY = C.WALK_Y;
+    let drawY = seatedDinner ? (C.WALK_Y - 14) : C.WALK_Y;
     if (sliding) {
       const p = Math.min(1, lydia.animTimer / 1.1);
       drawX = 258 + p * 90;
@@ -2937,7 +2947,7 @@
     const nearLegIK = Skel.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 27.2, 27.2, 1);
 
     ctx.save();
-    if (!sliding && !swinging && !hairSwinging && !sleeping && !bathing) {
+    if (!sliding && !swinging && !hairSwinging && !sleeping && !bathing && !seatedDinner) {
       const shadowScale = happy ? 0.86 : 1;
       P.drawShadowEllipse(ctx, drawX, C.WALK_Y + 6, (walking ? 31 : 28) * shadowScale, 9 * shadowScale, 0.25);
     }
