@@ -34,6 +34,7 @@ body {
 }
 
 .game-shell {
+  position: relative;
   width: 100%;
   height: 100dvh;
   display: flex;
@@ -208,7 +209,7 @@ body {
 
 /* Overlays & z-index layering */
 .stage-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
@@ -318,7 +319,7 @@ body {
 }
 
 .story-card-skin {
-  width: min(760px, 100%);
+  width: min(860px, 100%);
   padding: 22px 22px 20px;
 }
 
@@ -614,8 +615,8 @@ body {
 /* Skin selector modal */
 .skin-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
   margin-bottom: 16px;
 }
 
@@ -860,7 +861,7 @@ body {
 
   .story-card-skin {
     width: min(360px, 100%);
-    padding: 16px 14px 16px;
+    padding: 14px 12px 14px;
   }
 
   .story-title {
@@ -891,28 +892,28 @@ body {
   }
 
   .princess-bar {
-    top: 4px;
-    left: 4px;
-    gap: 3px;
-    padding: 2px 3px;
-    border-radius: 9px;
+    top: 5px;
+    left: 5px;
+    gap: 5px;
+    padding: 3px 5px;
+    border-radius: 999px;
   }
 
   .princess-card {
-    gap: 2px;
-    padding: 1.5px 4px 1.5px 2px;
-    border-width: 1.5px;
-    border-radius: 7px;
+    gap: 0;
+    padding: 2px;
+    border-width: 2px;
+    border-radius: 50%;
   }
 
   .princess-avatar-wrap,
   .princess-avatar-canvas {
-    width: 18px;
-    height: 18px;
+    width: 28px;
+    height: 28px;
   }
 
   .princess-card-name {
-    font-size: 8.5px;
+    display: none;
   }
 
   .dialogue-dock {
@@ -921,103 +922,157 @@ body {
   }
 
   .skin-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 12px;
   }
 
   .skin-card {
-    padding: 10px 8px 11px;
-    border-radius: 16px;
+    flex: 0 0 calc((100% - 16px) / 3);
+    padding: 8px 5px 9px;
+    border-radius: 14px;
+    gap: 5px;
   }
 
   .skin-preview-wrap {
-    padding: 8px 2px 4px;
+    padding: 6px 2px 3px;
   }
 
   .skin-preview-canvas {
-    width: 112px;
-    height: 140px;
+    width: 82px;
+    height: 102px;
   }
 
   .skin-card-name {
-    font-size: 14.5px;
+    font-size: 12.5px;
   }
 }
 
-@media (max-height: 520px) {
+@media (max-height: 520px) and (orientation: landscape),
+       (max-width: 560px) and (orientation: portrait) {
   .game-shell {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 6px;
     padding:
-      max(4px, env(safe-area-inset-top))
+      max(5px, env(safe-area-inset-top))
       max(8px, env(safe-area-inset-right))
-      max(6px, env(safe-area-inset-bottom))
+      max(5px, env(safe-area-inset-bottom))
       max(8px, env(safe-area-inset-left));
-    gap: 4px;
+  }
+
+  .stage-wrap {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    container-type: size;
   }
 
   .canvas-frame {
-    width: min(100%, calc((100dvh - 82px) * 16 / 9));
+    width: min(100cqw, calc(100cqh * 16 / 9));
+    height: auto;
+    max-height: 100%;
+    border-radius: 14px;
+  }
+
+  .dialogue-dock {
+    flex: 0 0 clamp(142px, 23%, 220px);
+    width: clamp(142px, 23%, 220px);
+    height: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 10px 11px;
+    border-radius: 14px;
+  }
+
+  .dialogue-body {
+    justify-content: flex-start;
+    gap: 6px;
+    overflow-y: auto;
+  }
+
+  .dialogue-header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .dialogue-speaker {
+    font-size: 12px;
+    padding: 2px 9px;
+  }
+
+  .dialogue-text {
+    font-size: 13.5px;
+    line-height: 1.48;
   }
 
   .stage-gear-btn {
     top: 7px;
     right: 7px;
-    width: 34px;
-    height: 34px;
-    font-size: 16px;
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
   }
 
   .princess-bar {
     top: 5px;
-    left: 6px;
-    gap: 5px;
-    padding: 3px 4px;
-    border-radius: 11px;
+    left: 5px;
+    gap: 3px;
+    padding: 2px 3px;
+    border-radius: 10px;
   }
 
   .princess-card {
-    gap: 4px;
-    padding: 2px 6px 2px 2px;
-    border-radius: 9px;
+    gap: 2.5px;
+    padding: 1.5px 4.5px 1.5px 2px;
+    border-width: 1.5px;
+    border-radius: 8px;
   }
 
   .princess-avatar-wrap,
   .princess-avatar-canvas {
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
   }
 
   .princess-card-name {
-    font-size: 10px;
+    display: inline;
+    font-size: 9.5px;
   }
 
-  .dialogue-dock {
-    flex: 0 0 66px;
-    height: 66px;
-    padding: 6px 14px;
-  }
-
-  .dialogue-text {
-    font-size: 13.5px;
-  }
-
+  /* Modals tuned for phone landscape height (~365-420px) with zero scroll overflow */
   .stage-overlay {
-    padding:
-      max(8px, env(safe-area-inset-top))
-      max(12px, env(safe-area-inset-right))
-      max(8px, env(safe-area-inset-bottom))
-      max(12px, env(safe-area-inset-left));
+    padding: 8px 12px;
   }
 
   .story-card {
-    width: min(640px, 100%);
-    padding: 12px 18px 12px;
+    width: min(580px, 100%);
+    padding: 12px 16px 12px;
     border-radius: 18px;
   }
 
-  .story-card-settings {
-    width: min(580px, 100%);
+  .story-card-start {
+    width: min(560px, 100%);
     padding: 12px 16px 12px;
+  }
+
+  .story-card-settings {
+    width: min(540px, 100%);
+    padding: 12px 16px 12px;
+  }
+
+  .story-card-complete {
+    width: min(360px, 100%);
+    padding: 18px 20px 18px;
+  }
+
+  .story-card-skin {
+    width: min(620px, 100%);
+    padding: 10px 12px 10px;
   }
 
   .settings-list {
@@ -1044,7 +1099,7 @@ body {
   }
 
   .story-card-start .story-title {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   .story-card-complete .story-title {
@@ -1053,18 +1108,18 @@ body {
 
   .level-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: 8px;
+    margin-bottom: 10px;
   }
 
   .level-card {
-    padding: 12px 12px;
-    gap: 5px;
+    padding: 10px 12px;
+    gap: 4px;
     border-radius: 14px;
   }
 
   .level-card-title {
-    font-size: 16.5px;
+    font-size: 16px;
   }
 
   .primary-btn {
@@ -1083,32 +1138,54 @@ body {
     font-size: 12px;
   }
 
-  .story-card-skin {
-    width: min(680px, 100%);
-    padding: 12px 16px 12px;
-  }
-
   .skin-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 8px;
   }
 
   .skin-card {
-    padding: 8px 10px 9px;
-    gap: 4px;
+    flex: unset;
+    padding: 6px 4px 7px;
+    gap: 3px;
+    border-radius: 14px;
   }
 
   .skin-preview-wrap {
-    padding: 6px 4px 2px;
+    padding: 4px 2px 2px;
   }
 
   .skin-preview-canvas {
-    width: 96px;
-    height: 120px;
+    width: 76px;
+    height: 95px;
   }
 
   .skin-card-name {
-    font-size: 13.5px;
+    font-size: 11.5px;
+  }
+}
+
+/* Auto-rotate narrow portrait phones (iPhone, NOT iPad) +90deg into landscape */
+@media (max-width: 560px) and (orientation: portrait) {
+  .game-shell {
+    position: fixed;
+    top: 0;
+    left: 100vw;
+    width: 100dvh;
+    height: 100vw;
+    transform: rotate(90deg);
+    transform-origin: 0 0;
+    padding:
+      max(5px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom))
+      max(5px, env(safe-area-inset-left))
+      max(8px, env(safe-area-inset-top));
+  }
+
+  .stage-overlay {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(14, 18, 30, 0.86);
   }
 }

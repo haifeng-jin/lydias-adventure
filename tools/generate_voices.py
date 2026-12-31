@@ -107,6 +107,41 @@ _VOICE_TABLE = {
         "a goofy, comically flustered, harmless cartoon uncle who was just magically transformed in a puff of silly smoke, speaking in a funny surprised voice to a 5-year-old girl named Lydia",
         "Pronounce 'Lydia' clearly alongside lively, playful, exaggerated cartoon Putonghua surprise (cute and funny, never scary).",
     ),
+    "frog": (
+        "Puck",
+        "a bouncy, playful cartoon little frog who was just magically transformed by a young wizard, speaking with cheerful croaky surprise to a 5-year-old girl named Lydia",
+        "Start with a lively cute '呱呱！' and pronounce 'Lydia' clearly with playful cartoon Putonghua emotion.",
+    ),
+    "cat": (
+        "Callirrhoe",
+        "a sweet, playful little kitten who was just magically transformed by a young wizard, speaking with cute melodic surprise to a 5-year-old girl named Lydia",
+        "Start with a cute playful '喵～' and pronounce 'Lydia' clearly with warm, adorable Putonghua emotion.",
+    ),
+    "pig": (
+        "Enceladus",
+        "a goofy, jolly cartoon little piggy who was just magically transformed by a young wizard, speaking with funny snorty surprise to a 5-year-old girl named Lydia",
+        "Start with a silly cheerful '哼哼！' and pronounce 'Lydia' clearly with comedic, cute Putonghua emotion.",
+    ),
+    "bunny": (
+        "Achernar",
+        "a squeaky, bright, energetic cartoon little bunny who was just magically transformed by a young wizard, speaking with cute high-spirited surprise to a 5-year-old girl named Lydia",
+        "Start with a bright cute '呀！' and pronounce 'Lydia' clearly with lively, adorable Putonghua emotion.",
+    ),
+    "owl": (
+        "Orus",
+        "a wise yet comically bewildered cartoon owl who was just magically transformed by a young wizard, speaking with gentle hooting surprise to a 5-year-old girl named Lydia",
+        "Start with a gentle funny '咕咕！' and pronounce 'Lydia' clearly with playful, cute Putonghua emotion.",
+    ),
+    "dog": (
+        "Alnilam",
+        "an enthusiastic, friendly cartoon puppy who was just magically transformed by a young wizard, speaking with bouncy cheerful surprise to a 5-year-old girl named Lydia",
+        "Start with a lively cute '汪汪！' and pronounce 'Lydia' clearly with happy, playful Putonghua emotion.",
+    ),
+    "duck": (
+        "Pulcherrima",
+        "a lively, quacky cartoon little duckling who was just magically transformed by a young wizard, speaking with playful surprised energy to a 5-year-old girl named Lydia",
+        "Start with a bouncy funny '嘎嘎！' and pronounce 'Lydia' clearly with cheerful cartoon Putonghua emotion.",
+    ),
 }
 
 VOICE_PROFILES = {

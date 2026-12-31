@@ -128,7 +128,10 @@
         'l2SignHint', 'l2Flowerbed', 'l2DoorC4', 'l2DoorC5', 'l2DoorD6',
         'l2TeacherRapunzelHair', 'l2SonaliRapunzelHair', 'l2SherryRapunzelHair', 'l2JoyceRapunzelHair',
         'l2TeacherElsaFreeze', 'l2SonaliElsaFreeze', 'l2SherryElsaFreeze', 'l2JoyceElsaFreeze',
-        'l2TeacherRainbowXray', 'l2SonaliRainbowXray', 'l2SherryRainbowXray', 'l2JoyceRainbowXray'
+        'l2TeacherRainbowXray', 'l2SonaliRainbowXray', 'l2SherryRainbowXray', 'l2JoyceRainbowXray',
+        'classicBombWeirdUncle', 'classicBombLydiaLaugh',
+        'wizardAnimalFrog', 'wizardAnimalCat', 'wizardAnimalPig',
+        'wizardAnimalBunny', 'wizardAnimalOwl', 'wizardAnimalDog', 'wizardAnimalDuck'
       ];
     },
     renderScene: function (ctx, state, t) {

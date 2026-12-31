@@ -193,6 +193,7 @@
 
   function cacheDom() {
     dom = {
+      gameShell: document.querySelector('.game-shell'),
       btnSettings: document.getElementById('btn-settings'),
       princessBar: document.getElementById('princess-bar'),
       overlaySettings: document.getElementById('overlay-settings'),
@@ -838,10 +839,26 @@
     }
   }
 
+  function isShellRotatedCW() {
+    if (!dom.gameShell || !window.getComputedStyle) return false;
+    const tf = window.getComputedStyle(dom.gameShell).transform;
+    if (!tf || tf === 'none') return false;
+    const m = tf.match(/^matrix\(([^)]+)\)$/);
+    if (!m) return false;
+    const vals = m[1].split(',').map(Number);
+    return vals.length >= 2 && Math.abs(vals[0]) < 0.15 && vals[1] > 0.85;
+  }
+
   function clientToLogical(clientX, clientY) {
     const C = window.LydiaGame.Constants;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return { x: 0, y: 0 };
+    if (isShellRotatedCW()) {
+      return {
+        x: ((clientY - rect.top) / rect.height) * C.WIDTH,
+        y: ((rect.right - clientX) / rect.width) * C.HEIGHT
+      };
+    }
     return {
       x: ((clientX - rect.left) / rect.width) * C.WIDTH,
       y: ((clientY - rect.top) / rect.height) * C.HEIGHT

@@ -573,9 +573,13 @@
     },
     getAllVoiceIds: function () {
       const Meta = window.LydiaGame.Content.CharactersMeta;
-      return Meta && typeof Meta.collectVoiceIds === 'function'
-        ? Meta.collectVoiceIds(window.LydiaGame.Content.Level2Dialogues)
-        : [];
+      const L1D = window.LydiaGame.Content.Level1Dialogues;
+      if (!Meta || typeof Meta.collectVoiceIds !== 'function') return [];
+      return Meta.collectVoiceIds([
+        window.LydiaGame.Content.Level2Dialogues,
+        L1D && L1D.classicBombUncle,
+        L1D && L1D.wizardAnimalById
+      ]);
     },
     renderScene: function (ctx, state, t) {
       window.LydiaGame.Scenes.Level2.render(ctx, state, t);

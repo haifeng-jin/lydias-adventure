@@ -58,11 +58,38 @@
       }
     ];
 
+    const wizardAnimalOrder = ['frog', 'cat', 'pig', 'bunny', 'owl', 'dog', 'duck'];
+
+    const wizardAnimalById = {
+      frog: [
+        { speaker: 'frog', text: '呱呱！Lydia，你怎么把我变成一只小青蛙啦？', voiceId: 'wizardAnimalFrog' }
+      ],
+      cat: [
+        { speaker: 'cat', text: '喵～Lydia，你怎么把我变成一只小猫咪啦？', voiceId: 'wizardAnimalCat' }
+      ],
+      pig: [
+        { speaker: 'pig', text: '哼哼！Lydia，你怎么把我变成一只小猪猪啦？', voiceId: 'wizardAnimalPig' }
+      ],
+      bunny: [
+        { speaker: 'bunny', text: '呀！Lydia，你怎么把我变成一只小兔子啦？', voiceId: 'wizardAnimalBunny' }
+      ],
+      owl: [
+        { speaker: 'owl', text: '咕咕！Lydia，你怎么把我变成一只猫头鹰啦？', voiceId: 'wizardAnimalOwl' }
+      ],
+      dog: [
+        { speaker: 'dog', text: '汪汪！Lydia，你怎么把我变成一只小狗狗啦？', voiceId: 'wizardAnimalDog' }
+      ],
+      duck: [
+        { speaker: 'duck', text: '嘎嘎！Lydia，你怎么把我变成一只小鸭子啦？', voiceId: 'wizardAnimalDuck' }
+      ]
+    };
+
     const skinEggBySkin = {
       classic: classicBombUncle,
       rapunzel: rapunzelHairTie,
       elsa: elsaIceFreeze,
-      rainbow: rainbowXrayScan
+      rainbow: rainbowXrayScan,
+      wizard: wizardAnimalById
     };
 
     const inspect = {
@@ -225,6 +252,8 @@
       elsaIceFreeze: elsaIceFreeze,
       rainbowXrayScan: rainbowXrayScan,
       classicBombUncle: classicBombUncle,
+      wizardAnimalOrder: wizardAnimalOrder,
+      wizardAnimalById: wizardAnimalById,
       skinEggBySkin: skinEggBySkin,
       inspect: inspect,
       pickup: pickup,

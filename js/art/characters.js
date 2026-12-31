@@ -925,8 +925,87 @@
     ctx.restore();
   }
 
+  function drawWizardWand(ctx, hx, hy, casting, t, ink) {
+    const P = window.LydiaGame.Art.Primitives;
+    ctx.save();
+    ctx.translate(hx, hy);
+    ctx.rotate(casting ? -0.45 + Math.sin(t * 14) * 0.1 : 0.28);
+    // Wooden wand taper with subtle carved handle rings
+    ctx.fillStyle = '#6f4729';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-4, -2.5);
+    ctx.lineTo(28, -1.3);
+    ctx.lineTo(28, 1.3);
+    ctx.lineTo(-4, 2.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Carved handle collar + gold band
+    ctx.fillStyle = '#4f2f1a';
+    ctx.beginPath();
+    ctx.roundRect(-5, -3.2, 11, 6.4, 2.5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#e5b73b';
+    ctx.fillRect(5, -2.4, 2.4, 4.8);
+    // Luminous starlight tip when casting (tiny warm glint at idle)
+    if (casting) {
+      const glow = ctx.createRadialGradient(29, 0, 1, 29, 0, 17);
+      glow.addColorStop(0, 'rgba(255, 252, 214, 0.95)');
+      glow.addColorStop(0.45, 'rgba(232, 168, 255, 0.65)');
+      glow.addColorStop(1, 'rgba(232, 168, 255, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(29, 0, 17, 0, Math.PI * 2);
+      ctx.fill();
+      P.drawFourPointStar(ctx, 29, 0, 7.2 + Math.sin(t * 18) * 1.6, '#fff8c8');
+    } else {
+      P.drawFourPointStar(ctx, 28.5, 0, 2.8, '#ffe98c');
+    }
+    ctx.restore();
+  }
+
+  function drawMaryJaneShoe(ctx, x, y, footAngle, ink) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(footAngle || 0);
+    ctx.fillStyle = '#2b252c';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.ellipse(4.5, 2.5, 11.2, 5.2, 0.04, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Glossy toe highlight
+    ctx.fillStyle = '#534957';
+    ctx.beginPath();
+    ctx.ellipse(7.5, 0.9, 4.2, 1.5, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+    // Strap + tiny silver buckle dot
+    ctx.strokeStyle = '#3d353e';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(0.5, -2.0);
+    ctx.lineTo(1.8, 3.8);
+    ctx.stroke();
+    ctx.fillStyle = '#d9c98a';
+    ctx.beginPath();
+    ctx.arc(1.2, 0.8, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawLydiaLegs(ctx, skin, hipY, farLegIK, nearLegIK, farFoot, nearFoot, ink) {
     const Rig2D = window.LydiaGame.Art.Rig2D;
+    if (skin === 'wizard') {
+      Rig2D.drawJointedLimb(ctx, 6, hipY, farLegIK.midX, farLegIK.midY, farLegIK.endX, farLegIK.endY, 7.0, 5.9, 5.2, '#3c3e46', '#2f3138', ink, 2.0);
+      drawMaryJaneShoe(ctx, farLegIK.endX, farLegIK.endY - 2, farFoot.footAngle, ink);
+      Rig2D.drawJointedLimb(ctx, -6, hipY, nearLegIK.midX, nearLegIK.midY, nearLegIK.endX, nearLegIK.endY, 7.0, 5.9, 5.2, '#4b4d56', '#3c3e46', ink, 2.0);
+      drawMaryJaneShoe(ctx, nearLegIK.endX, nearLegIK.endY - 2, nearFoot.footAngle, ink);
+      return;
+    }
     if (skin === 'rapunzel') {
       Rig2D.drawJointedLimb(ctx, 6, hipY, farLegIK.midX, farLegIK.midY, farLegIK.endX, farLegIK.endY, 7.0, 5.9, 5.2, '#f2ceb4', '#e4bc9f', ink, 2.0);
       drawPrincessFlat(ctx, farLegIK.endX, farLegIK.endY - 2, farFoot.footAngle, '#8d3ba3', '#d49ce3', ink);
@@ -1063,6 +1142,78 @@
       return;
     }
 
+    if (skin === 'wizard') {
+      // Voluminous wavy chestnut-brown curls cascading behind shoulders
+      const hairBotY = compact ? 10 : 28;
+      const sway = hairLag * 0.7 + skirtSw * 0.25;
+      const traceCurls = function () {
+        ctx.beginPath();
+        ctx.moveTo(-24, -88);
+        ctx.bezierCurveTo(-40, -68, -42 + sway * 0.3, -44, -36 + sway * 0.35, -24);
+        ctx.bezierCurveTo(-45 + sway * 0.45, -8, -42 + sway * 0.5, hairBotY - 10, -28 + sway * 0.45, hairBotY);
+        ctx.quadraticCurveTo(-16 + sway * 0.35, hairBotY + 5, -4 + sway * 0.22, hairBotY - 3);
+        ctx.quadraticCurveTo(10 + sway * 0.16, hairBotY + 4, 22 + sway * 0.14, hairBotY - 12);
+        ctx.bezierCurveTo(30 + sway * 0.1, -28, 28, -62, 21, -86);
+        ctx.closePath();
+      };
+      const chestGrad = ctx.createLinearGradient(-40, -88, 24, hairBotY);
+      chestGrad.addColorStop(0, '#9c7143');
+      chestGrad.addColorStop(0.5, '#825a33');
+      chestGrad.addColorStop(1, '#634123');
+      ctx.fillStyle = chestGrad;
+      traceCurls();
+      ctx.fill();
+      ctx.save();
+      traceCurls();
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(198, 152, 92, 0.44)';
+      ctx.lineWidth = 3.0;
+      ctx.lineCap = 'round';
+      [-26, -12, 6].forEach(function (ox) {
+        ctx.beginPath();
+        ctx.moveTo(ox, -82);
+        ctx.bezierCurveTo(ox - 8 + sway * 0.2, -48, ox + 4 + sway * 0.35, -20, ox - 8 + sway * 0.42, hairBotY);
+        ctx.stroke();
+      });
+      ctx.strokeStyle = 'rgba(72, 44, 20, 0.35)';
+      ctx.lineWidth = 2.4;
+      [-32, -18].forEach(function (ox) {
+        ctx.beginPath();
+        ctx.moveTo(ox, -80);
+        ctx.bezierCurveTo(ox + 6 + sway * 0.2, -48, ox - 6 + sway * 0.38, -22, ox + 2 + sway * 0.44, hairBotY - 2);
+        ctx.stroke();
+      });
+      ctx.restore();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.1;
+      traceCurls();
+      ctx.stroke();
+
+      // Open black Hogwarts-style wizard robe back drape behind skirt
+      const robeBotY = compact ? 22 : 44;
+      const traceRobeBack = function () {
+        ctx.beginPath();
+        ctx.moveTo(-21, -70);
+        ctx.bezierCurveTo(-33, -36, -39 + skirtSw * 0.48, 2, -42 + skirtSw * 0.65, robeBotY);
+        ctx.quadraticCurveTo(-18 + skirtSw * 0.45, robeBotY + 5, 4 + skirtSw * 0.3, robeBotY - 1);
+        ctx.quadraticCurveTo(24 + skirtSw * 0.25, robeBotY + 4, 34 + skirtSw * 0.22, robeBotY - 4);
+        ctx.bezierCurveTo(34, -8, 26, -42, 18, -68);
+        ctx.closePath();
+      };
+      const robeGrad = ctx.createLinearGradient(-38, -70, 32, robeBotY);
+      robeGrad.addColorStop(0, '#2a2933');
+      robeGrad.addColorStop(0.6, '#1c1b23');
+      robeGrad.addColorStop(1, '#141319');
+      ctx.fillStyle = robeGrad;
+      traceRobeBack();
+      ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.1;
+      traceRobeBack();
+      ctx.stroke();
+      return;
+    }
+
     drawLydiaBackHair(ctx, skin === 'classic', hairLag, hairDeep, ink);
   }
 
@@ -1091,6 +1242,29 @@
       ctx.arc(armIK.midX * 0.65 + shX * 0.35, armIK.midY * 0.65 + shY * 0.35, 1.05, 0, Math.PI * 2);
       ctx.fill();
       drawPointedIceCuff(ctx, armIK.endX, armIK.endY, armIK.ang2, '#dbf1ff', ink);
+      drawHand(ctx, armIK.endX, armIK.endY, isNear ? 6.1 : 6.0, skinCol, ink);
+      return;
+    }
+    if (skin === 'wizard') {
+      const main = isNear ? '#292831' : '#1f1e26';
+      const shade = '#18171e';
+      Rig2D.drawJointedLimb(ctx, shX, shY, armIK.midX, armIK.midY, armIK.endX, armIK.endY, 7.2, 6.9, 6.6, main, shade, ink, 1.95, opts);
+      // Subtle flared black wizard robe sleeve cuff
+      ctx.save();
+      ctx.translate(armIK.endX, armIK.endY);
+      ctx.rotate(armIK.ang2);
+      ctx.fillStyle = isNear ? '#32313c' : '#24232c';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-6, -6.2);
+      ctx.lineTo(2, -7.8);
+      ctx.lineTo(2, 7.8);
+      ctx.lineTo(-6, 6.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
       drawHand(ctx, armIK.endX, armIK.endY, isNear ? 6.1 : 6.0, skinCol, ink);
       return;
     }
@@ -1275,6 +1449,74 @@
       ctx.strokeStyle = ink;
       ctx.lineWidth = 2.2;
       traceIceGown();
+      ctx.stroke();
+      return;
+    }
+
+    if (skin === 'wizard') {
+      const skirtBotY = compact ? 15 : 22;
+      const sxL = -26 + skirtSw * 0.52 - flare;
+      const sxR = 27 + skirtSw * 0.52 + flare;
+
+      // Gray pleated school skirt
+      const tracePleats = function () {
+        ctx.beginPath();
+        ctx.moveTo(-19, -23);
+        ctx.lineTo(19, -23);
+        ctx.lineTo(sxR, skirtBotY);
+        ctx.quadraticCurveTo(skirtSw * 0.5, skirtBotY + 3.5, sxL, skirtBotY);
+        ctx.closePath();
+      };
+      const skGrad = ctx.createLinearGradient(sxL, -23, sxR, skirtBotY);
+      skGrad.addColorStop(0, '#6e727b');
+      skGrad.addColorStop(0.5, '#878b94');
+      skGrad.addColorStop(1, '#71757f');
+      ctx.fillStyle = skGrad;
+      tracePleats();
+      ctx.fill();
+      ctx.save();
+      tracePleats();
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(46, 48, 56, 0.55)';
+      ctx.lineWidth = 1.6;
+      [-13, -6, 1, 8, 15].forEach(function (px, idx) {
+        ctx.beginPath();
+        ctx.moveTo(px, -23);
+        ctx.lineTo(px + (idx - 2) * 3.8 + skirtSw * 0.5, skirtBotY + 2);
+        ctx.stroke();
+      });
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.fillRect(6, -22, 10, skirtBotY + 24);
+      ctx.restore();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.1;
+      tracePleats();
+      ctx.stroke();
+
+      // Open black wizard robe front panels framing the pleated skirt
+      const robeBotY = compact ? 23 : 42;
+      ctx.fillStyle = '#23222b';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-22, -26);
+      ctx.lineTo(-10, -26);
+      ctx.quadraticCurveTo(-16 + skirtSw * 0.45, 6, -21 + skirtSw * 0.58, robeBotY);
+      ctx.quadraticCurveTo(-30 + skirtSw * 0.62, robeBotY + 2, -38 + skirtSw * 0.68, robeBotY - 2);
+      ctx.quadraticCurveTo(-33 + skirtSw * 0.3, -2, -22, -26);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#272631';
+      ctx.beginPath();
+      ctx.moveTo(22, -26);
+      ctx.lineTo(13, -26);
+      ctx.quadraticCurveTo(18 + skirtSw * 0.4, 6, 22 + skirtSw * 0.5, robeBotY - 1);
+      ctx.quadraticCurveTo(29 + skirtSw * 0.55, robeBotY + 2, 34 + skirtSw * 0.58, robeBotY - 3);
+      ctx.quadraticCurveTo(31 + skirtSw * 0.25, -4, 22, -26);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
       return;
     }
@@ -1540,6 +1782,162 @@
       return;
     }
 
+    if (skin === 'wizard') {
+      Rig2D.drawShoulderOutline(ctx, -14, shY, 6.8, ink, 2.0);
+      ctx.save();
+      ctx.translate(0, -22);
+      ctx.scale(breath.chestScaleX, breath.chestScaleY);
+      ctx.translate(0, 22);
+
+      // Gray knitted V-neck school sweater vest
+      P.fillStrokeRounded(ctx, -23, -73, 46, 54, 13, '#8e929b', ink, 2.2);
+      ctx.save();
+      P.roundedRect(ctx, -23, -73, 46, 54, 13);
+      ctx.clip();
+      ctx.fillStyle = '#777b84';
+      ctx.fillRect(-25, -73, 14, 56);
+      // Burgundy & gold hem stripe trim
+      ctx.fillStyle = '#912432';
+      ctx.fillRect(-24, -27.5, 48, 4.2);
+      ctx.fillStyle = '#e5b73b';
+      ctx.fillRect(-24, -23.5, 48, 2.8);
+      // Crisp white collared shirt inside V-neck
+      ctx.fillStyle = '#faf8f3';
+      ctx.beginPath();
+      ctx.moveTo(-10, -75);
+      ctx.lineTo(13, -75);
+      ctx.lineTo(2, -48);
+      ctx.closePath();
+      ctx.fill();
+      // Burgundy & gold V-neck sweater trim
+      ctx.strokeStyle = '#912432';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-11, -74);
+      ctx.lineTo(2, -47);
+      ctx.lineTo(14, -74);
+      ctx.stroke();
+      ctx.strokeStyle = '#e5b73b';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-13.5, -74);
+      ctx.lineTo(2, -43.5);
+      ctx.lineTo(16.5, -74);
+      ctx.stroke();
+      // White shirt collar wings
+      ctx.fillStyle = '#fffdf8';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-10, -73);
+      ctx.lineTo(-1, -66);
+      ctx.lineTo(-7, -60);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(13, -73);
+      ctx.lineTo(4, -66);
+      ctx.lineTo(10, -60);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Burgundy & gold striped school tie
+      ctx.fillStyle = '#912432';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-1.8, -68);
+      ctx.lineTo(4.6, -68);
+      ctx.lineTo(5.6, -50);
+      ctx.lineTo(1.5, -45);
+      ctx.lineTo(-2.8, -50);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#e5b73b';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-2.2, -62.5); ctx.lineTo(5.0, -65.2);
+      ctx.moveTo(-2.6, -56.5); ctx.lineTo(5.3, -59.5);
+      ctx.moveTo(-2.4, -50.8); ctx.lineTo(5.4, -53.6);
+      ctx.stroke();
+      ctx.restore();
+
+      // Open black wizard robe lapels on left & right shoulders
+      ctx.fillStyle = '#24232c';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-24, -74);
+      ctx.lineTo(-9, -73);
+      ctx.lineTo(-7, -56);
+      ctx.lineTo(-12, -20);
+      ctx.lineTo(-24, -20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#292832';
+      ctx.beginPath();
+      ctx.moveTo(24, -74);
+      ctx.lineTo(12, -73);
+      ctx.lineTo(11, -56);
+      ctx.lineTo(15, -20);
+      ctx.lineTo(24, -20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Twin black robe frog-clasp closures
+      ctx.strokeStyle = '#0e0d12';
+      ctx.lineWidth = 2.0;
+      ctx.lineCap = 'round';
+      [-60, -51].forEach(function (cy) {
+        ctx.beginPath();
+        ctx.moveTo(-9, cy);
+        ctx.lineTo(11, cy);
+        ctx.stroke();
+        ctx.fillStyle = '#3b3a47';
+        ctx.beginPath();
+        ctx.arc(-8, cy, 2.0, 0, Math.PI * 2);
+        ctx.arc(10, cy, 2.0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Miniature red-and-gold house shield crest on chest
+      ctx.save();
+      ctx.translate(16.5, -49);
+      ctx.fillStyle = '#9b2432';
+      ctx.strokeStyle = '#e5b73b';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-4.8, -5.2);
+      ctx.lineTo(4.8, -5.2);
+      ctx.lineTo(4.5, 1.5);
+      ctx.quadraticCurveTo(0, 6.2, -4.5, 1.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f5d25c';
+      ctx.beginPath();
+      ctx.arc(0, -1, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (items.backpack && !sliding && !swinging) {
+        ctx.strokeStyle = '#384c6b';
+        ctx.lineWidth = 5.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-13, -71);
+        ctx.lineTo(-15, -28);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
     // Default pastel lavender-pink crewneck sweatshirt torso
     const sweatMain = '#edd8ee';
     const sweatShade = '#d6badb';
@@ -1706,6 +2104,32 @@
       ctx.beginPath();
       ctx.moveTo(-14, -136);
       ctx.quadraticCurveTo(0, -144, 12, -136);
+      ctx.stroke();
+      return;
+    }
+
+    if (skin === 'wizard') {
+      const chestGrad = ctx.createLinearGradient(-30, -144, 28, -80);
+      chestGrad.addColorStop(0, '#ab7d4c');
+      chestGrad.addColorStop(0.55, '#8c6239');
+      chestGrad.addColorStop(1, '#6b4726');
+      ctx.fillStyle = chestGrad;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(-2, -113, 32.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Fluffy wavy curls framing ear & back shoulder
+      ctx.fillStyle = '#855c34';
+      ctx.beginPath();
+      ctx.moveTo(-25, -112);
+      ctx.bezierCurveTo(-39, -98, -36 + hairLag * 0.35, -78, -28 + hairLag * 0.45, -62);
+      ctx.bezierCurveTo(-22 + hairLag * 0.3, -52, -13 + hairLag * 0.2, -56, -13, -76);
+      ctx.quadraticCurveTo(-15, -96, -13, -108);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
       return;
     }
@@ -1914,6 +2338,80 @@
       return;
     }
 
+    if (skin === 'wizard') {
+      // Wavy far-cheek chestnut lock
+      ctx.fillStyle = '#8d6238';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(23.5, -115);
+      ctx.bezierCurveTo(33.5, -102, 31.5 + hairLag * 0.12, -88, 25.0 + hairLag * 0.18, -73);
+      ctx.quadraticCurveTo(21.5 + hairLag * 0.1, -84, 24.0, -96);
+      ctx.quadraticCurveTo(24.5, -106, 20.5, -112);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Seamless voluminous chestnut crown + soft wispy Hermione bangs (zero hairline gap!)
+      const traceWizHair = function () {
+        ctx.beginPath();
+        ctx.arc(-1.5, -114.5, 31.0, Math.PI - 0.16, 0.05, false);
+        ctx.quadraticCurveTo(28.5, -111.0, 24.8, -111.0);
+        ctx.quadraticCurveTo(19.0, -110.2, 16.5, -111.2);
+        ctx.quadraticCurveTo(14.8, -114.0, 13.6, -111.0);
+        ctx.quadraticCurveTo(7.0, -110.0, 3.8, -111.2);
+        ctx.quadraticCurveTo(2.4, -114.2, 1.2, -111.2);
+        ctx.quadraticCurveTo(-5.8, -110.0, -8.8, -111.0);
+        ctx.quadraticCurveTo(-17.8, -110.0, -23.0, -102.5);
+        ctx.quadraticCurveTo(-29.0, -105.0, -32.2, -109.2);
+        ctx.closePath();
+      };
+      const topGrad = ctx.createLinearGradient(-28, -144, 26, -108);
+      topGrad.addColorStop(0, '#b58652');
+      topGrad.addColorStop(0.55, '#91663c');
+      topGrad.addColorStop(1, '#714d2a');
+      ctx.fillStyle = topGrad;
+      traceWizHair();
+      ctx.fill();
+      ctx.save();
+      traceWizHair();
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(224, 186, 126, 0.58)';
+      ctx.lineWidth = 2.8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-14, -124);
+      ctx.quadraticCurveTo(3, -128, 19, -121);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(84, 52, 24, 0.28)';
+      ctx.lineWidth = 1.6;
+      [-4, 8, 18].forEach(function (bx) {
+        ctx.beginPath();
+        ctx.moveTo(bx, -128);
+        ctx.quadraticCurveTo(bx - 1, -118, bx + 1, -111);
+        ctx.stroke();
+      });
+      ctx.restore();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
+      traceWizHair();
+      ctx.stroke();
+
+      // Wavy near-side chestnut curl framing back ear edge
+      ctx.fillStyle = '#92673d';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-18.5, -112);
+      ctx.bezierCurveTo(-28, -100, -29 + hairLag * 0.2, -84, -22 + hairLag * 0.3, -68);
+      ctx.quadraticCurveTo(-15 + hairLag * 0.16, -74, -16, -92);
+      ctx.quadraticCurveTo(-14, -104, -18.5, -112);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      return;
+    }
+
     // Default rainbow princess front hair, side braids & tiara
     // Far-side woven rainbow braid with tangerine-orange butterfly clip
     drawRainbowBraid(ctx, {
@@ -2119,6 +2617,7 @@
       (skin === 'rainbow' && activeEgg.kind === 'rainbow' && activeEgg.phase !== 'release')
     ));
     const bombCastActive = Boolean(activeEgg && isCaster && skin === 'classic' && activeEgg.kind === 'classic' && activeEgg.phase === 'cast');
+    const wizardCastActive = Boolean(activeEgg && isCaster && skin === 'wizard' && activeEgg.kind === 'wizard' && (activeEgg.phase === 'cast' || activeEgg.phase === 'wrap'));
     const bombCastP = bombCastActive ? Math.max(0, Math.min(1, activeEgg.castProgress || 0)) : 0;
     const bombPulling = bombCastActive && bombCastP < 0.35;
     const bombThrowing = bombCastActive && bombCastP >= 0.35;
@@ -2126,6 +2625,8 @@
     let farHandTarget = { x: 20 + breath.armDrift * 12, y: -27, bendDir: -1 };
     if (handCasting) {
       farHandTarget = { x: 42, y: -62 + Math.sin(t * 10) * 3, bendDir: -1 };
+    } else if (wizardCastActive) {
+      farHandTarget = { x: 16, y: -32, bendDir: -1 };
     } else if (bombThrowing) {
       farHandTarget = { x: -16, y: -38, bendDir: -1 };
     } else if (bombPulling) {
@@ -2151,6 +2652,8 @@
     let nearHandTarget = { x: -16 + breath.armDrift * 10, y: -25, bendDir: -1 };
     if (handCasting) {
       nearHandTarget = { x: 18, y: -56 + Math.cos(t * 8) * 2.5, bendDir: -1 };
+    } else if (wizardCastActive) {
+      nearHandTarget = { x: 26 + Math.cos(t * 11) * 5, y: -64 + Math.sin(t * 11) * 5, bendDir: -1 };
     } else if (bombPulling) {
       const u = bombCastP / 0.35;
       nearHandTarget = { x: -10 + u * 26, y: -18 - u * 38, bendDir: -1 };
@@ -2342,6 +2845,8 @@
       ctx.restore();
     } else if (items.paper) {
       P.fillStrokeRounded(ctx, hx - 4, hy - 8, 22, 26, 2, '#fffdf8', INK, 1.6);
+    } else if (skin === 'wizard' && !sliding && !swinging && !picking) {
+      drawWizardWand(ctx, hx, hy, wizardCastActive, t, INK);
     }
 
     // 4. Neck & Head (pivots gently with smoothly transitioned angle!)
@@ -2388,7 +2893,7 @@
       : speech.mouthOpen;
     Rig2D.drawStorybookFace(ctx, {
       brows: {
-        color: isClassic ? '#3b2b2f' : '#8a6552', lw: 1.5,
+        color: isClassic ? '#3b2b2f' : (skin === 'wizard' ? '#6b4c33' : '#8a6552'), lw: 1.5,
         curves: [[-7.2, -107.4, -2.5, -108.9, 1.8, -107.5], [10.8, -107.5, 15.2, -108.9, 19.6, -107.3]]
       },
       blush: { color: 'rgba(236, 172, 154, 0.27)', ovals: [[-7.0, -93.8, 4.1, 2.4], [18.6, -93.8, 4.0, 2.4]] },
@@ -5595,6 +6100,412 @@
     return false;
   }
 
+  function isWizardTransformed(egg) {
+    if (!egg || egg.kind !== 'wizard') return false;
+    if (egg.phase === 'dialogue') return true;
+    if (egg.phase === 'wrap' && (egg.wrapProgress || 0) >= 0.42) return true;
+    if (egg.phase === 'release' && (egg.timer || 0) < 0.29) return true;
+    return false;
+  }
+
+  function drawAnimalGlasses(ctx, cx, cy, span, rx, ry, ink) {
+    ctx.save();
+    ctx.strokeStyle = '#5c4b3b';
+    ctx.lineWidth = 2.1;
+    ctx.fillStyle = 'rgba(225, 245, 255, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(cx - span, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(cx + span, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx - span + rx, cy);
+    ctx.lineTo(cx + span - rx, cy);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTransformedAnimal(ctx, animalId, x, y, faceDir, t, opts) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const o = opts || {};
+    const speech = o.speech || { talking: false, mouthOpen: 0, phase: 0 };
+    const mouthOpen = speech.mouthOpen || 0;
+    const dir = faceDir >= 0 ? 1 : -1;
+    const bob = Math.sin((t || 0) * (speech.talking ? 10 : 4.2)) * (speech.talking ? 3.8 : 2.2);
+
+    ctx.save();
+    P.drawShadowEllipse(ctx, x, y + 5, 32, 9.5, 0.26);
+    ctx.translate(x, y + bob);
+    ctx.scale(dir, 1);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    const drawEyes = function (lx, rx, ey, er) {
+      ctx.fillStyle = '#241b20';
+      ctx.beginPath();
+      ctx.arc(lx, ey, er, 0, Math.PI * 2);
+      ctx.arc(rx, ey, er, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(lx + er * 0.3, ey - er * 0.32, er * 0.34, 0, Math.PI * 2);
+      ctx.arc(rx + er * 0.3, ey - er * 0.32, er * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    const drawBlush = function (lx, rx, by) {
+      ctx.fillStyle = 'rgba(244, 138, 146, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(lx, by, 5.5, 3.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(rx, by, 5.5, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    if (animalId === 'frog') {
+      // Cute webbed feet
+      ctx.fillStyle = '#53a653'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(-18, -3, 12, 5.5, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(20, -3, 13, 5.5, 0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Plump green frog body
+      const fg = ctx.createRadialGradient(4, -36, 6, 0, -28, 36);
+      fg.addColorStop(0, '#8dd46c'); fg.addColorStop(1, '#58a84f');
+      ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.ellipse(0, -30, 32, 27, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Cream belly patch
+      ctx.fillStyle = '#f2f7cc';
+      ctx.beginPath(); ctx.ellipse(5, -22, 18, 14, 0, 0, Math.PI * 2); ctx.fill();
+      // Top bulging frog eye bumps
+      ctx.fillStyle = '#73c65e';
+      ctx.beginPath(); ctx.arc(-13, -55, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(14, -55, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-12, -55, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(15, -55, 8.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawEyes(-11, 16, -55, 4.4);
+      drawBlush(-19, 24, -40);
+      if (o.wearsGlasses) drawAnimalGlasses(ctx, 2, -55, 13.5, 10, 8.5, INK);
+      Rig2D.drawExpressiveMouth(ctx, 4, -37, mouthOpen, speech.phase, '#366832', { width: 13, curve: 3.4 });
+    } else if (animalId === 'cat') {
+      // Swishing curled tail
+      ctx.strokeStyle = '#df9445'; ctx.lineWidth = 8.5;
+      ctx.beginPath();
+      ctx.moveTo(-22, -16);
+      ctx.bezierCurveTo(-44, -18, -46, -42 + Math.sin((t || 0) * 5) * 6, -34, -52);
+      ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-22, -20);
+      ctx.bezierCurveTo(-40, -22, -41, -40, -32, -50);
+      ctx.stroke();
+      // Paws
+      ctx.fillStyle = '#fff5e4'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(-12, -4, 9, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(14, -4, 9, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Sitting orange tabby body
+      ctx.fillStyle = '#f2ab59';
+      ctx.beginPath(); ctx.ellipse(0, -26, 25, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff4de';
+      ctx.beginPath(); ctx.ellipse(4, -22, 13, 14, 0, 0, Math.PI * 2); ctx.fill();
+      // Pointy ears
+      ctx.fillStyle = '#f2ab59';
+      ctx.beginPath(); ctx.moveTo(-20, -64); ctx.lineTo(-22, -88); ctx.lineTo(-4, -74); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(6, -74); ctx.lineTo(24, -88); ctx.lineTo(22, -62); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f7a9b6';
+      ctx.beginPath(); ctx.moveTo(-17, -68); ctx.lineTo(-18, -81); ctx.lineTo(-8, -73); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(10, -73); ctx.lineTo(20, -81); ctx.lineTo(18, -66); ctx.closePath(); ctx.fill();
+      // Round cat head
+      ctx.fillStyle = '#f4b263';
+      ctx.beginPath(); ctx.ellipse(2, -57, 25, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Cute tabby forehead stripes
+      ctx.strokeStyle = '#bf7128'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-4, -75); ctx.lineTo(-4, -67); ctx.moveTo(3, -76); ctx.lineTo(3, -66); ctx.moveTo(10, -75); ctx.lineTo(10, -67); ctx.stroke();
+      drawEyes(-6, 13, -58, 3.8);
+      drawBlush(-14, 20, -51);
+      // Pink triangle nose + whiskers
+      ctx.fillStyle = '#e87d92';
+      ctx.beginPath(); ctx.moveTo(4, -50); ctx.lineTo(0.5, -54); ctx.lineTo(7.5, -54); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#6c4932'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-12, -52); ctx.lineTo(-27, -54); ctx.moveTo(-12, -48); ctx.lineTo(-26, -46);
+      ctx.moveTo(18, -52); ctx.lineTo(32, -54); ctx.moveTo(18, -48); ctx.lineTo(31, -46); ctx.stroke();
+      if (o.wearsGlasses) drawAnimalGlasses(ctx, 3.5, -58, 9.5, 7.2, 6.2, INK);
+      Rig2D.drawExpressiveMouth(ctx, 4, -44.5, mouthOpen, speech.phase, '#a64d5b', { width: 8.5, curve: 2.2 });
+    } else if (animalId === 'pig') {
+      // Curly tail
+      ctx.strokeStyle = '#e586a2'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(-28, -28, 6.5, 0.2, Math.PI * 1.9); ctx.stroke();
+      // Hooves
+      ctx.fillStyle = '#6b4950'; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(-13, -4, 7.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(13, -4, 7.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Chubby pink piggy body
+      ctx.fillStyle = '#f8bfd0'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(0, -30, 29, 25, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Floppy triangle ears
+      ctx.fillStyle = '#f29eb7';
+      ctx.beginPath(); ctx.moveTo(-20, -64); ctx.lineTo(-28, -82); ctx.lineTo(-8, -74); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(10, -74); ctx.lineTo(28, -82); ctx.lineTo(22, -62); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Round piggy head
+      ctx.fillStyle = '#fbc7d6';
+      ctx.beginPath(); ctx.ellipse(2, -57, 25, 21.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawEyes(-7, 13, -61, 3.6);
+      drawBlush(-15, 21, -52);
+      // Iconic oval pink snout + two nostrils
+      ctx.fillStyle = '#f094b0'; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.ellipse(5, -51, 11.5, 7.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#8b4156';
+      ctx.beginPath(); ctx.ellipse(1.5, -51, 2.0, 2.7, 0, 0, Math.PI * 2); ctx.ellipse(8.5, -51, 2.0, 2.7, 0, 0, Math.PI * 2); ctx.fill();
+      if (o.wearsGlasses) drawAnimalGlasses(ctx, 3, -61, 10, 7.5, 6.2, INK);
+      Rig2D.drawExpressiveMouth(ctx, 4.5, -40.5, mouthOpen, speech.phase, '#9e475e', { width: 8.5, curve: 2.2 });
+    } else if (animalId === 'bunny') {
+      const earWig = Math.sin((t || 0) * 4.5) * 0.08;
+      // Fluffy cotton tail
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(-25, -18, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Feet
+      ctx.fillStyle = '#fff9f2';
+      ctx.beginPath(); ctx.ellipse(-11, -4, 11, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(14, -4, 12, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Body
+      ctx.fillStyle = '#fff8f2'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(0, -27, 23, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Tall cute bunny ears
+      ctx.save(); ctx.translate(-9, -70); ctx.rotate(-0.18 + earWig);
+      ctx.fillStyle = '#fff8f2';
+      ctx.beginPath(); ctx.ellipse(0, -20, 7.5, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8bac8';
+      ctx.beginPath(); ctx.ellipse(0, -19, 3.8, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.save(); ctx.translate(10, -70); ctx.rotate(0.16 - earWig);
+      ctx.fillStyle = '#fff8f2';
+      ctx.beginPath(); ctx.ellipse(0, -20, 7.5, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8bac8';
+      ctx.beginPath(); ctx.ellipse(0, -19, 3.8, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // Head
+      ctx.fillStyle = '#fff8f2';
+      ctx.beginPath(); ctx.ellipse(2, -56, 24, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawEyes(-6, 13, -58, 3.7);
+      drawBlush(-14, 20, -50);
+      ctx.fillStyle = '#ef8ca4';
+      ctx.beginPath(); ctx.arc(4.5, -51.5, 3.2, 0, Math.PI * 2); ctx.fill();
+      if (o.wearsGlasses) drawAnimalGlasses(ctx, 3.5, -58, 9.5, 7.2, 6.2, INK);
+      Rig2D.drawExpressiveMouth(ctx, 4.5, -45, mouthOpen, speech.phase, '#a64d5b', { width: 8, curve: 2.2 });
+    } else if (animalId === 'owl') {
+      const wingFlap = Math.sin((t || 0) * (speech.talking ? 9 : 3.5)) * 0.14;
+      // Talons
+      ctx.strokeStyle = '#d98a29'; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(-10, -6); ctx.lineTo(-10, 0); ctx.moveTo(10, -6); ctx.lineTo(10, 0); ctx.stroke();
+      // Round feathered owl body
+      ctx.fillStyle = '#9b7450'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(0, -34, 27, 30, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Creamy speckled belly
+      ctx.fillStyle = '#f3e3c6';
+      ctx.beginPath(); ctx.ellipse(2, -26, 17, 19, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#b98f63'; ctx.lineWidth = 2.0;
+      [-8, 0, 8].forEach(function (sx) {
+        ctx.beginPath(); ctx.arc(sx + 2, -28, 3.5, 0.2, Math.PI - 0.2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(sx - 1, -20, 3.5, 0.2, Math.PI - 0.2); ctx.stroke();
+      });
+      // Wings
+      ctx.save(); ctx.translate(-22, -40); ctx.rotate(0.2 + wingFlap);
+      ctx.fillStyle = '#7c593b'; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(-4, 12, 9, 19, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.save(); ctx.translate(22, -40); ctx.rotate(-0.2 - wingFlap);
+      ctx.fillStyle = '#7c593b'; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(4, 12, 9, 19, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // Little ear tufts
+      ctx.fillStyle = '#8b6543'; ctx.strokeStyle = INK; ctx.lineWidth = 2.1;
+      ctx.beginPath(); ctx.moveTo(-19, -64); ctx.lineTo(-24, -84); ctx.lineTo(-8, -72); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8, -72); ctx.lineTo(24, -84); ctx.lineTo(20, -64); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Facial disc
+      ctx.fillStyle = '#f8ebd2';
+      ctx.beginPath(); ctx.ellipse(-7, -56, 12, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(11, -56, 12, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawEyes(-6, 12, -56, 4.8);
+      if (o.wearsGlasses) drawAnimalGlasses(ctx, 3, -56, 9, 9.5, 9.0, INK);
+      // Animated beak opening cleanly when speaking
+      ctx.fillStyle = '#f2aa36'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+      const beakGap = Math.max(0, mouthOpen * 6.5);
+      ctx.beginPath(); ctx.moveTo(-2, -52); ctx.lineTo(8, -52); ctx.lineTo(3, -44); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (beakGap > 0.6) {
+        ctx.beginPath(); ctx.moveTo(-1, -48 + beakGap * 0.4); ctx.lineTo(7, -48 + beakGap * 0.4); ctx.lineTo(3, -41 + beakGap); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    } else if (animalId === 'dog') {
+      const tailWag = Math.sin((t || 0) * 14) * 10;
+      // Happy wagging tail
+      ctx.strokeStyle = '#c88b4b'; ctx.lineWidth = 8.5;
+      ctx.beginPath(); ctx.moveTo(-22, -18); ctx.quadraticCurveTo(-38, -28 + tailWag, -34, -44 + tailWag); ctx.stroke();
+      // Paws
+      ctx.fillStyle = '#f3d4aa'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(-12, -4, 9.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(14, -4, 9.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Golden puppy body + cute red collar
+      ctx.fillStyle = '#dca260';
+      ctx.beginPath(); ctx.ellipse(0, -27, 26, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f9ebd2';
+      ctx.beginPath(); ctx.ellipse(4, -22, 13, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#d14c4c'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-14, -42); ctx.quadraticCurveTo(2, -36, 18, -42); ctx.stroke();
+      ctx.fillStyle = '#f2c94c'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(4, -36, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Floppy puppy ears
+      ctx.fillStyle = '#b97c3e'; ctx.lineWidth = 2.1;
+      ctx.beginPath(); ctx.ellipse(-22, -52, 8.5, 17, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(24, -52, 8.5, 17, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Round head
+      ctx.fillStyle = '#e5b072';
+      ctx.beginPath(); ctx.ellipse(2, -58, 24, 21, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Muzzle
+      ctx.fillStyle = '#f8e9ce';
+      ctx.beginPath(); ctx.ellipse(5, -49, 12.5, 9, 0, 0, Math.PI * 2); ctx.fill();
+      drawEyes(-6, 13, -61, 3.8);
+      drawBlush(-15, 21, -52);
+      ctx.fillStyle = '#33241e';
+      ctx.beginPath(); ctx.ellipse(5, -52.5, 5.2, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+      if (o.wearsGlasses) drawAnimalGlasses(ctx, 3.5, -61, 9.5, 7.2, 6.2, INK);
+      Rig2D.drawExpressiveMouth(ctx, 5, -44.5, mouthOpen, speech.phase, '#8f4448', { width: 9, curve: 2.6 });
+    } else {
+      // 'duck' — cheerful golden-yellow duckling
+      const wingBob = Math.sin((t || 0) * (speech.talking ? 10 : 4.2)) * 0.12;
+      // Orange webbed feet
+      ctx.fillStyle = '#f28d29'; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.ellipse(-10, -3, 10.5, 4.8, -0.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(12, -3, 11.5, 4.8, 0.05, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Fluffy yellow body + cute tail feather
+      ctx.fillStyle = '#ffe159'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(-2, -28, 28, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Wing
+      ctx.save(); ctx.translate(-12, -28); ctx.rotate(-0.15 + wingBob);
+      ctx.fillStyle = '#f5cb38';
+      ctx.beginPath(); ctx.ellipse(0, 0, 14, 9.5, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      // Round duck head + tiny tuft
+      ctx.fillStyle = '#ffe56a';
+      ctx.beginPath(); ctx.ellipse(4, -56, 22, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -76); ctx.quadraticCurveTo(3, -86, 8, -76); ctx.closePath(); ctx.fill(); ctx.stroke();
+      drawEyes(-2, 13, -59, 3.8);
+      drawBlush(-9, 19, -51);
+      if (o.wearsGlasses) drawAnimalGlasses(ctx, 5.5, -59, 7.5, 6.8, 5.8, INK);
+      // Orange animated duck bill
+      ctx.fillStyle = '#f79526'; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+      const billGap = Math.max(0, mouthOpen * 6.5);
+      ctx.beginPath(); ctx.ellipse(18, -50, 12.5, 5.5, -0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (billGap > 0.6) {
+        ctx.fillStyle = '#d96e20';
+        ctx.beginPath(); ctx.ellipse(17, -45 + billGap * 0.6, 10.5, 4.2, 0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawStarlightCloud(ctx, targetX, targetY, intensity, spread, t) {
+    const P = window.LydiaGame.Art.Primitives;
+    if (intensity <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, intensity);
+    const midY = targetY - 68;
+    const puffs = [
+      [-30, -10, 26, '#fff7ff'], [0, -24, 34, '#f3dcff'], [32, -8, 28, '#fff6df'],
+      [-24, 24, 26, '#fae4ff'], [24, 22, 26, '#ffefd0'], [0, 8, 36, '#ffffff']
+    ];
+    puffs.forEach(function (pf, i) {
+      const wob = Math.sin((t || 0) * 6 + i * 1.4) * 4;
+      ctx.fillStyle = pf[3];
+      ctx.beginPath();
+      ctx.arc(targetX + pf[0] * spread + wob, midY + pf[1] * spread, pf[2] * (0.85 + spread * 0.25), 0, Math.PI * 2);
+      ctx.fill();
+    });
+    for (let s = 0; s < 6; s++) {
+      const ang = (s / 6) * Math.PI * 2 + (t || 0) * 3.2;
+      const rr = 38 * spread + (s % 2) * 14;
+      P.drawFourPointStar(ctx, targetX + Math.cos(ang) * rr, midY + Math.sin(ang) * rr * 0.85, 6.5 - (s % 2) * 1.6, s % 2 === 0 ? '#ffe478' : '#ff9ecb');
+    }
+    ctx.restore();
+  }
+
+  function drawWizardSpellFront(ctx, casterX, targetX, targetY, egg, t) {
+    if (!egg || egg.kind !== 'wizard') return;
+    const C = window.LydiaGame.Constants;
+    const P = window.LydiaGame.Art.Primitives;
+    const casterY = egg.casterY != null ? egg.casterY : C.WALK_Y;
+    const dir = targetX >= casterX ? 1 : -1;
+
+    if (egg.phase === 'cast') {
+      const p = Math.max(0, Math.min(1, egg.castProgress || 0));
+      const sx = casterX + dir * 48;
+      const sy = casterY - 134;
+      const ex = targetX;
+      const ey = targetY - 68;
+      const bx = sx + (ex - sx) * p;
+      const by = sy + (ey - sy) * p;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(202, 128, 255, 0.72)';
+      ctx.lineWidth = 8.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo((sx + bx) * 0.5, (sy + by) * 0.5 - 24 + Math.sin((t || 0) * 14) * 8, bx, by);
+      ctx.stroke();
+      ctx.strokeStyle = '#fff5b8';
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+      // Orbiting sparkles along the beam head
+      P.drawFourPointStar(ctx, bx, by, 10 + Math.sin((t || 0) * 18) * 2.5, '#fff8c8');
+      for (let i = 1; i <= 3; i++) {
+        const u = Math.max(0, p - i * 0.12);
+        const tx = sx + (ex - sx) * u + Math.sin((t || 0) * 12 + i * 2) * 8;
+        const ty = sy + (ey - sy) * u - Math.sin(u * Math.PI) * 16 + Math.cos((t || 0) * 10 + i) * 7;
+        P.drawFourPointStar(ctx, tx, ty, 5.2 - i * 0.9, i % 2 === 0 ? '#e5a8ff' : '#ff9ecb');
+      }
+      // Subtle magic ring forming at target feet
+      ctx.strokeStyle = 'rgba(255, 228, 120, 0.78)';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.ellipse(targetX, targetY + 2, 18 + p * 26, 7 + p * 8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    if (egg.phase === 'wrap') {
+      const p = Math.max(0, Math.min(1, egg.wrapProgress || 0));
+      drawStarlightCloud(ctx, targetX, targetY, Math.sin(p * Math.PI) * 1.15, 0.65 + p * 0.65, t);
+      if (p < 0.25) {
+        ctx.save();
+        ctx.globalAlpha = 1 - p / 0.25;
+        P.drawFourPointStar(ctx, targetX, targetY - 62, 42 + p * 110, '#ffe478');
+        P.drawFourPointStar(ctx, targetX, targetY - 62, 24 + p * 68, '#ffffff');
+        ctx.restore();
+      }
+      return;
+    }
+
+    if (egg.phase === 'dialogue') {
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const ang = (t || 0) * 2.2 + (i / 4) * Math.PI * 2;
+        const px = targetX + Math.cos(ang) * 44;
+        const py = targetY - 48 + Math.sin(ang) * 18;
+        P.drawFourPointStar(ctx, px, py, 4.6 + Math.sin((t || 0) * 6 + i) * 1.2, i % 2 === 0 ? '#ffe478' : '#e5a8ff');
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (egg.phase === 'release') {
+      const p = Math.max(0, Math.min(1, (egg.timer || 0) / 0.60));
+      drawStarlightCloud(ctx, targetX, targetY, Math.sin(p * Math.PI) * 1.1, 0.62 + p * 0.68, t);
+    }
+  }
+
   function drawWeirdUncle(ctx, x, y, faceDir, t, opts) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
@@ -6143,6 +7054,21 @@
       drawClassicBombFront(ctx, casterX, targetX, targetY, egg, t);
       return;
     }
+    if (active && egg.kind === 'wizard') {
+      if (isWizardTransformed(egg)) {
+        const Skel = window.LydiaGame.Skeleton;
+        const aid = egg.animalId || 'frog';
+        drawTransformedAnimal(ctx, aid, targetX, targetY, casterX >= targetX ? 1 : -1, t, {
+          state: state,
+          speech: Skel ? Skel.getSpeakerSpeech(state, aid) : null,
+          wearsGlasses: charId === 'mom' || charId === 'dad'
+        });
+      } else {
+        drawCharFn();
+      }
+      drawWizardSpellFront(ctx, casterX, targetX, targetY, egg, t);
+      return;
+    }
     if (active) {
       if (egg.kind === 'elsa') {
         drawElsaIceFreezeBack(ctx, targetX, targetY, egg, t);
@@ -6175,6 +7101,8 @@
     drawJoyce: drawJoyce,
     drawClassmate: drawClassmate,
     drawWeirdUncle: drawWeirdUncle,
+    drawTransformedAnimal: drawTransformedAnimal,
+    drawWizardSpellFront: drawWizardSpellFront,
     drawClassicBombFront: drawClassicBombFront,
     drawRapunzelHairBindBack: drawRapunzelHairBindBack,
     drawRapunzelHairBindFront: drawRapunzelHairBindFront,

@@ -32,6 +32,13 @@
       badge: '冰雪女王',
       desc: '铂金侧编发 · 冰蓝雪花纱裙披风',
       accent: '#2aa8d8'
+    },
+    {
+      id: 'wizard',
+      name: '魔法少女',
+      badge: '魔法学院',
+      desc: '栗棕波浪卷发 · 红金条纹领带 · 学院魔法长袍',
+      accent: '#9b2936'
     }
   ];
 
@@ -96,6 +103,48 @@
       color: '#7a5c8a',
       borderColor: 'rgba(122, 92, 138, 0.78)',
       cue: { freq: 196.0, dur: 0.1, vol: 0.036, type: 'sawtooth', slideTo: 233.08 }
+    },
+    frog: {
+      name: '小青蛙',
+      color: '#4d9c4f',
+      borderColor: 'rgba(77, 156, 79, 0.78)',
+      cue: { freq: 293.66, dur: 0.08, vol: 0.036, type: 'triangle', slideTo: 440.0 }
+    },
+    cat: {
+      name: '小猫咪',
+      color: '#d88a3b',
+      borderColor: 'rgba(216, 138, 59, 0.78)',
+      cue: { freq: 659.25, dur: 0.09, vol: 0.032, type: 'sine', slideTo: 880.0 }
+    },
+    pig: {
+      name: '小猪猪',
+      color: '#e2819b',
+      borderColor: 'rgba(226, 129, 155, 0.78)',
+      cue: { freq: 220.0, dur: 0.09, vol: 0.036, type: 'sawtooth', slideTo: 277.18 }
+    },
+    bunny: {
+      name: '小兔子',
+      color: '#c48aa8',
+      borderColor: 'rgba(196, 138, 168, 0.78)',
+      cue: { freq: 740.0, dur: 0.07, vol: 0.03, type: 'triangle', slideTo: 932.33 }
+    },
+    owl: {
+      name: '猫头鹰',
+      color: '#8a6646',
+      borderColor: 'rgba(138, 102, 70, 0.78)',
+      cue: { freq: 349.23, dur: 0.11, vol: 0.035, type: 'sine', slideTo: 293.66 }
+    },
+    dog: {
+      name: '小狗狗',
+      color: '#b5743c',
+      borderColor: 'rgba(181, 116, 60, 0.78)',
+      cue: { freq: 392.0, dur: 0.08, vol: 0.036, type: 'triangle', slideTo: 523.25 }
+    },
+    duck: {
+      name: '小鸭子',
+      color: '#d9a426',
+      borderColor: 'rgba(217, 164, 38, 0.78)',
+      cue: { freq: 493.88, dur: 0.08, vol: 0.035, type: 'sawtooth', slideTo: 587.33 }
     },
     hint: {
       name: '小提示',
@@ -199,6 +248,19 @@
       [240.0, 0.02, 0.16, 0.055, 'triangle', 92.0],
       [523.25, 0.12, 0.18, 0.038, 'sine', 659.25],
       [659.25, 0.2, 0.22, 0.032, 'sine', 783.99]
+    ],
+    wandCast: [
+      [523.25, 0.0, 0.14, 0.038, 'sine', 659.25],
+      [659.25, 0.07, 0.15, 0.038, 'triangle', 783.99],
+      [783.99, 0.14, 0.16, 0.04, 'sine', 1046.5],
+      [1046.5, 0.21, 0.22, 0.042, 'sine', 1318.5],
+      [1318.5, 0.28, 0.28, 0.036, 'triangle']
+    ],
+    transfigurePop: [
+      [220.0, 0.0, 0.16, 0.06, 'triangle', 96.0],
+      [783.99, 0.06, 0.16, 0.04, 'sine', 1174.66],
+      [1174.66, 0.14, 0.18, 0.038, 'sine', 1567.98],
+      [1567.98, 0.22, 0.24, 0.032, 'triangle']
     ]
   };
 

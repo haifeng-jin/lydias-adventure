@@ -281,6 +281,8 @@
     if (!audio) return;
     if (kind === 'classic' && typeof audio.playSfx === 'function') {
       audio.playSfx(phase === 'smoke' ? 'smokePop' : 'bombThrow');
+    } else if (kind === 'wizard' && typeof audio.playSfx === 'function') {
+      audio.playSfx(phase === 'smoke' ? 'transfigurePop' : 'wandCast');
     } else if (kind === 'elsa' && typeof audio.playSfx === 'function') {
       audio.playSfx('iceMagic');
     } else if (kind === 'rainbow' && typeof audio.playSfx === 'function') {
@@ -290,14 +292,33 @@
     }
   }
 
+  function pickWizardAnimal(state, preferredId) {
+    const L1D = window.LydiaGame.Content.Level1Dialogues;
+    const byId = (L1D && L1D.wizardAnimalById) || {};
+    const order = (L1D && L1D.wizardAnimalOrder) || ['frog', 'cat', 'pig', 'bunny', 'owl', 'dog', 'duck'];
+    if (preferredId && byId[preferredId]) {
+      if (state && state.plot) state.plot.lastWizardAnimal = preferredId;
+      return preferredId;
+    }
+    const last = state && state.plot ? state.plot.lastWizardAnimal : null;
+    const pool = order.filter(function (id) { return id !== last && byId[id]; });
+    const list = pool.length > 0 ? pool : order.filter(function (id) { return Boolean(byId[id]); });
+    const chosen = list.length > 0
+      ? list[Math.floor(Math.random() * list.length)]
+      : 'frog';
+    if (state && state.plot) state.plot.lastWizardAnimal = chosen;
+    return chosen;
+  }
+
   /**
    * Shared skin-magic Easter egg controller across all levels & NPCs
-   * (supports 'rapunzel' golden-hair bind and 'elsa' ice-crystal freeze).
+   * (supports 'classic', 'wizard', 'rapunzel', 'elsa', and 'rainbow').
    */
   function startSkinMagicEgg(plotCtx, cfg) {
     const state = plotCtx.state;
     const plot = state.plot;
     const C = window.LydiaGame.Constants;
+    const L1D = window.LydiaGame.Content.Level1Dialogues;
     const kind = cfg.kind || 'rapunzel';
     const ch = state.characters && state.characters[cfg.charId];
     const targetX = cfg.targetX != null ? cfg.targetX : (ch && ch.x != null ? ch.x : 745);
@@ -307,10 +328,23 @@
     const casterY = cfg.casterY != null ? cfg.casterY : C.WALK_Y;
     const dir = targetX >= casterX ? 1 : -1;
 
+    let lines = cfg.lines;
+    let animalId = cfg.animalId || null;
+    if (kind === 'wizard') {
+      const byId = (L1D && L1D.wizardAnimalById) || {};
+      if (!Array.isArray(lines)) {
+        animalId = pickWizardAnimal(state, animalId);
+        lines = byId[animalId] || [];
+      } else {
+        animalId = animalId || (lines[0] && lines[0].speaker) || 'frog';
+      }
+    }
+
     if (!skipLydiaNudge) {
-      // Ensure enough visual gap so hair tether / frost beam / bomb arc reads cleanly on close NPCs
-      const minGap = kind === 'classic' ? 88 : 76;
-      const desiredGap = kind === 'classic' ? 96 : 82;
+      // Ensure enough visual gap so hair tether / frost beam / bomb arc / wand beam reads cleanly on close NPCs
+      const isGapWide = kind === 'classic' || kind === 'wizard';
+      const minGap = isGapWide ? 88 : 76;
+      const desiredGap = isGapWide ? 96 : 82;
       if (Math.abs(targetX - state.lydia.x) < minGap) {
         const lv = window.LydiaGame.Engine && window.LydiaGame.Engine.getLevel(state.level);
         const room = lv && lv.rooms && lv.rooms[state.currentRoom];
@@ -319,10 +353,11 @@
         state.lydia.x = Math.max(bounds.minX, Math.min(bounds.maxX, desiredX));
       }
       freezeLydia(state, dir);
-      state.lydia.animState = (kind === 'elsa' || kind === 'rainbow' || kind === 'classic') ? 'idle' : 'happy';
+      state.lydia.animState = (kind === 'elsa' || kind === 'rainbow' || kind === 'classic' || kind === 'wizard') ? 'idle' : 'happy';
     }
     const egg = {
       kind: kind,
+      animalId: animalId,
       charId: cfg.charId,
       casterId: cfg.casterId || null,
       casterX: cfg.casterX != null ? cfg.casterX : null,
@@ -333,7 +368,7 @@
       size: cfg.size || 'adult',
       targetX: targetX,
       targetY: targetY,
-      lines: cfg.lines,
+      lines: lines,
       dialogueOpts: cfg.dialogueOpts || null,
       dialogueSeqId: null,
       onDone: cfg.onDone || null,
@@ -383,30 +418,33 @@
     const easeOutCubic = (Easing && Easing.easeOutCubic) || function (p) { return 1 - Math.pow(1 - p, 3); };
     const easeInOut = (Easing && Easing.easeInOutCubic) || function (p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
 
-    const isClassic = egg.kind === 'classic';
+    const isTransform = egg.kind === 'classic' || egg.kind === 'wizard';
     if (egg.phase === 'cast') {
       egg.timer += dt;
-      const castDur = isClassic ? 0.68 : 0.5;
+      const castDur = isTransform ? 0.68 : 0.5;
       const p = Math.min(1, egg.timer / castDur);
-      egg.castProgress = isClassic ? p : easeOutCubic(p);
+      egg.castProgress = isTransform ? p : easeOutCubic(p);
       if (p >= 1) {
         egg.phase = 'wrap';
         egg.timer = 0;
         egg.castProgress = 1;
-        if (isClassic) {
+        if (isTransform) {
           playSkinEggSfx(plotCtx, egg.kind, 'smoke');
           const popX = egg.particleX != null ? egg.particleX : egg.targetX;
           const popY = egg.particleY != null
             ? egg.particleY + (egg.size === 'child' ? 38 : 68)
             : egg.targetY - 12;
-          plotCtx.spawnPickupParticles(popX, popY, ['#ffffff', '#f5f6f8', '#e4e8ee', '#ffe478']);
+          const popColors = egg.kind === 'wizard'
+            ? ['#ffe478', '#e5a8ff', '#ff9ecb', '#ffffff']
+            : ['#ffffff', '#f5f6f8', '#e4e8ee', '#ffe478'];
+          plotCtx.spawnPickupParticles(popX, popY, popColors);
         }
       }
     } else if (egg.phase === 'wrap') {
       egg.timer += dt;
-      const wrapDur = isClassic ? 0.78 : 0.72;
+      const wrapDur = isTransform ? 0.78 : 0.72;
       const p = Math.min(1, egg.timer / wrapDur);
-      egg.wrapProgress = isClassic ? p : easeOutCubic(p);
+      egg.wrapProgress = isTransform ? p : easeOutCubic(p);
       if (p >= 1) {
         egg.wrapProgress = 1;
         egg.phase = 'dialogue';
@@ -418,11 +456,13 @@
           : egg.targetY - (egg.size === 'child' ? 92 : 155);
         const colors = egg.kind === 'classic'
           ? ['#ffffff', '#f5f5f2', '#e8ecf0', '#ffe478']
-          : egg.kind === 'elsa'
-            ? ['#b8f3ff', '#62d7ff', '#e8fbff', '#ffffff']
-            : egg.kind === 'rainbow'
-              ? ['#6ef7d8', '#7cf2ff', '#d6ff8a', '#ffffff']
-              : ['#fae068', '#fff5b8', '#f3c43c', '#ffffff'];
+          : egg.kind === 'wizard'
+            ? ['#ffe478', '#e5a8ff', '#ff9ecb', '#ffffff']
+            : egg.kind === 'elsa'
+              ? ['#b8f3ff', '#62d7ff', '#e8fbff', '#ffffff']
+              : egg.kind === 'rainbow'
+                ? ['#6ef7d8', '#7cf2ff', '#d6ff8a', '#ffffff']
+                : ['#fae068', '#fff5b8', '#f3c43c', '#ffffff'];
         plotCtx.spawnPickupParticles(burstX, burstY, colors);
         plotCtx.startDialogue(egg.lines, function () {
           const active = getActiveSkinEgg(state);
@@ -445,8 +485,8 @@
       }
     } else if (egg.phase === 'release') {
       egg.timer += dt;
-      const releaseDur = isClassic ? 0.60 : 0.55;
-      if (isClassic) {
+      const releaseDur = isTransform ? 0.60 : 0.55;
+      if (isTransform) {
         egg.wrapProgress = Math.max(0, 1 - egg.timer / releaseDur);
         egg.castProgress = 0;
       } else if (egg.timer <= 0.32) {
@@ -491,6 +531,7 @@
       size: o.size || (isChild ? 'child' : 'adult'),
       linesBySkin: {
         classic: L1D && L1D.classicBombUncle,
+        wizard: L1D && L1D.wizardAnimalById,
         rapunzel: L2D && L2D.rapunzelHairBySpeaker && L2D.rapunzelHairBySpeaker[charId],
         elsa: L2D && L2D.elsaFreezeBySpeaker && L2D.elsaFreezeBySpeaker[charId],
         rainbow: L2D && L2D.rainbowXrayBySpeaker && L2D.rainbowXrayBySpeaker[charId]
@@ -510,6 +551,7 @@
     getActiveSkinEgg: getActiveSkinEgg,
     hasActiveSkinEgg: hasActiveSkinEgg,
     markNormalTalkIfFirst: markNormalTalkIfFirst,
+    pickWizardAnimal: pickWizardAnimal,
     startSkinMagicEgg: startSkinMagicEgg,
     tryStartSkinMagicEgg: tryStartSkinMagicEgg,
     stepSkinMagicEgg: stepSkinMagicEgg,

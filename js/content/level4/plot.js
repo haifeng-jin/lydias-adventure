@@ -12,8 +12,9 @@
   const PRINCESS_DEFS = [
     { id: 'classic', poseId: 'lydia_classic', skin: 'classic', name: '可爱宝贝', accent: '#ef8354', row: 0, col: 1 },
     { id: 'rainbow', poseId: 'lydia_rainbow', skin: 'rainbow', name: '彩虹公主', accent: '#e82c8b', row: 1, col: 1 },
-    { id: 'elsa', poseId: 'lydia_elsa', skin: 'elsa', name: '艾莎公主', accent: '#2aa8d8', row: 3, col: 1 },
-    { id: 'rapunzel', poseId: 'lydia_rapunzel', skin: 'rapunzel', name: '长发公主', accent: '#9f4bc0', row: 4, col: 1 }
+    { id: 'elsa', poseId: 'lydia_elsa', skin: 'elsa', name: '艾莎公主', accent: '#2aa8d8', row: 2, col: 1 },
+    { id: 'rapunzel', poseId: 'lydia_rapunzel', skin: 'rapunzel', name: '长发公主', accent: '#9f4bc0', row: 3, col: 1 },
+    { id: 'wizard', poseId: 'lydia_wizard', skin: 'wizard', name: '魔法少女', accent: '#9b2936', row: 4, col: 1 }
   ];
 
   const NPC_POOL = [
@@ -77,6 +78,9 @@
         ? [L1D.classicBombUncle[0]]
         : null;
     }
+    if (skin === 'wizard') {
+      return L1D && L1D.wizardAnimalById ? L1D.wizardAnimalById : null;
+    }
     if (charId === 'mom') {
       return L1D && L1D.skinEggBySkin && L1D.skinEggBySkin[skin];
     }
@@ -90,19 +94,27 @@
   function getAllMagicVoiceIds() {
     const ids = [];
     const seen = {};
-    const skins = ['classic', 'rainbow', 'elsa', 'rapunzel'];
+    const skins = ['classic', 'rainbow', 'elsa', 'rapunzel', 'wizard'];
+    function pushLines(lines) {
+      if (!Array.isArray(lines)) return;
+      for (let k = 0; k < lines.length; k++) {
+        const vid = lines[k] && lines[k].voiceId;
+        if (vid && !seen[vid]) {
+          seen[vid] = true;
+          ids.push(vid);
+        }
+      }
+    }
     for (let i = 0; i < NPC_POOL.length; i++) {
       const cid = NPC_POOL[i].charId;
       for (let s = 0; s < skins.length; s++) {
         const lines = getMagicLines(cid, skins[s]);
         if (Array.isArray(lines)) {
-          for (let k = 0; k < lines.length; k++) {
-            const vid = lines[k] && lines[k].voiceId;
-            if (vid && !seen[vid]) {
-              seen[vid] = true;
-              ids.push(vid);
-            }
-          }
+          pushLines(lines);
+        } else if (lines && typeof lines === 'object') {
+          Object.keys(lines).forEach(function (key) {
+            pushLines(lines[key]);
+          });
         }
       }
     }
@@ -417,7 +429,7 @@
     spawnWalker(plot, { row: 1, x: GRID.cellCenterX(6) + 28, avoidAllOccupiedLanes: true });
     spawnWalker(plot, { row: 3, x: GRID.cellCenterX(7) + 46, avoidAllOccupiedLanes: true });
     plot.spawnTimer = 2.2;
-    plotCtx.setPassiveDialogue('lydia', '点击左上角头像切换四位角色，点击草坪格子移动，施展魔法打招呼吧！');
+    plotCtx.setPassiveDialogue('lydia', '点击左上角头像切换五位角色，点击草坪格子移动，施展魔法打招呼吧！');
   }
 
   const rooms = {
@@ -455,7 +467,7 @@
       return false;
     },
     getInitialVoiceIds: function () {
-      return ['classicBombWeirdUncle', 'l2TeacherRainbowXray', 'l2TeacherElsaFreeze', 'l2TeacherRapunzelHair'];
+      return ['classicBombWeirdUncle', 'wizardAnimalFrog', 'wizardAnimalCat', 'l2TeacherRainbowXray', 'l2TeacherElsaFreeze', 'l2TeacherRapunzelHair'];
     },
     getAllVoiceIds: function () {
       return getAllMagicVoiceIds();
