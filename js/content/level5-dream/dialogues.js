@@ -32,7 +32,10 @@
       { speaker: 'mom', text: '金色魔力发带闪闪发光！去右边的长发峡谷，换成长发公主用金色长发荡过峡谷去月亮城堡吧！', voiceId: 'l5MomHintChasm' }
     ],
     momHintTower: [
-      { speaker: 'mom', text: '宝石都找到啦！快把梦境宝石镶嵌进中间的月亮灯塔吧！', voiceId: 'l5MomHintTower' }
+      { speaker: 'mom', text: '三颗梦境宝石都找到啦！快把它们镶嵌进中间的月亮灯塔吧！', voiceId: 'l5MomHintTower' }
+    ],
+    momHintPlaceOne: [
+      { speaker: 'mom', text: '你已经找到新的梦境宝石啦！可以先把它放进中间的月亮灯塔，再继续去寻找剩下的宝石哦！', voiceId: 'l5MomHintPlaceOne' }
     ],
 
     // Room 2: Rainbow Cloud Market
@@ -44,6 +47,12 @@
     ],
     sherryAfterSecret: [
       { speaker: 'sherry', text: '快用彩虹公主去照一照旁边的神秘云朵箱，里面藏着小星星面包师最需要的黄金蜂蜜糖呢！', voiceId: 'l5SherryAfter' }
+    ],
+    sherryGiveBaker: [
+      { speaker: 'sherry', text: '太棒啦，你拿到黄金蜂蜜糖了！快把它交给右边烤炉旁的小星星面包师吧！', voiceId: 'l5SherryGiveBaker' }
+    ],
+    sherryAllDone: [
+      { speaker: 'sherry', text: '你已经帮小星星面包师拿到黄金蜂蜜糖啦！快去其他梦境王国收集宝石，我们星光节见哦！', voiceId: 'l5SherryAllDone' }
     ],
     chestNeedSherry: [
       { speaker: 'lydia', text: '这个云朵箱子锁得紧紧的，先问问旁边糖果铺的 Sherry 知不知道打开它的秘密吧！', voiceId: 'l5ChestNeedSherry' }
@@ -66,6 +75,12 @@
     bakerDone: [
       { speaker: 'friend', text: '星星饼干烤得好香呀！祝你在魔法森林里顺利找到宝石哦！', voiceId: 'l5BakerDone' }
     ],
+    bakerAfterForest: [
+      { speaker: 'friend', text: '听说你已经在魔法森林唤醒青蛙拿到阳光水晶啦！快去其他梦境王国收集剩下的宝石吧！', voiceId: 'l5BakerAfterForest' }
+    ],
+    bakerAllDone: [
+      { speaker: 'friend', text: '三颗梦境宝石都找齐啦！快回星光广场点亮月亮灯塔，我带着星星饼干去参加星光节！', voiceId: 'l5BakerAllDone' }
+    ],
 
     // Room 3: Enchanted Forest
     sarahWrongSkin: [
@@ -76,6 +91,9 @@
     ],
     sarahRemindFeather: [
       { speaker: 'sarah', text: '只要拿着猫头鹰羽毛，保持魔法少女造型轻轻点一下石头青蛙，就能唤醒它啦！', voiceId: 'l5SarahRemind' }
+    ],
+    sarahAfterFrog: [
+      { speaker: 'sarah', text: '魔法少女的唤醒咒语施展得太完美啦！快带着阳光水晶去寻找其他宝石、点亮月亮灯塔吧！', voiceId: 'l5SarahAfterFrog' }
     ],
     frogNeedSarah: [
       { speaker: 'lydia', text: '好大一只石头青蛙雕像！先换上魔法少女向旁边的 Ms. Sarah 请教唤醒它的咒语吧。', voiceId: 'l5FrogNeedSarah' }
@@ -93,6 +111,9 @@
     frogDone: [
       { speaker: 'frog', text: '呱呱！阳光水晶亮晶晶的，快去寻找其他梦境宝石吧！', voiceId: 'l5FrogDone' }
     ],
+    frogAllDone: [
+      { speaker: 'frog', text: '呱呱！三颗梦境宝石都集齐啦，快回星光广场把它们放进月亮灯塔，我也想去参加星光节！', voiceId: 'l5FrogAllDone' }
+    ],
     joyceWrongSkin: [
       { speaker: 'joyce', text: '呀，戴王冠和拿魔法棒的样子好闪耀，我有点害羞……我只敢和穿平时温柔裙子的可爱宝贝 Lydia 说悄悄话！', voiceId: 'l5JoyceWrong' }
     ],
@@ -101,6 +122,9 @@
     ],
     joyceDone: [
       { speaker: 'joyce', text: '冰晶风铃叮叮当当的，在冰雪镜湖一定能派上大用场！', voiceId: 'l5JoyceDone' }
+    ],
+    joyceAfterLake: [
+      { speaker: 'joyce', text: '听说冰晶风铃帮你在冰雪镜湖盛开了冰晶莲花！快去点亮月亮灯塔，我们星光节见呀！', voiceId: 'l5JoyceAfterLake' }
     ],
 
     // Room 4: Frozen Mirror Lake
@@ -121,6 +145,9 @@
     ],
     dadDone: [
       { speaker: 'dad', text: '带上冰晶雪花和金色魔力发带，去星光广场右边的长发峡谷大显身手吧！', voiceId: 'l5DadDone' }
+    ],
+    dadAfterStar: [
+      { speaker: 'dad', text: '爸爸听说你荡过峡谷拿到星光钥匙啦！快回星光广场把宝石放进月亮灯塔吧，爸爸马上来为你庆祝！', voiceId: 'l5DadAfterStar' }
     ],
 
     // Room 5: Starlight Chasm
@@ -145,6 +172,9 @@
     mengAfterSwing: [
       { speaker: 'teacher', text: '太勇敢啦 Lydia！金色星光桥已经搭好，快去月亮城堡找 Ms. Sonali 拿最后一颗宝石吧！', voiceId: 'l5MengAfter' }
     ],
+    mengGoPlaza: [
+      { speaker: 'teacher', text: '太棒啦 Lydia，你已经拿到星光钥匙啦！快穿过左边的传送门回星光广场，把宝石放进月亮灯塔吧！', voiceId: 'l5MengGoPlaza' }
+    ],
 
     // Room 6: Moon Castle
     sonaliIntro: [
@@ -154,7 +184,10 @@
       { speaker: 'sonali', text: '七彩光束已经照亮水晶棱镜啦！现在切换成魔法少女，轻轻点一下水晶座解开封印吧！', voiceId: 'l5SonaliNeedWizard' }
     ],
     sonaliDone: [
-      { speaker: 'sonali', text: '三颗宝石都找齐了吧？快回星光广场把它们放进月亮灯塔，开启盛大的星光节游行吧！', voiceId: 'l5SonaliDone' }
+      { speaker: 'sonali', text: '三颗宝石都找齐啦！快回星光广场把它们放进月亮灯塔，开启盛大的星光节游行吧！', voiceId: 'l5SonaliDone' }
+    ],
+    sonaliNeedOthers: [
+      { speaker: 'sonali', text: '星光钥匙已经属于你啦！记得回星光广场再去收集剩下的梦境宝石，把三颗宝石都放进月亮灯塔哦！', voiceId: 'l5SonaliNeedOthers' }
     ],
     pedestalNeedRainbow: [
       { speaker: 'lydia', text: '水晶棱镜还没被照亮呢！先切换成彩虹公主，用彩虹光芒点亮它吧！', voiceId: 'l5PedestalNeedRainbow' }

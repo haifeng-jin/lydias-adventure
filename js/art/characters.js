@@ -5585,12 +5585,13 @@
     ctx.arc(0, -163, 19.5, Math.PI + 0.45, -0.55);
     ctx.stroke();
 
+    const isSad = Boolean(o.sad);
     Rig2D.drawStorybookFace(ctx, {
       brows: {
         color: '#3d2a20', lw: 1.5,
-        curves: helped
-          ? [[-9.5, -160.2, -6, -162.0, -2.5, -160.2], [6.5, -160.2, 10, -162.0, 13.5, -160.2]]
-          : [[-9.5, -159.2, -6.15, -160.3, -2.8, -161.4], [13.5, -159.2, 10.15, -160.3, 6.8, -161.4]]
+        curves: isSad
+          ? [[-9.5, -159.2, -6.15, -160.3, -2.8, -161.4], [13.5, -159.2, 10.15, -160.3, 6.8, -161.4]]
+          : [[-9.5, -160.2, -6, -162.0, -2.5, -160.2], [6.5, -160.2, 10, -162.0, 13.5, -160.2]]
       },
       blush: { color: 'rgba(236, 172, 154, 0.27)', ovals: [[-9, -147, 4.0, 2.3], [13, -147, 4.0, 2.3]] },
       eyes: {
@@ -5600,8 +5601,8 @@
       },
       nose: { color: '#d39a82', lw: 1.3, x: 2, y: -150.2, r: 1.5 },
       mouth: {
-        x: 2, y: -145.5, style: helped ? 'happy' : 'worried', open: speech.mouthOpen, phase: speech.phase, color: '#b86b64',
-        opts: { openBaseW: 3.4, openAmpW: 1.35, openBaseH: 0.65, openAmpH: 3.2, openOffsetY: helped ? 1.5 : 1.8, openLw: 1.5 }
+        x: 2, y: -145.5, style: isSad ? 'worried' : (helped ? 'happy' : 'smile'), open: speech.mouthOpen, phase: speech.phase, color: '#b86b64',
+        opts: { openBaseW: 3.4, openAmpW: 1.35, openBaseH: 0.65, openAmpH: 3.2, openOffsetY: isSad ? 1.8 : 1.5, openLw: 1.5 }
       }
     });
     ctx.restore(); // head

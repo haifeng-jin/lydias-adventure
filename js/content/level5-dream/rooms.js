@@ -199,7 +199,7 @@
       name: '冰雪镜湖',
       shortName: '冰雪镜湖',
       surface: 'tile',
-      walkBounds: { minX: 115, maxX: 1140 },
+      walkBounds: { minX: 115, maxX: 1105 },
       defaultSpawnX: 175,
       hotspots: [
         {
@@ -232,8 +232,8 @@
           type: 'npc',
           label: '冰雪雕塑家·爸爸',
           actionVerb: '点亮冰莲',
-          rect: { x: 926, y: 300, w: 108, h: 294 },
-          walkTargetX: 882,
+          rect: { x: 916, y: 300, w: 108, h: 294 },
+          walkTargetX: 878,
           faceDir: 1
         }
       ]

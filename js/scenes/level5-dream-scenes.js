@@ -258,16 +258,18 @@
     ctx.restore();
   }
 
-  function drawSkyLantern(ctx, lx, ly, scale) {
+  function drawSkyLantern(ctx, lx, ly, scale, alpha) {
     const INK = window.LydiaGame.Constants.INK;
+    if (alpha != null && alpha <= 0.01) return;
     ctx.save();
+    if (alpha != null) ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.translate(lx, ly);
     ctx.scale(scale, scale);
-    const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 28);
-    halo.addColorStop(0, 'rgba(255, 224, 132, 0.55)');
+    const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 30);
+    halo.addColorStop(0, 'rgba(255, 224, 132, 0.58)');
     halo.addColorStop(1, 'rgba(255, 224, 132, 0)');
     ctx.fillStyle = halo;
-    ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
     const lg = ctx.createLinearGradient(0, -16, 0, 14);
     lg.addColorStop(0, '#f39c4b');
     lg.addColorStop(0.55, '#ffd46e');
@@ -286,6 +288,37 @@
     ctx.fillStyle = '#fffef0';
     ctx.beginPath(); ctx.ellipse(0, 12, 6, 2.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+  }
+
+  function drawFlyingGems(ctx, state, t) {
+    const plot = state && state.plot;
+    if (!plot || !plot.gemFlights || !plot.gemFlights.length) return;
+    const P = window.LydiaGame.Art.Primitives;
+    plot.gemFlights.forEach(function (f) {
+      if (f.done || f.t < 0) return;
+      const u = Math.max(0, Math.min(1, f.t / f.dur));
+      const ease = 0.5 - 0.5 * Math.cos(u * Math.PI);
+      const gx = f.startX + (f.targetX - f.startX) * ease;
+      const gy = f.startY + (f.targetY - f.startY) * ease - Math.sin(u * Math.PI) * 96;
+      // Glowing stardust ribbon tail behind flying crystal
+      for (let ti = 1; ti <= 3; ti++) {
+        const tu = Math.max(0, u - ti * 0.06);
+        const te = 0.5 - 0.5 * Math.cos(tu * Math.PI);
+        const tx = f.startX + (f.targetX - f.startX) * te;
+        const ty = f.startY + (f.targetY - f.startY) * te - Math.sin(tu * Math.PI) * 96;
+        const col = f.kind === 'sun' ? '#ffe078' : (f.kind === 'frost' ? '#8ce8ff' : '#e0a6ff');
+        ctx.save();
+        ctx.globalAlpha = 0.65 - ti * 0.16;
+        P.drawFourPointStar(ctx, tx, ty, 7 - ti * 1.4, col);
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.translate(gx, gy);
+      const sc = 1.25 - 0.25 * u;
+      ctx.scale(sc, sc);
+      drawDreamGemBadge(ctx, 0, 0, f.kind, true, t);
+      ctx.restore();
+    });
   }
 
   /* -------------------------------------------------------------
@@ -435,13 +468,14 @@
         ctx.beginPath(); ctx.moveTo(tx, 140); ctx.quadraticCurveTo(tx + rx * 1.15, 166, tx + rx, 194); ctx.stroke();
       });
     });
-    // Sculpted Golden Crescent Moon Finial atop dome!
-    ctx.fillStyle = '#ffe985';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.0;
-    ctx.beginPath(); ctx.arc(tx, 122, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#2d2154';
-    ctx.beginPath(); ctx.arc(tx + 6.5, 118, 11, 0, Math.PI * 2); ctx.fill();
+    // Sculpted Golden Crescent Moon Finial atop dome (shared transparent crescent!)
+    P.drawCrescentMoon(ctx, tx, 122, 15, {
+      fill: '#ffe985',
+      stroke: INK,
+      lw: 2.0,
+      glowColor: gemsLit >= 3 ? 'rgba(255, 236, 148, 0.65)' : 'rgba(255, 236, 148, 0.25)',
+      glowRadius: 30
+    });
 
     // 3 Vertical Carved Dream Gem Sockets on tower front! (Sun top, Frost mid, Star bottom)
     drawDreamGemBadge(ctx, tx, 336, 'sun', Boolean(plot.placedSun), t);
@@ -456,23 +490,72 @@
       P.drawSparkles(ctx, tx, 375, 78, t);
     }
 
+    // Smoothly staggered sky lanterns lifting off from the plaza horizon behind the cast!
+    if (plot.festivalLit) {
+      const elapsed = plot.festivalElapsed || 0;
+      for (let i = 0; i < 12; i++) {
+        const launchDelay = 0.25 + i * 0.26;
+        if (elapsed < launchDelay) continue;
+        const age = elapsed - launchDelay;
+        const speed = 44 + (i % 4) * 9;
+        const startY = 538 + (i % 3) * 16;
+        const ly = startY - age * speed;
+        if (ly < -32) continue;
+        const fadeIn = Math.min(1, age / 0.85);
+        const fadeTop = ly < 52 ? Math.max(0, (ly + 24) / 76) : 1;
+        const lx = 96 + i * 98 + Math.sin(age * 1.5 + i) * 16;
+        const sc = (0.58 + Math.min(0.42, age * 0.14)) * (0.84 + (i % 3) * 0.14);
+        drawSkyLantern(ctx, lx, ly, sc, fadeIn * fadeTop);
+      }
+    }
+
     // Dream Guide Mom beside the Moon Lantern Tower
     Chars.drawMom(ctx, 415, C.WALK_Y, 1, plot.festivalLit ? 'happy' : 'idle', t, {
       state: state,
       speech: Skel ? Skel.getSpeakerSpeech(state, 'mom') : null
     });
 
-    // Festival celebration cast & floating warm glowing sky lanterns!
+    // Grand Star Festival celebration: ALL friends emerge smoothly from their portals!
     if (plot.festivalLit) {
-      Chars.drawDad(ctx, 295, C.WALK_Y, 1, 'happy', t, { state: state });
-      Chars.drawSherry(ctx, 520, C.WALK_Y, t, { state: state, faceDir: 1 });
-      Chars.drawJoyce(ctx, 760, C.WALK_Y, t, { state: state, faceDir: -1 });
-      Chars.drawTeacherMeng(ctx, 1020, C.WALK_Y, -1, 'wave', t, { state: state });
-      for (let i = 0; i < 10; i++) {
-        const ly = 450 - ((t * 40 + i * 56) % 430);
-        const lx = 120 + i * 112 + Math.sin(t * 1.5 + i) * 18;
-        drawSkyLantern(ctx, lx, ly, 0.85 + (i % 3) * 0.16);
-      }
+      const Animals = window.LydiaGame.Art.Animals;
+      const cast = plot.finaleCast || [];
+      cast.forEach(function (m) {
+        if (!m.started || m.alpha <= 0.01) return;
+        const moving = !m.arrived;
+        const commonOpts = {
+          state: state,
+          charId: 'finale_' + m.id,
+          faceDir: m.faceDir,
+          walking: moving,
+          walkPhase: m.walkPhase,
+          speech: Skel ? Skel.getSpeakerSpeech(state, m.speaker || m.id) : null
+        };
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, m.alpha));
+        if (m.id === 'sarah') {
+          Chars.drawMsSarah(ctx, m.x, m.y, m.faceDir, moving ? 'idle' : 'wave', t, commonOpts);
+        } else if (m.id === 'sherry') {
+          Chars.drawSherry(ctx, m.x, m.y, t, commonOpts);
+        } else if (m.id === 'friend') {
+          Chars.drawClassmate(ctx, m.x, m.y, false, t, commonOpts);
+        } else if (m.id === 'joyce') {
+          Chars.drawJoyce(ctx, m.x, m.y, t, commonOpts);
+        } else if (m.id === 'dad') {
+          Chars.drawDad(ctx, m.x, m.y, m.faceDir, moving ? 'idle' : 'happy', t, commonOpts);
+        } else if (m.id === 'teacher') {
+          Chars.drawTeacherMeng(ctx, m.x, m.y, m.faceDir, moving ? 'idle' : 'wave', t, commonOpts);
+        } else if (m.id === 'sonali') {
+          Chars.drawMsSonali(ctx, m.x, m.y, m.faceDir, t, Object.assign({ pose: moving ? 'idle' : 'wave' }, commonOpts));
+        } else if (m.id === 'frog' && Animals && typeof Animals.drawTransformedAnimal === 'function') {
+          const hopH = moving ? Math.abs(Math.sin(m.walkPhase * 1.4)) * -18 : Math.abs(Math.sin(t * 4.5)) * -5;
+          Animals.drawTransformedAnimal(ctx, 'frog', m.x, m.y, m.faceDir, t, {
+            wearsCrown: true,
+            extraHop: hopH,
+            speech: Skel ? Skel.getSpeakerSpeech(state, 'frog') : null
+          });
+        }
+        ctx.restore();
+      });
     }
 
     P.drawDustMotes(ctx, t, 120, 1160);
@@ -586,9 +669,7 @@
     ctx.strokeStyle = '#9c6e44'; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(278, 334); ctx.lineTo(278, 362); ctx.moveTo(530, 334); ctx.lineTo(530, 362); ctx.stroke();
     P.drawFourPointStar(ctx, 278, 368, 8, '#ffe078');
-    ctx.fillStyle = '#ffe078'; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.arc(530, 368, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#4c3876'; ctx.beginPath(); ctx.arc(533, 366, 5, 0, Math.PI * 2); ctx.fill();
+    P.drawCrescentMoon(ctx, 530, 368, 7.5, { fill: '#ffe078', stroke: INK, lw: 1.3 });
 
     // Carved Wooden Counter with apothecary candy jars, tiny chalkboard & front fairy lights
     P.fillStrokeRounded(ctx, 282, 444, 244, 82, 7, '#c8925e', INK, 2.2);
@@ -957,22 +1038,9 @@
       ctx.beginPath(); ctx.arc(fx, 452, 76, 0, Math.PI * 2); ctx.fill();
       if (Animals && typeof Animals.drawTransformedAnimal === 'function') {
         Animals.drawTransformedAnimal(ctx, 'frog', fx, 484, -1, t, {
+          wearsCrown: true,
           speech: Skel ? Skel.getSpeakerSpeech(state, 'frog') : null
         });
-        // Gleaming tiny golden frog-prince crown with ruby gem!
-        ctx.save();
-        ctx.translate(fx, 422);
-        ctx.fillStyle = '#ffe066';
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(-11, 4); ctx.lineTo(-13, -6); ctx.lineTo(-5, -1);
-        ctx.lineTo(0, -10); ctx.lineTo(5, -1); ctx.lineTo(13, -6); ctx.lineTo(11, 4);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#ff6b8a';
-        ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
       }
     }
 
@@ -1037,28 +1105,74 @@
       ctx.fill();
     });
 
-    // Shimmering Starlight Mirror River across middle (x=475..810)
-    const waterGrad = ctx.createLinearGradient(0, 520, 0, HEIGHT);
+    // Shimmering Starlight Mirror Lake filling the right & bottom around the Lake Island!
+    const waterGrad = ctx.createLinearGradient(0, 515, 0, HEIGHT);
     waterGrad.addColorStop(0, '#1c4a78');
-    waterGrad.addColorStop(0.5, '#2b6ea3');
-    waterGrad.addColorStop(1, '#16385e');
+    waterGrad.addColorStop(0.55, '#2b6ea3');
+    waterGrad.addColorStop(1, '#15365a');
     ctx.fillStyle = waterGrad;
-    ctx.fillRect(0, 520, WIDTH, HEIGHT - 520);
-    ctx.strokeStyle = 'rgba(186, 240, 255, 0.46)';
+    ctx.fillRect(0, 515, WIDTH, HEIGHT - 515);
+    // Gentle moonlit water ripples across the entire lake (left channel, right edge, bottom foreground)
+    ctx.strokeStyle = 'rgba(186, 240, 255, 0.44)';
     ctx.lineWidth = 2;
-    for (let r = 0; r < 6; r++) {
-      const rx = 520 + (r % 3) * 85 + Math.sin(t * 2 + r) * 14;
-      const ry = 556 + r * 26;
-      ctx.beginPath(); ctx.moveTo(rx - 24, ry); ctx.lineTo(rx + 24, ry); ctx.stroke();
-    }
-    // Twinkling starlight reflections dancing on water
-    for (let s = 0; s < 8; s++) {
-      P.drawFourPointStar(ctx, 515 + s * 36, 560 + (s % 4) * 32, 3.5 + Math.sin(t * 3 + s) * 1.5, 'rgba(220, 250, 255, 0.7)');
+    [
+      [540, 556], [640, 578], [720, 608], [565, 650], [670, 678],
+      [840, 672], [975, 690], [1110, 668], [1228, 560], [1234, 616]
+    ].forEach(function (rp, r) {
+      const rx = rp[0] + Math.sin(t * 1.9 + r) * 10;
+      ctx.beginPath(); ctx.moveTo(rx - 22, rp[1]); ctx.lineTo(rx + 22, rp[1]); ctx.stroke();
+    });
+    // Twinkling starlight reflections dancing on lake water
+    for (let s = 0; s < 12; s++) {
+      const sx = 490 + ((s * 71) % 760);
+      const sy = 548 + ((s * 43) % 150);
+      P.drawFourPointStar(ctx, sx, sy, 3.2 + Math.sin(t * 3 + s) * 1.4, 'rgba(220, 250, 255, 0.72)');
     }
 
-    // Left Snowy Shore (x=0..495) & Right Ice Crystal Island (x=785..1280)
-    P.fillStrokeRounded(ctx, -20, 518, 518, 220, 26, '#e8f6fc', INK, 2.4);
-    P.fillStrokeRounded(ctx, 782, 518, 520, 220, 26, '#dff3fc', INK, 2.4);
+    // Left Snowy Mainland Shore (x=-20..495) with gentle curved snowbank
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-20, 516);
+      ctx.lineTo(476, 516);
+      ctx.quadraticCurveTo(506, 552, 492, 622);
+      ctx.quadraticCurveTo(482, 680, 442, 728);
+      ctx.lineTo(-20, 728);
+      ctx.closePath();
+    }, '#e8f6fc', INK, 2.4, function () {
+      const lg = ctx.createLinearGradient(0, 516, 0, 720);
+      lg.addColorStop(0, '#f4fbff');
+      lg.addColorStop(1, '#cde6f4');
+      ctx.fillStyle = lg;
+      ctx.fillRect(-20, 516, 530, 220);
+    });
+
+    // TRUE SNOWY LAKE ISLAND (湖心小岛) — clearly surrounded by starry water on LEFT, RIGHT, and BOTTOM!
+    // Soft water-foam shoreline ripple ring around the island
+    ctx.strokeStyle = 'rgba(205, 244, 255, 0.62)';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.ellipse(980, 594, 222, 68, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    // Sculpted icy-rock lower island bank dipping into the lake
+    ctx.fillStyle = '#8ec0dc';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.ellipse(980, 594, 210, 56, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Lush snowy crystal top deck of the island (x ≈ 776..1184, y ≈ 522..634; Dad at 965, Lotus at 1095)
+    P.drawClippedShape(ctx, function () {
+      ctx.beginPath();
+      ctx.ellipse(980, 578, 206, 52, 0, 0, Math.PI * 2);
+    }, '#eaf7fd', INK, 2.4, function () {
+      const ig = ctx.createLinearGradient(980, 524, 980, 632);
+      ig.addColorStop(0, '#ffffff');
+      ig.addColorStop(0.68, '#e2f4fc');
+      ig.addColorStop(1, '#bddff2');
+      ctx.fillStyle = ig;
+      ctx.fillRect(770, 520, 420, 120);
+    });
 
     // Left Portal back to Starlight Plaza (hitbox {18,246,144,280})
     drawDreamPortalArch(ctx, 20, 248, 142, 276, '← 星光广场', {
@@ -1066,67 +1180,74 @@
       badge: '#644c94', innerTop: '#3e2d6e', innerBot: '#9474c8', glow: 'rgba(220, 190, 255, 0.36)'
     }, t);
 
-    // Star River Hotspot OR Sculpted Elsa Crystal Ice Bridge with Snowflake Pillars! (hitbox {495,470,290,150})
+    // Clickable Shimmering Star River Zone OR Sculpted Elsa Crystal Ice Bridge! (hitbox {495,470,290,150})
     if (!plot.iceBridgeBuilt) {
-      P.drawSparkles(ctx, 640, 560, 76, t);
-      P.drawLabelBox(ctx, 560, 488, 160, 32, '❄️ 未结冰的星光河', {
-        radius: 10, fill: 'rgba(32, 92, 142, 0.88)', stroke: '#a8ecff', lw: 1.8, textColor: '#e8fbff', font: '800 14px ' + C.FONT_FAMILY
-      });
+      // Clean, text-free glowing magical water channel inviting Elsa's ice magic!
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.6);
+      const wg = ctx.createRadialGradient(640, 578, 12, 640, 578, 130);
+      wg.addColorStop(0, 'rgba(176, 242, 255, ' + (0.28 + pulse * 0.14).toFixed(2) + ')');
+      wg.addColorStop(1, 'rgba(176, 242, 255, 0)');
+      ctx.fillStyle = wg;
+      ctx.beginPath(); ctx.ellipse(640, 578, 132, 46, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(210, 248, 255, ' + (0.45 + pulse * 0.3).toFixed(2) + ')';
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath(); ctx.ellipse(640, 578, 92 + pulse * 6, 28 + pulse * 3, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      P.drawSparkles(ctx, 640, 566, 84, t);
     } else {
-      // Sculpted Arched Crystal Ice Bridge with vaulted underside & frosted ice deck
+      // Sculpted Arched Crystal Ice Bridge connecting Left Shore to the Lake Island!
       P.drawClippedShape(ctx, function () {
         ctx.beginPath();
-        ctx.moveTo(476, 528);
-        ctx.quadraticCurveTo(640, 496, 804, 528);
-        ctx.lineTo(804, 608);
-        ctx.quadraticCurveTo(640, 562, 476, 608);
+        ctx.moveTo(476, 540);
+        ctx.quadraticCurveTo(640, 508, 804, 540);
+        ctx.lineTo(804, 622);
+        ctx.quadraticCurveTo(640, 586, 476, 622);
         ctx.closePath();
       }, '#cceeff', '#2c82b0', 2.5, function () {
-        const bg = ctx.createLinearGradient(476, 502, 804, 608);
+        const bg = ctx.createLinearGradient(476, 508, 804, 622);
         bg.addColorStop(0, '#c6f4ff');
         bg.addColorStop(0.5, '#f4fdff');
         bg.addColorStop(1, '#98dcf8');
         ctx.fillStyle = bg;
-        ctx.fillRect(474, 496, 332, 120);
-        // Subtle frosted crystal deck steps
+        ctx.fillRect(474, 504, 332, 126);
         ctx.strokeStyle = 'rgba(72, 158, 206, 0.35)';
         ctx.lineWidth = 1.6;
         for (let sx = 510; sx <= 770; sx += 32) {
-          ctx.beginPath(); ctx.moveTo(sx, 514); ctx.lineTo(sx, 580); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(sx, 524); ctx.lineTo(sx, 600); ctx.stroke();
         }
       });
       // Ornate Gothic-icy arched railing + Gothic lancet balusters
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 3.6;
       ctx.beginPath();
-      ctx.moveTo(486, 520);
-      ctx.quadraticCurveTo(640, 468, 794, 520);
+      ctx.moveTo(486, 532);
+      ctx.quadraticCurveTo(640, 480, 794, 532);
       ctx.stroke();
       ctx.strokeStyle = '#5ebae2';
       ctx.lineWidth = 1.8;
       ctx.stroke();
       for (let rx = 518; rx <= 762; rx += 40) {
         const u = (rx - 486) / 308;
-        const topY = 520 - Math.sin(u * Math.PI) * 26;
+        const topY = 532 - Math.sin(u * Math.PI) * 26;
         ctx.strokeStyle = '#7ad4f5';
         ctx.lineWidth = 2.4;
         ctx.beginPath(); ctx.moveTo(rx, topY); ctx.lineTo(rx, topY + 24); ctx.stroke();
         ctx.beginPath(); ctx.arc(rx + 20, topY + 12, 16, Math.PI, 0); ctx.stroke();
       }
-      // Four sculpted Ice Crystal Corner Pillars topped with glowing 6-point Snowflakes!
+      // Ice Crystal Corner Pillars topped with glowing 6-point Snowflakes!
       [486, 794].forEach(function (px) {
-        P.fillStrokeRounded(ctx, px - 11, 502, 22, 66, 4, '#d8f6ff', '#2c82b0', 2.0);
-        P.fillStrokeRounded(ctx, px - 14, 496, 28, 9, 3, '#f2fcff', '#2c82b0', 1.7);
-        drawSnowflakeCrystal(ctx, px, 480, 14, '#ffffff', '#3594c4');
+        P.fillStrokeRounded(ctx, px - 11, 514, 22, 66, 4, '#d8f6ff', '#2c82b0', 2.0);
+        P.fillStrokeRounded(ctx, px - 14, 508, 28, 9, 3, '#f2fcff', '#2c82b0', 1.7);
+        drawSnowflakeCrystal(ctx, px, 492, 14, '#ffffff', '#3594c4');
       });
     }
 
-    // Glowing Ice Crystal Lotus Pedestal on Right Island + Dream Dad (x=975)
-    const lx = 1110, ly = 485;
-    P.drawShadowEllipse(ctx, lx, ly + 48, 48, 9, 0.2);
-    P.fillStrokeRounded(ctx, lx - 44, ly + 22, 88, 26, 8, '#c8f0ff', INK, 2.1);
-    P.fillStrokeRounded(ctx, lx - 36, ly + 14, 72, 12, 5, '#e8faff', '#2d8db8', 1.6);
-    // Multi-layered crystalline lotus petals
+    // Glowing Ice Crystal Lotus Pedestal on Lake Island + Dream Dad (x=965)
+    const lx = 1094, ly = 516;
+    P.drawShadowEllipse(ctx, lx, ly + 46, 46, 9, 0.2);
+    P.fillStrokeRounded(ctx, lx - 42, ly + 22, 84, 24, 8, '#c8f0ff', INK, 2.1);
+    P.fillStrokeRounded(ctx, lx - 34, ly + 14, 68, 12, 5, '#e8faff', '#2d8db8', 1.6);
     for (let p = -2; p <= 2; p++) {
       ctx.save();
       ctx.translate(lx, ly + 18);
@@ -1150,12 +1271,12 @@
       drawDreamGemBadge(ctx, lx, ly - 10, 'frost', true, t);
     }
 
-    Chars.drawDad(ctx, 975, C.WALK_Y, -1, plot.gemFrost ? 'happy' : 'idle', t, {
+    Chars.drawDad(ctx, 965, C.WALK_Y, -1, plot.gemFrost ? 'happy' : 'idle', t, {
       state: state,
       speech: Skel ? Skel.getSpeakerSpeech(state, 'dad') : null
     });
     if (plot.iceBridgeBuilt && !plot.gemFrost) {
-      P.drawSparkles(ctx, 975, 420, 58, t);
+      P.drawSparkles(ctx, 965, 420, 58, t);
     }
 
     drawDreamHudStrip(ctx, state, t);
@@ -1260,19 +1381,14 @@
     // Braided gold chain suspending the Sculpted Golden Crescent Moon-Hook at (645, 212)!
     ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 3.0;
     ctx.beginPath(); ctx.moveTo(645, 182); ctx.lineTo(645, 200); ctx.stroke();
-    // Glowing halo around Golden Moon-Hook
-    const mg = ctx.createRadialGradient(645, 212, 4, 645, 212, 42);
-    mg.addColorStop(0, 'rgba(255, 232, 132, 0.65)');
-    mg.addColorStop(1, 'rgba(255, 232, 132, 0)');
-    ctx.fillStyle = mg;
-    ctx.beginPath(); ctx.arc(645, 212, 42, 0, Math.PI * 2); ctx.fill();
-    // Gleaming sculpted Golden Crescent Moon Ring!
-    ctx.fillStyle = '#ffe078';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.3;
-    ctx.beginPath(); ctx.arc(645, 214, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#3b2964';
-    ctx.beginPath(); ctx.arc(652, 210, 12.5, 0, Math.PI * 2); ctx.fill();
+    // Gleaming sculpted Golden Crescent Moon Ring (shared transparent crescent!)
+    P.drawCrescentMoon(ctx, 645, 214, 18, {
+      fill: '#ffe078',
+      stroke: INK,
+      lw: 2.3,
+      glowColor: 'rgba(255, 232, 132, 0.65)',
+      glowRadius: 42
+    });
     // Tiny dangling star charms below Moon-Hook
     if (!state.lydia || state.lydia.animState !== 'hairSwing') {
       ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 1.3;
@@ -1287,25 +1403,70 @@
         radius: 10, fill: '#9f4bc0', stroke: '#ffe078', lw: 1.8, textColor: '#fffaf0', font: '800 13.5px ' + C.FONT_FAMILY
       });
     } else {
-      // Shimmering Flowing Golden Starlight Ribbon Bridge unfurled after Rapunzel swings across!
+      // Wide, sturdy Woven Golden Hair Starlight Bridge right under Lydia's walking feet (y=548..624, WALK_Y=602)!
       ctx.save();
-      const rg = ctx.createLinearGradient(452, 520, 838, 520);
-      rg.addColorStop(0, '#ffd866');
-      rg.addColorStop(0.5, '#fff8c8');
-      rg.addColorStop(1, '#f0b242');
-      ctx.fillStyle = rg;
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.2;
+      // Soft golden stardust aura beneath the bridge
+      const aura = ctx.createLinearGradient(444, 548, 844, 630);
+      aura.addColorStop(0, 'rgba(255, 224, 120, 0.25)');
+      aura.addColorStop(0.5, 'rgba(255, 248, 196, 0.42)');
+      aura.addColorStop(1, 'rgba(255, 224, 120, 0.25)');
+      ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.moveTo(450, 522);
-      ctx.bezierCurveTo(550, 536, 740, 512, 838, 522);
-      ctx.lineTo(838, 544);
-      ctx.bezierCurveTo(740, 534, 550, 558, 450, 544);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-      for (let bx = 486; bx <= 804; bx += 54) {
-        const by = 534 + Math.sin((bx - 450) * 0.016) * 5;
-        P.drawFourPointStar(ctx, bx, by, 6.5, '#ffffff');
+      ctx.ellipse(644, 594, 212, 50, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rear arched braided golden hair handrail with cute pink flowers & stars
+      ctx.strokeStyle = INK; ctx.lineWidth = 8.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(452, 550); ctx.quadraticCurveTo(644, 514, 836, 550); ctx.stroke();
+      ctx.strokeStyle = '#f8d362'; ctx.lineWidth = 5.0; ctx.stroke();
+      for (let hx = 492; hx <= 796; hx += 60) {
+        const u = (hx - 452) / 384;
+        const hy = 550 - Math.sin(u * Math.PI) * 18;
+        ctx.strokeStyle = '#e2a936'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(hx, hy + 2); ctx.lineTo(hx, 556); ctx.stroke();
+        P.drawFlower(ctx, hx, hy, 5.2, hx % 120 === 0 ? '#ff9ec4' : '#d8a6ff', '#fff29c');
+      }
+
+      // Main Wide Woven Golden Hair Deck spanning cleanly from left cliff (442) to right cliff (846), y=548..624!
+      P.drawClippedShape(ctx, function () {
+        ctx.beginPath();
+        ctx.moveTo(442, 552);
+        ctx.quadraticCurveTo(644, 540, 846, 552);
+        ctx.lineTo(846, 624);
+        ctx.quadraticCurveTo(644, 610, 442, 624);
+        ctx.closePath();
+      }, '#f6cc5e', INK, 2.5, function () {
+        const dg = ctx.createLinearGradient(0, 544, 0, 624);
+        dg.addColorStop(0, '#fff3b0');
+        dg.addColorStop(0.45, '#f6cb58');
+        dg.addColorStop(0.82, '#e2a736');
+        dg.addColorStop(1, '#c48622');
+        ctx.fillStyle = dg;
+        ctx.fillRect(440, 540, 410, 88);
+        // Horizontal woven hair braid strands & diagonal chevron weave lines
+        ctx.strokeStyle = 'rgba(164, 102, 22, 0.36)';
+        ctx.lineWidth = 1.8;
+        [566, 586, 606].forEach(function (ry) {
+          ctx.beginPath(); ctx.moveTo(442, ry); ctx.quadraticCurveTo(644, ry - 8, 846, ry); ctx.stroke();
+        });
+        for (let wx = 456; wx < 840; wx += 26) {
+          ctx.beginPath();
+          ctx.moveTo(wx, 550); ctx.lineTo(wx + 12, 584); ctx.lineTo(wx, 620);
+          ctx.stroke();
+        }
+        // Bright shimmering stardust walkway center sheen
+        ctx.fillStyle = 'rgba(255, 253, 232, 0.34)';
+        ctx.fillRect(442, 576, 404, 24);
+      });
+
+      // Decorative golden hair anchor ribbons & sparkling stars gripping each cliff edge
+      [448, 840].forEach(function (ax) {
+        P.fillStrokeRounded(ctx, ax - 10, 546, 20, 82, 8, '#f0b842', INK, 2.0);
+        P.drawFlower(ctx, ax, 560, 6, '#ff8eb8', '#fff4b0');
+        P.drawFlower(ctx, ax, 610, 6, '#ff8eb8', '#fff4b0');
+      });
+      for (let bx = 490; bx <= 798; bx += 62) {
+        P.drawFourPointStar(ctx, bx, 588 + Math.sin(t * 2 + bx) * 2, 6.2, '#ffffff');
       }
       ctx.restore();
     }
@@ -1472,10 +1633,7 @@
     P.fillStrokeRounded(ctx, px - 64, 422, 128, 16, 6, '#e8c474', INK, 2.1);
     // Carved gold scrollwork & crescent moon emblem on altar front!
     P.fillStrokeRounded(ctx, px - 34, 446, 68, 52, 10, '#efe6d4', '#c99b44', 1.7);
-    ctx.fillStyle = '#e8b954'; ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(px, 472, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#efe6d4';
-    ctx.beginPath(); ctx.arc(px + 4.5, 469, 8.2, 0, Math.PI * 2); ctx.fill();
+    P.drawCrescentMoon(ctx, px, 472, 11.5, { fill: '#e8b954', stroke: INK, lw: 1.4 });
 
     // Faceted Hexagonal Crystal Prism Dome crowning pedestal!
     const domeFill = plot.prismLit ? 'rgba(248, 252, 255, 0.72)' : 'rgba(205, 224, 248, 0.44)';
@@ -1535,6 +1693,7 @@
   }
 
   window.LydiaGame.Scenes.Level5Dream = {
-    render: render
+    render: render,
+    drawFlyingGems: drawFlyingGems
   };
 })();

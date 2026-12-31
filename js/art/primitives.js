@@ -298,24 +298,25 @@
       }
     }
 
-    // Sun or glowing crescent moon
+    // Sun or glowing geometric crescent moon (transparent hollow bite — zero dark occluder circle!)
     if (o.showSun !== false) {
       const sunR = o.sunRadius || Math.min(42, Math.max(16, h * 0.15));
       const sunX = x + w * (o.sunXRatio != null ? o.sunXRatio : 0.78);
       const sunY = y + h * (o.sunYRatio != null ? o.sunYRatio : pal.sunY);
-      ctx.fillStyle = pal.sunGlow;
-      ctx.beginPath();
-      ctx.arc(sunX, sunY, sunR * 1.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = pal.sun;
-      ctx.beginPath();
-      ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
-      ctx.fill();
       if (pal.isNight) {
-        // Carve crisp crescent shadow using sky mid/top tone
-        ctx.fillStyle = tod === 'dream' ? '#36265e' : (tod === 'evening' ? '#565282' : '#212b54');
+        drawCrescentMoon(ctx, sunX, sunY, sunR, {
+          fill: pal.sun,
+          glowColor: pal.sunGlow,
+          glowRadius: sunR * 1.75
+        });
+      } else {
+        ctx.fillStyle = pal.sunGlow;
         ctx.beginPath();
-        ctx.arc(sunX + sunR * 0.42, sunY - sunR * 0.18, sunR * 0.84, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, sunR * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = pal.sun;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -666,12 +667,72 @@
     ctx.restore();
   }
 
+  /**
+   * Shared geometric crescent moon renderer.
+   * Traces the exact outer and inner circular arcs of a true crescent so the
+   * cutout is 100% transparent to whatever sky, aurora, glow, or backdrop lies behind it.
+   */
+  function drawCrescentMoon(ctx, cx, cy, r, opts) {
+    const o = opts || {};
+    const fill = o.fill || '#fff4c4';
+    const stroke = o.stroke || null;
+    const lw = o.lw != null ? o.lw : 1.8;
+    const dx = r * (o.biteOffsetX != null ? o.biteOffsetX : 0.45);
+    const dy = r * (o.biteOffsetY != null ? o.biteOffsetY : -0.17);
+    const r2 = r * (o.biteRadius != null ? o.biteRadius : 0.84);
+    const rot = o.rotation || 0;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (rot) ctx.rotate(rot);
+
+    // Optional soft radial moonlight aura (smoothly fades to transparent, never a hard circle)
+    if (o.glowColor) {
+      const gr = o.glowRadius || r * 1.75;
+      const halo = ctx.createRadialGradient(-r * 0.15, r * 0.06, r * 0.15, 0, 0, gr);
+      halo.addColorStop(0, o.glowColor);
+      halo.addColorStop(1, 'rgba(255, 246, 200, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, gr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const d = Math.hypot(dx, dy);
+    const theta = Math.atan2(dy, dx);
+    const cosAlpha = Math.max(-1, Math.min(1, (r * r + d * d - r2 * r2) / (2 * r * d)));
+    const alpha = Math.acos(cosAlpha);
+    const a1 = theta + alpha;
+    const a2 = theta - alpha;
+    const p1x = Math.cos(a1) * r;
+    const p1y = Math.sin(a1) * r;
+    const p2x = Math.cos(a2) * r;
+    const p2y = Math.sin(a2) * r;
+    const b1 = Math.atan2(p1y - dy, p1x - dx);
+    const b2 = Math.atan2(p2y - dy, p2x - dx);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r, a1, a2, false);
+    ctx.arc(dx, dy, r2, b2, b1, true);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   window.LydiaGame.Art.Primitives = {
     roundedRect: roundedRect,
     fillStrokeRounded: fillStrokeRounded,
     archPath: archPath,
     drawShadowEllipse: drawShadowEllipse,
     getSkyPalette: getSkyPalette,
+    drawCrescentMoon: drawCrescentMoon,
     drawSkyAndClouds: drawSkyAndClouds,
     drawClippedWindow: drawClippedWindow,
     drawSunbeam: drawSunbeam,

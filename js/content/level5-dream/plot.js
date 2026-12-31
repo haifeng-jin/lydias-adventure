@@ -19,15 +19,72 @@
     };
   }
 
+  function hasAllThreeGems(plot) {
+    return Boolean(
+      (plot.gemSun || plot.placedSun) &&
+      (plot.gemFrost || plot.placedFrost) &&
+      (plot.gemStar || plot.placedStar)
+    );
+  }
+
   function getMomHint(plot, D) {
-    if ((plot.gemSun && !plot.placedSun) || (plot.gemFrost && !plot.placedFrost) || (plot.gemStar && !plot.placedStar)) {
-      return D.momHintTower;
+    const hasUnplaced =
+      (plot.gemSun && !plot.placedSun) ||
+      (plot.gemFrost && !plot.placedFrost) ||
+      (plot.gemStar && !plot.placedStar);
+    if (hasUnplaced) {
+      return hasAllThreeGems(plot) ? D.momHintTower : D.momHintPlaceOne;
     }
     if (!plot.hasHoney || !plot.hasFeather) return D.momHintMarket;
     if (!plot.gemSun || !plot.hasWindchime) return D.momHintForest;
     if (!plot.gemFrost || !plot.hasHairRibbon) return D.momHintLake;
     if (!plot.gemStar) return D.momHintChasm;
     return D.momHintTower;
+  }
+
+  /**
+   * Build the full Star Festival cast so every single Level 5 friend walks smoothly
+   * out of the portal leading from their realm to a well-spaced non-overlapping spot
+   * that stays clear of wherever Lydia stands when lighting the tower.
+   */
+  function createFinaleCast(lydiaX) {
+    const C = window.LydiaGame.Constants;
+    const walkY = C.WALK_Y;
+    const lx = lydiaX != null ? lydiaX : 545;
+    // Left portal center: x=89; Mirror Lake portal center: x=923; Right chasm portal center: x=1189
+    const raw = [
+      { id: 'sarah', speaker: 'sarah', startX: 89, targetX: 182, y: walkY, speed: 120, delay: 0.0, finalFace: 1 },
+      { id: 'sherry', speaker: 'sherry', startX: 89, targetX: 264, y: walkY, speed: 145, delay: 0.28, finalFace: 1 },
+      { id: 'friend', speaker: 'friend', startX: 89, targetX: 334, y: walkY, speed: 165, delay: 0.56, finalFace: 1 },
+      { id: 'joyce', speaker: 'joyce', startX: 89, targetX: 744, y: walkY, speed: 245, delay: 0.14, finalFace: -1 },
+      { id: 'frog', speaker: 'frog', startX: 89, targetX: 640, y: 534, speed: 220, delay: 0.44, finalFace: -1 },
+      { id: 'dad', speaker: 'dad', startX: 923, targetX: 846, y: walkY, speed: 125, delay: 0.18, finalFace: -1 },
+      { id: 'teacher', speaker: 'teacher', startX: 1189, targetX: 958, y: walkY, speed: 165, delay: 0.12, finalFace: -1 },
+      { id: 'sonali', speaker: 'sonali', startX: 1189, targetX: 1068, y: walkY, speed: 130, delay: 0.46, finalFace: -1 }
+    ];
+    return raw.map(function (m) {
+      let tx = m.targetX;
+      // Avoid overlapping Lydia on the walkable line no matter where she stood when placing the gem
+      if (m.y === walkY && Math.abs(tx - lx) < 72) {
+        tx = tx < lx ? Math.max(150, lx - 78) : Math.min(1110, lx + 78);
+      }
+      return {
+        id: m.id,
+        speaker: m.speaker,
+        startX: m.startX,
+        x: m.startX,
+        targetX: tx,
+        y: m.y,
+        speed: m.speed,
+        delay: m.delay,
+        faceDir: tx >= m.startX ? 1 : -1,
+        finalFace: m.finalFace,
+        walkPhase: 0,
+        alpha: 0,
+        started: false,
+        arrived: false
+      };
+    });
   }
 
   function startRapunzelChasmSwing(plotCtx, fromLeft) {
@@ -105,7 +162,10 @@
         placedSun: false,
         placedFrost: false,
         placedStar: false,
+        gemFlights: [],
+        finaleCast: [],
         festivalLit: false,
+        festivalElapsed: 0,
         festivalTimer: 0,
         chestScanGlow: 0,
         hairSwing: null
@@ -138,7 +198,6 @@
       plotCtx.setPassiveDialogue('lydia', '变身' + item.name + '！' + item.hint);
     },
     getMainTask: function () {
-      // Non-linear open exploration across all 6 rooms — never hard-block off-task clicks!
       return null;
     },
     getCompletionConfig: function () {
@@ -169,10 +228,19 @@
     },
     renderHero: function (ctx, state, t) {
       window.LydiaGame.Art.Characters.drawLydia(ctx, state, t, getCarriedItems(state.plot));
+      if (
+        state &&
+        state.currentRoom === 'starlight_plaza' &&
+        window.LydiaGame.Scenes.Level5Dream &&
+        typeof window.LydiaGame.Scenes.Level5Dream.drawFlyingGems === 'function'
+      ) {
+        window.LydiaGame.Scenes.Level5Dream.drawFlyingGems(ctx, state, t);
+      }
     },
     isInputBlocked: function (state) {
       return Boolean(
         (state.lydia && state.lydia.animState === 'hairSwing') ||
+        (state.plot && state.plot.gemFlights && state.plot.gemFlights.length > 0) ||
         (state.plot && state.plot.festivalLit)
       );
     },
@@ -248,26 +316,33 @@
       }
 
       if (hs.id === 'moon_lantern_tower') {
-        let placedNow = false;
-        if (plot.gemSun && !plot.placedSun) { plot.placedSun = true; placedNow = true; }
-        if (plot.gemFrost && !plot.placedFrost) { plot.placedFrost = true; placedNow = true; }
-        if (plot.gemStar && !plot.placedStar) { plot.placedStar = true; placedNow = true; }
+        if (plot.gemFlights && plot.gemFlights.length > 0) return;
+        const toPlace = [];
+        if (plot.gemSun && !plot.placedSun) toPlace.push({ kind: 'sun', targetY: 336 });
+        if (plot.gemFrost && !plot.placedFrost) toPlace.push({ kind: 'frost', targetY: 377 });
+        if (plot.gemStar && !plot.placedStar) toPlace.push({ kind: 'star', targetY: 418 });
 
-        if (placedNow) {
+        if (toPlace.length > 0) {
+          const C = window.LydiaGame.Constants;
+          const sx = state.lydia.x + (state.lydia.faceDir >= 0 ? 18 : -18);
+          const sy = C.WALK_Y - 96;
+          plot.gemFlights = toPlace.map(function (g, idx) {
+            return {
+              kind: g.kind,
+              startX: sx,
+              startY: sy,
+              targetX: 640,
+              targetY: g.targetY,
+              t: -idx * 0.36,
+              dur: 0.88,
+              done: false
+            };
+          });
+          state.lydia.animState = 'happy';
           if (plotCtx.audio && typeof plotCtx.audio.playSfx === 'function') {
-            plotCtx.audio.playSfx('gemPlace');
+            plotCtx.audio.playSfx('dreamTransform');
           }
-          plotCtx.spawnPickupParticles(640, 320, ['#ffd35c', '#7ce2ff', '#d698ff', '#fffdf4']);
-          plotCtx.syncHud();
-          if (plot.placedSun && plot.placedFrost && plot.placedStar) {
-            plot.festivalLit = true;
-            state.lydia.animState = 'happy';
-            plotCtx.startDialogue(D.towerPlaceAll, function () {
-              plot.festivalTimer = 2.0;
-            });
-          } else {
-            plotCtx.startDialogue(D.towerPlaceOne);
-          }
+          plotCtx.spawnPickupParticles(sx, sy, ['#ffd35c', '#7ce2ff', '#d698ff', '#fffdf4']);
           return;
         }
         if (plot.placedSun && plot.placedFrost && plot.placedStar) return;
@@ -277,6 +352,14 @@
 
       // ---- ROOM 2: RAINBOW CLOUD MARKET ----
       if (hs.id === 'dream_sherry') {
+        if (plot.gaveHoney) {
+          plotCtx.startDialogue(D.sherryAllDone);
+          return;
+        }
+        if (plot.hasHoney) {
+          plotCtx.startDialogue(D.sherryGiveBaker);
+          return;
+        }
         if (plot.sherryRevealedChest) {
           plotCtx.startDialogue(D.sherryAfterSecret);
           return;
@@ -317,7 +400,13 @@
 
       if (hs.id === 'dream_baker') {
         if (plot.gaveHoney) {
-          plotCtx.startDialogue(D.bakerDone);
+          if (hasAllThreeGems(plot)) {
+            plotCtx.startDialogue(D.bakerAllDone);
+          } else if (plot.gemSun) {
+            plotCtx.startDialogue(D.bakerAfterForest);
+          } else {
+            plotCtx.startDialogue(D.bakerDone);
+          }
           return;
         }
         if (!plot.hasHoney) {
@@ -334,6 +423,10 @@
 
       // ---- ROOM 3: ENCHANTED FOREST ----
       if (hs.id === 'dream_sarah') {
+        if (plot.frogAwakened) {
+          plotCtx.startDialogue(D.sarahAfterFrog);
+          return;
+        }
         if (plot.sarahTaughtSpell) {
           plotCtx.startDialogue(D.sarahRemindFeather);
           return;
@@ -353,7 +446,7 @@
 
       if (hs.id === 'stone_frog_statue') {
         if (plot.frogAwakened) {
-          plotCtx.startDialogue(D.frogDone);
+          plotCtx.startDialogue(hasAllThreeGems(plot) ? D.frogAllDone : D.frogDone);
           return;
         }
         if (!plot.sarahTaughtSpell) {
@@ -380,7 +473,7 @@
 
       if (hs.id === 'dream_joyce') {
         if (plot.hasWindchime) {
-          plotCtx.startDialogue(D.joyceDone);
+          plotCtx.startDialogue(plot.gemFrost ? D.joyceAfterLake : D.joyceDone);
           return;
         }
         if (skin !== 'classic') {
@@ -412,7 +505,7 @@
 
       if (hs.id === 'dream_dad') {
         if (plot.gemFrost) {
-          plotCtx.startDialogue(D.dadDone);
+          plotCtx.startDialogue(plot.gemStar ? D.dadAfterStar : D.dadDone);
           return;
         }
         if (skin !== 'elsa') {
@@ -435,6 +528,10 @@
 
       // ---- ROOM 5: STARLIGHT CHASM ----
       if (hs.id === 'dream_meng') {
+        if (plot.gemStar) {
+          plotCtx.startDialogue(D.mengGoPlaza);
+          return;
+        }
         if (plot.chasmCrossed) {
           plotCtx.startDialogue(D.mengAfterSwing);
           return;
@@ -468,7 +565,7 @@
       // ---- ROOM 6: MOON CASTLE ----
       if (hs.id === 'dream_sonali') {
         if (plot.gemStar) {
-          plotCtx.startDialogue(D.sonaliDone);
+          plotCtx.startDialogue(hasAllThreeGems(plot) ? D.sonaliDone : D.sonaliNeedOthers);
         } else if (plot.prismLit) {
           plotCtx.startDialogue(D.sonaliNeedWizard);
         } else {
@@ -517,15 +614,77 @@
         plot.chestScanGlow = Math.max(0, plot.chestScanGlow - dt * 1.1);
       }
 
+      // Flying Dream Crystal Placement Animation (from Lydia -> exact Moon Lantern Tower sockets!)
+      if (plot.gemFlights && plot.gemFlights.length > 0) {
+        let allDone = true;
+        plot.gemFlights.forEach(function (f) {
+          if (f.done) return;
+          f.t += dt;
+          if (f.t < 0) {
+            allDone = false;
+            return;
+          }
+          const u = Math.min(1, f.t / f.dur);
+          if (u < 1) {
+            allDone = false;
+            if (Math.random() < 0.55) {
+              const ease = 0.5 - 0.5 * Math.cos(u * Math.PI);
+              const gx = f.startX + (f.targetX - f.startX) * ease;
+              const gy = f.startY + (f.targetY - f.startY) * ease - Math.sin(u * Math.PI) * 96;
+              const col = f.kind === 'sun' ? '#ffd35c' : (f.kind === 'frost' ? '#7ce2ff' : '#d698ff');
+              state.particles.push({
+                kind: 'star',
+                x: gx + (Math.random() - 0.5) * 14,
+                y: gy + (Math.random() - 0.5) * 14,
+                vx: (Math.random() - 0.5) * 32,
+                vy: -18 - Math.random() * 24,
+                size: 5 + Math.random() * 4,
+                life: 0.48,
+                maxLife: 0.48,
+                color: Math.random() < 0.7 ? col : '#fffdf4'
+              });
+            }
+          } else {
+            f.done = true;
+            if (f.kind === 'sun') plot.placedSun = true;
+            if (f.kind === 'frost') plot.placedFrost = true;
+            if (f.kind === 'star') plot.placedStar = true;
+            if (plotCtx.audio && typeof plotCtx.audio.playSfx === 'function') {
+              plotCtx.audio.playSfx('gemPlace');
+            }
+            const burstCol = f.kind === 'sun' ? '#ffd35c' : (f.kind === 'frost' ? '#7ce2ff' : '#d698ff');
+            plotCtx.spawnPickupParticles(f.targetX, f.targetY, [burstCol, '#fffdf4', '#ffe078']);
+            plotCtx.syncHud();
+          }
+        });
+
+        if (allDone) {
+          plot.gemFlights = [];
+          if (plot.placedSun && plot.placedFrost && plot.placedStar) {
+            plot.festivalLit = true;
+            plot.festivalElapsed = 0;
+            plot.finaleCast = createFinaleCast(state.lydia.x);
+            state.lydia.animState = 'happy';
+            plotCtx.spawnPickupParticles(640, 245, ['#ffd35c', '#7ce2ff', '#d698ff', '#ff8aa8', '#fffdf4']);
+            plotCtx.startDialogue(D.towerPlaceAll, function () {
+              plot.festivalTimer = 2.4;
+            });
+          } else {
+            plotCtx.startDialogue(D.towerPlaceOne, function () {
+              state.lydia.animState = 'idle';
+            });
+          }
+        }
+        return true;
+      }
+
       // Animated Rapunzel Golden-Hair Pendulum Swing across the Starlight Chasm!
       if (plot.hairSwing && plot.hairSwing.active) {
         const sw = plot.hairSwing;
         sw.t += dt;
         const u = Math.min(1, sw.t / sw.dur);
-        // Smooth ease-in-out pendulum swing
         const ease = 0.5 - 0.5 * Math.cos(u * Math.PI);
         state.lydia.swingAngle = sw.fromAngle + (sw.toAngle - sw.fromAngle) * ease;
-        // Trail sparkling golden stardust along the arc!
         if (Math.random() < 0.65) {
           const sx = 645 - Math.sin(state.lydia.swingAngle) * 240;
           const sy = 212 + Math.cos(state.lydia.swingAngle) * 240;
@@ -562,19 +721,47 @@
         return true;
       }
 
-      // Grand Star Festival celebration countdown to Level 5 Complete!
-      if (plot.festivalLit && plot.festivalTimer > 0 && !state.dialogue.blocking) {
-        plot.festivalTimer -= dt;
-        if (Math.random() < 0.35) {
-          plotCtx.spawnPickupParticles(
-            180 + Math.random() * 920,
-            160 + Math.random() * 220,
-            ['#ffe078', '#ff8aa8', '#7ce2ff', '#d698ff', '#8ce3a4']
-          );
-        }
-        if (plot.festivalTimer <= 0) {
-          plotCtx.finishLevel();
-          return true;
+      // Grand Star Festival Finale: advance portal walk-in choreography + staggered rising sky lanterns!
+      if (plot.festivalLit) {
+        plot.festivalElapsed = (plot.festivalElapsed || 0) + dt;
+        const cast = plot.finaleCast || [];
+        let allArrived = true;
+        cast.forEach(function (m) {
+          if (plot.festivalElapsed < m.delay) {
+            allArrived = false;
+            return;
+          }
+          m.started = true;
+          m.alpha = Math.min(1, m.alpha + dt / 0.35);
+          if (!m.arrived) {
+            const dx = m.targetX - m.x;
+            const step = m.speed * dt;
+            if (Math.abs(dx) <= step) {
+              m.x = m.targetX;
+              m.arrived = true;
+              m.faceDir = m.finalFace;
+            } else {
+              m.x += Math.sign(dx) * step;
+              m.faceDir = dx >= 0 ? 1 : -1;
+              m.walkPhase += dt * (m.speed * 0.055);
+              allArrived = false;
+            }
+          }
+        });
+
+        if (plot.festivalTimer > 0 && !state.dialogue.blocking && allArrived) {
+          plot.festivalTimer -= dt;
+          if (Math.random() < 0.35) {
+            plotCtx.spawnPickupParticles(
+              180 + Math.random() * 920,
+              160 + Math.random() * 220,
+              ['#ffe078', '#ff8aa8', '#7ce2ff', '#d698ff', '#8ce3a4']
+            );
+          }
+          if (plot.festivalTimer <= 0) {
+            plotCtx.finishLevel();
+            return true;
+          }
         }
       }
 

@@ -173,7 +173,7 @@
   }
 
   // 1. FROG — organic sitting leaf-green frog with bent knees, splayed webbed toes & glossy eye hoods
-  function drawFrog(ctx, t, speech, blink, wearsGlasses) {
+  function drawFrog(ctx, t, speech, blink, wearsGlasses, wearsCrown) {
     const Rig2D = window.LydiaGame.Art.Rig2D;
     const breathY = Math.sin(t * 3.1) * 1.4;
 
@@ -378,6 +378,41 @@
       ctx.moveTo(-18, -50.5 + headY);
       ctx.bezierCurveTo(-7, -45 + headY, 12, -45 + headY, 23, -51 + headY);
       ctx.stroke();
+    }
+
+    if (wearsCrown) {
+      ctx.save();
+      ctx.translate(1, -76.5 + headY);
+      const cg = ctx.createLinearGradient(0, -16, 0, 5);
+      cg.addColorStop(0, '#fff29c');
+      cg.addColorStop(0.55, '#ffd859');
+      cg.addColorStop(1, '#d99824');
+      ctx.fillStyle = cg;
+      ctx.strokeStyle = LINE;
+      ctx.lineWidth = 1.75;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-11, 3);
+      ctx.lineTo(-13.5, -10.5);
+      ctx.lineTo(-5.5, -4);
+      ctx.lineTo(0, -15);
+      ctx.lineTo(5.5, -4);
+      ctx.lineTo(13.5, -10.5);
+      ctx.lineTo(11, 3);
+      ctx.quadraticCurveTo(0, 5.5, -11, 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Gleaming center ruby & tiny pearl tips
+      ctx.fillStyle = '#ff6584';
+      ctx.strokeStyle = LINE;
+      ctx.lineWidth = 1.0;
+      ctx.beginPath(); ctx.arc(0, -2.5, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fffdf0';
+      [[-13.5, -11.5], [0, -16], [13.5, -11.5]].forEach(function (pt) {
+        ctx.beginPath(); ctx.arc(pt[0], pt[1], 1.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      ctx.restore();
     }
   }
 
@@ -1278,9 +1313,11 @@
     const speech = o.speech || { talking: false, mouthOpen: 0, phase: 0 };
     const dir = faceDir >= 0 ? 1 : -1;
     const time = t || 0;
-    const hop = speech.talking ? Math.abs(Math.sin(time * 9.5)) * -4.2 : 0;
+    const talkHop = speech.talking ? Math.abs(Math.sin(time * 9.5)) * -4.2 : 0;
+    const hop = talkHop + (o.extraHop || 0);
     const blink = isBlinking(time, animalId.length * 0.7);
     const wearsGlasses = Boolean(o.wearsGlasses);
+    const wearsCrown = Boolean(o.wearsCrown);
 
     ctx.save();
     P.drawShadowEllipse(ctx, x, y + 4, 34, 9.5, 0.24);
@@ -1290,7 +1327,7 @@
     ctx.lineCap = 'round';
 
     switch (animalId) {
-      case 'frog': drawFrog(ctx, time, speech, blink, wearsGlasses); break;
+      case 'frog': drawFrog(ctx, time, speech, blink, wearsGlasses, wearsCrown); break;
       case 'cat': drawCat(ctx, time, speech, blink, wearsGlasses); break;
       case 'pig': drawPig(ctx, time, speech, blink, wearsGlasses); break;
       case 'bunny': drawBunny(ctx, time, speech, blink, wearsGlasses); break;

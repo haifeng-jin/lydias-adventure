@@ -2249,6 +2249,7 @@
         Chars.drawClassmate(ctx, 960, C.WALK_Y, plot.helpedFriend, t, {
           state: state,
           faceDir: -1,
+          sad: !plot.helpedFriend,
           speech: Skel ? Skel.getSpeakerSpeech(state, 'friend') : null
         });
       });

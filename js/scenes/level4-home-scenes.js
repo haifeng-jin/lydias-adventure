@@ -855,12 +855,13 @@
       ctx.beginPath(); ctx.moveTo(412 + px * 0.65, 436); ctx.lineTo(412 + px * 1.4, 463); ctx.stroke();
     });
     // Tiny glowing crescent moon nightlight beside lamp!
-    ctx.fillStyle = '#ffe582';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.arc(444, 476, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#d8ccba';
-    ctx.beginPath(); ctx.arc(447, 474, 4.8, 0, Math.PI * 2); ctx.fill();
+    P.drawCrescentMoon(ctx, 444, 476, 6.8, {
+      fill: '#ffe582',
+      stroke: INK,
+      lw: 1.25,
+      glowColor: 'rgba(255, 232, 130, 0.5)',
+      glowRadius: 15
+    });
 
     // Cozy Arched-Headboard Oak Bed with turned ball finials (hitbox {95,395,270,175})
     P.drawShadowEllipse(ctx, 228, 578, 152, 18, 0.24);
