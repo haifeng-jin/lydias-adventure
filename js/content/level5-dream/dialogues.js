@@ -141,7 +141,7 @@
       { speaker: 'dad', text: '艾莎公主真酷！要想让冰晶莲花盛开，还需要一串冰晶风铃。听说魔法森林里害羞的 Joyce 有，记得穿可爱宝贝的衣服去找她哦！', voiceId: 'l5DadNeedChime' }
     ],
     dadGiveFrostAndRibbon: [
-      { speaker: 'dad', text: '叮叮当当——冰晶风铃响起来了！冰晶雪花宝石盛开啦，爸爸还把这条金色魔力发带送给你，听说能帮长发公主荡过星光峡谷呢！', voiceId: 'l5DadGiveFrost' }
+      { speaker: 'dad', text: '叮叮当当——冰晶风铃响起来了！冰晶雪花宝石盛开啦，爸爸还把这条金色魔力发带送给你，听说能帮长发公主荡过长发峡谷呢！', voiceId: 'l5DadGiveFrost' }
     ],
     dadDone: [
       { speaker: 'dad', text: '带上冰晶雪花和金色魔力发带，去星光广场右边的长发峡谷大显身手吧！', voiceId: 'l5DadDone' }
@@ -152,7 +152,7 @@
 
     // Room 5: Starlight Chasm
     mengWrongSkin: [
-      { speaker: 'teacher', text: '前面的星光峡谷太宽啦，走不过去呢！只有长发公主能用金色长发勾住上面的星光挂钩荡过去哦！', voiceId: 'l5MengWrong' }
+      { speaker: 'teacher', text: '前面的长发峡谷太宽啦，走不过去呢！只有长发公主能用金色长发勾住上面的星光挂钩荡过去哦！', voiceId: 'l5MengWrong' }
     ],
     mengNeedRibbon: [
       { speaker: 'teacher', text: '长发公主来啦！不过峡谷的风很大，先去冰雪镜湖找爸爸拿到金色魔力发带，再点击上方的星光挂钩荡过去吧！', voiceId: 'l5MengNeedRibbon' }
@@ -161,13 +161,13 @@
       { speaker: 'teacher', text: '金色魔力发带好耀眼！长发公主，快点击峡谷上方的星光悬钩，用你的金色长发帅气地荡过去吧！', voiceId: 'l5MengReady' }
     ],
     chasmWrongSkin: [
-      { speaker: 'lydia', text: '这么宽的星光峡谷，得切换成长发公主用金色长发勾住星光悬钩荡过去才行！', voiceId: 'l5ChasmWrong' }
+      { speaker: 'lydia', text: '这么宽的长发峡谷，得切换成长发公主用金色长发勾住星光悬钩荡过去才行！', voiceId: 'l5ChasmWrong' }
     ],
     chasmNeedRibbon: [
       { speaker: 'lydia', text: '风好大呀，先去冰雪镜湖找爸爸拿金色魔力发带绑好长发，才能稳稳荡过去哦！', voiceId: 'l5ChasmNeedRibbon' }
     ],
     chasmSwungSuccess: [
-      { speaker: 'lydia', text: '哇呼——用金色长发荡过星光峡谷太刺激啦！金色星光桥也铺好了，快走进前面的月亮城堡吧！', voiceId: 'l5ChasmSuccess' }
+      { speaker: 'lydia', text: '哇呼——用金色长发荡过长发峡谷太刺激啦！金色星光桥也铺好了，快走进前面的月亮城堡吧！', voiceId: 'l5ChasmSuccess' }
     ],
     mengAfterSwing: [
       { speaker: 'teacher', text: '太勇敢啦 Lydia！金色星光桥已经搭好，快去月亮城堡找 Ms. Sonali 拿最后一颗宝石吧！', voiceId: 'l5MengAfter' }
