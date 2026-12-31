@@ -45,7 +45,16 @@
       }
     ];
 
+    const classicBombUncle = [
+      {
+        speaker: 'uncle',
+        text: 'Lydia，你怎么把我变成了一个怪叔叔啊？',
+        voiceId: 'classicBombWeirdUncle'
+      }
+    ];
+
     const skinEggBySkin = {
+      classic: classicBombUncle,
       rapunzel: rapunzelHairTie,
       elsa: elsaIceFreeze,
       rainbow: rainbowXrayScan
@@ -210,6 +219,7 @@
       rapunzelHairTie: rapunzelHairTie,
       elsaIceFreeze: elsaIceFreeze,
       rainbowXrayScan: rainbowXrayScan,
+      classicBombUncle: classicBombUncle,
       skinEggBySkin: skinEggBySkin,
       inspect: inspect,
       pickup: pickup,

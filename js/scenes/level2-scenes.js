@@ -328,11 +328,13 @@
       const dx = dc && dc.x != null ? dc.x : 616;
       const dFace = dc && dc.faceDir != null ? dc.faceDir : 1;
       const dPose = ending.parentWalking ? 'idle' : ((dc && dc.pose) || 'idle');
-      Chars.drawDad(ctx, dx, C.WALK_Y, dFace, dPose, t, {
-        state: state,
-        speech: dadSpeech,
-        walking: Boolean(ending.parentWalking),
-        walkPhase: ending.parentWalkPhase || 0
+      Chars.drawCharacterWithSkinMagic(ctx, state, 'dad', dx, C.WALK_Y, t, function () {
+        Chars.drawDad(ctx, dx, C.WALK_Y, dFace, dPose, t, {
+          state: state,
+          speech: dadSpeech,
+          walking: Boolean(ending.parentWalking),
+          walkPhase: ending.parentWalkPhase || 0
+        });
       });
     }
 

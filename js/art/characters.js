@@ -2118,10 +2118,18 @@
       (skin === 'elsa' && activeEgg.kind === 'elsa' && (activeEgg.phase === 'cast' || activeEgg.phase === 'wrap')) ||
       (skin === 'rainbow' && activeEgg.kind === 'rainbow' && activeEgg.phase !== 'release')
     ));
+    const bombCastActive = Boolean(activeEgg && isCaster && skin === 'classic' && activeEgg.kind === 'classic' && activeEgg.phase === 'cast');
+    const bombCastP = bombCastActive ? Math.max(0, Math.min(1, activeEgg.castProgress || 0)) : 0;
+    const bombPulling = bombCastActive && bombCastP < 0.35;
+    const bombThrowing = bombCastActive && bombCastP >= 0.35;
 
     let farHandTarget = { x: 20 + breath.armDrift * 12, y: -27, bendDir: -1 };
     if (handCasting) {
       farHandTarget = { x: 42, y: -62 + Math.sin(t * 10) * 3, bendDir: -1 };
+    } else if (bombThrowing) {
+      farHandTarget = { x: -16, y: -38, bendDir: -1 };
+    } else if (bombPulling) {
+      farHandTarget = { x: 18, y: -26, bendDir: -1 };
     } else if (swinging) {
       farHandTarget = { x: 14, y: -96, bendDir: -1 };
     } else if (sliding) {
@@ -2143,6 +2151,12 @@
     let nearHandTarget = { x: -16 + breath.armDrift * 10, y: -25, bendDir: -1 };
     if (handCasting) {
       nearHandTarget = { x: 18, y: -56 + Math.cos(t * 8) * 2.5, bendDir: -1 };
+    } else if (bombPulling) {
+      const u = bombCastP / 0.35;
+      nearHandTarget = { x: -10 + u * 26, y: -18 - u * 38, bendDir: -1 };
+    } else if (bombThrowing) {
+      const u = Math.min(1, (bombCastP - 0.35) / 0.25);
+      nearHandTarget = { x: 16 + u * 18, y: -56 - u * 8, bendDir: -1 };
     } else if (swinging) {
       nearHandTarget = { x: -4, y: -96, bendDir: -1 };
     } else if (sliding) {
@@ -5573,10 +5587,562 @@
     ctx.restore();
   }
 
+  function isClassicTransformed(egg) {
+    if (!egg || egg.kind !== 'classic') return false;
+    if (egg.phase === 'dialogue') return true;
+    if (egg.phase === 'wrap' && (egg.wrapProgress || 0) >= 0.45) return true;
+    if (egg.phase === 'release' && (egg.timer || 0) < 0.30) return true;
+    return false;
+  }
+
+  function drawWeirdUncle(ctx, x, y, faceDir, t, opts) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const Skel = window.LydiaGame.Skeleton;
+    const o = opts || {};
+    const rig = resolveAdultRig(t, o.pose || 'remind', o, {
+      charId: 'uncle',
+      breathSeed: 2.7,
+      talkSeed: 3.4,
+      blinkPeriod: 3.9,
+      shYBase: -194,
+      waveOnHappy: false,
+      footRestFar: { x: 10, y: -10, footAngle: 0 },
+      footRestNear: { x: -10, y: -10, footAngle: 0 },
+      farRest: { x: 38, y: -176 },
+      nearRest: { x: -26, y: -168 },
+      farTalk: { x: 56, y: -182 },
+      nearTalk: { x: -4, y: -176 }
+    });
+    const speech = rig.speech;
+    const breath = rig.breath;
+    const blink = rig.blink;
+    const shY = rig.shY;
+    const resolved = rig.resolved;
+    const flusterWiggle = speech.talking ? Math.sin(speech.phase * 14) * 1.8 : Math.sin(t * 5.2) * 0.6;
+
+    ctx.save();
+    P.drawShadowEllipse(ctx, x, y + 6, 40, 10.5, 0.24);
+    ctx.translate(x, y);
+    ctx.scale(faceDir >= 0 ? 1 : -1, 1);
+
+    const skinNear = '#f4c7a6';
+    const skinFar = '#e4b492';
+    const hairGrey = '#7c7b82';
+    const hairLight = '#a2a1aa';
+    const mustacheCol = '#5a5861';
+    const shirtCol = '#fffaf0';
+    const shirtShade = '#ebe1cf';
+    const vestMain = '#7a5c8a';
+    const vestFar = '#644973';
+    const vestGold = '#f2b84b';
+    const bowtieCol = '#e06d53';
+    const pantNear = '#6a6354';
+    const pantFar = '#585245';
+    const shoeNear = '#4a372b';
+    const shoeFar = '#3b2b22';
+
+    // IK legs: relaxed olive-brown trousers + classic brown oxfords
+    drawAdultIKLegsWithSneakers(ctx, -104 + resolved.pelvisDrop, resolved.farFoot, resolved.nearFoot, {
+      legLen: 47.5, r0: 9.0, r1: 8.0, r2: 7.2,
+      shoeW: 28, shoeH: 14,
+      farHipX: 10, nearHipX: -10,
+      farFill: pantFar, farShade: '#4a453a', farCuff: '#524c40',
+      nearFill: pantNear, nearShade: '#5d5749', nearCuff: '#625b4d',
+      shoeFar: shoeFar, soleFar: '#b5a288', accentFar: '#594234',
+      shoeNear: shoeNear, soleNear: '#c8b59a', accentNear: '#694e3c',
+      laceCol: '#9a7a62', shineAlpha: 0.14
+    });
+
+    // Upper body frame with breathing + flustered talking bounce
+    ctx.save();
+    ctx.translate(0, -104 + resolved.upperOffsetY);
+    ctx.rotate(resolved.torsoTilt);
+    ctx.translate(0, 104);
+
+    // Far raised flustered arm (+20)
+    const farArmIK = Skel.solveLimbTarget(20, shY, resolved.farHand, 28, 27, -1);
+    Rig2D.drawJointedLimb(ctx, 20, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 8.2, 7.2, 6.4, shirtShade, '#d8ceb9', INK, 2.1);
+    drawRibbedCuff(ctx, farArmIK.endX, farArmIK.endY, farArmIK.ang2, shirtShade, INK);
+    drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.2, skinFar, INK);
+
+    // Torso: cream button shirt + quirky plum argyle sweater vest + coral polka-dot bowtie
+    Rig2D.drawShoulderOutline(ctx, -20, shY, 8.2, INK, 2.1);
+    ctx.save();
+    ctx.translate(0, -104);
+    ctx.scale(breath.chestScaleX, breath.chestScaleY);
+    ctx.translate(0, 104);
+    drawFillStrokeThenClip(ctx, function () {
+      ctx.beginPath();
+      ctx.moveTo(-24, -202);
+      ctx.lineTo(24, -202);
+      ctx.quadraticCurveTo(32, -154, 29, -100);
+      ctx.lineTo(-29, -100);
+      ctx.quadraticCurveTo(-32, -154, -24, -202);
+      ctx.closePath();
+    }, vestMain, INK, 2.3, function () {
+      // Soft back shading
+      ctx.fillStyle = vestFar;
+      ctx.fillRect(-34, -204, 18, 106);
+      // Quirky mustard-gold argyle diamonds
+      ctx.fillStyle = vestGold;
+      ctx.globalAlpha = 0.78;
+      [[-8, -162], [10, -162], [1, -138], [-8, -118], [10, -118]].forEach(function (d) {
+        ctx.beginPath();
+        ctx.moveTo(d[0], d[1] - 11);
+        ctx.lineTo(d[0] + 8, d[1]);
+        ctx.lineTo(d[0], d[1] + 11);
+        ctx.lineTo(d[0] - 8, d[1]);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      // Cream shirt V-neck cutout & crisp buttons
+      ctx.fillStyle = shirtCol;
+      ctx.beginPath();
+      ctx.moveTo(-14, -204);
+      ctx.lineTo(14, -204);
+      ctx.lineTo(2, -168);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-13, -202);
+      ctx.lineTo(2, -168);
+      ctx.lineTo(14, -202);
+      ctx.stroke();
+      // Ribbed bottom hem + belt + brass buckle
+      ctx.fillStyle = vestFar;
+      ctx.fillRect(-32, -114, 64, 6);
+      ctx.fillStyle = '#4a372b';
+      ctx.fillRect(-32, -108, 64, 9);
+      P.fillStrokeRounded(ctx, -5, -108.5, 13, 10, 2, vestGold, INK, 1.4);
+    });
+
+    // Cheerful coral polka-dot bowtie
+    const bx = 2;
+    const by = -194;
+    ctx.fillStyle = bowtieCol;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.7;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - 12, by - 7);
+    ctx.quadraticCurveTo(bx - 15, by, bx - 12, by + 7);
+    ctx.closePath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx + 12, by - 7);
+    ctx.quadraticCurveTo(bx + 15, by, bx + 12, by + 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fff6e5';
+    ctx.beginPath();
+    ctx.arc(bx - 7.5, by - 2, 1.6, 0, Math.PI * 2);
+    ctx.arc(bx - 6.5, by + 3, 1.4, 0, Math.PI * 2);
+    ctx.arc(bx + 7.5, by - 2, 1.6, 0, Math.PI * 2);
+    ctx.arc(bx + 6.5, by + 3, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c8543d';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore(); // chest scale
+
+    // Near arm (-20)
+    const nearArmIK = Skel.solveLimbTarget(-20, shY, resolved.nearHand, 28, 27, -1);
+    Rig2D.drawJointedLimb(ctx, -20, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 8.2, 7.2, 6.4, shirtCol, shirtShade, INK, 2.1, { openStart: true });
+    drawRibbedCuff(ctx, nearArmIK.endX, nearArmIK.endY, nearArmIK.ang2, shirtShade, INK);
+    drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.2, skinNear, INK);
+
+    // Head with breathing lag + comical flustered tilt
+    ctx.save();
+    ctx.translate(0, -204 + breath.headBob);
+    ctx.rotate(resolved.headAngle);
+    ctx.translate(0, 204);
+
+    // Neck
+    P.fillStrokeRounded(ctx, -8.5, -214, 17, 17, 6, skinNear, INK, 2.0);
+
+    // Poofy grey side hair tufts (behind head)
+    ctx.fillStyle = hairGrey;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.arc(-25, -238, 12, 0, Math.PI * 2);
+    ctx.arc(-29, -226, 9.5, 0, Math.PI * 2);
+    ctx.arc(24, -236, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Two goofy curly swoopy top hairs
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-2, -264);
+    ctx.bezierCurveTo(-12, -280, 12, -282, 8, -268);
+    ctx.moveTo(4, -263);
+    ctx.bezierCurveTo(10, -275, 22, -272, 16, -262);
+    ctx.stroke();
+
+    // Main rounded friendly bald head
+    ctx.fillStyle = skinNear;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    ctx.ellipse(0, -235, 27.5, 29.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Shiny glossy highlight on bald forehead
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-7, -253, 8.5, 4.2, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cute rounded viewer-side ear
+    ctx.fillStyle = skinNear;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.ellipse(-25, -232, 6, 7.5, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Highlight on side tuft
+    ctx.fillStyle = hairLight;
+    ctx.beginPath();
+    ctx.arc(-27, -240, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft rosy cheeks
+    ctx.fillStyle = 'rgba(234, 128, 120, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(-11, -222, 6.2, 4.0, 0, 0, Math.PI * 2);
+    ctx.ellipse(18, -222, 5.4, 3.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Expressive raised surprised eyebrows
+    ctx.strokeStyle = '#4c4952';
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-12, -248);
+    ctx.quadraticCurveTo(-5, -254, 2, -249);
+    ctx.moveTo(8, -249);
+    ctx.quadraticCurveTo(15, -255, 22, -248);
+    ctx.stroke();
+
+    // Big thick comical round glasses + wide surprised eyes
+    [[-3.5, 9.6], [16.0, 9.2]].forEach(function (g) {
+      ctx.fillStyle = 'rgba(232, 248, 255, 0.48)';
+      ctx.strokeStyle = '#2c2530';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(g[0], -234.5, g[1], 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Eye pupil
+      ctx.fillStyle = INK;
+      if (blink) {
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(g[0] - 3.5, -234);
+        ctx.lineTo(g[0] + 3.5, -234);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(g[0] + 1.5, -234.5, 3.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(g[0] + 2.5, -235.8, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Lens glint
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(g[0] - 5, -239);
+      ctx.lineTo(g[0] - 1, -241.5);
+      ctx.stroke();
+    });
+    // Glasses bridge & arm
+    ctx.strokeStyle = '#2c2530';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(5.8, -235);
+    ctx.quadraticCurveTo(6.5, -237, 7.2, -235);
+    ctx.moveTo(-13, -235);
+    ctx.lineTo(-24, -233.5);
+    ctx.stroke();
+
+    // Big cute round rosy cartoon nose
+    ctx.fillStyle = '#eb9f84';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.arc(8.5, -225.5, 5.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.beginPath();
+    ctx.arc(7.0, -227.5, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Talking mouth under the mustache (lip-synced via shared Rig2D.drawExpressiveMouth!)
+    Rig2D.drawExpressiveMouth(ctx, 7.5, -212.5, 'worried', speech.talking ? Math.max(0.18, speech.mouthOpen) : 0.22, '#2c2530', {
+      phase: speech.phase,
+      openBaseW: 4.4,
+      openAmpW: 2.2,
+      openBaseH: 1.6,
+      openAmpH: 4.6
+    });
+
+    // Big goofy curly handlebar mustache (wiggles comically while speaking!)
+    ctx.save();
+    ctx.translate(7.5, -220.2 + flusterWiggle * 0.35);
+    ctx.rotate(flusterWiggle * 0.025);
+    ctx.fillStyle = mustacheCol;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(0, -1.5);
+    ctx.bezierCurveTo(-6, -5, -16, -2, -19, 3.5);
+    ctx.bezierCurveTo(-22, 7.5, -24, 1.5, -21, -2.5);
+    ctx.bezierCurveTo(-20, 1.5, -15, 4, -9, 3.5);
+    ctx.quadraticCurveTo(-3, 3.5, 0, 1.5);
+    ctx.quadraticCurveTo(3, 3.5, 9, 3.5);
+    ctx.bezierCurveTo(15, 4, 20, 1.5, 21, -2.5);
+    ctx.bezierCurveTo(24, 1.5, 22, 7.5, 19, 3.5);
+    ctx.bezierCurveTo(16, -2, 6, -5, 0, -1.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = hairLight;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-11, 0);
+    ctx.quadraticCurveTo(-6, -1.8, -2, -0.5);
+    ctx.moveTo(2, -0.5);
+    ctx.quadraticCurveTo(6, -1.8, 11, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    // Comical blue sweat-drop on temple when flustered/talking
+    const dropBob = Math.sin(t * 7) * 1.5;
+    ctx.fillStyle = '#7ad7ff';
+    ctx.strokeStyle = '#3d8cb8';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-25, -260 + dropBob);
+    ctx.quadraticCurveTo(-31, -250 + dropBob, -25, -248 + dropBob);
+    ctx.quadraticCurveTo(-19, -250 + dropBob, -25, -260 + dropBob);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore(); // head
+    ctx.restore(); // upper body
+    ctx.restore(); // root
+  }
+
+  function drawCartoonBomb(ctx, x, y, rot, t) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot || 0);
+
+    // Silver fuse cap collar
+    P.fillStrokeRounded(ctx, -6, -19, 12, 7, 2.5, '#9ea5ae', INK, 1.8);
+    // Cute curved rope fuse
+    ctx.strokeStyle = '#c89e64';
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, -19);
+    ctx.quadraticCurveTo(6, -29, 14, -26);
+    ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+
+    // Round glossy cartoon bomb body
+    ctx.fillStyle = '#2d313a';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Crisp cartoon crescent highlight
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+    ctx.beginPath();
+    ctx.ellipse(-5, -5, 4.5, 2.6, -0.7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fizzing yellow-orange star spark at tip of fuse
+    const pulse = 0.8 + 0.35 * Math.abs(Math.sin((t || 0) * 26));
+    P.drawFourPointStar(ctx, 14, -26, 7.5 * pulse, '#ff8e3c');
+    P.drawFourPointStar(ctx, 14, -26, 4.2 * pulse, '#fff07c');
+
+    ctx.restore();
+  }
+
+  function drawWhiteSmokeCloud(ctx, cx, baseY, intensity, spread, t, isChild) {
+    if (intensity <= 0.01) return;
+    const sc = isChild ? 0.82 : 1.0;
+    const midY = baseY - (isChild ? 86 : 126);
+    const drift = Math.sin((t || 0) * 3.8) * 4;
+    const puffs = [
+      { ox: 0, oy: 0, r: 68 },
+      { ox: -36, oy: -12, r: 52 },
+      { ox: 38, oy: -10, r: 54 },
+      { ox: -28, oy: 42, r: 50 },
+      { ox: 30, oy: 40, r: 50 },
+      { ox: 0, oy: 66, r: 56 },
+      { ox: -48, oy: 74, r: 44 },
+      { ox: 48, oy: 74, r: 44 },
+      { ox: -22, oy: -62, r: 56 },
+      { ox: 24, oy: -60, r: 54 },
+      { ox: 0, oy: -108, r: 58 },
+      { ox: -42, oy: -42, r: 42 },
+      { ox: 42, oy: -38, r: 40 }
+    ];
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, intensity));
+    // Soft pale-grey outer contour pass so cloud reads crisp on both bright & dark scenes
+    ctx.fillStyle = 'rgba(182, 194, 208, 0.78)';
+    puffs.forEach(function (pf, idx) {
+      const px = cx + pf.ox * spread * sc + Math.sin(idx * 2.1 + (t || 0) * 3) * 3 + drift * 0.3;
+      const py = midY + pf.oy * spread * sc;
+      const r = (pf.r * (0.78 + 0.30 * spread) * sc) + 3.5;
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // Fluffy pure white & cream inner cloud body
+    puffs.forEach(function (pf, idx) {
+      const px = cx + pf.ox * spread * sc + Math.sin(idx * 2.1 + (t || 0) * 3) * 3 + drift * 0.3;
+      const py = midY + pf.oy * spread * sc;
+      const r = pf.r * (0.78 + 0.30 * spread) * sc;
+      ctx.fillStyle = idx % 3 === 0 ? '#ffffff' : (idx % 3 === 1 ? '#f5f7fa' : '#ebeff4');
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    // Top bright specular cloud rim
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.beginPath();
+    ctx.arc(cx - 8 * sc, midY - 78 * spread * sc, 26 * sc, 0, Math.PI * 2);
+    ctx.arc(cx + 18 * sc, midY - 46 * spread * sc, 22 * sc, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawClassicBombFront(ctx, casterX, targetX, targetY, egg, t) {
+    if (!egg || egg.kind !== 'classic') return;
+    const C = window.LydiaGame.Constants;
+    const P = window.LydiaGame.Art.Primitives;
+    const casterY = egg.casterY != null ? egg.casterY : C.WALK_Y;
+    const dir = targetX >= casterX ? 1 : -1;
+    const isChild = egg.size === 'child';
+
+    if (egg.phase === 'cast') {
+      const p = Math.max(0, Math.min(1, egg.castProgress || 0));
+      if (p < 0.35) {
+        // Pull bomb out of Lydia's pocket up into throwing hand
+        const u = p / 0.35;
+        const bx = casterX + dir * (-8 + u * 28);
+        const by = casterY - (80 + u * 36);
+        drawCartoonBomb(ctx, bx, by, -0.25 + u * 0.45, t);
+      } else {
+        // Throw bomb in a clean spinning parabola to the ground beside target
+        const u = (p - 0.35) / 0.65;
+        const startX = casterX + dir * 24;
+        const startY = casterY - 114;
+        const landX = targetX - dir * 10;
+        const landY = targetY - 6;
+        const bx = startX + (landX - startX) * u;
+        const arcH = Math.sin(u * Math.PI) * 92;
+        const by = startY + (landY - startY) * u - arcH;
+        // Little sparkle trail behind flying bomb
+        for (let i = 1; i <= 3; i++) {
+          const tu = Math.max(0, u - i * 0.06);
+          const tx = startX + (landX - startX) * tu;
+          const ty = startY + (landY - startY) * tu - Math.sin(tu * Math.PI) * 92;
+          P.drawFourPointStar(ctx, tx, ty, (4.8 - i * 1.1), i === 1 ? '#fff07c' : '#ff9f4b');
+        }
+        drawCartoonBomb(ctx, bx, by, u * Math.PI * 3.5 * dir, t);
+      }
+      return;
+    }
+
+    if (egg.phase === 'wrap') {
+      const p = Math.max(0, Math.min(1, egg.wrapProgress || 0));
+      const intensity = Math.sin(p * Math.PI);
+      const spread = 0.65 + p * 0.65;
+      drawWhiteSmokeCloud(ctx, targetX, targetY, intensity * 1.18, spread, t, isChild);
+      // Initial crisp cartoon "POOF" flash star right as bomb pops
+      if (p < 0.25) {
+        ctx.save();
+        ctx.globalAlpha = 1 - p / 0.25;
+        P.drawFourPointStar(ctx, targetX, targetY - 16, 46 + p * 120, '#fff4a3');
+        P.drawFourPointStar(ctx, targetX, targetY - 16, 26 + p * 75, '#ffffff');
+        ctx.restore();
+      }
+      return;
+    }
+
+    if (egg.phase === 'dialogue') {
+      // Soft whimsical lingering white smoke puffs around Weird Uncle's feet
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const px = targetX + (i - 1.5) * 28 + Math.sin((t || 0) * 1.8 + i) * 5;
+        const py = targetY - 4 - Math.abs(Math.sin((t || 0) * 1.4 + i * 1.3)) * 10;
+        ctx.globalAlpha = 0.42;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px, py, 14 + (i % 2) * 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (egg.phase === 'release') {
+      const p = Math.max(0, Math.min(1, (egg.timer || 0) / 0.60));
+      const intensity = Math.sin(p * Math.PI);
+      const spread = 0.62 + p * 0.68;
+      drawWhiteSmokeCloud(ctx, targetX, targetY, intensity * 1.15, spread, t, false);
+    }
+  }
+
   function drawCharacterWithSkinMagic(ctx, state, charId, targetX, targetY, t, drawCharFn) {
     const egg = getActiveSkinEgg(state);
     const active = Boolean(egg && egg.charId === charId);
     const casterX = egg && egg.casterX != null ? egg.casterX : state.lydia.x;
+    if (active && egg.kind === 'classic') {
+      if (isClassicTransformed(egg)) {
+        const Skel = window.LydiaGame.Skeleton;
+        drawWeirdUncle(ctx, targetX, targetY, casterX >= targetX ? 1 : -1, t, {
+          state: state,
+          speech: Skel ? Skel.getSpeakerSpeech(state, 'uncle') : null
+        });
+      } else {
+        drawCharFn();
+      }
+      drawClassicBombFront(ctx, casterX, targetX, targetY, egg, t);
+      return;
+    }
     if (active) {
       if (egg.kind === 'elsa') {
         drawElsaIceFreezeBack(ctx, targetX, targetY, egg, t);
@@ -5608,6 +6174,8 @@
     drawSherry: drawSherry,
     drawJoyce: drawJoyce,
     drawClassmate: drawClassmate,
+    drawWeirdUncle: drawWeirdUncle,
+    drawClassicBombFront: drawClassicBombFront,
     drawRapunzelHairBindBack: drawRapunzelHairBindBack,
     drawRapunzelHairBindFront: drawRapunzelHairBindFront,
     drawElsaIceFreezeBack: drawElsaIceFreezeBack,

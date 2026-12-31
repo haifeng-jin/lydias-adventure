@@ -102,6 +102,11 @@ _VOICE_TABLE = {
         "a bright, friendly 5-year-old girl named Joyce talking happily to her friend Lydia",
         "Pronounce 'Joyce' and 'Lydia' clearly and naturally with warm childlike energy.",
     ),
+    "uncle": (
+        "Fenrir",
+        "a goofy, comically flustered, harmless cartoon uncle who was just magically transformed in a puff of silly smoke, speaking in a funny surprised voice to a 5-year-old girl named Lydia",
+        "Pronounce 'Lydia' clearly alongside lively, playful, exaggerated cartoon Putonghua surprise (cute and funny, never scary).",
+    ),
 }
 
 VOICE_PROFILES = {

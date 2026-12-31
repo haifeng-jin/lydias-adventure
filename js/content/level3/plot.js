@@ -648,6 +648,14 @@
 
       if (hs.id === 'pickup_car' || hs.id === 'dad_dropoff') {
         if (plot.stage === 'pack_up') {
+          if (hs.id === 'dad_dropoff') {
+            const dadX = (state.characters && state.characters.dad && state.characters.dad.x) || 616;
+            if (PH.tryTriggerSchoolSkinTalk(plotCtx, 'dad', {
+              targetX: dadX,
+              size: 'adult',
+              onDone: function () { triggerDismissalCheck(plotCtx); }
+            })) return;
+          }
           triggerDismissalCheck(plotCtx);
         } else {
           plotCtx.startDialogue(D.teacherStillSchool);
