@@ -36,13 +36,19 @@
     return {
       overlay: document.getElementById('overlay-minigame'),
       card: document.querySelector('.story-card-minigame'),
+      btnReplay: document.getElementById('btn-minigame-replay'),
       btnClose: document.getElementById('btn-minigame-close'),
-      title: document.getElementById('minigame-title'),
-      badge: document.getElementById('minigame-badge'),
       canvas: document.getElementById('minigame-canvas'),
-      feedback: document.getElementById('minigame-feedback'),
       btnCharge: document.getElementById('btn-minigame-charge')
     };
+  }
+
+  function playPromptVoice(audio, voiceId, stateObj) {
+    if (!voiceId) return false;
+    if (stateObj) stateObj.lastVoiceId = voiceId;
+    const A = audio || window.LydiaGame.Audio;
+    if (!A || typeof A.playVoice !== 'function') return false;
+    return A.playVoice(voiceId);
   }
 
   function spawnConfetti(list, cx, cy, count, colors) {
@@ -202,16 +208,21 @@
     ctx.restore();
   }
 
-  function close() {
+  function close(stopAudio) {
     if (rafId !== null) {
       window.cancelAnimationFrame(rafId);
       rafId = null;
     }
+    const prevAudio = activeGame && activeGame.state && activeGame.state.audio;
     const dom = getDom();
     if (activeGame && typeof activeGame.teardown === 'function') {
       activeGame.teardown();
     }
     activeGame = null;
+    if (stopAudio) {
+      const A = prevAudio || window.LydiaGame.Audio;
+      if (A && typeof A.stopVoice === 'function') A.stopVoice();
+    }
     if (dom.overlay) {
       dom.overlay.classList.add('is-hidden');
       dom.overlay.dataset.game = '';
@@ -253,7 +264,7 @@
    * MINIGAME 1: SPACE GEARS CRANK (Drag crank handle for 3 full rotations!)
    * ======================================================================= */
   function openGearsMinigame(opts) {
-    close();
+    close(false);
     const o = opts || {};
     const dom = getDom();
     if (!dom.overlay || !dom.canvas) return;
@@ -281,19 +292,17 @@
       completed: false,
       completeTimer: 0,
       particles: [],
+      lastVoiceId: null,
       audio: o.audio || null,
       onComplete: o.onComplete || null
     };
 
     dom.overlay.dataset.game = 'gears';
     dom.overlay.classList.remove('is-hidden');
-    if (dom.title) dom.title.textContent = '⚙️ 启动太空齿轮';
-    if (dom.badge) dom.badge.textContent = '0 / 3 圈';
-    if (dom.feedback) {
-      dom.feedback.textContent = '按住红色摇柄转圈圈，转满 3 圈点亮大星星！';
-      dom.feedback.className = 'minigame-feedback';
-    }
     if (dom.btnCharge) dom.btnCharge.classList.add('is-hidden');
+
+    // Immediately speak kid-friendly instruction when opening Gears minigame!
+    playPromptVoice(gState.audio, 'l6MgGearsStart', gState);
 
     function getCrankPos() {
       return {
@@ -324,11 +333,6 @@
       }
 
       const turns = gState.totalAbsRad / (Math.PI * 2);
-      const shownTurns = Math.min(TARGET_TURNS, turns);
-      if (dom.badge) {
-        dom.badge.textContent = shownTurns.toFixed(1).replace(/\.0$/, '') + ' / ' + TARGET_TURNS + ' 圈';
-      }
-
       const wholeStars = Math.min(TARGET_TURNS, Math.floor(turns + 0.001));
       if (wholeStars > gState.litStars) {
         gState.litStars = wholeStars;
@@ -337,17 +341,17 @@
         if (gState.audio && typeof gState.audio.playPickup === 'function') {
           gState.audio.playPickup();
         }
+        if (wholeStars === 1) {
+          playPromptVoice(gState.audio, 'l6MgGearsStar1', gState);
+        } else if (wholeStars === 2) {
+          playPromptVoice(gState.audio, 'l6MgGearsStar2', gState);
+        }
       }
 
       if (turns >= TARGET_TURNS && !gState.completed) {
         gState.completed = true;
         gState.dragging = false;
         gState.completeTimer = 0;
-        if (dom.badge) dom.badge.textContent = '3 / 3 圈 ★';
-        if (dom.feedback) {
-          dom.feedback.textContent = '🎉 太棒啦！三圈转满，太空大星星启动咯！';
-          dom.feedback.className = 'minigame-feedback is-success';
-        }
         spawnConfetti(gState.particles, MAIN_CX, MAIN_CY, 26, ['#ffe382', '#ff9ec4', '#6fe0f2', '#ffffff']);
         spawnConfetti(gState.particles, 464, 62, 22, ['#ffe382', '#ffd449', '#ffffff']);
         if (gState.audio && typeof gState.audio.playPickup === 'function') {
@@ -393,14 +397,19 @@
       gState.pointerId = null;
     }
 
+    function onReplayClick() {
+      playPromptVoice(gState.audio, 'l6MgGearsStart', gState);
+    }
+
     function onCloseClick() {
-      close();
+      close(true);
     }
 
     dom.canvas.addEventListener('pointerdown', onPointerDown);
     dom.canvas.addEventListener('pointermove', onPointerMove);
     dom.canvas.addEventListener('pointerup', onPointerUp);
     dom.canvas.addEventListener('pointercancel', onPointerUp);
+    if (dom.btnReplay) dom.btnReplay.addEventListener('click', onReplayClick);
     if (dom.btnClose) dom.btnClose.addEventListener('click', onCloseClick);
 
     activeGame = {
@@ -560,6 +569,7 @@
         dom.canvas.removeEventListener('pointermove', onPointerMove);
         dom.canvas.removeEventListener('pointerup', onPointerUp);
         dom.canvas.removeEventListener('pointercancel', onPointerUp);
+        if (dom.btnReplay) dom.btnReplay.removeEventListener('click', onReplayClick);
         if (dom.btnClose) dom.btnClose.removeEventListener('click', onCloseClick);
       }
     };
@@ -571,7 +581,7 @@
    * MINIGAME 2: SOLAR SYSTEM POWER-BAR JUMP (Hold & release in Saturn zone!)
    * ======================================================================= */
   function openJumpMinigame(opts) {
-    close();
+    close(false);
     const o = opts || {};
     const dom = getDom();
     if (!dom.overlay || !dom.canvas) return;
@@ -597,6 +607,7 @@
       retryTimer: 0,
       successTimer: 0,
       particles: [],
+      lastVoiceId: null,
       skin: o.skin || 'classic',
       audio: o.audio || null,
       onComplete: o.onComplete || null
@@ -604,16 +615,13 @@
 
     dom.overlay.dataset.game = 'jump';
     dom.overlay.classList.remove('is-hidden');
-    if (dom.title) dom.title.textContent = '🪐 太阳系摸高大挑战';
-    if (dom.badge) dom.badge.textContent = '目标：土星光环';
-    if (dom.feedback) {
-      dom.feedback.textContent = '按住按钮蓄力，能量进入金色土星区时松手起跳！';
-      dom.feedback.className = 'minigame-feedback';
-    }
     if (dom.btnCharge) {
       dom.btnCharge.classList.remove('is-hidden');
-      dom.btnCharge.textContent = '🚀 按住蓄力 · 到金色区松手！';
+      dom.btnCharge.textContent = '🚀 ⬆';
     }
+
+    // Immediately speak kid-friendly instruction when opening Jump minigame!
+    playPromptVoice(jState.audio, 'l6MgJumpStart', jState);
 
     function beginCharge(ev) {
       if (ev) ev.preventDefault();
@@ -623,11 +631,7 @@
       jState.power = 0;
       if (dom.btnCharge) {
         dom.btnCharge.classList.add('is-charging');
-        dom.btnCharge.textContent = '⚡ 蓄力中… 到金色土星区就松手！';
-      }
-      if (dom.feedback) {
-        dom.feedback.textContent = '盯紧右边金色土星区，看准时机松手哦！';
-        dom.feedback.className = 'minigame-feedback';
+        dom.btnCharge.textContent = '⚡ 🌟';
       }
     }
 
@@ -636,7 +640,7 @@
       if (jState.phase !== 'charging') return;
       if (dom.btnCharge) {
         dom.btnCharge.classList.remove('is-charging');
-        dom.btnCharge.textContent = '🚀 按住蓄力 · 到金色区松手！';
+        dom.btnCharge.textContent = '🚀 ⬆';
       }
       jState.phase = 'jumping';
       jState.jumpTimer = 0;
@@ -682,8 +686,12 @@
       }
     }
 
+    function onReplayClick() {
+      playPromptVoice(jState.audio, 'l6MgJumpStart', jState);
+    }
+
     function onCloseClick() {
-      close();
+      close(true);
     }
 
     if (dom.btnCharge) {
@@ -696,15 +704,16 @@
     dom.canvas.addEventListener('pointercancel', releaseCharge);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    if (dom.btnReplay) dom.btnReplay.addEventListener('click', onReplayClick);
     if (dom.btnClose) dom.btnClose.addEventListener('click', onCloseClick);
 
-    // Solar system reference planets along the jump chart (bottom -> top)
+    // Solar system reference planets along the jump chart (bottom -> top, pure visual icons!)
     const PLANETS = [
-      { y: 294, r: 9, col: '#90c2e7', label: '地球', x: 112 },
-      { y: 238, r: 8, col: '#e87a58', label: '火星', x: 96 },
-      { y: 180, r: 15, col: '#e8b36d', label: '木星', x: 118 },
-      { y: 112, r: 14, col: '#ffe27a', label: '土星', x: 224, saturn: true },
-      { y: 54, r: 10, col: '#7ec8e8', label: '海王星', x: 116 }
+      { y: 294, r: 9, col: '#90c2e7', x: 112 },
+      { y: 238, r: 8, col: '#e87a58', x: 96 },
+      { y: 180, r: 15, col: '#e8b36d', x: 118 },
+      { y: 112, r: 14, col: '#ffe27a', x: 224, saturn: true },
+      { y: 54, r: 10, col: '#7ec8e8', x: 116 }
     ];
 
     activeGame = {
@@ -732,31 +741,27 @@
           const prevU = jState.jumpTimer / jState.jumpDur;
           jState.jumpTimer += dt;
           const u = Math.min(1, jState.jumpTimer / jState.jumpDur);
-          // At apex of perfect jump, burst golden Saturn ring sparkles!
+          // At apex of perfect jump, burst golden Saturn ring sparkles & celebrate with voice!
           if (jState.jumpResult === 'perfect' && prevU < 0.5 && u >= 0.5) {
             spawnConfetti(jState.particles, 224, 112, 28, ['#ffe382', '#ff9ec4', '#6fe0f2', '#ffffff']);
             if (jState.audio && typeof jState.audio.playPickup === 'function') {
               jState.audio.playPickup();
             }
+            playPromptVoice(jState.audio, 'l6MgJumpWin', jState);
           }
           if (u >= 1) {
             if (jState.jumpResult === 'perfect') {
               jState.phase = 'success';
               jState.successTimer = 0;
-              if (dom.badge) dom.badge.textContent = '🌟 摸到土星啦！';
-              if (dom.feedback) {
-                dom.feedback.textContent = '🌟 哇！刚好摸到土星光环！太棒啦！';
-                dom.feedback.className = 'minigame-feedback is-success';
-              }
             } else {
               jState.phase = 'retryWait';
               jState.retryTimer = 0;
-              if (dom.feedback) {
-                dom.feedback.textContent = jState.jumpResult === 'low'
-                  ? '差一点点就摸到土星啦！再多蓄一点力试试！'
-                  : '哇，跳太高飞过头啦！进入金色土星区就松手哦！';
-                dom.feedback.className = 'minigame-feedback is-retry';
-              }
+              // Speak clear voice guidance for too-low vs too-high attempts!
+              playPromptVoice(
+                jState.audio,
+                jState.jumpResult === 'low' ? 'l6MgJumpLow' : 'l6MgJumpHigh',
+                jState
+              );
             }
           }
         } else if (jState.phase === 'retryWait') {
@@ -769,7 +774,7 @@
           jState.successTimer += dt;
           if (jState.successTimer >= 1.05) {
             const cb = jState.onComplete;
-            close();
+            close(false);
             if (typeof cb === 'function') cb();
           }
         }
@@ -830,7 +835,7 @@
         ctx.setLineDash([]);
         ctx.restore();
 
-        // Planets along the height chart
+        // Planets along the height chart (pure storybook art — zero text!)
         PLANETS.forEach(function (pl) {
           ctx.save();
           if (pl.saturn) {
@@ -852,7 +857,7 @@
           ctx.stroke();
 
           if (pl.saturn) {
-            // Iconic golden Saturn ring
+            // Iconic golden Saturn ring + pulsing star marker
             ctx.strokeStyle = '#fff0a8';
             ctx.lineWidth = 4.2;
             ctx.beginPath();
@@ -861,12 +866,8 @@
             ctx.strokeStyle = INK;
             ctx.lineWidth = 1.4;
             ctx.stroke();
+            drawStarBadge(ctx, pl.x + 44, pl.y, 12, true, t, INK);
           }
-
-          ctx.fillStyle = pl.saturn ? '#ffe985' : 'rgba(225, 238, 255, 0.85)';
-          ctx.font = (pl.saturn ? '800 14px ' : '700 12px ') + ((C && C.FONT_FAMILY) || 'sans-serif');
-          ctx.textAlign = 'left';
-          ctx.fillText(pl.saturn ? '★ 土星目标' : pl.label, pl.x + (pl.saturn ? 34 : pl.r + 8), pl.y + 4);
           ctx.restore();
         });
 
@@ -918,11 +919,11 @@
           ctx.restore();
         }
 
-        // Right-side Giant Vertical Power Charge Meter (蓄力条)
+        // Right-side Giant Vertical Power Charge Meter
         const mx = 456;
-        const my = 42;
-        const mw = 46;
-        const mh = 286;
+        const my = 40;
+        const mw = 48;
+        const mh = 290;
 
         // Meter dark outer casing
         if (P && typeof P.fillStrokeRounded === 'function') {
@@ -930,7 +931,7 @@
           P.fillStrokeRounded(ctx, mx, my, mw, mh, 12, '#0c1532', INK, 2.0);
         }
 
-        // Highlighted Golden Saturn Target Zone inside the tube (66%..86%)
+        // Highlighted Golden Star Target Zone inside the tube (66%..86%)
         const zTop = my + mh * (1 - TARGET_MAX);
         const zBot = my + mh * (1 - TARGET_MIN);
         const zH = zBot - zTop;
@@ -981,16 +982,8 @@
           ctx.restore();
         }
 
-        // Right-side Target Label ("金色区")
-        ctx.save();
-        ctx.fillStyle = '#ffe985';
-        ctx.font = '800 12px ' + ((C && C.FONT_FAMILY) || 'sans-serif');
-        ctx.textAlign = 'center';
-        ctx.fillText('★', mx + mw / 2, zTop + zH / 2 + 5);
-        ctx.fillStyle = '#dbeaff';
-        ctx.font = '700 12px ' + ((C && C.FONT_FAMILY) || 'sans-serif');
-        ctx.fillText('蓄力条', mx + mw / 2, my - 14);
-        ctx.restore();
+        // Prominent glowing golden 5-point Star right inside the target zone ("星星的位置"!)
+        drawStarBadge(ctx, mx + mw / 2, zTop + zH / 2, 13.5, true, t + 0.5, INK);
 
         drawParticles(ctx, jState.particles);
       },
@@ -1005,6 +998,7 @@
         dom.canvas.removeEventListener('pointercancel', releaseCharge);
         window.removeEventListener('keydown', onKeyDown);
         window.removeEventListener('keyup', onKeyUp);
+        if (dom.btnReplay) dom.btnReplay.removeEventListener('click', onReplayClick);
         if (dom.btnClose) dom.btnClose.removeEventListener('click', onCloseClick);
       }
     };

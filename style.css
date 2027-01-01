@@ -1255,50 +1255,53 @@ body {
 }
 
 .story-card-minigame {
-  width: min(760px, 94%);
-  padding: 18px 24px 18px;
+  width: min(740px, 94%);
+  padding: 20px 24px 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-}
-
-.minigame-header {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 12px;
-  flex-wrap: wrap;
-  padding: 0 36px;
 }
 
-.minigame-title {
-  margin: 0;
-  font-size: 24px;
-}
-
-.minigame-badge {
+.minigame-replay-btn {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2.2px solid #3b2e35;
+  background: linear-gradient(180deg, #fff5cc 0%, #ffd866 100%);
+  color: #3b2e35;
+  font-size: 18px;
+  line-height: 1;
   display: inline-flex;
   align-items: center;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #1b7285 0%, #135565 100%);
-  color: #fff8de;
-  font-size: 14px;
-  font-weight: 800;
-  box-shadow: 0 2px 8px rgba(18, 70, 84, 0.25);
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(59, 46, 53, 0.28);
+  z-index: 4;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.minigame-replay-btn:hover {
+  filter: brightness(1.06);
+}
+
+.minigame-replay-btn:active {
+  transform: translateY(2px) scale(0.95);
 }
 
 .minigame-stage {
   width: 100%;
+  padding-top: 28px;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
 #minigame-canvas {
-  width: min(640px, 100%);
+  width: min(650px, 100%);
   height: auto;
   aspect-ratio: 560 / 380;
   border-radius: 18px;
@@ -1320,36 +1323,24 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
 }
 
-.minigame-feedback {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: #4b3d46;
-  min-height: 24px;
-  line-height: 1.4;
-}
-
-.minigame-feedback.is-success {
-  color: #1c7c54;
-}
-
-.minigame-feedback.is-retry {
-  color: #c8523d;
+.minigame-footer:has(.is-hidden) {
+  display: none;
 }
 
 .minigame-charge-btn {
-  width: min(380px, 100%);
-  padding: 13px 22px;
-  font-size: 17px;
+  width: min(260px, 82%);
+  padding: 12px 24px;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: 4px;
   font-weight: 800;
   border-radius: 999px;
   background: linear-gradient(180deg, #ffb84d 0%, #ef8335 100%);
   color: #fffdf8;
   border: 2.5px solid #3b2e35;
-  box-shadow: 0 4px 0 #8a4318;
+  box-shadow: 0 5px 0 #8a4318;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -1358,9 +1349,9 @@ body {
 
 .minigame-charge-btn.is-charging,
 .minigame-charge-btn:active {
-  transform: translateY(3px) scale(0.985);
+  transform: translateY(3px) scale(0.98);
   box-shadow: 0 1px 0 #8a4318;
-  filter: brightness(1.08);
+  filter: brightness(1.1);
 }
 
 .minigame-charge-btn.is-hidden {
@@ -1374,49 +1365,38 @@ body {
     width: min(640px, 96%);
     max-height: 96%;
     padding: 8px 14px 10px;
-    gap: 6px;
+    gap: 8px;
     overflow: hidden;
   }
 
-  .minigame-header {
-    gap: 8px;
-    padding: 0 32px;
+  .minigame-replay-btn {
+    top: 8px;
+    left: 8px;
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
   }
 
-  .minigame-title {
-    font-size: 17px;
-  }
-
-  .minigame-badge {
-    font-size: 12px;
-    padding: 3px 10px;
+  .minigame-stage {
+    padding-top: 10px;
   }
 
   #minigame-canvas {
     width: auto;
-    height: min(230px, 56dvh);
+    height: min(290px, 74dvh);
     max-width: 100%;
     border-radius: 14px;
     border-width: 2.2px;
   }
 
   #overlay-minigame[data-game="jump"] #minigame-canvas {
-    height: min(198px, 48dvh);
-  }
-
-  .minigame-footer {
-    gap: 5px;
-  }
-
-  .minigame-feedback {
-    font-size: 12.5px;
-    min-height: 18px;
+    height: min(232px, 58dvh);
   }
 
   .minigame-charge-btn {
-    width: min(320px, 100%);
-    padding: 8px 16px;
-    font-size: 14px;
+    width: min(220px, 75%);
+    padding: 7px 18px;
+    font-size: 22px;
   }
 }
 
