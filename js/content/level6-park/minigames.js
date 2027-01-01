@@ -43,12 +43,47 @@
     };
   }
 
-  function playPromptVoice(audio, voiceId, stateObj) {
+  function playPromptVoice(audio, voiceId, stateObj, opts) {
     if (!voiceId) return false;
-    if (stateObj) stateObj.lastVoiceId = voiceId;
+    const o = opts || {};
+    const interrupt = o.interrupt !== false;
     const A = audio || window.LydiaGame.Audio;
-    if (!A || typeof A.playVoice !== 'function') return false;
-    return A.playVoice(voiceId);
+    if (!A || typeof A.playVoice !== 'function') {
+      if (stateObj) stateObj.lastVoiceId = voiceId;
+      return false;
+    }
+
+    if (stateObj && !interrupt && stateObj.voicePlaying) {
+      // Never cut off an ongoing instruction/cheer — queue the latest milestone to play right after!
+      stateObj.queuedVoiceId = voiceId;
+      return true;
+    }
+
+    if (stateObj) {
+      stateObj.lastVoiceId = voiceId;
+      stateObj.queuedVoiceId = null;
+      stateObj.voicePlaying = true;
+      stateObj.voiceGen = (stateObj.voiceGen || 0) + 1;
+    }
+    const myGen = stateObj ? stateObj.voiceGen : 0;
+
+    const started = A.playVoice(voiceId, function () {
+      if (!stateObj || stateObj.voiceGen !== myGen) return;
+      stateObj.voicePlaying = false;
+      if (!activeGame || activeGame.state !== stateObj || stateObj.completed) {
+        stateObj.queuedVoiceId = null;
+        return;
+      }
+      if (stateObj.queuedVoiceId) {
+        const nextId = stateObj.queuedVoiceId;
+        stateObj.queuedVoiceId = null;
+        playPromptVoice(audio, nextId, stateObj, { interrupt: true });
+      }
+    });
+    if (!started && stateObj) {
+      stateObj.voicePlaying = false;
+    }
+    return started;
   }
 
   function spawnConfetti(list, cx, cy, count, colors) {
@@ -214,6 +249,11 @@
       rafId = null;
     }
     const prevAudio = activeGame && activeGame.state && activeGame.state.audio;
+    if (activeGame && activeGame.state) {
+      activeGame.state.queuedVoiceId = null;
+      activeGame.state.voicePlaying = false;
+      activeGame.state.voiceGen = (activeGame.state.voiceGen || 0) + 1;
+    }
     const dom = getDom();
     if (activeGame && typeof activeGame.teardown === 'function') {
       activeGame.teardown();
@@ -261,7 +301,7 @@
   }
 
   /* =========================================================================
-   * MINIGAME 1: SPACE GEARS CRANK (Drag crank handle for 3 full rotations!)
+   * MINIGAME 1: SPACE GEARS CRANK (3 turns per star -> 9 turns for 3 stars!)
    * ======================================================================= */
   function openGearsMinigame(opts) {
     close(false);
@@ -272,7 +312,9 @@
     const INK = (window.LydiaGame.Constants && window.LydiaGame.Constants.INK) || '#3b2e35';
     const P = window.LydiaGame.Art && window.LydiaGame.Art.Primitives;
 
-    const TARGET_TURNS = 3;
+    const TARGET_STARS = 3;
+    const TURNS_PER_STAR = 3;
+    const TOTAL_TARGET_TURNS = TARGET_STARS * TURNS_PER_STAR; // 9 full turns total so voice guidance never clips!
     const MAIN_CX = 216;
     const MAIN_CY = 198;
     const MAIN_OUTER = 112;
@@ -286,6 +328,8 @@
       totalAbsRad: 0,
       lastTickBucket: 0,
       litStars: 0,
+      turnsPerStar: TURNS_PER_STAR,
+      totalTargetTurns: TOTAL_TARGET_TURNS,
       dragging: false,
       pointerId: null,
       lastPointerAngle: 0,
@@ -293,6 +337,9 @@
       completeTimer: 0,
       particles: [],
       lastVoiceId: null,
+      queuedVoiceId: null,
+      voicePlaying: false,
+      voiceGen: 0,
       audio: o.audio || null,
       onComplete: o.onComplete || null
     };
@@ -302,7 +349,7 @@
     if (dom.btnCharge) dom.btnCharge.classList.add('is-hidden');
 
     // Immediately speak kid-friendly instruction when opening Gears minigame!
-    playPromptVoice(gState.audio, 'l6MgGearsStart', gState);
+    playPromptVoice(gState.audio, 'l6MgGearsStart', gState, { interrupt: true });
 
     function getCrankPos() {
       return {
@@ -333,7 +380,7 @@
       }
 
       const turns = gState.totalAbsRad / (Math.PI * 2);
-      const wholeStars = Math.min(TARGET_TURNS, Math.floor(turns + 0.001));
+      const wholeStars = Math.min(TARGET_STARS, Math.floor(turns / TURNS_PER_STAR + 0.001));
       if (wholeStars > gState.litStars) {
         gState.litStars = wholeStars;
         const starX = 412 + (wholeStars - 1) * 52;
@@ -342,16 +389,17 @@
           gState.audio.playPickup();
         }
         if (wholeStars === 1) {
-          playPromptVoice(gState.audio, 'l6MgGearsStar1', gState);
+          playPromptVoice(gState.audio, 'l6MgGearsStar1', gState, { interrupt: false });
         } else if (wholeStars === 2) {
-          playPromptVoice(gState.audio, 'l6MgGearsStar2', gState);
+          playPromptVoice(gState.audio, 'l6MgGearsStar2', gState, { interrupt: false });
         }
       }
 
-      if (turns >= TARGET_TURNS && !gState.completed) {
+      if (turns >= TOTAL_TARGET_TURNS && !gState.completed) {
         gState.completed = true;
         gState.dragging = false;
         gState.completeTimer = 0;
+        gState.queuedVoiceId = null;
         spawnConfetti(gState.particles, MAIN_CX, MAIN_CY, 26, ['#ffe382', '#ff9ec4', '#6fe0f2', '#ffffff']);
         spawnConfetti(gState.particles, 464, 62, 22, ['#ffe382', '#ffd449', '#ffffff']);
         if (gState.audio && typeof gState.audio.playPickup === 'function') {
@@ -540,13 +588,13 @@
         ctx.fill();
         ctx.restore();
 
-        // Top-right 3 Rocket Star Indicators (light up 1..3 as player turns!)
-        for (let s = 0; s < TARGET_TURNS; s++) {
+        // Top-right 3 Rocket Star Indicators (1 star every 3 turns!)
+        for (let s = 0; s < TARGET_STARS; s++) {
           drawStarBadge(ctx, 412 + s * 52, 62, 20, s < gState.litStars, t + s * 0.4, INK);
         }
 
-        // Bottom-right vertical/horizontal circular progress gauge
-        const turnsPct = Math.min(1, gState.totalAbsRad / (Math.PI * 2 * TARGET_TURNS));
+        // Bottom-right circular progress gauge across all 9 turns
+        const turnsPct = Math.min(1, gState.totalAbsRad / (Math.PI * 2 * TOTAL_TARGET_TURNS));
         const barX = 368;
         const barY = 336;
         const barW = 166;

@@ -183,7 +183,7 @@
           type: 'action',
           label: 'Miso 小狗',
           actionVerb: '摸摸打招呼',
-          rect: { x: 880, y: 505, w: 104, h: 98 },
+          rect: { x: 860, y: 462, w: 148, h: 140 },
           walkTargetX: 830,
           faceDir: 1,
           visible: function (state) {

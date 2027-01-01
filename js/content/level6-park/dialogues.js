@@ -164,7 +164,7 @@
   const minigameVoices = {
     gearsStart: { speaker: 'lydia', text: '快按住红色的摇柄，一圈一圈地转动黄色大齿轮，把三颗星星都点亮吧！', voiceId: 'l6MgGearsStart' },
     gearsStar1: { speaker: 'lydia', text: '哇，第一颗星星亮啦！继续转圈圈哦！', voiceId: 'l6MgGearsStar1' },
-    gearsStar2: { speaker: 'lydia', text: '太棒啦，第二颗星星也亮了，还差最后一圈，加油！', voiceId: 'l6MgGearsStar2' },
+    gearsStar2: { speaker: 'lydia', text: '太棒啦，第二颗星星也亮了，还差最后一颗星星，加油！', voiceId: 'l6MgGearsStar2' },
     jumpStart: { speaker: 'lydia', text: '按住下面的大按钮蓄力，等能量升到星星的位置就松开，跳起来摸土星吧！', voiceId: 'l6MgJumpStart' },
     jumpLow: { speaker: 'lydia', text: '哎呀，力气差一点点哦！再多按住一会儿，等能量到星星的位置再松开试试！', voiceId: 'l6MgJumpLow' },
     jumpHigh: { speaker: 'lydia', text: '哇，用力太猛跳太高啦！能量刚到星星的位置就要快点松开哦！', voiceId: 'l6MgJumpHigh' },

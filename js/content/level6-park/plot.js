@@ -63,9 +63,11 @@
       const hs = room.hotspots[i];
       if (hs.id === 'park_miso' && chars.miso) {
         const mx = chars.miso.x;
-        hs.rect.x = Math.round(mx - 54);
-        hs.rect.y = 504;
-        hs.walkTargetX = Math.max(165, Math.min(1130, Math.round(mx + (state.lydia.x <= mx ? -86 : 86))));
+        hs.rect.x = Math.round(mx - 74);
+        hs.rect.y = 462;
+        hs.rect.w = 148;
+        hs.rect.h = 140;
+        hs.walkTargetX = Math.max(165, Math.min(1130, Math.round(mx + (state.lydia.x <= mx ? -102 : 102))));
         hs.faceDir = state.lydia.x <= mx ? 1 : -1;
       } else if (hs.id === 'park_miso_owner' && chars.misoOwner) {
         const ox = chars.misoOwner.x;
@@ -118,8 +120,8 @@
         // Return warmly on the right side to wave goodbye when Lydia heads home!
         plot.misoOffscreen = false;
         plot.misoOffscreenTimer = 0;
-        owner.x = 1040;
-        miso.x = 928;
+        owner.x = 1046;
+        miso.x = 908;
         owner.faceDir = -1;
         miso.faceDir = -1;
         owner.walking = false;
@@ -134,12 +136,12 @@
         plot.misoPatrolDir = nextDir;
         if (nextDir > 0) {
           // Enter from far-left edge strolling right
-          owner.x = -135;
-          miso.x = -23;
+          owner.x = -168;
+          miso.x = -30;
         } else {
           // Enter from far-right edge strolling left
-          owner.x = 1415;
-          miso.x = 1303;
+          owner.x = 1448;
+          miso.x = 1310;
         }
         owner.faceDir = nextDir;
         miso.faceDir = nextDir;
@@ -182,8 +184,8 @@
     owner.x += dir * speed * dt;
     owner.walkPhase = (owner.walkPhase || 0) + dt * 5.6;
 
-    // Keep Miso trotting cheerfully ~112px ahead of her owner on the leash!
-    const desiredMisoX = owner.x + dir * 112;
+    // Keep adult Labrador Miso trotting comfortably ~138px ahead of her owner on the leash!
+    const desiredMisoX = owner.x + dir * 138;
     const dx = desiredMisoX - miso.x;
     if (Math.abs(dx) > 3) {
       const dogStep = Math.sign(dx) * Math.min(Math.abs(dx), 145 * dt);
@@ -199,7 +201,7 @@
     }
 
     // Once both Owner & Miso walk completely out of the frame, rest off-screen before the next walk!
-    if ((dir < 0 && owner.x <= -140) || (dir > 0 && owner.x >= 1420)) {
+    if ((dir < 0 && owner.x <= -170) || (dir > 0 && owner.x >= 1450)) {
       plot.misoOffscreen = true;
       plot.misoOffscreenTimer = 7.5;
       owner.walking = false;
@@ -442,7 +444,7 @@
         fanfan: { room: 'space_park', x: 532, faceDir: -1, pose: 'wave', walking: false, walkPhase: 0 },
         linlin: { room: 'space_park', x: 648, faceDir: -1, pose: 'happy', walking: false, walkPhase: 0 },
         misoOwner: { room: 'space_park', x: 1165, faceDir: -1, pose: 'idle', walking: true, walkPhase: 0 },
-        miso: { room: 'space_park', x: 1053, faceDir: -1, pose: 'idle', walking: true, walkPhase: 0 }
+        miso: { room: 'space_park', x: 1027, faceDir: -1, pose: 'idle', walking: true, walkPhase: 0 }
       };
     },
     getMainTask: function (state) {

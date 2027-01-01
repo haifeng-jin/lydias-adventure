@@ -1163,12 +1163,14 @@
     };
   }
 
+  const MISO_SCALE = 1.52;
+
   function getHarnessRingPos(x, y, faceDir, t, opts) {
     const dir = faceDir == null ? 1 : (faceDir >= 0 ? 1 : -1);
     const m = t != null ? computeMisoMotion(t, opts) : { bodyY: 0, shiverX: 0 };
-    // Exact center of brass D-ring mounted atop Miso's pink harness vest
-    const localX = -4.5 + m.shiverX;
-    const localY = -62.0 + m.bodyY;
+    // Exact center of brass D-ring mounted atop Miso's pink harness vest (scaled to adult Labrador size)
+    const localX = (-4.5 + m.shiverX) * MISO_SCALE;
+    const localY = (-62.0 + m.bodyY) * MISO_SCALE;
     return {
       x: x + dir * localX,
       y: y + localY
@@ -1245,7 +1247,7 @@
   }
 
   /**
-   * Miso — friendly white/cream Labrador Retriever (~82px tall at ground y)
+   * Miso — friendly adult white/cream Labrador Retriever (~126px tall, scaled 1.52x to match child stature)
    * wearing a snug pink dog harness vest (#f084a8) with a crisp US flag patch & brass D-ring,
    * smooth 4-leg diagonal walking cycle, wagging tail, blinking & barking/talking mouth!
    */
@@ -1262,9 +1264,9 @@
       const blink = m.isSleep || ((t + 1.3) % 3.9) > 3.76;
 
       ctx.save();
-      P.drawShadowEllipse(ctx, x, y + 4, 38, 8.5, 0.22);
-      ctx.translate(x + dir * m.shiverX, y);
-      ctx.scale(dir, 1);
+      P.drawShadowEllipse(ctx, x, y + 5, 56, 11.5, 0.22);
+      ctx.translate(x + dir * m.shiverX * MISO_SCALE, y);
+      ctx.scale(dir * MISO_SCALE, MISO_SCALE);
 
       const furMain = '#faf3e4';
       const furLight = '#fffdf8';

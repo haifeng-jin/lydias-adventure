@@ -1932,62 +1932,50 @@
     }
 
     const linlin = state.characters && state.characters.linlin;
-    if (linlin) {
-      if (plot.hideSeekRound === 1 && plot.linlinHiding) {
-        // Round 1 hiding spot: crouched giggling behind the foreground charcoal park bench!
-        const lx = 906 + Math.sin(time * 3.6) * 2.5;
-        const ly = 652 + Math.sin(time * 4.4) * 3.2;
-        L6Chars.drawLinlin(ctx, lx, ly, time, {
-          faceDir: -1,
-          pose: 'hiding',
-          state: state,
-          charId: 'linlin'
-        });
-      } else if (!plot.linlinHiding) {
-        if (plot.slideAnimating && evalSlide) {
-          if (st >= 1.40 && st < 2.70) {
-            // Linlin seated & sliding smoothly down the curved deep-teal slide!
-            const uL = Math.min(1, (st - 1.40) / 1.30);
-            const ptL = evalSlide(uL);
-            ctx.save();
-            ctx.translate(ptL.x, ptL.y + 36);
-            ctx.rotate(0.18 * (1 - uL * 0.55));
-            ctx.scale(0.90, 0.90);
-            L6Chars.drawLinlin(ctx, 0, 0, time, {
-              faceDir: 1,
-              pose: 'slide',
-              noShadow: true,
-              state: state,
-              charId: 'linlin'
-            });
-            ctx.restore();
-          } else if (st >= 2.70) {
-            // Linlin landed at the slide exit, cheering with Lydia & Fanfan!
-            L6Chars.drawLinlin(ctx, 632, C.WALK_Y, time, {
-              faceDir: 1,
-              pose: 'happy',
-              state: state,
-              charId: 'linlin'
-            });
-          }
-          // When st < 1.40, Linlin is inside the upper slide hood waiting her turn!
-        } else {
-          const lx = linlin.x != null ? linlin.x : 650;
-          const ly = C.WALK_Y - (plot.linlinJumpY || 0) - linPopArc;
-          const linSpeech = Skel ? Skel.getSpeakerSpeech(state, 'linlin') : null;
-          const linPose = (plot.jumpAnimating || linPopArc > 2) ? 'happy' : (linlin.pose || 'idle');
-          Chars.drawCharacterWithSkinMagic(ctx, state, 'linlin', lx, ly, time, function () {
-            L6Chars.drawLinlin(ctx, lx, ly, time, {
-              faceDir: linlin.faceDir != null ? linlin.faceDir : -1,
-              pose: linPose,
-              walking: Boolean(linlin.walking),
-              walkPhase: linlin.walkPhase || 0,
-              speech: linSpeech,
-              state: state,
-              charId: 'linlin'
-            });
+    if (linlin && !plot.linlinHiding) {
+      if (plot.slideAnimating && evalSlide) {
+        if (st >= 1.40 && st < 2.70) {
+          // Linlin seated & sliding smoothly down the curved deep-teal slide!
+          const uL = Math.min(1, (st - 1.40) / 1.30);
+          const ptL = evalSlide(uL);
+          ctx.save();
+          ctx.translate(ptL.x, ptL.y + 36);
+          ctx.rotate(0.18 * (1 - uL * 0.55));
+          ctx.scale(0.90, 0.90);
+          L6Chars.drawLinlin(ctx, 0, 0, time, {
+            faceDir: 1,
+            pose: 'slide',
+            noShadow: true,
+            state: state,
+            charId: 'linlin'
+          });
+          ctx.restore();
+        } else if (st >= 2.70) {
+          // Linlin landed at the slide exit, cheering with Lydia & Fanfan!
+          L6Chars.drawLinlin(ctx, 632, C.WALK_Y, time, {
+            faceDir: 1,
+            pose: 'happy',
+            state: state,
+            charId: 'linlin'
           });
         }
+        // When st < 1.40, Linlin is inside the upper slide hood waiting her turn!
+      } else {
+        const lx = linlin.x != null ? linlin.x : 650;
+        const ly = C.WALK_Y - (plot.linlinJumpY || 0) - linPopArc;
+        const linSpeech = Skel ? Skel.getSpeakerSpeech(state, 'linlin') : null;
+        const linPose = (plot.jumpAnimating || linPopArc > 2) ? 'happy' : (linlin.pose || 'idle');
+        Chars.drawCharacterWithSkinMagic(ctx, state, 'linlin', lx, ly, time, function () {
+          L6Chars.drawLinlin(ctx, lx, ly, time, {
+            faceDir: linlin.faceDir != null ? linlin.faceDir : -1,
+            pose: linPose,
+            walking: Boolean(linlin.walking),
+            walkPhase: linlin.walkPhase || 0,
+            speech: linSpeech,
+            state: state,
+            charId: 'linlin'
+          });
+        });
       }
     }
 
@@ -2063,11 +2051,29 @@
   function renderForeground(ctx, state, t) {
     const room = state && state.currentRoom;
     if (room && room !== 'space_park') return;
+    const plot = (state && state.plot) || {};
+    const time = t || 0;
+
+    // Round 1 hiding Linlin crouches directly behind the foreground park bench (y = 652),
+    // which is closer to the camera than Miso, Miso's Owner, and Lydia (y = 594) —
+    // so she renders IN FRONT of strolling characters and BEHIND the foreground bench!
+    const L6Chars = window.LydiaGame.Art && window.LydiaGame.Art.Level6Characters;
+    const linlin = state && state.characters && state.characters.linlin;
+    if (linlin && L6Chars && plot.hideSeekRound === 1 && plot.linlinHiding) {
+      const lx = 906 + Math.sin(time * 3.6) * 2.5;
+      const ly = 652 + Math.sin(time * 4.4) * 3.2;
+      L6Chars.drawLinlin(ctx, lx, ly, time, {
+        faceDir: -1,
+        pose: 'hiding',
+        state: state,
+        charId: 'linlin'
+      });
+    }
+
     drawParkForeground(ctx, state, t);
 
     // Gentle sparkle cues ONLY for post-hide-and-seek playground activities (zero spoiler sparkles during Hide & Seek!)
     const P = window.LydiaGame.Art.Primitives;
-    const plot = (state && state.plot) || {};
     if (P && typeof P.drawSparkles === 'function') {
       if (plot.hideSeekRound === 1 || plot.hideSeekRound === 2) {
         return;
