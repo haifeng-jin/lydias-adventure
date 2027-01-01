@@ -268,9 +268,66 @@
   }
 
   /**
+   * Reveals a hiding friend AFTER Lydia finishes her deduction line (or flushes
+   * silently if the player immediately clicks the second friend's hiding spot).
+   */
+  function executePendingReveal(plotCtx, silent) {
+    const state = plotCtx.state;
+    const plot = state && state.plot;
+    if (!plot || !plot.pendingReveal) return false;
+    const cfg = plot.pendingReveal;
+    plot.pendingReveal = null;
+
+    plot[cfg.hiderKey] = false;
+    const ch = state.characters && state.characters[cfg.charId];
+    if (ch) {
+      ch.x = cfg.landX;
+      ch.faceDir = cfg.landFaceDir != null ? cfg.landFaceDir : (state.lydia.x < cfg.landX ? -1 : 1);
+      ch.pose = 'happy';
+    }
+    plot[cfg.popTimerKey] = 0.52;
+
+    if (plotCtx.audio) {
+      if (typeof plotCtx.audio.playSfx === 'function') {
+        plotCtx.audio.playSfx('boingJump');
+      } else if (typeof plotCtx.audio.playPickup === 'function') {
+        plotCtx.audio.playPickup();
+      }
+    }
+    const colors = cfg.colors || ['#ffe382', '#9be2f5', '#ffffff'];
+    plotCtx.spawnPickupParticles(cfg.fxX, cfg.fxY, colors);
+    plotCtx.spawnPickupParticles(cfg.landX, 515, colors);
+    plotCtx.syncHud();
+
+    if (!silent && cfg.replyLine) {
+      plotCtx.startDialogue([cfg.replyLine], function () {
+        checkHideSeekRoundDone(plotCtx);
+      });
+    }
+    return true;
+  }
+
+  /**
+   * Starts a Hide & Seek discovery: Lydia delivers her deduction line FIRST while
+   * the friend stays visibly hidden, then the friend pops out when Lydia finishes!
+   */
+  function startHideDiscovery(plotCtx, cfg) {
+    const state = plotCtx.state;
+    const plot = state && state.plot;
+    if (!plot) return;
+    if (plot.pendingReveal) {
+      executePendingReveal(plotCtx, true);
+    }
+    plot.pendingReveal = cfg;
+    plotCtx.startDialogue([cfg.deductionLine], function () {
+      executePendingReveal(plotCtx, false);
+    });
+  }
+
+  /**
    * Self-healing Hide & Seek progression guard: even if the player clicks another
    * hotspot/NPC mid-dialogue (cancelling an unlocked dialogue's onComplete), the
-   * moment dialogue clears this guarantees the next Hide & Seek stage ALWAYS advances!
+   * moment dialogue clears this guarantees any pending reveal or next stage ALWAYS advances!
    */
   function ensureHideSeekProgress(plotCtx) {
     const state = plotCtx.state;
@@ -279,6 +336,10 @@
     const Dialogue = window.LydiaGame.Dialogue;
     if (Dialogue && Dialogue.isActive(state)) return;
 
+    if (plot.pendingReveal) {
+      executePendingReveal(plotCtx, false);
+      return;
+    }
     if (plot.pendingHideSeekNext === 'start_r1') {
       plot.pendingHideSeekNext = null;
       startHideSeekRound(plotCtx, 1);
@@ -299,13 +360,13 @@
   }
 
   function evalSlidePoint(u) {
-    // Follows the curved deep-teal slide trough smoothly from top hood to ground exit!
+    // Follows the exact glossy sunlit deep-teal slide trough centerline from upper hood to exit lip!
     const t = Math.max(0, Math.min(1, u));
     const omt = 1 - t;
-    const x0 = 420, y0 = 326;
-    const x1 = 468, y1 = 408;
-    const x2 = 576, y2 = 482;
-    const x3 = 690, y3 = 562;
+    const x0 = 422, y0 = 304;
+    const x1 = 466, y1 = 388;
+    const x2 = 568, y2 = 468;
+    const x3 = 686, y3 = 536;
     const x = omt * omt * omt * x0 + 3 * omt * omt * t * x1 + 3 * omt * t * t * x2 + t * t * t * x3;
     const y = omt * omt * omt * y0 + 3 * omt * omt * t * y1 + 3 * omt * t * t * y2 + t * t * t * y3;
     return { x: x, y: y };
@@ -313,6 +374,7 @@
 
   window.LydiaGame.Content.Level6Park = {
     id: 6,
+    evalSlidePoint: evalSlidePoint,
     meta: {
       numLabel: '第六关',
       title: '🛴 周六公园',
@@ -341,8 +403,11 @@
         hideSeekRound: 0,
         round1Done: false,
         pendingHideSeekNext: null,
+        pendingReveal: null,
         fanfanHiding: false,
         linlinHiding: false,
+        fanfanPopTimer: 0,
+        linlinPopTimer: 0,
         hideSeekDone: false,
         gearsReady: false,
         gearsDone: false,
@@ -355,6 +420,11 @@
         linlinJumpY: 0,
         slideAnimating: false,
         slideTimer: 0,
+        slideLydiaLanded: false,
+        slideFanfanLaunched: false,
+        slideFanfanLanded: false,
+        slideLinlinLaunched: false,
+        slideLinlinLanded: false,
         slideDone: false,
         misoPatrolDir: -1,
         misoOffscreen: false,
@@ -468,23 +538,38 @@
       }
 
       if (plot.slideAnimating) {
-        const u = Math.min(1, (plot.slideTimer || 0) / 1.55);
-        const pt = evalSlidePoint(u);
-        const proxyState = Object.assign({}, state, {
-          lydia: Object.assign({}, state.lydia, {
-            x: 0,
-            y: C.WALK_Y,
-            faceDir: 1,
-            animState: 'happy'
-          })
-        });
-        ctx.save();
-        ctx.translate(pt.x, pt.y + 8);
-        ctx.rotate(0.24 * (1 - u * 0.65));
-        ctx.scale(0.92, 0.92);
-        ctx.translate(0, -C.WALK_Y);
-        Chars.drawLydia(ctx, proxyState, t, {});
-        ctx.restore();
+        const st = plot.slideTimer || 0;
+        if (st < 1.30) {
+          const u = Math.min(1, st / 1.30);
+          const pt = evalSlidePoint(u);
+          const proxyState = Object.assign({}, state, {
+            lydia: Object.assign({}, state.lydia, {
+              x: 0,
+              y: C.WALK_Y,
+              faceDir: 1,
+              animState: 'slide',
+              slideCustomPos: true
+            })
+          });
+          ctx.save();
+          ctx.translate(pt.x, pt.y + 38);
+          ctx.rotate(0.18 * (1 - u * 0.55));
+          ctx.scale(0.90, 0.90);
+          ctx.translate(0, -C.WALK_Y);
+          Chars.drawLydia(ctx, proxyState, t, {});
+          ctx.restore();
+        } else {
+          // Lydia landed cleanly at the exit, standing & cheering as Fanfan and Linlin swoosh down!
+          const cheerState = Object.assign({}, state, {
+            lydia: Object.assign({}, state.lydia, {
+              x: 746,
+              y: C.WALK_Y,
+              faceDir: -1,
+              animState: 'happy'
+            })
+          });
+          Chars.drawLydia(ctx, cheerState, t, {});
+        }
         return;
       }
 
@@ -539,6 +624,12 @@
 
       if (plot.gearsSpinTimer > 0) {
         plot.gearsSpinTimer = Math.max(0, plot.gearsSpinTimer - dt);
+      }
+      if (plot.fanfanPopTimer > 0) {
+        plot.fanfanPopTimer = Math.max(0, plot.fanfanPopTimer - dt);
+      }
+      if (plot.linlinPopTimer > 0) {
+        plot.linlinPopTimer = Math.max(0, plot.linlinPopTimer - dt);
       }
 
       // Scooter ride OUT of garage -> transitions cleanly into Space Park!
@@ -641,28 +732,53 @@
         return true;
       }
 
-      // Curved Teal Slide swoosh animation
+      // Curved Teal Slide staggered 3-kid seated parade (Lydia -> Fanfan -> Linlin)!
       if (plot.slideAnimating) {
         plot.slideTimer += dt;
-        const dur = 1.55;
-        const u = Math.min(1, plot.slideTimer / dur);
-        if (u >= 1) {
+        const st = plot.slideTimer;
+        const audio = plotCtx.audio;
+
+        if (st >= 0.70 && !plot.slideFanfanLaunched) {
+          plot.slideFanfanLaunched = true;
+          if (audio && typeof audio.playSfx === 'function') {
+            audio.playSfx('scooterGlide');
+          }
+        }
+        if (st >= 1.30 && !plot.slideLydiaLanded) {
+          plot.slideLydiaLanded = true;
+          plotCtx.spawnPickupParticles(720, 550, ['#38a7bc', '#ffe382', '#ff9ec4', '#ffffff']);
+        }
+        if (st >= 1.40 && !plot.slideLinlinLaunched) {
+          plot.slideLinlinLaunched = true;
+          if (audio && typeof audio.playSfx === 'function') {
+            audio.playSfx('scooterGlide');
+          }
+        }
+        if (st >= 2.00 && !plot.slideFanfanLanded) {
+          plot.slideFanfanLanded = true;
+          plotCtx.spawnPickupParticles(800, 550, ['#ffe382', '#9be2f5', '#ffffff']);
+        }
+        if (st >= 2.70 && !plot.slideLinlinLanded) {
+          plot.slideLinlinLanded = true;
+          plotCtx.spawnPickupParticles(636, 550, ['#ffbfd8', '#ffe382', '#ffffff']);
+        }
+
+        if (st >= 2.95) {
           plot.slideAnimating = false;
-          state.lydia.x = 704;
-          state.lydia.targetX = 704;
+          state.lydia.x = 746;
+          state.lydia.targetX = 746;
           state.lydia.faceDir = -1;
           state.lydia.animState = 'happy';
-          plotCtx.spawnPickupParticles(695, 555, ['#38a7bc', '#ffe382', '#ff9ec4', '#ffffff']);
           const firstTime = !plot.slideDone;
           plot.slideDone = true;
           if (state.characters) {
             if (state.characters.fanfan) {
-              state.characters.fanfan.x = 528;
-              state.characters.fanfan.faceDir = 1;
+              state.characters.fanfan.x = 834;
+              state.characters.fanfan.faceDir = -1;
               state.characters.fanfan.pose = 'happy';
             }
             if (state.characters.linlin) {
-              state.characters.linlin.x = 612;
+              state.characters.linlin.x = 632;
               state.characters.linlin.faceDir = 1;
               state.characters.linlin.pose = 'happy';
             }
@@ -774,66 +890,71 @@
         return;
       }
 
-      // ---- HIDE & SEEK SPOTS (ROUND 1 & ROUND 2 — only active where a friend is actually hiding!) ----
+      // ---- HIDE & SEEK SPOTS (ROUND 1 & ROUND 2 — Lydia deduces FIRST, friend pops out AFTER she finishes!) ----
       if (hs.id === 'hide_bubble') {
-        if (plot.hideSeekRound === 1 && plot.fanfanHiding) {
-          plot.fanfanHiding = false;
-          if (state.characters && state.characters.fanfan) {
-            state.characters.fanfan.x = 532;
-            state.characters.fanfan.faceDir = state.lydia.x < 532 ? -1 : 1;
-            state.characters.fanfan.pose = 'happy';
-          }
-          PH.grantActionFeedback(plotCtx, 533, 281, D.foundFanfanR1, {
+        if (plot.hideSeekRound === 1 && plot.fanfanHiding && !(plot.pendingReveal && plot.pendingReveal.hiderKey === 'fanfanHiding')) {
+          startHideDiscovery(plotCtx, {
+            charId: 'fanfan',
+            hiderKey: 'fanfanHiding',
+            popTimerKey: 'fanfanPopTimer',
+            landX: 532,
+            fxX: 533,
+            fxY: 281,
             colors: ['#ffe382', '#9be2f5', '#ffffff'],
-            onComplete: function () { checkHideSeekRoundDone(plotCtx); }
+            deductionLine: D.foundFanfanR1[0],
+            replyLine: D.foundFanfanR1[1]
           });
         }
         return;
       }
 
       if (hs.id === 'hide_bench') {
-        if (plot.hideSeekRound === 1 && plot.linlinHiding) {
-          plot.linlinHiding = false;
-          if (state.characters && state.characters.linlin) {
-            state.characters.linlin.x = 768;
-            state.characters.linlin.faceDir = state.lydia.x < 768 ? -1 : 1;
-            state.characters.linlin.pose = 'happy';
-          }
-          PH.grantActionFeedback(plotCtx, 906, 540, D.foundLinlinR1, {
+        if (plot.hideSeekRound === 1 && plot.linlinHiding && !(plot.pendingReveal && plot.pendingReveal.hiderKey === 'linlinHiding')) {
+          startHideDiscovery(plotCtx, {
+            charId: 'linlin',
+            hiderKey: 'linlinHiding',
+            popTimerKey: 'linlinPopTimer',
+            landX: 768,
+            fxX: 906,
+            fxY: 540,
             colors: ['#ffbfd8', '#ffe382', '#ffffff'],
-            onComplete: function () { checkHideSeekRoundDone(plotCtx); }
+            deductionLine: D.foundLinlinR1[0],
+            replyLine: D.foundLinlinR1[1]
           });
         }
         return;
       }
 
       if (hs.id === 'hide_rocket') {
-        if (plot.hideSeekRound === 2 && plot.fanfanHiding) {
-          plot.fanfanHiding = false;
-          if (state.characters && state.characters.fanfan) {
-            state.characters.fanfan.x = 810;
-            state.characters.fanfan.faceDir = state.lydia.x < 810 ? -1 : 1;
-            state.characters.fanfan.pose = 'happy';
-          }
-          PH.grantActionFeedback(plotCtx, 906, 300, D.foundFanfanR2, {
+        if (plot.hideSeekRound === 2 && plot.fanfanHiding && !(plot.pendingReveal && plot.pendingReveal.hiderKey === 'fanfanHiding')) {
+          startHideDiscovery(plotCtx, {
+            charId: 'fanfan',
+            hiderKey: 'fanfanHiding',
+            popTimerKey: 'fanfanPopTimer',
+            landX: 810,
+            fxX: 906,
+            fxY: 300,
             colors: ['#ffe382', '#9be2f5', '#ffffff'],
-            onComplete: function () { checkHideSeekRoundDone(plotCtx); }
+            deductionLine: D.foundFanfanR2[0],
+            replyLine: D.foundFanfanR2[1]
           });
         }
         return;
       }
 
       if (hs.id === 'hide_bushes') {
-        if (plot.hideSeekRound === 2 && plot.linlinHiding) {
-          plot.linlinHiding = false;
-          if (state.characters && state.characters.linlin) {
-            state.characters.linlin.x = 278;
-            state.characters.linlin.faceDir = 1;
-            state.characters.linlin.pose = 'happy';
-          }
-          PH.grantActionFeedback(plotCtx, 96, 455, D.foundLinlinR2, {
+        if (plot.hideSeekRound === 2 && plot.linlinHiding && !(plot.pendingReveal && plot.pendingReveal.hiderKey === 'linlinHiding')) {
+          startHideDiscovery(plotCtx, {
+            charId: 'linlin',
+            hiderKey: 'linlinHiding',
+            popTimerKey: 'linlinPopTimer',
+            landX: 278,
+            landFaceDir: 1,
+            fxX: 96,
+            fxY: 455,
             colors: ['#ffe078', '#c8a6e8', '#ffffff'],
-            onComplete: function () { checkHideSeekRoundDone(plotCtx); }
+            deductionLine: D.foundLinlinR2[0],
+            replyLine: D.foundLinlinR2[1]
           });
         }
         return;
@@ -926,6 +1047,11 @@
         PH.freezeLydia(state, 1);
         plot.slideAnimating = true;
         plot.slideTimer = 0;
+        plot.slideLydiaLanded = false;
+        plot.slideFanfanLaunched = false;
+        plot.slideFanfanLanded = false;
+        plot.slideLinlinLaunched = false;
+        plot.slideLinlinLanded = false;
         if (audio && typeof audio.playSfx === 'function') {
           audio.playSfx('scooterGlide');
         }

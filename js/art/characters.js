@@ -3138,7 +3138,7 @@
     const dirSign = lydia.faceDir >= 0 ? 1 : -1;
     let drawX = lydia.x;
     let drawY = seatedDinner ? (C.WALK_Y - 14) : C.WALK_Y;
-    if (sliding) {
+    if (sliding && !lydia.slideCustomPos) {
       const p = Math.min(1, lydia.animTimer / 1.1);
       drawX = 258 + p * 90;
       drawY = 445 + p * 145;
@@ -3175,12 +3175,14 @@
       targetPelvisDrop = walkGait.pelvisDrop;
     } else if (scootering) {
       targetPelvisDrop = 4.0 + Math.sin(t * 14) * 0.6;
+    } else if (sliding) {
+      targetPelvisDrop = 16;
     } else if (picking) {
       const p = Math.max(0, Math.min(1, lydia.animTimer / 0.48));
       targetPelvisDrop = 1.0 + Math.sin(p * Math.PI) * 14;
     } else if (happy) {
       targetPelvisDrop = -Math.abs(Math.sin(t * 7)) * 9;
-    } else if (sliding || swinging || hairSwinging || sleeping) {
+    } else if (swinging || hairSwinging || sleeping) {
       targetPelvisDrop = 0;
     }
 
@@ -3190,7 +3192,7 @@
       : scootering
       ? { x: 6, y: groundY, footAngle: 0 }
       : sliding
-      ? { x: 22, y: -26, footAngle: 0.22 }
+      ? { x: 36, y: -32, footAngle: 0.34 }
       : swinging || hairSwinging
       ? { x: 18, y: -24, footAngle: 0.16 }
       : happy
@@ -3202,7 +3204,7 @@
       : scootering
       ? { x: -12, y: groundY, footAngle: 0 }
       : sliding
-      ? { x: 15, y: -23, footAngle: 0.2 }
+      ? { x: 26, y: -27, footAngle: 0.3 }
       : swinging || hairSwinging
       ? { x: 11, y: -21, footAngle: 0.15 }
       : happy
@@ -3223,6 +3225,8 @@
     // 3. Target torso, head & arm kinematics in torso-local coords
     const targetTorsoTilt = sleeping
       ? 0
+      : sliding
+      ? -0.18
       : scootering
       ? 0.08
       : motion.lean + talk.torsoLean + (picking ? 0.16 : 0) + (eating || drinking ? 0.05 : 0);

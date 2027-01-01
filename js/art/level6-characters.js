@@ -208,15 +208,20 @@
       : null;
 
     const isHiding = !gait && pose === 'hiding';
-    const isHappy = !gait && (pose === 'happy' || pose === 'wave');
-    const targetPelvisDrop = gait ? gait.pelvisDrop : (isHiding ? 7.5 : 0);
+    const isSlide = !gait && pose === 'slide';
+    const isHappy = !gait && (pose === 'happy' || pose === 'wave' || pose === 'slide');
+    const targetPelvisDrop = gait ? gait.pelvisDrop : (isSlide ? 16 : (isHiding ? 7.5 : 0));
     const targetFarFoot = gait
       ? gait.farFoot
+      : isSlide
+      ? { x: 38, y: -32, footAngle: 0.34 }
       : isHiding
       ? { x: 10, y: -10, footAngle: 0 }
       : { x: 8, y: -10, footAngle: 0 };
     const targetNearFoot = gait
       ? gait.nearFoot
+      : isSlide
+      ? { x: 28, y: -27, footAngle: 0.30 }
       : isHiding
       ? { x: -9, y: -10, footAngle: 0 }
       : { x: -8, y: -10, footAngle: 0 };
@@ -230,6 +235,10 @@
       const snore = Math.sin(t * 3.1);
       farHandTarget = { x: 18, y: -70 + snore * 2, bendDir: -1 };
       nearHandTarget = { x: -16, y: -70 - snore * 2, bendDir: -1 };
+    } else if (isSlide) {
+      // Joyful seated slide pose with both arms cheering up!
+      farHandTarget = { x: 30, y: -148 + Math.sin(t * 8) * 3, bendDir: -1 };
+      nearHandTarget = { x: -32, y: -146 + Math.cos(t * 8) * 3, bendDir: 1 };
     } else if (isHiding) {
       // Cute hide-and-seek crouching peek pose (hands tucked up near chest/chin)
       const peekShift = Math.sin(t * 2.8 + cfg.breathSeed) * 2.0;
@@ -252,7 +261,7 @@
         : { x: -23 - breath.armDrift * 8, y: -78, bendDir: -1 };
     }
 
-    const hopTarget = (!gait && !isSleepMagic && pose === 'happy' && !magicEffect)
+    const hopTarget = (!gait && !isSleepMagic && !isSlide && pose === 'happy' && !magicEffect)
       ? -Math.abs(Math.sin(t * 5.2 + cfg.breathSeed)) * 4.5
       : 0;
 
@@ -262,6 +271,8 @@
       upperOffsetY: breath.chestRise * 0.78 + talk.torsoBounce * 0.65 + targetPelvisDrop,
       torsoTilt: isSleepMagic
         ? 0.055 + Math.sin(t * 3.1) * 0.025
+        : isSlide
+        ? -0.16
         : isHiding
         ? 0.085 + talk.torsoLean * 0.5
         : talk.torsoLean * 0.78 + (gait ? gait.torsoTilt : 0),
@@ -282,7 +293,7 @@
       charId,
       poseKey,
       poseSpec,
-      { t: t, duration: walking ? 0.20 : (speech.talking ? 0.32 : 0.38) },
+      { t: t, duration: walking ? 0.20 : (speech.talking ? 0.32 : 0.38), snap: isSlide },
       { walking: walking, forceTied: pose === 'tied', talking: speech.talking, boundPreset: 'child' }
     );
 
@@ -469,7 +480,9 @@
       const pose = rig.pose;
 
       ctx.save();
-      P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
+      if (!o.noShadow && pose !== 'slide') {
+        P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
+      }
       ctx.translate(x, y + (resolved.hop || 0));
       ctx.scale((faceDir >= 0 ? 1 : -1) * 1.06, 1.06);
 
@@ -832,7 +845,9 @@
       const hairSway = rig.walking ? Math.sin(rig.walkPhase) * 2.4 : Math.sin(t * 1.8 + 0.6) * 0.7;
 
       ctx.save();
-      P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
+      if (!o.noShadow && pose !== 'slide') {
+        P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
+      }
       ctx.translate(x, y + (resolved.hop || 0));
       ctx.scale((faceDir >= 0 ? 1 : -1) * 1.05, 1.05);
 

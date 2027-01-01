@@ -1876,24 +1876,59 @@
 
     if (!L6Chars) return;
 
-    // 2. Friends Fanfan & Linlin
+    // 2. Friends Fanfan & Linlin (including seated curved-slide parade & Hide & Seek pop-out bounce!)
+    const L6Plot = window.LydiaGame.Content && window.LydiaGame.Content.Level6Park;
+    const evalSlide = L6Plot && typeof L6Plot.evalSlidePoint === 'function' ? L6Plot.evalSlidePoint : null;
+    const st = plot.slideTimer || 0;
+    const fanPopArc = plot.fanfanPopTimer > 0 ? Math.sin((1 - plot.fanfanPopTimer / 0.52) * Math.PI) * 52 : 0;
+    const linPopArc = plot.linlinPopTimer > 0 ? Math.sin((1 - plot.linlinPopTimer / 0.52) * Math.PI) * 52 : 0;
+
     const fanfan = state.characters && state.characters.fanfan;
     if (fanfan && !plot.fanfanHiding) {
-      const fx = fanfan.x != null ? fanfan.x : 532;
-      const fy = C.WALK_Y - (plot.fanfanJumpY || 0);
-      const fanSpeech = Skel ? Skel.getSpeakerSpeech(state, 'fanfan') : null;
-      const fanPose = plot.jumpAnimating ? 'happy' : (fanfan.pose || 'idle');
-      Chars.drawCharacterWithSkinMagic(ctx, state, 'fanfan', fx, fy, time, function () {
-        L6Chars.drawFanfan(ctx, fx, fy, time, {
-          faceDir: fanfan.faceDir != null ? fanfan.faceDir : -1,
-          pose: fanPose,
-          walking: Boolean(fanfan.walking),
-          walkPhase: fanfan.walkPhase || 0,
-          speech: fanSpeech,
-          state: state,
-          charId: 'fanfan'
+      if (plot.slideAnimating && evalSlide) {
+        if (st >= 0.70 && st < 2.00) {
+          // Fanfan seated & sliding smoothly down the curved deep-teal slide!
+          const uF = Math.min(1, (st - 0.70) / 1.30);
+          const ptF = evalSlide(uF);
+          ctx.save();
+          ctx.translate(ptF.x, ptF.y + 36);
+          ctx.rotate(0.18 * (1 - uF * 0.55));
+          ctx.scale(0.90, 0.90);
+          L6Chars.drawFanfan(ctx, 0, 0, time, {
+            faceDir: 1,
+            pose: 'slide',
+            noShadow: true,
+            state: state,
+            charId: 'fanfan'
+          });
+          ctx.restore();
+        } else if (st >= 2.00) {
+          // Fanfan landed at the right of the exit, cheering for Linlin!
+          L6Chars.drawFanfan(ctx, 834, C.WALK_Y, time, {
+            faceDir: -1,
+            pose: 'happy',
+            state: state,
+            charId: 'fanfan'
+          });
+        }
+        // When st < 0.70, Fanfan is inside the upper slide hood waiting his turn!
+      } else {
+        const fx = fanfan.x != null ? fanfan.x : 532;
+        const fy = C.WALK_Y - (plot.fanfanJumpY || 0) - fanPopArc;
+        const fanSpeech = Skel ? Skel.getSpeakerSpeech(state, 'fanfan') : null;
+        const fanPose = (plot.jumpAnimating || fanPopArc > 2) ? 'happy' : (fanfan.pose || 'idle');
+        Chars.drawCharacterWithSkinMagic(ctx, state, 'fanfan', fx, fy, time, function () {
+          L6Chars.drawFanfan(ctx, fx, fy, time, {
+            faceDir: fanfan.faceDir != null ? fanfan.faceDir : -1,
+            pose: fanPose,
+            walking: Boolean(fanfan.walking),
+            walkPhase: fanfan.walkPhase || 0,
+            speech: fanSpeech,
+            state: state,
+            charId: 'fanfan'
+          });
         });
-      });
+      }
     }
 
     const linlin = state.characters && state.characters.linlin;
@@ -1909,21 +1944,50 @@
           charId: 'linlin'
         });
       } else if (!plot.linlinHiding) {
-        const lx = linlin.x != null ? linlin.x : 650;
-        const ly = C.WALK_Y - (plot.linlinJumpY || 0);
-        const linSpeech = Skel ? Skel.getSpeakerSpeech(state, 'linlin') : null;
-        const linPose = plot.jumpAnimating ? 'happy' : (linlin.pose || 'idle');
-        Chars.drawCharacterWithSkinMagic(ctx, state, 'linlin', lx, ly, time, function () {
-          L6Chars.drawLinlin(ctx, lx, ly, time, {
-            faceDir: linlin.faceDir != null ? linlin.faceDir : -1,
-            pose: linPose,
-            walking: Boolean(linlin.walking),
-            walkPhase: linlin.walkPhase || 0,
-            speech: linSpeech,
-            state: state,
-            charId: 'linlin'
+        if (plot.slideAnimating && evalSlide) {
+          if (st >= 1.40 && st < 2.70) {
+            // Linlin seated & sliding smoothly down the curved deep-teal slide!
+            const uL = Math.min(1, (st - 1.40) / 1.30);
+            const ptL = evalSlide(uL);
+            ctx.save();
+            ctx.translate(ptL.x, ptL.y + 36);
+            ctx.rotate(0.18 * (1 - uL * 0.55));
+            ctx.scale(0.90, 0.90);
+            L6Chars.drawLinlin(ctx, 0, 0, time, {
+              faceDir: 1,
+              pose: 'slide',
+              noShadow: true,
+              state: state,
+              charId: 'linlin'
+            });
+            ctx.restore();
+          } else if (st >= 2.70) {
+            // Linlin landed at the slide exit, cheering with Lydia & Fanfan!
+            L6Chars.drawLinlin(ctx, 632, C.WALK_Y, time, {
+              faceDir: 1,
+              pose: 'happy',
+              state: state,
+              charId: 'linlin'
+            });
+          }
+          // When st < 1.40, Linlin is inside the upper slide hood waiting her turn!
+        } else {
+          const lx = linlin.x != null ? linlin.x : 650;
+          const ly = C.WALK_Y - (plot.linlinJumpY || 0) - linPopArc;
+          const linSpeech = Skel ? Skel.getSpeakerSpeech(state, 'linlin') : null;
+          const linPose = (plot.jumpAnimating || linPopArc > 2) ? 'happy' : (linlin.pose || 'idle');
+          Chars.drawCharacterWithSkinMagic(ctx, state, 'linlin', lx, ly, time, function () {
+            L6Chars.drawLinlin(ctx, lx, ly, time, {
+              faceDir: linlin.faceDir != null ? linlin.faceDir : -1,
+              pose: linPose,
+              walking: Boolean(linlin.walking),
+              walkPhase: linlin.walkPhase || 0,
+              speech: linSpeech,
+              state: state,
+              charId: 'linlin'
+            });
           });
-        });
+        }
       }
     }
 

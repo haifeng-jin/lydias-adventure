@@ -27,7 +27,9 @@
 
   function isHideSpotClickable(state, roundOwner, hiderKey) {
     const p = state && state.plot;
-    return Boolean(p && p.hideSeekRound === roundOwner && p[hiderKey]);
+    if (!p || p.hideSeekRound !== roundOwner || !p[hiderKey]) return false;
+    if (p.pendingReveal && p.pendingReveal.hiderKey === hiderKey) return false;
+    return true;
   }
 
   const rooms = {
