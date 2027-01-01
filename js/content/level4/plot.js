@@ -460,7 +460,7 @@
   const LevelSpecial = {
     id: 7,
     meta: {
-      numLabel: '特别关',
+      numLabel: '特别关一',
       title: '🌸 魔法花园',
       cardClass: 'level-card-special'
     },

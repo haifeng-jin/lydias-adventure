@@ -8,7 +8,8 @@
       G.Content.Level2Dialogues,
       G.Content.Level4HomeDialogues,
       G.Content.Level5DreamDialogues,
-      G.Content.Level6ParkDialogues
+      G.Content.Level6ParkDialogues,
+      G.Content.SpecialSleepDialogues
     ]);
     Meta.VOICE_MANIFEST = manifest;
     G.Audio.registerVoices(manifest);
@@ -34,6 +35,9 @@
       G.Engine.registerLevel(G.Content.LevelSpecial);
     } else if (G.Content.Level4) {
       G.Engine.registerLevel(G.Content.Level4);
+    }
+    if (G.Content.LevelSpecialSleep) {
+      G.Engine.registerLevel(G.Content.LevelSpecialSleep);
     }
 
     function renderSkinPreview(previewCanvas, skinId, t) {

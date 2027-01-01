@@ -146,7 +146,7 @@
 
     const newState = {
       level: lvDef.id,
-      skin: activeSkin,
+      skin: lvDef.forcedSkin || activeSkin,
       phase: 'title',
       currentRoom: startRoom,
       visitedRooms: visited,
@@ -462,8 +462,14 @@
     const AudioFX = window.LydiaGame.Audio;
     const def = findSkinDef(skinId);
     if (!def) return false;
+    const lvNow = state ? activeLevel() : null;
+    const isLockedInPlay = Boolean(lvNow && lvNow.forcedSkin && state && state.phase === 'playing' && !isLevelSelectOpen());
+    if (isLockedInPlay && def.id !== lvNow.forcedSkin) {
+      if (state) state.skin = lvNow.forcedSkin;
+      return false;
+    }
     activeSkin = def.id;
-    if (state) state.skin = activeSkin;
+    if (state) state.skin = lvNow && lvNow.forcedSkin ? lvNow.forcedSkin : activeSkin;
     try {
       if (window.localStorage) {
         window.localStorage.setItem(skinStorageKey, activeSkin);
@@ -472,9 +478,8 @@
       // ignore storage errors
     }
     if (!opts || opts.notifyLevel !== false) {
-      const lv = state ? activeLevel() : null;
-      if (lv && typeof lv.onSkinChanged === 'function') {
-        lv.onSkinChanged(getPlotContext(), activeSkin);
+      if (lvNow && typeof lvNow.onSkinChanged === 'function') {
+        lvNow.onSkinChanged(getPlotContext(), state ? state.skin : activeSkin);
       }
     }
     syncSkinUi();
@@ -492,6 +497,10 @@
   function openSkinModal() {
     const AudioFX = window.LydiaGame.Audio;
     if (!dom.overlaySkin) return;
+    const lvNow = state ? activeLevel() : null;
+    if (lvNow && lvNow.forcedSkin && state && state.phase === 'playing' && !isLevelSelectOpen()) {
+      return;
+    }
     if (AudioFX) AudioFX.unlock();
     syncSkinUi();
     dom.overlaySkin.classList.remove('is-hidden');
@@ -519,6 +528,9 @@
     const lv = activeLevel();
     if (World) {
       World.syncMainTask(state, lv);
+    }
+    if (dom.btnSettingsSkin) {
+      dom.btnSettingsSkin.classList.toggle('is-hidden', Boolean(lv && lv.forcedSkin));
     }
     const muted = Boolean(AudioFX && AudioFX.isMuted());
     if (dom.settingsAudioIcon) {

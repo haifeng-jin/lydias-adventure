@@ -29,6 +29,7 @@ DIALOGUE_FILES = [
     os.path.join(PROJECT_DIR, "js", "content", "level4-home", "dialogues.js"),
     os.path.join(PROJECT_DIR, "js", "content", "level5-dream", "dialogues.js"),
     os.path.join(PROJECT_DIR, "js", "content", "level6-park", "dialogues.js"),
+    os.path.join(PROJECT_DIR, "js", "content", "special-sleep", "dialogues.js"),
 ]
 
 CANDIDATE_ENDPOINTS = [
