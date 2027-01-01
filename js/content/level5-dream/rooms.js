@@ -5,6 +5,7 @@
   const roomMapOrder = [
     { id: 'enchanted_forest', label: '魔法森林' },
     { id: 'cloud_market', label: '彩虹集市' },
+    { id: 'rose_garden', label: '玫瑰花园' },
     { id: 'starlight_plaza', label: '星光广场' },
     { id: 'mirror_lake', label: '冰雪镜湖' },
     { id: 'starlight_chasm', label: '长发峡谷' },
@@ -18,7 +19,7 @@
       shortName: '星光广场',
       surface: 'tile',
       walkBounds: { minX: 110, maxX: 1170 },
-      defaultSpawnX: 520,
+      defaultSpawnX: 528,
       hotspots: [
         {
           id: 'to_cloud_market',
@@ -34,12 +35,24 @@
           targetFaceDir: -1
         },
         {
+          id: 'to_rose_garden',
+          type: 'portal',
+          label: '去玫瑰花园',
+          actionVerb: '进入',
+          rect: { x: 198, y: 242, w: 142, h: 284 },
+          walkTargetX: 268,
+          faceDir: -1,
+          targetRoom: 'rose_garden',
+          targetSpawnX: 185,
+          targetFaceDir: 1
+        },
+        {
           id: 'dream_mom',
           type: 'npc',
           label: '梦境引路人·妈妈',
           actionVerb: '请教',
-          rect: { x: 368, y: 312, w: 96, h: 280 },
-          walkTargetX: 495,
+          rect: { x: 386, y: 312, w: 94, h: 280 },
+          walkTargetX: 505,
           faceDir: -1
         },
         {
@@ -330,6 +343,48 @@
           actionVerb: '交谈',
           rect: { x: 836, y: 312, w: 98, h: 280 },
           walkTargetX: 780,
+          faceDir: 1
+        }
+      ]
+    },
+
+    rose_garden: {
+      id: 'rose_garden',
+      name: '玫瑰梦境花园',
+      shortName: '玫瑰花园',
+      surface: 'grass',
+      walkBounds: { minX: 115, maxX: 1120 },
+      defaultSpawnX: 185,
+      hotspots: [
+        {
+          id: 'rose_to_plaza',
+          type: 'portal',
+          label: '回星光广场',
+          actionVerb: '返回',
+          rect: { x: 18, y: 245, w: 146, h: 280 },
+          walkTargetX: 120,
+          faceDir: -1,
+          fullHeight: true,
+          targetRoom: 'starlight_plaza',
+          targetSpawnX: 268,
+          targetFaceDir: 1
+        },
+        {
+          id: 'sleepy_dragon',
+          type: 'npc',
+          label: '月光小龙',
+          actionVerb: '哄它入睡',
+          rect: { x: 558, y: 368, w: 188, h: 174 },
+          walkTargetX: 505,
+          faceDir: 1
+        },
+        {
+          id: 'dream_rose_bloom',
+          type: 'action',
+          label: '沉睡的梦境玫瑰',
+          actionVerb: '查看',
+          rect: { x: 880, y: 328, w: 176, h: 208 },
+          walkTargetX: 832,
           faceDir: 1
         }
       ]

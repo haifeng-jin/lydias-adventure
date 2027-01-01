@@ -1044,27 +1044,27 @@ body {
   .princess-bar {
     top: 5px;
     left: 5px;
-    gap: 3px;
+    gap: 2.5px;
     padding: 2px 3px;
-    border-radius: 10px;
+    border-radius: 9px;
   }
 
   .princess-card {
-    gap: 2.5px;
-    padding: 1.5px 4.5px 1.5px 2px;
+    gap: 2px;
+    padding: 1.5px 3.5px 1.5px 2px;
     border-width: 1.5px;
-    border-radius: 8px;
+    border-radius: 7px;
   }
 
   .princess-avatar-wrap,
   .princess-avatar-canvas {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
   }
 
   .princess-card-name {
     display: inline;
-    font-size: 9.5px;
+    font-size: 8.8px;
   }
 
   /* Modals tuned for phone landscape height (~365-420px) with zero scroll overflow */

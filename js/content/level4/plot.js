@@ -431,7 +431,7 @@
     spawnWalker(plot, { row: 1, x: GRID.cellCenterX(6) + 28, avoidAllOccupiedLanes: true });
     spawnWalker(plot, { row: 3, x: GRID.cellCenterX(7) + 46, avoidAllOccupiedLanes: true });
     plot.spawnTimer = 2.2;
-    plotCtx.setPassiveDialogue('lydia', '点击左上角头像切换五位角色，点击草坪格子移动，施展魔法打招呼吧！');
+    plotCtx.setPassiveDialogue('lydia', '点击左上角头像切换六位角色，点击草坪格子移动，施展魔法打招呼吧！');
   }
 
   const rooms = {

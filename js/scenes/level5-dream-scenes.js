@@ -158,6 +158,28 @@
       ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.arc(cx, y + 6, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       P.drawFourPointStar(ctx, cx, y + 6, 9, '#fffdf0');
+    } else if (theme === 'rose') {
+      // Climbing rose vines with miniature pink blooms wrapping the arch!
+      ctx.strokeStyle = '#3f7854';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x + 7, y + h - 22);
+      ctx.quadraticCurveTo(x - 1, y + h * 0.5, x + 16, y + 46);
+      ctx.quadraticCurveTo(cx, y - 6, x + w - 16, y + 46);
+      ctx.quadraticCurveTo(x + w + 1, y + h * 0.5, x + w - 7, y + h - 22);
+      ctx.stroke();
+      [[x + 8, y + 178], [x + 12, y + 102], [x + 26, y + 42], [cx, y + 5], [x + w - 26, y + 42], [x + w - 12, y + 102], [x + w - 8, y + 178]].forEach(function (bl, idx) {
+        const rr = idx === 3 ? 11 : 6.8;
+        ctx.fillStyle = '#5da872';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.ellipse(bl[0] - rr * 0.9, bl[1] + 4, 5.5, 3, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(bl[0] + rr * 0.9, bl[1] + 4, 5.5, 3, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = idx === 3 ? '#ff7ab2' : '#ff9ec8';
+        ctx.beginPath(); ctx.arc(bl[0], bl[1], rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffe2ef';
+        ctx.beginPath(); ctx.arc(bl[0] - rr * 0.15, bl[1] - rr * 0.15, rr * 0.45, 0, Math.PI * 2); ctx.fill();
+      });
     } else if (theme === 'pink') {
       // Sculpted pastel star crest & decorative corner pearls
       ctx.fillStyle = '#ffb2d2';
@@ -193,7 +215,11 @@
     const pulse = lit ? 1 + Math.sin(t * 3.4) * 0.08 : 1;
     if (lit) {
       const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 28);
-      const gc = kind === 'sun' ? 'rgba(255, 224, 112, 0.58)' : (kind === 'frost' ? 'rgba(130, 232, 255, 0.58)' : 'rgba(230, 178, 255, 0.62)');
+      const gc = kind === 'sun'
+        ? 'rgba(255, 224, 112, 0.58)'
+        : (kind === 'frost'
+          ? 'rgba(130, 232, 255, 0.58)'
+          : (kind === 'rose' ? 'rgba(255, 138, 198, 0.62)' : 'rgba(230, 178, 255, 0.62)'));
       glow.addColorStop(0, gc);
       glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
       ctx.fillStyle = glow;
@@ -204,6 +230,7 @@
     if (lit) {
       if (kind === 'sun') { g.addColorStop(0, '#fff3a8'); g.addColorStop(0.5, '#ffd052'); g.addColorStop(1, '#e8962c'); }
       else if (kind === 'frost') { g.addColorStop(0, '#e8fbff'); g.addColorStop(0.5, '#7ee2ff'); g.addColorStop(1, '#3c9ed4'); }
+      else if (kind === 'rose') { g.addColorStop(0, '#ffe6f2'); g.addColorStop(0.5, '#ff72b0'); g.addColorStop(1, '#c43172'); }
       else { g.addColorStop(0, '#f8e6ff'); g.addColorStop(0.5, '#d494ff'); g.addColorStop(1, '#8c52cc'); }
     } else {
       g.addColorStop(0, 'rgba(84, 72, 114, 0.65)');
@@ -235,17 +262,18 @@
     const C = window.LydiaGame.Constants;
     const P = window.LydiaGame.Art.Primitives;
     const p = state.plot || {};
-    const x = 928, y = 14, w = 272, h = 48;
+    const x = 890, y = 14, w = 310, h = 48;
     ctx.save();
     P.fillStrokeRounded(ctx, x, y, w, h, 24, 'rgba(255, 250, 240, 0.9)', 'rgba(130, 102, 168, 0.68)', 2.0);
     ctx.fillStyle = '#4c3a6e';
     ctx.font = '800 13px ' + C.FONT_FAMILY;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('梦境宝石', x + 16, y + 24);
-    drawDreamGemBadge(ctx, x + 104, y + 24, 'sun', Boolean(p.gemSun || p.placedSun), t);
-    drawDreamGemBadge(ctx, x + 140, y + 24, 'frost', Boolean(p.gemFrost || p.placedFrost), t);
-    drawDreamGemBadge(ctx, x + 176, y + 24, 'star', Boolean(p.gemStar || p.placedStar), t);
+    ctx.fillText('梦境宝石', x + 15, y + 24);
+    drawDreamGemBadge(ctx, x + 98, y + 24, 'sun', Boolean(p.gemSun || p.placedSun), t);
+    drawDreamGemBadge(ctx, x + 132, y + 24, 'frost', Boolean(p.gemFrost || p.placedFrost), t);
+    drawDreamGemBadge(ctx, x + 166, y + 24, 'rose', Boolean(p.gemRose || p.placedRose), t);
+    drawDreamGemBadge(ctx, x + 200, y + 24, 'star', Boolean(p.gemStar || p.placedStar), t);
 
     const items = [];
     if (p.hasHoney && !p.gaveHoney) items.push('🍯');
@@ -254,7 +282,7 @@
     if (p.hasHairRibbon) items.push('🎀');
     ctx.font = '700 16px ' + C.FONT_FAMILY;
     ctx.textAlign = 'center';
-    ctx.fillText(items.length ? items.join('') : '✨', x + 230, y + 25);
+    ctx.fillText(items.length ? items.join('') : '✨', x + 260, y + 25);
     ctx.restore();
   }
 
@@ -306,7 +334,7 @@
         const te = 0.5 - 0.5 * Math.cos(tu * Math.PI);
         const tx = f.startX + (f.targetX - f.startX) * te;
         const ty = f.startY + (f.targetY - f.startY) * te - Math.sin(tu * Math.PI) * 96;
-        const col = f.kind === 'sun' ? '#ffe078' : (f.kind === 'frost' ? '#8ce8ff' : '#e0a6ff');
+        const col = f.kind === 'sun' ? '#ffe078' : (f.kind === 'frost' ? '#8ce8ff' : (f.kind === 'rose' ? '#ff94c8' : '#e0a6ff'));
         ctx.save();
         ctx.globalAlpha = 0.65 - ti * 0.16;
         P.drawFourPointStar(ctx, tx, ty, 7 - ti * 1.4, col);
@@ -363,31 +391,37 @@
       ctx.beginPath(); ctx.moveTo(cx, 520); ctx.lineTo(cx - 22, HEIGHT); ctx.stroke();
     }
 
-    // Left portal to Rainbow Cloud Market (hitbox {12,240,148,285})
+    // Left portal to Rainbow Cloud Market (hitbox {16,245,146,280})
     drawDreamPortalArch(ctx, 18, 250, 142, 274, '← 彩虹集市', {
       theme: 'pink', frame: '#f6d6ea', frameHi: '#fff4fb', frameLo: '#d6a4c8',
       badge: '#d66ea3', innerTop: '#6c3e92', innerBot: '#f6b2d4', glow: 'rgba(255, 180, 224, 0.36)'
     }, t);
 
-    // North-Right Crystal Arch to Frozen Mirror Lake (hitbox {848,238,148,288})
+    // North-Left Rose Vine Arch to Rose Dream Garden (hitbox {198,242,142,284})
+    drawDreamPortalArch(ctx, 200, 246, 138, 278, '玫瑰花园 ↑', {
+      theme: 'rose', frame: '#fad8e6', frameHi: '#fff4f9', frameLo: '#d89ab6',
+      badge: '#d84a83', innerTop: '#56265e', innerBot: '#f79bc4', glow: 'rgba(255, 142, 198, 0.40)'
+    }, t);
+
+    // North-Right Crystal Arch to Frozen Mirror Lake (hitbox {850,242,146,284})
     drawDreamPortalArch(ctx, 852, 246, 142, 278, '冰雪镜湖 ↑', {
       theme: 'ice', frame: '#cdeefc', frameHi: '#f4fcff', frameLo: '#8cc9e8',
       badge: '#2f96be', innerTop: '#245286', innerBot: '#8ce0f8', glow: 'rgba(130, 232, 255, 0.38)'
     }, t);
 
-    // Right Portal to Starlight Chasm (hitbox {1112,242,150,285})
+    // Right Portal to Starlight Chasm (hitbox {1114,245,148,280})
     drawDreamPortalArch(ctx, 1118, 250, 142, 274, '长发峡谷 →', {
       theme: 'gold', frame: '#f6dfaa', frameHi: '#fff8e2', frameLo: '#c99c4e',
       badge: '#c98834', innerTop: '#4e3578', innerBot: '#eab968', glow: 'rgba(255, 220, 130, 0.36)'
     }, t);
 
-    // ORNATE MOON LANTERN TOWER (hitbox {555,155,170,385})
+    // ORNATE MOON LANTERN TOWER (hitbox {558,158,164,378})
     const tx = 640;
-    const gemsLit = (plot.placedSun ? 1 : 0) + (plot.placedFrost ? 1 : 0) + (plot.placedStar ? 1 : 0);
+    const gemsLit = (plot.placedSun ? 1 : 0) + (plot.placedFrost ? 1 : 0) + (plot.placedRose ? 1 : 0) + (plot.placedStar ? 1 : 0);
     if (gemsLit > 0 || plot.festivalLit) {
-      const auraR = 140 + gemsLit * 60;
+      const auraR = 135 + gemsLit * 48;
       const aura = ctx.createRadialGradient(tx, 245, 18, tx, 245, auraR);
-      aura.addColorStop(0, 'rgba(255, 246, 178, ' + (0.34 + gemsLit * 0.16).toFixed(2) + ')');
+      aura.addColorStop(0, 'rgba(255, 246, 178, ' + (0.30 + gemsLit * 0.14).toFixed(2) + ')');
       aura.addColorStop(1, 'rgba(255, 244, 178, 0)');
       ctx.fillStyle = aura;
       ctx.beginPath(); ctx.arc(tx, 245, auraR, 0, Math.PI * 2); ctx.fill();
@@ -412,8 +446,8 @@
       sg.addColorStop(1, '#d9cbb8');
       ctx.fillStyle = sg;
       ctx.fillRect(tx - 46, 292, 92, 170);
-      // Recessed central gem niche panel with gilded trim
-      P.fillStrokeRounded(ctx, tx - 24, 308, 48, 138, 12, '#e6dcf0', '#c9a66b', 1.8);
+      // Recessed central gem niche panel with gilded trim (holds 4 vertical dream gems!)
+      P.fillStrokeRounded(ctx, tx - 24, 304, 48, 150, 12, '#e6dcf0', '#c9a66b', 1.8);
     });
     // Sculpted cornice collar below lantern chamber
     P.fillStrokeRounded(ctx, tx - 54, 282, 108, 16, 6, '#e6c57a', INK, 2.1);
@@ -421,9 +455,9 @@
     // Ornate Hexagonal Glass Lantern Chamber with golden Gothic mullions & radiant 8-point star!
     P.drawClippedShape(ctx, function () {
       P.roundedRect(ctx, tx - 48, 198, 96, 86, 12);
-    }, gemsLit >= 3 ? '#fff7c4' : '#7b6fa0', INK, 2.4, function () {
+    }, gemsLit >= 4 ? '#fff7c4' : '#7b6fa0', INK, 2.4, function () {
       const lg = ctx.createRadialGradient(tx, 242, 6, tx, 242, 54);
-      if (gemsLit >= 3) {
+      if (gemsLit >= 4) {
         lg.addColorStop(0, '#ffffff');
         lg.addColorStop(0.45, '#fff4b0');
         lg.addColorStop(1, '#f0be5e');
@@ -444,7 +478,7 @@
       ctx.arc(tx, 224, 22, Math.PI, 0);
       ctx.stroke();
       // Radiant 8-point star core
-      P.drawFourPointStar(ctx, tx, 242, gemsLit >= 3 ? 21 : 13, gemsLit >= 3 ? '#ffffff' : 'rgba(255, 244, 196, 0.62)');
+      P.drawFourPointStar(ctx, tx, 242, gemsLit >= 4 ? 21 : 13, gemsLit >= 4 ? '#ffffff' : 'rgba(255, 244, 196, 0.62)');
     });
     // Gilded filigree bell dome cap
     P.fillStrokeRounded(ctx, tx - 56, 192, 112, 11, 5, '#e8bc5c', INK, 2.0);
@@ -473,21 +507,23 @@
       fill: '#ffe985',
       stroke: INK,
       lw: 2.0,
-      glowColor: gemsLit >= 3 ? 'rgba(255, 236, 148, 0.65)' : 'rgba(255, 236, 148, 0.25)',
+      glowColor: gemsLit >= 4 ? 'rgba(255, 236, 148, 0.65)' : 'rgba(255, 236, 148, 0.25)',
       glowRadius: 30
     });
 
-    // 3 Vertical Carved Dream Gem Sockets on tower front! (Sun top, Frost mid, Star bottom)
-    drawDreamGemBadge(ctx, tx, 336, 'sun', Boolean(plot.placedSun), t);
-    drawDreamGemBadge(ctx, tx, 377, 'frost', Boolean(plot.placedFrost), t);
-    drawDreamGemBadge(ctx, tx, 418, 'star', Boolean(plot.placedStar), t);
+    // 4 Vertical Carved Dream Gem Sockets on tower front! (Sun, Frost, Rose, Star)
+    drawDreamGemBadge(ctx, tx, 325, 'sun', Boolean(plot.placedSun), t);
+    drawDreamGemBadge(ctx, tx, 360, 'frost', Boolean(plot.placedFrost), t);
+    drawDreamGemBadge(ctx, tx, 395, 'rose', Boolean(plot.placedRose), t);
+    drawDreamGemBadge(ctx, tx, 430, 'star', Boolean(plot.placedStar), t);
 
     const hasUnplaced =
       (plot.gemSun && !plot.placedSun) ||
       (plot.gemFrost && !plot.placedFrost) ||
+      (plot.gemRose && !plot.placedRose) ||
       (plot.gemStar && !plot.placedStar);
     if (hasUnplaced) {
-      P.drawSparkles(ctx, tx, 375, 78, t);
+      P.drawSparkles(ctx, tx, 378, 80, t);
     }
 
     // Smoothly staggered sky lanterns lifting off from the plaza horizon behind the cast!
@@ -510,7 +546,7 @@
     }
 
     // Dream Guide Mom beside the Moon Lantern Tower
-    Chars.drawMom(ctx, 415, C.WALK_Y, 1, plot.festivalLit ? 'happy' : 'idle', t, {
+    Chars.drawMom(ctx, 432, C.WALK_Y, 1, plot.festivalLit ? 'happy' : 'idle', t, {
       state: state,
       speech: Skel ? Skel.getSpeakerSpeech(state, 'mom') : null
     });
@@ -546,6 +582,8 @@
           Chars.drawTeacherMeng(ctx, m.x, m.y, m.faceDir, moving ? 'idle' : 'wave', t, commonOpts);
         } else if (m.id === 'sonali') {
           Chars.drawMsSonali(ctx, m.x, m.y, m.faceDir, t, Object.assign({ pose: moving ? 'idle' : 'wave' }, commonOpts));
+        } else if (m.id === 'dragon') {
+          drawMoonlightDragon(ctx, m.x, m.y, m.faceDir, false, t, { scale: 0.72, happy: true });
         } else if (m.id === 'frog' && Animals && typeof Animals.drawTransformedAnimal === 'function') {
           const hopH = moving ? Math.abs(Math.sin(m.walkPhase * 1.4)) * -18 : Math.abs(Math.sin(t * 4.5)) * -5;
           Animals.drawTransformedAnimal(ctx, 'frog', m.x, m.y, m.faceDir, t, {
@@ -1680,10 +1718,547 @@
     drawDreamHudStrip(ctx, state, t);
   }
 
+  /* -------------------------------------------------------------
+   * ROOM 7: Rose Dream Garden (Aurora's Realm — Sleepy Moonlight Dragon & Dream Rose!)
+   * ----------------------------------------------------------- */
+  function drawMoonlightDragon(ctx, x, y, faceDir, asleep, t, opts) {
+    const C = window.LydiaGame.Constants;
+    const INK = C.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const o = opts || {};
+    const sc = o.scale != null ? o.scale : 1;
+    const dir = faceDir >= 0 ? 1 : -1;
+    const hopY = asleep ? 0 : -Math.abs(Math.sin(t * (o.happy ? 4.4 : 5.4))) * (o.happy ? 12 : 20);
+    const wingFlap = asleep ? 0 : Math.sin(t * (o.happy ? 10 : 14)) * 0.38;
+    const breath = asleep ? Math.sin(t * 2.1) * 3.2 : Math.sin(t * 4.2) * 1.4;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+
+    // Soft mossy velvet rose-petal cushion beneath the dragon
+    if (!o.happy) {
+      P.drawShadowEllipse(ctx, 0, 12, 78, 15, 0.24);
+      const cush = ctx.createRadialGradient(-10, -4, 8, 0, 2, 72);
+      cush.addColorStop(0, '#ffd4e8');
+      cush.addColorStop(0.65, '#e88eb6');
+      cush.addColorStop(1, '#b55686');
+      ctx.fillStyle = cush;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.1;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 70, 18, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Gold trim piping on cushion
+      ctx.strokeStyle = '#ffe082';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 56, 11, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      P.drawShadowEllipse(ctx, 0, 6, 46, 10, 0.22);
+    }
+
+    ctx.translate(0, hopY);
+    ctx.scale(dir, 1);
+
+    if (asleep) {
+      // Curled-up peacefully snoozing baby moonlight dragon!
+      // Curled lavender-rose tail wrapped cozily around body with golden star tip
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-34, -10);
+      ctx.quadraticCurveTo(-68, -28, -56, -48);
+      ctx.quadraticCurveTo(-40, -64, -18, -52);
+      ctx.stroke();
+      ctx.strokeStyle = '#b674c8';
+      ctx.lineWidth = 6.8;
+      ctx.stroke();
+      P.drawFourPointStar(ctx, -18, -52, 8, '#ffe27a');
+
+      // Plump curled breathing body
+      const bg = ctx.createRadialGradient(-8, -32, 6, 0, -24, 54);
+      bg.addColorStop(0, '#e3b2f0');
+      bg.addColorStop(0.65, '#ba79d1');
+      bg.addColorStop(1, '#8c4da8');
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      ctx.ellipse(-4, -22 - breath * 0.4, 48, 29 + breath * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Cream-gold striped soft belly peeking along bottom
+      ctx.fillStyle = '#fff1cf';
+      ctx.beginPath();
+      ctx.ellipse(2, -10, 34, 14, 0.05, 0, Math.PI);
+      ctx.fill();
+
+      // Folded resting star-dusted wing on back
+      ctx.fillStyle = '#f9b5d8';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-14, -36 - breath * 0.4);
+      ctx.quadraticCurveTo(-42, -56 - breath * 0.3, -46, -24);
+      ctx.quadraticCurveTo(-24, -16, -6, -28);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Cute resting dragon head tucked onto front paws!
+      ctx.save();
+      ctx.translate(28, -26 - breath * 0.25);
+      // Golden rounded baby horns
+      [[-10, -24, -0.35], [4, -26, 0.15]].forEach(function (hr) {
+        ctx.save();
+        ctx.translate(hr[0], hr[1]);
+        ctx.rotate(hr[2]);
+        ctx.fillStyle = '#ffe078'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(-5, 6); ctx.quadraticCurveTo(0, -14, 5, 6); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+      // Soft round dragon head
+      const hg = ctx.createRadialGradient(-4, -8, 4, 0, 0, 30);
+      hg.addColorStop(0, '#ecc0f7');
+      hg.addColorStop(0.7, '#c484db');
+      hg.addColorStop(1, '#9859b5');
+      ctx.fillStyle = hg;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(2, -4, 27, 22, 0.08, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Rosy sleeping cheek
+      ctx.fillStyle = 'rgba(255, 134, 178, 0.48)';
+      ctx.beginPath(); ctx.ellipse(12, 3, 7, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+      // Peacefully closed curved sleeping eye
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(10, -6, 6.5, 0.18 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      // Tiny happy snoozing mouth + pulsing translucent snoring bubble!
+      ctx.beginPath();
+      ctx.arc(21, 3, 3.6, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+      const bubR = 8.5 + Math.sin(t * 2.5) * 3.8;
+      ctx.fillStyle = 'rgba(232, 248, 255, 0.64)';
+      ctx.strokeStyle = 'rgba(130, 178, 224, 0.85)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(27 + bubR * 0.55, 2, bubR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      ctx.beginPath(); ctx.arc(27 + bubR * 0.35, -1, bubR * 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Cute tucked front paws
+      [[14, -4], [36, -3]].forEach(function (pw) {
+        ctx.fillStyle = '#cf92e6'; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+        ctx.beginPath(); ctx.ellipse(pw[0], pw[1], 11, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+
+      // Rising gentle Zzz letters when peacefully snoozing!
+      ctx.save();
+      ctx.scale(dir, 1); // Keep Z letters un-mirrored
+      for (let zi = 0; zi < 3; zi++) {
+        const zp = (t * 0.42 + zi * 0.33) % 1;
+        const zx = (dir > 0 ? 36 : -36) + Math.sin(zp * 4 + zi) * 9;
+        const zy = -56 - zp * 54;
+        ctx.globalAlpha = Math.sin(zp * Math.PI) * 0.92;
+        ctx.font = '900 ' + Math.round(14 + zp * 8) + 'px ' + C.FONT_FAMILY;
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fff9f2';
+        ctx.strokeText('Z', zx, zy);
+        ctx.fillStyle = '#9c4ec2';
+        ctx.fillText('Z', zx, zy);
+      }
+      ctx.restore();
+    } else {
+      // Wide-awake hyperactive bouncy baby moonlight dragon!
+      // Far fluttering wing
+      ctx.save();
+      ctx.translate(-10, -68);
+      ctx.rotate(-0.25 + wingFlap);
+      ctx.fillStyle = '#f7a6d0'; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.quadraticCurveTo(-34, -36, -46, -12);
+      ctx.quadraticCurveTo(-40, 14, -22, 16);
+      ctx.quadraticCurveTo(-8, 18, 0, 6);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Wagging curvy dragon tail with golden star tip
+      const tailWag = Math.sin(t * 7.2) * 8;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 11.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-24, -24);
+      ctx.quadraticCurveTo(-56, -24 + tailWag, -60, -52 + tailWag);
+      ctx.stroke();
+      ctx.strokeStyle = '#b674c8';
+      ctx.lineWidth = 7.2;
+      ctx.stroke();
+      P.drawFourPointStar(ctx, -60, -54 + tailWag, 8.5, '#ffe27a');
+
+      // Chubby upright pear-shaped body
+      const bg = ctx.createRadialGradient(-6, -54, 6, 0, -44, 48);
+      bg.addColorStop(0, '#e6b8f2');
+      bg.addColorStop(0.65, '#bd7dd4');
+      bg.addColorStop(1, '#8c4da8');
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      ctx.ellipse(-4, -44, 34, 38, -0.08, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Soft cream-gold belly patch with horizontal cute stripes
+      ctx.fillStyle = '#fff1cf';
+      ctx.beginPath();
+      ctx.ellipse(8, -40, 19, 26, 0.05, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(180, 134, 72, 0.45)';
+      ctx.lineWidth = 1.6;
+      [-52, -40, -28].forEach(function (sy) {
+        ctx.beginPath(); ctx.moveTo(-4, sy); ctx.quadraticCurveTo(10, sy + 3, 22, sy); ctx.stroke();
+      });
+
+      // Near fluttering star-tipped wing
+      ctx.save();
+      ctx.translate(-16, -58);
+      ctx.rotate(0.15 - wingFlap);
+      ctx.fillStyle = '#ffc0e2'; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.quadraticCurveTo(-36, -32, -48, -4);
+      ctx.quadraticCurveTo(-40, 20, -20, 18);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Cute bouncing legs & little front arms
+      [[-18, -8], [12, -8]].forEach(function (lg) {
+        ctx.fillStyle = '#b978d1'; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.ellipse(lg[0], lg[1], 12, 8.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      });
+      // Raised excited little paws
+      ctx.fillStyle = '#cf92e6'; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.ellipse(22, -52 + Math.sin(t * 9) * 3, 10, 6.5, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Big expressive dragon head with golden horns, wide sparkling amber eyes & cheeky smile!
+      ctx.save();
+      ctx.translate(6, -92);
+      ctx.rotate(Math.sin(t * 5.4) * 0.06);
+      // Golden horns
+      [[-14, -22, -0.32], [4, -25, 0.18]].forEach(function (hr) {
+        ctx.save();
+        ctx.translate(hr[0], hr[1]);
+        ctx.rotate(hr[2]);
+        ctx.fillStyle = '#ffe078'; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+        ctx.beginPath(); ctx.moveTo(-5.5, 6); ctx.quadraticCurveTo(0, -16, 5.5, 6); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+      // Cute dragon ears
+      ctx.fillStyle = '#d395e8'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-22, -8); ctx.quadraticCurveTo(-36, -18, -26, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Round storybook head & snout
+      const hg = ctx.createRadialGradient(-4, -8, 4, 0, 0, 34);
+      hg.addColorStop(0, '#eec5f8');
+      hg.addColorStop(0.7, '#c686dc');
+      hg.addColorStop(1, '#9859b5');
+      ctx.fillStyle = hg;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      ctx.ellipse(2, 0, 29, 25, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Big sparkling wide-awake eyes (emphasizing "I'm wide awake!")
+      [[-4, -4], [14, -4]].forEach(function (ey) {
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(ey[0], ey[1], 7.2, 8.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#3b2448';
+        ctx.beginPath(); ctx.arc(ey[0] + 1.4, ey[1] + 0.5, 4.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(ey[0] + 2.8, ey[1] - 2.2, 2.0, 0, Math.PI * 2); ctx.fill();
+      });
+      // Rosy cheeks & playful open grin
+      ctx.fillStyle = 'rgba(255, 134, 178, 0.45)';
+      ctx.beginPath(); ctx.ellipse(-11, 6, 5.2, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(20, 6, 5.2, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e8688c'; ctx.strokeStyle = INK; ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.arc(7, 8, 7.2, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Playful little sparkly puffs when bouncing wide awake
+      if (!o.happy) {
+        const pf = (t * 1.4) % 1;
+        ctx.save();
+        ctx.globalAlpha = (1 - pf) * 0.72;
+        ctx.fillStyle = '#ffd6ec';
+        ctx.beginPath(); ctx.arc(38 + pf * 24, -84 - pf * 18, 5 + pf * 5, 0, Math.PI * 2); ctx.fill();
+        P.drawFourPointStar(ctx, 44 + pf * 28, -94 - pf * 22, 5.5, '#ffe888');
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawRoseGarden(ctx, state, t) {
+    const C = window.LydiaGame.Constants;
+    const INK = C.INK;
+    const WIDTH = C.WIDTH;
+    const HEIGHT = C.HEIGHT;
+    const P = window.LydiaGame.Art.Primitives;
+    const Chars = window.LydiaGame.Art.Characters;
+    const plot = state.plot || {};
+
+    // Romantic twilight rose-violet dream sky
+    const sky = ctx.createLinearGradient(0, 0, 0, 520);
+    sky.addColorStop(0, '#221846');
+    sky.addColorStop(0.5, '#542d68');
+    sky.addColorStop(1, '#c46c98');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, WIDTH, 520);
+    drawAuroraRibbons(ctx, t, ['rgba(255, 162, 212, 0.24)', 'rgba(255, 224, 152, 0.18)', 'rgba(196, 154, 255, 0.18)']);
+
+    // Shared transparent golden crescent moon glowing softly over the Rose Garden!
+    P.drawCrescentMoon(ctx, 320, 128, 36, {
+      fill: '#fff1b0',
+      stroke: 'rgba(255, 240, 178, 0.55)',
+      lw: 1.5,
+      glowColor: 'rgba(255, 224, 156, 0.42)',
+      glowRadius: 96
+    });
+    // Twinkling constellations in the rose twilight sky
+    [[140, 86], [220, 154], [468, 92], [585, 134], [740, 82], [875, 142], [1045, 96], [1165, 152]].forEach(function (st, i) {
+      P.drawFourPointStar(ctx, st[0], st[1], 3.5 + Math.sin(t * 2.8 + i) * 1.5, '#fff6cf');
+    });
+
+    // Distant fairy-tale Sleeping Beauty castle spires silhouetted against the rose dusk!
+    ctx.fillStyle = '#47285c';
+    ctx.beginPath();
+    ctx.moveTo(0, 468);
+    ctx.quadraticCurveTo(260, 400, 520, 448);
+    ctx.quadraticCurveTo(840, 386, WIDTH, 442);
+    ctx.lineTo(WIDTH, 530);
+    ctx.lineTo(0, 530);
+    ctx.closePath();
+    ctx.fill();
+    // Delicate distant castle towers at x=730..850
+    [[756, 336, 18, 86], [790, 294, 24, 128], [826, 344, 16, 78]].forEach(function (tw) {
+      ctx.fillStyle = '#5a3474';
+      ctx.fillRect(tw[0] - tw[2] / 2, tw[1], tw[2], tw[3]);
+      ctx.fillStyle = '#804894';
+      ctx.beginPath();
+      ctx.moveTo(tw[0] - tw[2] * 0.72, tw[1]);
+      ctx.lineTo(tw[0], tw[1] - 32);
+      ctx.lineTo(tw[0] + tw[2] * 0.72, tw[1]);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // Lush blooming rose hedges framing the garden horizon
+    const hedgeClusters = [];
+    for (let hx = 30; hx <= WIDTH; hx += 84) {
+      hedgeClusters.push([hx, 506 + (hx % 3) * 5, 48 + (hx % 2) * 10]);
+    }
+    P.drawCircleCluster(ctx, hedgeClusters, '#2f5e4b', 0);
+    for (let hx = 64; hx <= WIDTH - 40; hx += 96) {
+      // Soft glowing pink & gold garden roses dotted across the hedge
+      ctx.fillStyle = hx % 2 === 0 ? '#ff84b8' : '#ffb8d6';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(hx, 492 + (hx % 15), 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffe5f0';
+      ctx.beginPath(); ctx.arc(hx - 1.5, 490 + (hx % 15), 3.6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Soft twilight emerald garden lawn + warm moonlit stepping-stone path
+    const fl = ctx.createLinearGradient(0, 520, 0, HEIGHT);
+    fl.addColorStop(0, '#5a966e');
+    fl.addColorStop(1, '#36644c');
+    ctx.fillStyle = fl;
+    ctx.fillRect(0, 520, WIDTH, HEIGHT - 520);
+    // Warm ivory curved garden stepping stones
+    [185, 295, 405, 515, 765, 875, 985].forEach(function (sx, idx) {
+      ctx.fillStyle = '#ede0e8';
+      ctx.strokeStyle = 'rgba(72, 54, 88, 0.45)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(sx, 594 + (idx % 2) * 8, 36, 13, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    });
+
+    // Ornate White-and-Gold Storybook Rose Trellis Arch framing BOTH the Moonlight Dragon & Dream Rose cleanly!
+    ctx.strokeStyle = '#f8e6d0';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(810, 524, 268, Math.PI, 0);
+    ctx.stroke();
+    ctx.strokeStyle = '#e5b864';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(810, 524, 260, Math.PI, 0);
+    ctx.stroke();
+    // Climbing roses along the golden pavilion arch
+    for (let a = 0; a < 11; a++) {
+      const ang = Math.PI + (a / 10) * Math.PI;
+      const rx = 810 + Math.cos(ang) * 268;
+      const ry = 524 + Math.sin(ang) * 268;
+      ctx.fillStyle = '#5ea872';
+      ctx.beginPath(); ctx.ellipse(rx - 9, ry + 2, 7, 4, -0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(rx + 9, ry + 2, 7, 4, 0.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = a % 2 === 0 ? '#ff7cb4' : '#ffadd2';
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.arc(rx, ry, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffe8f2';
+      ctx.beginPath(); ctx.arc(rx - 1.5, ry - 1.5, 4, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Left Portal back to Starlight Plaza (hitbox {18,245,146,280})
+    drawDreamPortalArch(ctx, 20, 248, 142, 276, '← 星光广场', {
+      theme: 'lavender', frame: '#ebe0f6', frameHi: '#faf5ff', frameLo: '#bfa8da',
+      badge: '#644c94', innerTop: '#3e2d6e', innerBot: '#9474c8', glow: 'rgba(220, 190, 255, 0.36)'
+    }, t);
+
+    // GIANT SLEEPING / BLOOMING DREAM ROSE PEDESTAL (hitbox {880,328,176,208})
+    const rx = 968;
+    const bloom = plot.dragonAsleep ? Math.max(0.08, plot.roseBloomProgress != null ? plot.roseBloomProgress : 1) : 0;
+    P.drawShadowEllipse(ctx, rx, 540, 78, 14, 0.25);
+    // Ivory & rose-gold garden pedestal
+    P.fillStrokeRounded(ctx, rx - 62, 506, 124, 30, 8, '#f0e2ec', INK, 2.2);
+    P.fillStrokeRounded(ctx, rx - 46, 466, 92, 44, 6, '#faf2f7', INK, 2.2);
+    P.fillStrokeRounded(ctx, rx - 56, 454, 112, 15, 5, '#e8be6c', INK, 2.0);
+    // Emerald leafy stem rising from pedestal
+    ctx.strokeStyle = '#3c8052';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(rx, 456); ctx.quadraticCurveTo(rx - 4, 430, rx, 412); ctx.stroke();
+    // Large sculpted emerald rose leaves fanning out
+    [[-34, 444, -0.45], [34, 444, 0.45], [-22, 430, -0.25], [22, 430, 0.25]].forEach(function (lf) {
+      ctx.save();
+      ctx.translate(rx + lf[0], lf[1]);
+      ctx.rotate(lf[2]);
+      ctx.fillStyle = '#5ab072'; ctx.strokeStyle = INK; ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.ellipse(0, 0, 22, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+
+    if (bloom > 0.05) {
+      // Radiant pink-gold halo as the Dream Rose blooms open!
+      const halo = ctx.createRadialGradient(rx, 404, 10, rx, 404, 96 * bloom);
+      halo.addColorStop(0, 'rgba(255, 168, 214, ' + (0.62 * bloom).toFixed(2) + ')');
+      halo.addColorStop(0.55, 'rgba(255, 224, 148, ' + (0.32 * bloom).toFixed(2) + ')');
+      halo.addColorStop(1, 'rgba(255, 168, 214, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(rx, 404, 96 * bloom, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Layered Dream Rose petals smoothly opening from tight bud (bloom=0) -> full fairy-tale bloom (bloom=1)!
+    ctx.save();
+    ctx.translate(rx, 408);
+    // Outer rose petals unfurling
+    const outerTilt = 0.22 + bloom * 0.55;
+    [-1, 1].forEach(function (side) {
+      ctx.save();
+      ctx.rotate(side * outerTilt);
+      ctx.fillStyle = '#e04e8e'; ctx.strokeStyle = INK; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.ellipse(side * (6 + bloom * 14), -12, 22 + bloom * 10, 32, side * 0.2, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+    // Mid luminous rose-pink petals
+    [-0.55, 0, 0.55].forEach(function (ang, idx) {
+      ctx.save();
+      ctx.rotate(ang * (0.32 + bloom * 0.78));
+      const pg = ctx.createLinearGradient(0, -44, 0, 10);
+      pg.addColorStop(0, '#ffc4e2');
+      pg.addColorStop(0.55, '#f568a6');
+      pg.addColorStop(1, '#c43172');
+      ctx.fillStyle = pg; ctx.strokeStyle = INK; ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.ellipse(0, -16 - (idx === 1 ? 4 : 0), 20 + bloom * 7, 30, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+    // Inner glowing petals
+    ctx.fillStyle = '#ff9ec8'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(0, -14, 15 + bloom * 9, 22 - bloom * 4, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // Green calyx cradling base
+    ctx.fillStyle = '#489660'; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 6, 22, 0, Math.PI);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Floating 🌸 Dream Rose Gem hovering clearly above the bloomed flower with bright aura until collected!
+    if (plot.dragonAsleep && !plot.gemRose && bloom > 0.35) {
+      const gy = 356 + Math.sin(t * 3.0) * 4.5;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (bloom - 0.35) / 0.5);
+      const gemHalo = ctx.createRadialGradient(rx, gy, 4, rx, gy, 36);
+      gemHalo.addColorStop(0, 'rgba(255, 252, 232, 0.92)');
+      gemHalo.addColorStop(0.5, 'rgba(255, 166, 212, 0.52)');
+      gemHalo.addColorStop(1, 'rgba(255, 166, 212, 0)');
+      ctx.fillStyle = gemHalo;
+      ctx.beginPath(); ctx.arc(rx, gy, 36, 0, Math.PI * 2); ctx.fill();
+      ctx.translate(rx, gy);
+      ctx.scale(1.22, 1.22);
+      drawDreamGemBadge(ctx, 0, 0, 'rose', true, t);
+      ctx.restore();
+      P.drawSparkles(ctx, rx, gy, 54, t);
+    }
+
+    // SLEEPY MOONLIGHT DRAGON wrapped in Characters.drawCharacterWithSkinMagic so Aurora's hand-cast beam connects live!
+    const drawDragonFn = function () {
+      const egg = window.LydiaGame.Content.PlotHelpers && window.LydiaGame.Content.PlotHelpers.getActiveSkinEgg(state);
+      const isDragonSleeping = Boolean(plot.dragonAsleep || (egg && egg.charId === 'sleepy_dragon' && egg.phase !== 'cast'));
+      drawMoonlightDragon(ctx, 652, 534, -1, isDragonSleeping, t);
+    };
+    if (Chars && typeof Chars.drawCharacterWithSkinMagic === 'function') {
+      Chars.drawCharacterWithSkinMagic(ctx, state, 'sleepy_dragon', 652, 540, t, drawDragonFn);
+    } else {
+      drawDragonFn();
+    }
+    if (!plot.dragonAsleep) {
+      P.drawSparkles(ctx, 652, 460, 64, t);
+    }
+
+    // Gently drifting rose petals & golden fireflies across the garden
+    for (let i = 0; i < 12; i++) {
+      const px = ((i * 112 + t * (16 + (i % 3) * 5)) % (WIDTH + 60)) - 30;
+      const py = 120 + ((i * 67 + t * (18 + (i % 4) * 4)) % 430);
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(t * 1.4 + i);
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(255, 224, 148, 0.72)' : 'rgba(255, 168, 212, 0.76)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, i % 3 === 0 ? 3.5 : 6.2, i % 3 === 0 ? 3.5 : 3.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawDreamHudStrip(ctx, state, t);
+  }
+
   function render(ctx, state, t) {
     switch (state.currentRoom) {
       case 'cloud_market': drawCloudMarket(ctx, state, t); break;
       case 'enchanted_forest': drawEnchantedForest(ctx, state, t); break;
+      case 'rose_garden': drawRoseGarden(ctx, state, t); break;
       case 'mirror_lake': drawMirrorLake(ctx, state, t); break;
       case 'starlight_chasm': drawStarlightChasm(ctx, state, t); break;
       case 'moon_castle': drawMoonCastle(ctx, state, t); break;

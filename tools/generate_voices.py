@@ -144,6 +144,11 @@ _VOICE_TABLE = {
         "a lively, quacky cartoon little duckling who was just magically transformed by a young wizard, speaking with playful surprised energy to a 5-year-old girl named Lydia",
         "Start with a bouncy funny '嘎嘎！' and pronounce 'Lydia' clearly with cheerful cartoon Putonghua emotion.",
     ),
+    "dragon": (
+        "Alnilam",
+        "an adorable, bubbly, playful cartoon baby moonlight dragon guarding a magical rose garden in a dreamland, talking to a 5-year-old girl named Lydia",
+        "Speak with cute playful cartoon Putonghua energy (lively and bouncy when awake, or super drowsy, yawning, and snoring warmly when sleep-talking). Pronounce 'Lydia' clearly.",
+    ),
 }
 
 VOICE_PROFILES = {

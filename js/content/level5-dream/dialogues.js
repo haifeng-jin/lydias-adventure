@@ -4,18 +4,18 @@
 
   const dialogues = {
     opening: [
-      { speaker: 'mom', text: '欢迎来到星光奇幻梦境，Lydia！月亮灯塔的三颗梦境宝石不见了，星星游行还没办法开始呢。', voiceId: 'l5Open1' },
-      { speaker: 'lydia', text: '哇！左上角有我的五个魔法造型按钮！我可以随时变身，帮大家找回三颗梦境宝石！', voiceId: 'l5Open2' }
+      { speaker: 'mom', text: '欢迎来到星光奇幻梦境，Lydia！月亮灯塔的四颗梦境宝石不见了，星星游行还没办法开始呢。', voiceId: 'l5Open1' },
+      { speaker: 'lydia', text: '哇！左上角有我的六个魔法造型按钮！我可以随时变身，帮大家找回四颗梦境宝石！', voiceId: 'l5Open2' }
     ],
     // Starlight Plaza — Moon Lantern Tower & Dream Mom
     towerEmpty: [
-      { speaker: 'lydia', text: '月亮灯塔上有三个宝石凹槽：阳光水晶、冰晶雪花和星光钥匙。快去各个梦境里找找吧！', voiceId: 'l5TowerEmpty' }
+      { speaker: 'lydia', text: '月亮灯塔上有四个宝石凹槽：阳光水晶、冰晶雪花、梦境玫瑰和星光钥匙。快去各个梦境里找找吧！', voiceId: 'l5TowerEmpty' }
     ],
     towerPlaceOne: [
       { speaker: 'lydia', text: '太棒啦！把梦境宝石放进月亮灯塔，灯塔亮起一道温柔的光芒啦！', voiceId: 'l5TowerPlaceOne' }
     ],
     towerPlaceAll: [
-      { speaker: 'lydia', text: '三颗梦境宝石全部归位！月亮灯塔点亮整片星空啦！', voiceId: 'l5TowerAll1' },
+      { speaker: 'lydia', text: '四颗梦境宝石全部归位！月亮灯塔点亮整片星空啦！', voiceId: 'l5TowerAll1' },
       { speaker: 'mom', text: '好厉害的梦境小英雄 Lydia！爸爸、老师和小伙伴们都来为你庆祝星光节啦！', voiceId: 'l5TowerAll2' },
       { speaker: 'dad', text: '这真是最棒的一场奇幻好梦！愿我们最爱的 Lydia 每天都像今天一样开心闪耀！', voiceId: 'l5TowerAll3' }
     ],
@@ -25,6 +25,9 @@
     momHintForest: [
       { speaker: 'mom', text: '穿过彩虹集市往左就是魔法森林！Ms. Sarah 喜欢和魔法少女聊魔杖咒语，害羞的 Joyce 则最喜欢温柔的可爱宝贝哦！', voiceId: 'l5MomHintForest' }
     ],
+    momHintRose: [
+      { speaker: 'mom', text: '左前方的玫瑰花拱门通往玫瑰梦境花园！里面有只睡不着的月光小龙，换上睡美人用催眠魔法哄它打呼噜入睡吧！', voiceId: 'l5MomHintRose' }
+    ],
     momHintLake: [
       { speaker: 'mom', text: '你已经拿到冰晶风铃啦！去星光广场北边的冰雪镜湖，换上艾莎公主把湖面冻成冰桥找爸爸吧！', voiceId: 'l5MomHintLake' }
     ],
@@ -32,7 +35,7 @@
       { speaker: 'mom', text: '金色魔力发带闪闪发光！去右边的长发峡谷，换成长发公主用金色长发荡过峡谷去月亮城堡吧！', voiceId: 'l5MomHintChasm' }
     ],
     momHintTower: [
-      { speaker: 'mom', text: '三颗梦境宝石都找到啦！快把它们镶嵌进中间的月亮灯塔吧！', voiceId: 'l5MomHintTower' }
+      { speaker: 'mom', text: '四颗梦境宝石都找到啦！快把它们镶嵌进中间的月亮灯塔吧！', voiceId: 'l5MomHintTower' }
     ],
     momHintPlaceOne: [
       { speaker: 'mom', text: '你已经找到新的梦境宝石啦！可以先把它放进中间的月亮灯塔，再继续去寻找剩下的宝石哦！', voiceId: 'l5MomHintPlaceOne' }
@@ -79,7 +82,7 @@
       { speaker: 'friend', text: '听说你已经在魔法森林唤醒青蛙拿到阳光水晶啦！快去其他梦境王国收集剩下的宝石吧！', voiceId: 'l5BakerAfterForest' }
     ],
     bakerAllDone: [
-      { speaker: 'friend', text: '三颗梦境宝石都找齐啦！快回星光广场点亮月亮灯塔，我带着星星饼干去参加星光节！', voiceId: 'l5BakerAllDone' }
+      { speaker: 'friend', text: '四颗梦境宝石都找齐啦！快回星光广场点亮月亮灯塔，我带着星星饼干去参加星光节！', voiceId: 'l5BakerAllDone' }
     ],
 
     // Room 3: Enchanted Forest
@@ -112,7 +115,7 @@
       { speaker: 'frog', text: '呱呱！阳光水晶亮晶晶的，快去寻找其他梦境宝石吧！', voiceId: 'l5FrogDone' }
     ],
     frogAllDone: [
-      { speaker: 'frog', text: '呱呱！三颗梦境宝石都集齐啦，快回星光广场把它们放进月亮灯塔，我也想去参加星光节！', voiceId: 'l5FrogAllDone' }
+      { speaker: 'frog', text: '呱呱！四颗梦境宝石都集齐啦，快回星光广场把它们放进月亮灯塔，我也想去参加星光节！', voiceId: 'l5FrogAllDone' }
     ],
     joyceWrongSkin: [
       { speaker: 'joyce', text: '呀，戴王冠和拿魔法棒的样子好闪耀，我有点害羞……我只敢和穿平时温柔裙子的可爱宝贝 Lydia 说悄悄话！', voiceId: 'l5JoyceWrong' }
@@ -170,7 +173,7 @@
       { speaker: 'lydia', text: '哇呼——用金色长发荡过长发峡谷太刺激啦！金色星光桥也铺好了，快走进前面的月亮城堡吧！', voiceId: 'l5ChasmSuccess' }
     ],
     mengAfterSwing: [
-      { speaker: 'teacher', text: '太勇敢啦 Lydia！金色星光桥已经搭好，快去月亮城堡找 Ms. Sonali 拿最后一颗宝石吧！', voiceId: 'l5MengAfter' }
+      { speaker: 'teacher', text: '太勇敢啦 Lydia！金色星光桥已经搭好，快去月亮城堡找 Ms. Sonali 拿星光钥匙吧！', voiceId: 'l5MengAfter' }
     ],
     mengGoPlaza: [
       { speaker: 'teacher', text: '太棒啦 Lydia，你已经拿到星光钥匙啦！快穿过左边的传送门回星光广场，把宝石放进月亮灯塔吧！', voiceId: 'l5MengGoPlaza' }
@@ -184,10 +187,10 @@
       { speaker: 'sonali', text: '七彩光束已经照亮水晶棱镜啦！现在切换成魔法少女，轻轻点一下水晶座解开封印吧！', voiceId: 'l5SonaliNeedWizard' }
     ],
     sonaliDone: [
-      { speaker: 'sonali', text: '三颗宝石都找齐啦！快回星光广场把它们放进月亮灯塔，开启盛大的星光节游行吧！', voiceId: 'l5SonaliDone' }
+      { speaker: 'sonali', text: '四颗宝石都找齐啦！快回星光广场把它们放进月亮灯塔，开启盛大的星光节游行吧！', voiceId: 'l5SonaliDone' }
     ],
     sonaliNeedOthers: [
-      { speaker: 'sonali', text: '星光钥匙已经属于你啦！记得回星光广场再去收集剩下的梦境宝石，把三颗宝石都放进月亮灯塔哦！', voiceId: 'l5SonaliNeedOthers' }
+      { speaker: 'sonali', text: '星光钥匙已经属于你啦！记得回星光广场再去收集剩下的梦境宝石，把四颗宝石都放进月亮灯塔哦！', voiceId: 'l5SonaliNeedOthers' }
     ],
     pedestalNeedRainbow: [
       { speaker: 'lydia', text: '水晶棱镜还没被照亮呢！先切换成彩虹公主，用彩虹光芒点亮它吧！', voiceId: 'l5PedestalNeedRainbow' }
@@ -203,6 +206,31 @@
     ],
     pedestalEmpty: [
       { speaker: 'lydia', text: '星光钥匙已经拿到啦，快回星光广场点亮月亮灯塔吧！', voiceId: 'l5PedestalEmpty' }
+    ],
+
+    // Room 7: Rose Dream Garden (Sleeping Beauty / Aurora Realm!)
+    dragonWideAwake: [
+      { speaker: 'dragon', text: '呼呼！我睡不着、一点儿也不困！我要守着梦境玫瑰花苞一直蹦蹦跳跳！', voiceId: 'l5DragonAwake' },
+      { speaker: 'lydia', text: '月光小龙精神太好啦，得切换成温柔的睡美人，施展催眠魔法哄它甜甜入睡才行！', voiceId: 'l5DragonNeedAurora' }
+    ],
+    dragonFallAsleep: [
+      { speaker: 'dragon', text: '呼噜——呼噜——睡美人的玫瑰魔法好温暖呀……我好困……呼噜噜……', voiceId: 'l5DragonSleepTalk' },
+      { speaker: 'lydia', text: '太棒啦！月光小龙打着响亮的呼噜睡着了，旁边的梦境玫瑰也盛开咯！快去摘下梦境玫瑰宝石吧！', voiceId: 'l5DragonSleptLydia' }
+    ],
+    dragonSnoozing: [
+      { speaker: 'dragon', text: '呼噜——呼噜——甜甜的玫瑰好梦……呼噜噜……', voiceId: 'l5DragonSnoozing' }
+    ],
+    roseNeedSleep: [
+      { speaker: 'lydia', text: '这朵梦境玫瑰还在紧紧合着花苞呢！月光小龙一直蹦蹦跳跳睡不着，先切换成睡美人哄它睡着吧！', voiceId: 'l5RoseNeedSleep' }
+    ],
+    roseCollectGem: [
+      { speaker: 'lydia', text: '哇，好闪耀的梦境玫瑰宝石！现在可以带回星光广场镶嵌进月亮灯塔啦！', voiceId: 'l5RoseCollect' }
+    ],
+    roseAlreadyCollected: [
+      { speaker: 'lydia', text: '梦境玫瑰宝石已经拿到啦，快去收集其他宝石并回星光广场点亮月亮灯塔吧！', voiceId: 'l5RoseDone' }
+    ],
+    roseAllDone: [
+      { speaker: 'lydia', text: '四颗梦境宝石全都集齐啦！快回星光广场把它们放进月亮灯塔，开启盛大的星光节吧！', voiceId: 'l5RoseAllDone' }
     ]
   };
 

@@ -92,8 +92,8 @@
     bedtimeStory: [
       { speaker: 'mom', text: 'Lydia 盖好小被子啦，抱好小兔玩偶。妈妈开始讲《星光奇幻梦境》的故事咯……', voiceId: 'l4Story1' },
       { speaker: 'mom', text: '很久很久以前，在亮晶晶的星光广场上，有一座沉睡的月亮灯塔。', voiceId: 'l4Story2' },
-      { speaker: 'mom', text: '只有学会切换五种魔法造型的小公主，才能和朋友们一起找回三颗梦境宝石，点亮整片星空……', voiceId: 'l4Story3' },
-      { speaker: 'lydia', text: '唔……五种魔法造型……听起来……好好玩呀……晚安妈妈……', voiceId: 'l4StoryLydiaSleepy' },
+      { speaker: 'mom', text: '只有学会切换六种魔法造型的小公主，才能和朋友们一起找回四颗梦境宝石，点亮整片星空……', voiceId: 'l4Story3' },
+      { speaker: 'lydia', text: '唔……六种魔法造型……听起来……好好玩呀……晚安妈妈……', voiceId: 'l4StoryLydiaSleepy' },
       { speaker: 'mom', text: '晚安，我最爱的 Lydia，做个甜甜的奇幻好梦吧……', voiceId: 'l4StoryMomGoodnight' }
     ]
   };

@@ -153,6 +153,12 @@
       borderColor: 'rgba(217, 164, 38, 0.78)',
       cue: { freq: 493.88, dur: 0.08, vol: 0.035, type: 'sawtooth', slideTo: 587.33 }
     },
+    dragon: {
+      name: '月光小龙',
+      color: '#b84e8e',
+      borderColor: 'rgba(184, 78, 142, 0.78)',
+      cue: { freq: 329.63, dur: 0.09, vol: 0.036, type: 'triangle', slideTo: 440.0 }
+    },
     hint: {
       name: '小提示',
       color: '#c98c24',
