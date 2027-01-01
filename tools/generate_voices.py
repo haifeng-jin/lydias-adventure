@@ -28,6 +28,7 @@ DIALOGUE_FILES = [
     os.path.join(PROJECT_DIR, "js", "content", "level2", "dialogues.js"),
     os.path.join(PROJECT_DIR, "js", "content", "level4-home", "dialogues.js"),
     os.path.join(PROJECT_DIR, "js", "content", "level5-dream", "dialogues.js"),
+    os.path.join(PROJECT_DIR, "js", "content", "level6-park", "dialogues.js"),
 ]
 
 CANDIDATE_ENDPOINTS = [
@@ -62,12 +63,12 @@ _VOICE_TABLE = {
     "lydia": (
         "Leda",
         "a cheerful, sweet 5-year-old girl named Lydia",
-        "Pronounce 'Ms. Meng', 'Ms. Sarah', 'Ms. Sonali', 'Sherry', 'Joyce', and 'Show and Tell' clearly and naturally alongside clear Putonghua pronunciation and lively emotion.",
+        "Pronounce 'Ms. Meng', 'Ms. Sarah', 'Ms. Sonali', 'Sherry', 'Joyce', 'Miso', '番番', '琳琳', and 'Show and Tell' clearly and naturally alongside clear Putonghua pronunciation and lively emotion.",
     ),
     "mom": (
         "Sulafat",
         "a warm, gentle, loving mother talking to her 5-year-old daughter Lydia",
-        "Pronounce 'Ms. Meng' and 'Lydia' clearly alongside clear Putonghua pronunciation and caring emotion.",
+        "Pronounce 'Ms. Meng', 'Lydia', '番番', and '琳琳' clearly alongside clear Putonghua pronunciation and caring emotion.",
     ),
     "dad": (
         "Achird",
@@ -148,6 +149,26 @@ _VOICE_TABLE = {
         "Alnilam",
         "an adorable, bubbly, playful cartoon baby moonlight dragon guarding a magical rose garden in a dreamland, talking to a 5-year-old girl named Lydia",
         "Speak with cute playful cartoon Putonghua energy (lively and bouncy when awake, or super drowsy, yawning, and snoring warmly when sleep-talking). Pronounce 'Lydia' clearly.",
+    ),
+    "fanfan": (
+        "Puck",
+        "a cheerful, lively 5-year-old boy named Fanfan (番番) playing at a sunny neighborhood space park with his friend Lydia",
+        "Speak with lively, playful, friendly childlike Putonghua pronunciation. Pronounce 'Lydia', '琳琳', and 'Miso' clearly.",
+    ),
+    "linlin": (
+        "Zephyr",
+        "a bright, sweet, giggly 5-year-old girl named Linlin (琳琳) playing at a sunny neighborhood space park with her friend Lydia",
+        "Speak with bubbly, joyful, giggly childlike Putonghua emotion. Pronounce 'Lydia', '番番', and 'Miso' clearly.",
+    ),
+    "miso": (
+        "Alnilam",
+        "a super friendly, happy white Labrador dog named Miso wearing a cute pink vest at the park, greeting a 5-year-old girl named Lydia",
+        "Start with a cheerful playful '汪汪！' and speak with warm, bouncy, adorable friendly cartoon dog Putonghua energy. Pronounce 'Lydia' clearly.",
+    ),
+    "misoOwner": (
+        "Orus",
+        "a friendly, warm, easygoing adult man from Hong Kong speaking Mandarin Chinese with a distinct, authentic, natural Hong Kong Cantonese accent (港普口音) while walking his white Labrador dog Miso in a neighborhood park, talking kindly to a 5-year-old girl named Lydia",
+        "Speak Mandarin Chinese with a clear, warm, unmistakable Hong Kong Cantonese accent (Cantonese-inflected Mandarin cadence and intonation, friendly uncle tone). Pronounce 'Miso' and 'Lydia' naturally.",
     ),
 }
 

@@ -3113,6 +3113,7 @@
     const isClassic = skin === 'classic';
 
     const items = carriedItems || {};
+    const heldItemId = Props && typeof Props.resolveHeldItemId === 'function' ? Props.resolveHeldItemId(items) : null;
     const walking = lydia.animState === 'walk';
     const picking = lydia.animState === 'pickup';
     const happy = lydia.animState === 'happy';
@@ -3292,11 +3293,11 @@
       nearHandTarget = { x: -12, y: -24, bendDir: -1 };
     } else if (sleeping) {
       nearHandTarget = { x: 8, y: -52, bendDir: -1 };
-    } else if (items.artwork) {
+    } else if (heldItemId === 'artwork') {
       nearHandTarget = { x: 22, y: -48 + (happy ? Math.sin(t * 7) * -5 : breath.chestRise * 0.4), bendDir: -1 };
     } else if (happy) {
       nearHandTarget = { x: -26, y: -96 + Math.sin(t * 9) * 4, bendDir: 1 };
-    } else if (items.storybook || items.lunch || items.ball || items.paper || items.crayons || items.tableware || items.milk || items.honey || items.feather || items.cloudPillow || items.windchime || items.hairRibbon) {
+    } else if (heldItemId) {
       nearHandTarget = { x: 11 + armSwing * 4, y: -28 + (walking ? Math.abs(armSwing) * -3 : breath.chestRise * 0.35), bendDir: -1 };
     } else if (speech.talking) {
       nearHandTarget = {
@@ -3309,7 +3310,7 @@
     }
 
     // 4. Smooth engine-level pose transition (idle <-> talk <-> walk <-> happy <-> pickup)
-    const carryProp = Boolean(items.storybook || items.lunch || items.ball || items.paper || items.crayons || items.tableware || items.milk || items.honey || items.feather || items.cloudPillow || items.windchime || items.hairRibbon);
+    const carryProp = Boolean(heldItemId && heldItemId !== 'artwork');
     let poseKey = 'idle';
     let transDur = 0.38;
     if (swinging || hairSwinging) {
@@ -3553,140 +3554,12 @@
       ctx.restore();
     } else if (brushing) {
       // Drawn in front of face after head below!
-    } else if (items.tableware) {
-      ctx.save();
-      ctx.translate(hx + 8, hy + 2);
-      P.fillStrokeRounded(ctx, -12, -5, 24, 12, 5, '#fff9ee', INK, 1.6);
-      ctx.fillStyle = '#e07a5f';
-      ctx.fillRect(-10, -1, 20, 3);
-      ctx.strokeStyle = '#a9774d';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-9, -8); ctx.lineTo(14, -12);
-      ctx.moveTo(-9, -5); ctx.lineTo(14, -8);
-      ctx.stroke();
-      ctx.restore();
-    } else if (items.milk) {
-      ctx.save();
-      ctx.translate(hx + 7, hy + 1);
-      P.fillStrokeRounded(ctx, -7, -8, 14, 16, 4, '#fff7ec', INK, 1.6);
-      ctx.fillStyle = '#f2b8a2';
-      ctx.fillRect(-5.5, -1, 11, 3.5);
-      ctx.restore();
-    } else if (items.honey) {
-      ctx.save();
-      ctx.translate(hx + 8, hy + 2);
-      P.fillStrokeRounded(ctx, -9, -9, 18, 18, 5, '#f6c851', INK, 1.6);
-      P.fillStrokeRounded(ctx, -10, -12, 20, 5, 2.5, '#e07a5f', INK, 1.4);
-      ctx.restore();
-    } else if (items.feather) {
-      ctx.save();
-      ctx.translate(hx + 8, hy - 2);
-      ctx.rotate(-0.45);
-      ctx.fillStyle = '#e8d4ff';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(0, -4, 5.5, 14, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    } else if (items.cloudPillow) {
-      ctx.save();
-      ctx.translate(hx + 10, hy + 2);
-      ctx.rotate(walking ? Math.sin(lydia.walkPhase) * -0.08 : -0.06);
-      const pg = ctx.createRadialGradient(-3, -4, 2, 0, 2, 16);
-      pg.addColorStop(0, '#ffffff');
-      pg.addColorStop(0.7, '#f2f0fa');
-      pg.addColorStop(1, '#d5d0e8');
-      ctx.fillStyle = pg;
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-11, 5);
-      ctx.bezierCurveTo(-16, 4, -16, -4, -10, -5);
-      ctx.bezierCurveTo(-8, -11, 0, -12, 4, -7);
-      ctx.bezierCurveTo(10, -10, 16, -5, 14, 1);
-      ctx.bezierCurveTo(16, 6, 10, 9, 4, 8);
-      ctx.bezierCurveTo(-1, 10, -8, 9, -11, 5);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      // Lavender moon ribbon band & tiny bow
-      ctx.strokeStyle = '#9c72c8';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(-2, -9);
-      ctx.quadraticCurveTo(3, 0, 2, 8);
-      ctx.stroke();
-      ctx.fillStyle = '#c49cf0';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.ellipse(-2.5, -5, 4.2, 2.5, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(4.5, -4, 4.2, 2.5, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#ffe078';
-      ctx.beginPath(); ctx.arc(1.2, -2, 2.3, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    } else if (items.windchime) {
-      ctx.save();
-      ctx.translate(hx + 8, hy + 4);
-      ctx.fillStyle = '#9be2fa';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, -6, 8, Math.PI, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = '#6ec6e6';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(-4, -5); ctx.lineTo(-4, 7);
-      ctx.moveTo(0, -5); ctx.lineTo(0, 10);
-      ctx.moveTo(4, -5); ctx.lineTo(4, 7);
-      ctx.stroke();
-      ctx.restore();
-    } else if (items.hairRibbon) {
-      ctx.save();
-      ctx.translate(hx + 8, hy + 1);
-      ctx.fillStyle = '#f8cb53';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(-5, 0, 6, 4, -0.3, 0, Math.PI * 2);
-      ctx.ellipse(5, 0, 6, 4, 0.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    } else if (items.artwork) {
-      Props.drawSunflowerPainting(ctx, hx + 16, hy - 8, 0.48);
-    } else if (items.ball) {
-      Props.drawBall(ctx, hx + 10, hy + 2, 15);
-    } else if (items.storybook) {
-      ctx.save();
-      ctx.translate(hx + 8, hy + 4);
-      ctx.rotate(walking ? Math.sin(lydia.walkPhase) * -0.07 : -0.06);
-      Props.drawStorybook(ctx, 0, 0, 0.56);
-      ctx.restore();
-    } else if (items.lunch) {
-      ctx.save();
-      ctx.translate(hx + 4, hy + 15);
-      ctx.rotate(walking ? Math.sin(lydia.walkPhase) * -0.09 : 0);
-      Props.drawLunchBox(ctx, 0, 0, 0.42);
-      ctx.restore();
-    } else if (items.crayons) {
-      ctx.save();
-      ctx.translate(hx + 8, hy + 2);
-      P.fillStrokeRounded(ctx, -11, -6, 22, 18, 3, '#f2b84b', INK, 1.6);
-      ctx.fillStyle = '#e06d53';
-      ctx.fillRect(-8, -12, 4, 8);
-      ctx.fillStyle = '#6f9e85';
-      ctx.fillRect(-2, -14, 4, 10);
-      ctx.fillStyle = '#5d86ad';
-      ctx.fillRect(4, -11, 4, 7);
-      ctx.restore();
-    } else if (items.paper) {
-      P.fillStrokeRounded(ctx, hx - 4, hy - 8, 22, 26, 2, '#fffdf8', INK, 1.6);
+    } else if (heldItemId && Props && typeof Props.drawHeldItem === 'function') {
+      Props.drawHeldItem(ctx, heldItemId, hx, hy, {
+        walking: walking,
+        walkPhase: lydia.walkPhase,
+        t: t
+      });
     } else if (skin === 'wizard' && !sliding && !swinging && !hairSwinging && !picking && !sleeping && !bathing) {
       drawWizardWand(ctx, hx, hy, wizardCastActive, t, INK);
     }

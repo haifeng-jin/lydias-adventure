@@ -506,7 +506,19 @@ body {
   background: linear-gradient(155deg, #fffdf9 0%, #ede6fc 55%, #e2ecfc 100%);
 }
 
+.level-card-l6 {
+  --card-accent: #1d7a8c;
+  --card-bg-end: #e2f5f8;
+  --card-border: rgba(29, 122, 140, 0.58);
+  --card-shadow: rgba(20, 92, 108, 0.25);
+  background: linear-gradient(155deg, #fffdf9 0%, #e4f7f9 55%, #fcebf4 100%);
+}
+
 .level-card-special {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  gap: 12px;
+  padding: 11px 16px;
   --card-accent: #b84aa0;
   --card-bg-end: #f6e8f6;
   --card-border: rgba(184, 74, 160, 0.58);

@@ -203,56 +203,6 @@
     ctx.restore();
   }
 
-  function drawStackedTableware(ctx, cx, cy) {
-    const INK = window.LydiaGame.Constants.INK;
-    ctx.save();
-    ctx.translate(cx, cy);
-    // Stacked porcelain dinner plates at base
-    [0, -4.5].forEach(function (py, idx) {
-      ctx.fillStyle = idx === 0 ? '#f4ebe0' : '#fffdf8';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(0, py + 7, 23 - idx * 2, 6.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    });
-    // Nested pastel ceramic bowls
-    [
-      { y: -3, r: 16, col: '#dcebe2', band: '#8db49c' },
-      { y: -11, r: 13.5, col: '#fde3d8', band: '#e07a5f' }
-    ].forEach(function (b) {
-      ctx.fillStyle = b.col;
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, b.y, b.r, 0, Math.PI);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#fffdf8';
-      ctx.beginPath();
-      ctx.ellipse(0, b.y, b.r, 4.2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = b.band;
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(-b.r + 3, b.y + 5.5);
-      ctx.quadraticCurveTo(0, b.y + 8.5, b.r - 3, b.y + 5.5);
-      ctx.stroke();
-    });
-    // Tapered wooden chopsticks resting neatly across top
-    ctx.strokeStyle = '#926440';
-    ctx.lineWidth = 2.1;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-22, -13); ctx.lineTo(22, -20);
-    ctx.moveTo(-21, -9); ctx.lineTo(23, -15);
-    ctx.stroke();
-    ctx.restore();
-  }
-
   function drawPlaceSetting(ctx, x, y, eaten, accent) {
     const INK = window.LydiaGame.Constants.INK;
     ctx.save();
@@ -510,7 +460,7 @@
     // Counter Items: Stacked Tableware (before set) OR Steaming Warm Milk Mug (after dinner)
     if (!plot.tableSet && !plot.holdingTableware) {
       P.drawSparkles(ctx, 480, 404, 44, t);
-      drawStackedTableware(ctx, 480, 412);
+      Props.drawItem(ctx, 'tableware', 480, 412, 1.0);
     }
     if (plot.dinnerDone && !plot.milkDrunk) {
       P.drawSparkles(ctx, 480, 404, 48, t);
@@ -818,35 +768,8 @@
           P.fillStrokeRounded(ctx, 513 + b * 12, sy + 14, 11, 44, 2, bCols[(b + 2) % bCols.length], INK, 1.3);
         }
         if (!plot.hasBedtimeBook && !plot.storyRead) {
-          // Upright closed bedtime storybook facing directly toward us so the starry front cover is clearly visible!
-          ctx.save();
-          ctx.translate(564, sy + 32);
-          // Coral ribbon bookmark peeking out bottom
-          ctx.fillStyle = '#e06d53';
-          ctx.strokeStyle = INK;
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(4, 24); ctx.lineTo(10, 24); ctx.lineTo(10, 31); ctx.lineTo(7, 28.5); ctx.lineTo(4, 31);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-          // Cream page block thickness on right edge
-          P.fillStrokeRounded(ctx, -16, -24, 36, 48, 3, '#fff9eb', INK, 1.5);
-          // Royal starry-night front cover facing forward!
-          const cv = ctx.createLinearGradient(-18, -25, 16, 23);
-          cv.addColorStop(0, '#4c4696');
-          cv.addColorStop(1, '#2f2964');
-          P.fillStrokeRounded(ctx, -19, -25, 35, 49, 3.5, cv, INK, 1.8);
-          // Golden spine strip & delicate gilded frame border
-          ctx.fillStyle = '#e8b954';
-          ctx.fillRect(-18, -24, 5, 47);
-          ctx.strokeStyle = '#f2ce74';
-          ctx.lineWidth = 1.2;
-          ctx.strokeRect(-11.5, -20.5, 24, 40);
-          // Cover illustration: glowing crescent moon & golden stars!
-          P.drawCrescentMoon(ctx, 1, -4, 7.2, { fill: '#ffe985', glowColor: 'rgba(255, 232, 132, 0.45)', glowRadius: 14 });
-          P.drawFourPointStar(ctx, -6, 9, 3.8, '#fff5c4');
-          P.drawFourPointStar(ctx, 7, 11, 3.2, '#ffd670');
-          P.drawFourPointStar(ctx, 6, -14, 2.8, '#fff5c4');
-          ctx.restore();
+          // Upright closed bedtime storybook facing directly toward us (shared with Lydia's & Mom's hand via Props.ITEMS!)
+          Props.drawItem(ctx, 'bedtimeBook', 564, sy + 32, 1.0);
           if (plot.teethBrushed) {
             P.drawSparkles(ctx, 564, sy + 30, 42, t);
           }
@@ -1084,7 +1007,7 @@
         });
       });
       if (plot.readingStory) {
-        Props.drawStorybook(ctx, mx - 38, C.WALK_Y - 126 + Math.sin(t * 2.2) * 2, 0.68);
+        Props.drawItem(ctx, 'bedtimeBook', mx - 38, C.WALK_Y - 126 + Math.sin(t * 2.2) * 2, 0.76);
       }
     }
 

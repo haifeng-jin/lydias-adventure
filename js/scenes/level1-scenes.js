@@ -1348,7 +1348,9 @@
     }
 
     // Lydia's cute upgraded pink scooter (matches hitbox {250,425,145,155})
-    Props.drawPinkScooter(ctx, 320, 552, 1.0);
+    if (!(plot && plot.hideGarageScooter)) {
+      Props.drawPinkScooter(ctx, 320, 552, 1.0);
+    }
 
     // Open sunlit garage door bay on right
     const gx = 626;

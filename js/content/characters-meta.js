@@ -159,6 +159,30 @@
       borderColor: 'rgba(184, 78, 142, 0.78)',
       cue: { freq: 329.63, dur: 0.09, vol: 0.036, type: 'triangle', slideTo: 440.0 }
     },
+    fanfan: {
+      name: '番番',
+      color: '#8f2d42',
+      borderColor: 'rgba(143, 45, 66, 0.78)',
+      cue: { freq: 523.25, dur: 0.08, vol: 0.032, type: 'triangle', slideTo: 587.33 }
+    },
+    linlin: {
+      name: '琳琳',
+      color: '#c46c1c',
+      borderColor: 'rgba(196, 108, 28, 0.78)',
+      cue: { freq: 622.25, dur: 0.08, vol: 0.032, type: 'triangle', slideTo: 698.46 }
+    },
+    miso: {
+      name: 'Miso',
+      color: '#e06c98',
+      borderColor: 'rgba(224, 108, 152, 0.78)',
+      cue: { freq: 349.23, dur: 0.085, vol: 0.036, type: 'triangle', slideTo: 493.88 }
+    },
+    misoOwner: {
+      name: 'Miso 主人',
+      color: '#476b56',
+      borderColor: 'rgba(71, 107, 86, 0.78)',
+      cue: { freq: 233.08, dur: 0.095, vol: 0.036, type: 'sine', slideTo: 277.18 }
+    },
     hint: {
       name: '小提示',
       color: '#c98c24',
@@ -322,6 +346,29 @@
       [783.99, 0.09, 0.24, 0.042, 'triangle', 987.77],
       [987.77, 0.18, 0.28, 0.044, 'sine', 1174.66],
       [1318.5, 0.28, 0.36, 0.04, 'sine', 1046.5]
+    ],
+    scooterGlide: [
+      [293.66, 0.0, 0.14, 0.04, 'triangle', 440.0],
+      [440.0, 0.11, 0.16, 0.045, 'sine', 587.33],
+      [587.33, 0.23, 0.22, 0.048, 'sine', 783.99]
+    ],
+    gearSpin: [
+      [330.0, 0.0, 0.08, 0.036, 'triangle', 392.0],
+      [392.0, 0.09, 0.08, 0.036, 'triangle', 493.88],
+      [493.88, 0.18, 0.09, 0.04, 'triangle', 659.25],
+      [659.25, 0.28, 0.14, 0.045, 'sine', 880.0],
+      [1046.5, 0.42, 0.26, 0.05, 'sine']
+    ],
+    dogBark: [
+      [360.0, 0.0, 0.09, 0.055, 'triangle', 480.0],
+      [480.0, 0.05, 0.08, 0.045, 'sawtooth', 310.0],
+      [390.0, 0.16, 0.1, 0.055, 'triangle', 520.0],
+      [520.0, 0.21, 0.09, 0.045, 'sawtooth', 330.0]
+    ],
+    boingJump: [
+      [246.94, 0.0, 0.12, 0.05, 'sine', 587.33],
+      [587.33, 0.1, 0.16, 0.05, 'triangle', 880.0],
+      [880.0, 0.24, 0.14, 0.04, 'sine', 783.99]
     ]
   };
 

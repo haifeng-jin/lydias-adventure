@@ -3,9 +3,14 @@
   window.LydiaGame.Content = window.LydiaGame.Content || {};
 
   function getCarriedItems(plot) {
+    let heldItem = null;
+    if (plot && plot.holdingTableware) {
+      heldItem = 'tableware';
+    } else if (plot && plot.hasBedtimeBook && !plot.readingStory && !plot.sleeping) {
+      heldItem = 'bedtimeBook';
+    }
     return {
-      tableware: Boolean(plot && plot.holdingTableware),
-      storybook: Boolean(plot && plot.hasBedtimeBook && !plot.readingStory && !plot.sleeping),
+      heldItem: heldItem,
       eatFood: 'dumpling'
     };
   }

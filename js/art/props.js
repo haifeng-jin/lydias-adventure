@@ -3007,11 +3007,384 @@
     ctx.restore();
   }
 
+  /**
+   * Level 4 royal starry-night bedtime storybook (single source of truth for
+   * bookshelf display, Lydia's hand, and Mom reading bedtime story).
+   */
+  function drawBedtimeStorybook(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (s !== 1) ctx.scale(s, s);
+
+    // Coral ribbon bookmark peeking out bottom
+    ctx.fillStyle = '#e06d53';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(4, 24); ctx.lineTo(10, 24); ctx.lineTo(10, 31); ctx.lineTo(7, 28.5); ctx.lineTo(4, 31);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    // Cream page block thickness on right edge
+    P.fillStrokeRounded(ctx, -16, -24, 36, 48, 3, '#fff9eb', INK, 1.5);
+
+    // Royal starry-night front cover facing forward
+    const cv = ctx.createLinearGradient(-18, -25, 16, 23);
+    cv.addColorStop(0, '#4c4696');
+    cv.addColorStop(1, '#2f2964');
+    P.fillStrokeRounded(ctx, -19, -25, 35, 49, 3.5, cv, INK, 1.8);
+
+    // Golden spine strip & delicate gilded frame border
+    ctx.fillStyle = '#e8b954';
+    ctx.fillRect(-18, -24, 5, 47);
+    ctx.strokeStyle = '#f2ce74';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(-11.5, -20.5, 24, 40);
+
+    // Cover illustration: glowing crescent moon & golden stars
+    P.drawCrescentMoon(ctx, 1, -4, 7.2, { fill: '#ffe985', glowColor: 'rgba(255, 232, 132, 0.45)', glowRadius: 14 });
+    P.drawFourPointStar(ctx, -6, 9, 3.8, '#fff5c4');
+    P.drawFourPointStar(ctx, 7, 11, 3.2, '#ffd670');
+    P.drawFourPointStar(ctx, 6, -14, 2.8, '#fff5c4');
+    ctx.restore();
+  }
+
+  /**
+   * Level 4 stacked family dinner tableware (porcelain plates, nested pastel bowls & chopsticks).
+   */
+  function drawStackedTableware(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (s !== 1) ctx.scale(s, s);
+    // Stacked porcelain dinner plates at base
+    [0, -4.5].forEach(function (py, idx) {
+      ctx.fillStyle = idx === 0 ? '#f4ebe0' : '#fffdf8';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(0, py + 7, 23 - idx * 2, 6.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+    // Nested pastel ceramic bowls
+    [
+      { y: -3, r: 16, col: '#dcebe2', band: '#8db49c' },
+      { y: -11, r: 13.5, col: '#fde3d8', band: '#e07a5f' }
+    ].forEach(function (b) {
+      ctx.fillStyle = b.col;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, b.y, b.r, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fffdf8';
+      ctx.beginPath();
+      ctx.ellipse(0, b.y, b.r, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = b.band;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-b.r + 3, b.y + 5.5);
+      ctx.quadraticCurveTo(0, b.y + 8.5, b.r - 3, b.y + 5.5);
+      ctx.stroke();
+    });
+    // Tapered wooden chopsticks resting neatly across top
+    ctx.strokeStyle = '#926440';
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-22, -13); ctx.lineTo(22, -20);
+    ctx.moveTo(-21, -9); ctx.lineTo(23, -15);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawWarmMilkCup(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (s !== 1) ctx.scale(s, s);
+    P.fillStrokeRounded(ctx, -7, -8, 14, 16, 4, '#fff7ec', INK, 1.6);
+    ctx.fillStyle = '#f2b8a2';
+    ctx.fillRect(-5.5, -1, 11, 3.5);
+    ctx.restore();
+  }
+
+  function drawHoneyJar(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (s !== 1) ctx.scale(s, s);
+    P.fillStrokeRounded(ctx, -9, -9, 18, 18, 5, '#f6c851', INK, 1.6);
+    P.fillStrokeRounded(ctx, -10, -12, 20, 5, 2.5, '#e07a5f', INK, 1.4);
+    ctx.restore();
+  }
+
+  function drawDreamFeather(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (s !== 1) ctx.scale(s, s);
+    ctx.rotate(-0.45);
+    ctx.fillStyle = '#e8d4ff';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(0, -4, 5.5, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCloudPillow(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (s !== 1) ctx.scale(s, s);
+    const pg = ctx.createRadialGradient(-3, -4, 2, 0, 2, 16);
+    pg.addColorStop(0, '#ffffff');
+    pg.addColorStop(0.7, '#f2f0fa');
+    pg.addColorStop(1, '#d5d0e8');
+    ctx.fillStyle = pg;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-11, 5);
+    ctx.bezierCurveTo(-16, 4, -16, -4, -10, -5);
+    ctx.bezierCurveTo(-8, -11, 0, -12, 4, -7);
+    ctx.bezierCurveTo(10, -10, 16, -5, 14, 1);
+    ctx.bezierCurveTo(16, 6, 10, 9, 4, 8);
+    ctx.bezierCurveTo(-1, 10, -8, 9, -11, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#9c72c8';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(-2, -9);
+    ctx.quadraticCurveTo(3, 0, 2, 8);
+    ctx.stroke();
+    ctx.fillStyle = '#c49cf0';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.ellipse(-2.5, -5, 4.2, 2.5, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(4.5, -4, 4.2, 2.5, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffe078';
+    ctx.beginPath(); ctx.arc(1.2, -2, 2.3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStarWindchime(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (s !== 1) ctx.scale(s, s);
+    ctx.fillStyle = '#9be2fa';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, -6, 8, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = '#6ec6e6';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-4, -5); ctx.lineTo(-4, 7);
+    ctx.moveTo(0, -5); ctx.lineTo(0, 10);
+    ctx.moveTo(4, -5); ctx.lineTo(4, 7);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGoldHairRibbon(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (s !== 1) ctx.scale(s, s);
+    ctx.fillStyle = '#f8cb53';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(-5, 0, 6, 4, -0.3, 0, Math.PI * 2);
+    ctx.ellipse(5, 0, 6, 4, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHeldCrayonsBox(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (s !== 1) ctx.scale(s, s);
+    P.fillStrokeRounded(ctx, -11, -6, 22, 18, 3, '#f2b84b', INK, 1.6);
+    ctx.fillStyle = '#e06d53';
+    ctx.fillRect(-8, -12, 4, 8);
+    ctx.fillStyle = '#6f9e85';
+    ctx.fillRect(-2, -14, 4, 10);
+    ctx.fillStyle = '#5d86ad';
+    ctx.fillRect(4, -11, 4, 7);
+    ctx.restore();
+  }
+
+  function drawHeldDrawingPaper(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (s !== 1) ctx.scale(s, s);
+    P.fillStrokeRounded(ctx, -11, -13, 22, 26, 2, '#fffdf8', INK, 1.6);
+    ctx.restore();
+  }
+
+  /**
+   * Canonical Single Source of Truth linking world-pickable items and in-hand items.
+   * Both scene props and character hand renderers resolve through this registry so
+   * an item picked up from a scene ALWAYS matches what appears in Lydia's / NPC's hand.
+   */
+  const ITEM_PRIORITY = [
+    'tableware',
+    'milk',
+    'honey',
+    'feather',
+    'cloudPillow',
+    'windchime',
+    'hairRibbon',
+    'artwork',
+    'ball',
+    'bedtimeBook',
+    'storybook',
+    'lunch',
+    'crayons',
+    'paper'
+  ];
+
+  const ITEMS = {
+    tableware: {
+      draw: drawStackedTableware,
+      hand: { ox: 10, oy: 4, scale: 0.62, swayAmp: -0.05, restRot: 0 }
+    },
+    milk: {
+      draw: drawWarmMilkCup,
+      hand: { ox: 7, oy: 1, scale: 1.0, swayAmp: 0, restRot: 0 }
+    },
+    honey: {
+      draw: drawHoneyJar,
+      hand: { ox: 8, oy: 2, scale: 1.0, swayAmp: 0, restRot: 0 }
+    },
+    feather: {
+      draw: drawDreamFeather,
+      hand: { ox: 8, oy: -2, scale: 1.0, swayAmp: 0, restRot: 0 }
+    },
+    cloudPillow: {
+      draw: drawCloudPillow,
+      hand: { ox: 10, oy: 2, scale: 1.0, swayAmp: -0.08, restRot: -0.06 }
+    },
+    windchime: {
+      draw: drawStarWindchime,
+      hand: { ox: 8, oy: 4, scale: 1.0, swayAmp: 0, restRot: 0 }
+    },
+    hairRibbon: {
+      draw: drawGoldHairRibbon,
+      hand: { ox: 8, oy: 1, scale: 1.0, swayAmp: 0, restRot: 0 }
+    },
+    artwork: {
+      draw: drawSunflowerPainting,
+      hand: { ox: 16, oy: -8, scale: 0.48, swayAmp: 0, restRot: 0 }
+    },
+    ball: {
+      draw: function (ctx, cx, cy, scale) {
+        drawBall(ctx, cx, cy, 15 * (scale || 1));
+      },
+      hand: { ox: 10, oy: 2, scale: 1.0, swayAmp: 0, restRot: 0 }
+    },
+    bedtimeBook: {
+      draw: drawBedtimeStorybook,
+      hand: { ox: 9, oy: 3, scale: 0.62, swayAmp: -0.07, restRot: -0.06 }
+    },
+    storybook: {
+      draw: drawStorybook,
+      hand: { ox: 8, oy: 4, scale: 0.56, swayAmp: -0.07, restRot: -0.06 }
+    },
+    lunch: {
+      draw: drawLunchBox,
+      hand: { ox: 4, oy: 15, scale: 0.42, swayAmp: -0.09, restRot: 0 }
+    },
+    crayons: {
+      draw: drawHeldCrayonsBox,
+      hand: { ox: 8, oy: 2, scale: 1.0, swayAmp: 0, restRot: 0 }
+    },
+    paper: {
+      draw: drawHeldDrawingPaper,
+      hand: { ox: 7, oy: 5, scale: 1.0, swayAmp: 0, restRot: 0 }
+    }
+  };
+
+  function resolveHeldItemId(items) {
+    if (!items) return null;
+    if (items.heldItem && ITEMS[items.heldItem]) {
+      return items.heldItem;
+    }
+    for (let i = 0; i < ITEM_PRIORITY.length; i++) {
+      const id = ITEM_PRIORITY[i];
+      if (items[id]) return id;
+    }
+    return null;
+  }
+
+  function drawItem(ctx, itemId, cx, cy, scale, opts) {
+    const spec = ITEMS[itemId];
+    if (!spec || typeof spec.draw !== 'function') return false;
+    spec.draw(ctx, cx, cy, scale != null ? scale : 1, opts);
+    return true;
+  }
+
+  function drawHeldItem(ctx, itemId, hx, hy, opts) {
+    const spec = ITEMS[itemId];
+    if (!spec || typeof spec.draw !== 'function') return false;
+    const o = opts || {};
+    const h = spec.hand || { ox: 8, oy: 2, scale: 1, swayAmp: 0, restRot: 0 };
+    ctx.save();
+    ctx.translate(hx + h.ox, hy + h.oy);
+    const rot = o.walking && h.swayAmp
+      ? Math.sin(o.walkPhase || 0) * h.swayAmp
+      : (h.restRot || 0);
+    if (rot) ctx.rotate(rot);
+    spec.draw(ctx, 0, 0, h.scale || 1, o);
+    ctx.restore();
+    return true;
+  }
+
   window.LydiaGame.Art.Props = {
+    ITEMS: ITEMS,
+    resolveHeldItemId: resolveHeldItemId,
+    drawItem: drawItem,
+    drawHeldItem: drawHeldItem,
     drawBackpack: drawBackpack,
     drawBackpackSide: drawBackpackSide,
     drawLunchBox: drawLunchBox,
     drawStorybook: drawStorybook,
+    drawBedtimeStorybook: drawBedtimeStorybook,
+    drawStackedTableware: drawStackedTableware,
     drawSunflowerPainting: drawSunflowerPainting,
     drawBall: drawBall,
     drawPlushBunny: drawPlushBunny,

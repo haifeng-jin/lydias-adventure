@@ -7,7 +7,8 @@
       G.Content.Level1Dialogues,
       G.Content.Level2Dialogues,
       G.Content.Level4HomeDialogues,
-      G.Content.Level5DreamDialogues
+      G.Content.Level5DreamDialogues,
+      G.Content.Level6ParkDialogues
     ]);
     Meta.VOICE_MANIFEST = manifest;
     G.Audio.registerVoices(manifest);
@@ -25,6 +26,9 @@
     }
     if (G.Content.Level5Dream) {
       G.Engine.registerLevel(G.Content.Level5Dream);
+    }
+    if (G.Content.Level6Park) {
+      G.Engine.registerLevel(G.Content.Level6Park);
     }
     if (G.Content.LevelSpecial) {
       G.Engine.registerLevel(G.Content.LevelSpecial);

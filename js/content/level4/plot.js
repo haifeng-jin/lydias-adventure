@@ -458,7 +458,7 @@
   };
 
   const LevelSpecial = {
-    id: 6,
+    id: 7,
     meta: {
       numLabel: '特别关',
       title: '🌸 魔法花园',
