@@ -471,7 +471,7 @@
       ctx.save();
       P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
       ctx.translate(x, y + (resolved.hop || 0));
-      ctx.scale(faceDir >= 0 ? 1 : -1, 1);
+      ctx.scale((faceDir >= 0 ? 1 : -1) * 1.06, 1.06);
 
       const hairMain = '#261f1d';
       const hairDeep = '#1a1514';
@@ -673,13 +673,16 @@
       ctx.fill();
       ctx.stroke();
 
-      // Cute slightly prominent near-side ear with soft inner contour
+      // Cute slightly prominent near-side ear (seamless cheek join: NO black outline on the face-connecting side!)
       ctx.fillStyle = skinNear;
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.95;
       ctx.beginPath();
       ctx.ellipse(-20.4, -152.2, 5.4, 7.2, -0.14, 0, Math.PI * 2);
       ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.95;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.ellipse(-20.4, -152.2, 5.4, 7.2, -0.14, Math.PI * 0.44, Math.PI * 1.56);
       ctx.stroke();
       ctx.strokeStyle = earInner;
       ctx.lineWidth = 1.3;
@@ -831,7 +834,7 @@
       ctx.save();
       P.drawShadowEllipse(ctx, x, y + 6, 28, 9, 0.22);
       ctx.translate(x, y + (resolved.hop || 0));
-      ctx.scale(faceDir >= 0 ? 1 : -1, 1);
+      ctx.scale((faceDir >= 0 ? 1 : -1) * 1.05, 1.05);
 
       const hairMain = '#1b181d';
       const hairDeep = '#110f13';

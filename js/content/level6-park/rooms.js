@@ -170,7 +170,7 @@
           faceDir: -1,
           visible: isHideSeekActive
         },
-        // Strolling Miso & Owner (priority 4 so foreground characters always win clicks over background panels)
+        // Strolling Miso & Owner (priority 4; visible only while strolling on-screen)
         {
           id: 'park_miso',
           type: 'action',
@@ -180,7 +180,9 @@
           walkTargetX: 830,
           faceDir: 1,
           visible: function (state) {
-            return !(state.plot && state.plot.scooterRidingHome);
+            const p = state && state.plot;
+            const m = state && state.characters && state.characters.miso;
+            return Boolean(p && !p.scooterRidingHome && !p.misoOffscreen && m && m.x > 25 && m.x < 1255);
           }
         },
         {
@@ -192,7 +194,9 @@
           walkTargetX: 935,
           faceDir: 1,
           visible: function (state) {
-            return !(state.plot && state.plot.scooterRidingHome);
+            const p = state && state.plot;
+            const o = state && state.characters && state.characters.misoOwner;
+            return Boolean(p && !p.scooterRidingHome && !p.misoOffscreen && o && o.x > 25 && o.x < 1255);
           }
         },
         // Friends Fanfan & Linlin (priority 4, rects synced dynamically to their standing positions)

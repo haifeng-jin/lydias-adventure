@@ -3128,6 +3128,7 @@
     const sliding = lydia.animState === 'slide';
     const swinging = lydia.animState === 'swing';
     const hairSwinging = lydia.animState === 'hairSwing';
+    const scootering = lydia.animState === 'scooter';
 
     const speech = Skel.getSpeakerSpeech(state, 'lydia');
     const breath = Skel.getBreathing(t, 0.2);
@@ -3172,6 +3173,8 @@
     let targetPelvisDrop = breath.chestRise * 0.28 + talk.torsoBounce * 0.3;
     if (walkGait) {
       targetPelvisDrop = walkGait.pelvisDrop;
+    } else if (scootering) {
+      targetPelvisDrop = 4.0 + Math.sin(t * 14) * 0.6;
     } else if (picking) {
       const p = Math.max(0, Math.min(1, lydia.animTimer / 0.48));
       targetPelvisDrop = 1.0 + Math.sin(p * Math.PI) * 14;
@@ -3184,6 +3187,8 @@
     // 2. Target foot positions (far leg +6 directly under hip when standing, near leg -6)
     const targetFarFoot = walkGait
       ? walkGait.farFoot
+      : scootering
+      ? { x: 6, y: groundY, footAngle: 0 }
       : sliding
       ? { x: 22, y: -26, footAngle: 0.22 }
       : swinging || hairSwinging
@@ -3194,6 +3199,8 @@
 
     const targetNearFoot = walkGait
       ? walkGait.nearFoot
+      : scootering
+      ? { x: -12, y: groundY, footAngle: 0 }
       : sliding
       ? { x: 15, y: -23, footAngle: 0.2 }
       : swinging || hairSwinging
@@ -3216,6 +3223,8 @@
     // 3. Target torso, head & arm kinematics in torso-local coords
     const targetTorsoTilt = sleeping
       ? 0
+      : scootering
+      ? 0.08
       : motion.lean + talk.torsoLean + (picking ? 0.16 : 0) + (eating || drinking ? 0.05 : 0);
     const targetHeadAngle = sleeping ? 0 : (breath.headTilt + talk.headNod + lookY * 0.03);
     const armSwing = walkGait ? walkGait.armSwing : 0;
@@ -3237,6 +3246,9 @@
     let farHandTarget = { x: 20 + breath.armDrift * 12, y: -27, bendDir: -1 };
     if (handCasting) {
       farHandTarget = { x: 42, y: -62 + Math.sin(t * 10) * 3, bendDir: -1 };
+    } else if (scootering) {
+      // Far hand firmly gripping right/forward pink handlebar grip!
+      farHandTarget = { x: 34, y: -29, bendDir: -1 };
     } else if (wizardCastActive) {
       farHandTarget = { x: 16, y: -32, bendDir: -1 };
     } else if (bombThrowing) {
@@ -3268,6 +3280,9 @@
     let nearHandTarget = { x: -16 + breath.armDrift * 10, y: -25, bendDir: -1 };
     if (handCasting) {
       nearHandTarget = { x: 18, y: -56 + Math.cos(t * 8) * 2.5, bendDir: -1 };
+    } else if (scootering) {
+      // Near hand firmly gripping left/rear pink handlebar grip!
+      nearHandTarget = { x: 15, y: -24, bendDir: -1 };
     } else if (wizardCastActive) {
       nearHandTarget = { x: 26 + Math.cos(t * 11) * 5, y: -64 + Math.sin(t * 11) * 5, bendDir: -1 };
     } else if (bombPulling) {
@@ -3315,6 +3330,8 @@
     let transDur = 0.38;
     if (swinging || hairSwinging) {
       poseKey = 'swing';
+    } else if (scootering) {
+      poseKey = 'scooter';
     } else if (sliding) {
       poseKey = 'slide';
     } else if (sleeping) {
@@ -3363,7 +3380,7 @@
         farHand: farHandTarget,
         nearHand: nearHandTarget
       },
-      { t: t, duration: transDur, snap: sliding || swinging || hairSwinging || sleeping || bathing }
+      { t: t, duration: transDur, snap: sliding || swinging || hairSwinging || sleeping || bathing || scootering }
     );
 
     const hipY = -64 + pose.pelvisDrop;
@@ -3373,7 +3390,7 @@
     const nearLegIK = Skel.solveTwoBoneIK(-6, hipY, nearFoot.x, nearFoot.y, 27.2, 27.2, 1);
 
     ctx.save();
-    if (!sliding && !swinging && !hairSwinging && !sleeping && !bathing && !seatedDinner) {
+    if (!sliding && !swinging && !hairSwinging && !sleeping && !bathing && !seatedDinner && !scootering) {
       const shadowScale = happy ? 0.86 : 1;
       P.drawShadowEllipse(ctx, drawX, C.WALK_Y + 6, (walking ? 31 : 28) * shadowScale, 9 * shadowScale, 0.25);
     }
@@ -3560,7 +3577,7 @@
         walkPhase: lydia.walkPhase,
         t: t
       });
-    } else if (skin === 'wizard' && !sliding && !swinging && !hairSwinging && !picking && !sleeping && !bathing) {
+    } else if (skin === 'wizard' && !sliding && !swinging && !hairSwinging && !scootering && !picking && !sleeping && !bathing) {
       drawWizardWand(ctx, hx, hy, wizardCastActive, t, INK);
     }
 

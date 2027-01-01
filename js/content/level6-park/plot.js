@@ -112,6 +112,43 @@
       plot.misoPausedTimer = Math.max(0, plot.misoPausedTimer - dt);
     }
 
+    // Off-screen cooldown between leisurely walks through the park!
+    if (plot.misoOffscreen) {
+      if (plot.scooterRidingHome || plot.goodbyeActive) {
+        // Return warmly on the right side to wave goodbye when Lydia heads home!
+        plot.misoOffscreen = false;
+        plot.misoOffscreenTimer = 0;
+        owner.x = 1040;
+        miso.x = 928;
+        owner.faceDir = -1;
+        miso.faceDir = -1;
+        owner.walking = false;
+        miso.walking = false;
+        owner.pose = 'wave';
+        return;
+      }
+      plot.misoOffscreenTimer = Math.max(0, (plot.misoOffscreenTimer || 0) - dt);
+      if (plot.misoOffscreenTimer <= 0) {
+        plot.misoOffscreen = false;
+        const nextDir = -(plot.misoPatrolDir || -1);
+        plot.misoPatrolDir = nextDir;
+        if (nextDir > 0) {
+          // Enter from far-left edge strolling right
+          owner.x = -135;
+          miso.x = -23;
+        } else {
+          // Enter from far-right edge strolling left
+          owner.x = 1415;
+          miso.x = 1303;
+        }
+        owner.faceDir = nextDir;
+        miso.faceDir = nextDir;
+        owner.walking = true;
+        miso.walking = true;
+      }
+      return;
+    }
+
     const shouldPause = Boolean(
       eggOnDuo ||
       duoTalking ||
@@ -138,15 +175,8 @@
 
     owner.pose = 'idle';
 
-    if (plot.misoTurnPause > 0) {
-      plot.misoTurnPause = Math.max(0, plot.misoTurnPause - dt);
-      owner.walking = false;
-      miso.walking = false;
-      return;
-    }
-
     const dir = plot.misoPatrolDir || -1;
-    const speed = 52;
+    const speed = 56;
     owner.faceDir = dir;
     owner.walking = true;
     owner.x += dir * speed * dt;
@@ -168,14 +198,12 @@
       miso.walkPhase = (miso.walkPhase || 0) + dt * 7.4;
     }
 
-    if (dir < 0 && owner.x <= 360) {
-      owner.x = 360;
-      plot.misoPatrolDir = 1;
-      plot.misoTurnPause = 1.1;
-    } else if (dir > 0 && owner.x >= 1060) {
-      owner.x = 1060;
-      plot.misoPatrolDir = -1;
-      plot.misoTurnPause = 1.1;
+    // Once both Owner & Miso walk completely out of the frame, rest off-screen before the next walk!
+    if ((dir < 0 && owner.x <= -140) || (dir > 0 && owner.x >= 1420)) {
+      plot.misoOffscreen = true;
+      plot.misoOffscreenTimer = 7.5;
+      owner.walking = false;
+      miso.walking = false;
     }
   }
 
@@ -287,7 +315,8 @@
         slideTimer: 0,
         slideDone: false,
         misoPatrolDir: -1,
-        misoTurnPause: 0,
+        misoOffscreen: false,
+        misoOffscreenTimer: 0,
         misoPausedTimer: 0,
         misoChatCount: 0,
         ownerChatCount: 0,
@@ -300,8 +329,8 @@
         mom: { room: 'bedroom_saturday', x: 560, faceDir: -1, pose: 'idle' },
         fanfan: { room: 'space_park', x: 532, faceDir: -1, pose: 'wave', walking: false, walkPhase: 0 },
         linlin: { room: 'space_park', x: 648, faceDir: -1, pose: 'happy', walking: false, walkPhase: 0 },
-        misoOwner: { room: 'space_park', x: 1035, faceDir: -1, pose: 'idle', walking: true, walkPhase: 0 },
-        miso: { room: 'space_park', x: 923, faceDir: -1, pose: 'idle', walking: true, walkPhase: 0 }
+        misoOwner: { room: 'space_park', x: 1165, faceDir: -1, pose: 'idle', walking: true, walkPhase: 0 },
+        miso: { room: 'space_park', x: 1053, faceDir: -1, pose: 'idle', walking: true, walkPhase: 0 }
       };
     },
     getMainTask: function (state) {
@@ -373,15 +402,16 @@
 
       if (plot.scooterRiding || plot.scooterRidingHome) {
         const dir = state.lydia.faceDir || 1;
-        // Draw Lydia riding cheerfully with feet planted on the pink scooter deck!
+        // Draw Pink Scooter aligned so BOTH of Lydia's hands firmly grip the pink handlebars!
         ctx.save();
-        L6Scene.drawPinkScooter(ctx, state.lydia.x, C.WALK_Y, dir, t, {
+        L6Scene.drawPinkScooter(ctx, state.lydia.x + dir * 2, C.WALK_Y, dir, t, {
+          scale: 1.18,
           rolling: true,
           sparkle: true,
-          lean: dir * 0.04
+          lean: 0
         });
-        const bob = Math.sin((t || 0) * 14) * 1.4;
-        ctx.translate(0, -14 + bob);
+        const bob = Math.sin((t || 0) * 14) * 1.1;
+        ctx.translate(0, -16 + bob);
         Chars.drawLydia(ctx, state, t, {});
         ctx.restore();
         return;
@@ -473,7 +503,7 @@
       if (plot.scooterRiding) {
         plot.scooterTimer += dt;
         state.lydia.faceDir = 1;
-        state.lydia.animState = 'happy';
+        state.lydia.animState = 'scooter';
         state.lydia.x += 430 * dt;
         plot.scooterPuffTimer -= dt;
         if (plot.scooterPuffTimer <= 0) {
@@ -508,7 +538,7 @@
       if (plot.scooterRidingHome) {
         plot.scooterHomeTimer += dt;
         state.lydia.faceDir = -1;
-        state.lydia.animState = 'happy';
+        state.lydia.animState = 'scooter';
         state.lydia.x -= 360 * dt;
         plot.scooterPuffTimer -= dt;
         if (plot.scooterPuffTimer <= 0) {

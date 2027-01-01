@@ -637,8 +637,7 @@
     } else if (plot.hideSeekRound === 1 && plot.fanfanHiding && L6Chars && typeof L6Chars.drawFanfan === 'function') {
       const bob = Math.sin((t || 0) * 3.8) * 2.4;
       ctx.save();
-      ctx.translate(cx, cy + 124 + bob);
-      ctx.scale(0.84, 0.84);
+      ctx.translate(cx, cy + 162 + bob);
       L6Chars.drawFanfan(ctx, 0, 0, t || 0, {
         faceDir: 1,
         pose: 'hiding',
@@ -960,8 +959,7 @@
     if (plot.hideSeekRound === 2 && plot.fanfanHiding && L6Chars && typeof L6Chars.drawFanfan === 'function') {
       const peekShift = Math.sin((t || 0) * 3.1) * 5.0;
       ctx.save();
-      ctx.translate(920 + peekShift, 412);
-      ctx.scale(0.76, 0.76);
+      ctx.translate(920 + peekShift, 464);
       L6Chars.drawFanfan(ctx, 0, 0, t || 0, {
         faceDir: 1,
         pose: 'hiding',
@@ -1259,14 +1257,15 @@
     ctx.ellipse(578, 566, 138, 12, 0.04, 0, Math.PI * 2);
     ctx.fill();
 
-    // Main curved slide body & deep glossy trough
+    // Main curved slide body & deep glossy trough (solid all the way up to the upper safety rail — zero hollow gap!)
     P.drawClippedShape(ctx, function () {
       ctx.beginPath();
-      // Top lip inside hood
+      // Top entry mouth inside hood -> follows exact upper safety rail curve!
       ctx.moveTo(395, 266);
-      ctx.quadraticCurveTo(400, 318, 434, 356);
-      ctx.bezierCurveTo(498, 422, 586, 472, 660, 504);
-      ctx.quadraticCurveTo(698, 514, 706, 538);
+      ctx.lineTo(448, 258);
+      ctx.quadraticCurveTo(450, 316, 480, 354);
+      ctx.bezierCurveTo(536, 422, 608, 474, 672, 506);
+      ctx.quadraticCurveTo(698, 516, 706, 538);
       ctx.quadraticCurveTo(708, 558, 686, 562);
       ctx.lineTo(656, 562);
       ctx.quadraticCurveTo(640, 560, 624, 548);
@@ -1274,21 +1273,33 @@
       ctx.quadraticCurveTo(392, 358, 392, 310);
       ctx.closePath();
     }, '#19758a', INK, 2.4, function () {
-      const slg = ctx.createLinearGradient(392, 270, 686, 560);
+      const slg = ctx.createLinearGradient(392, 260, 686, 560);
       slg.addColorStop(0, '#38a7bc');
       slg.addColorStop(0.28, '#238ba0');
       slg.addColorStop(0.65, '#196f82');
       slg.addColorStop(1, '#125566');
       ctx.fillStyle = slg;
-      ctx.fillRect(388, 260, 326, 308);
+      ctx.fillRect(388, 254, 326, 314);
+
+      // Inner shaded far side wall of slide chute (adds smooth 3D trough depth!)
+      ctx.fillStyle = 'rgba(14, 72, 86, 0.34)';
+      ctx.beginPath();
+      ctx.moveTo(448, 258);
+      ctx.quadraticCurveTo(450, 316, 480, 354);
+      ctx.bezierCurveTo(536, 422, 608, 474, 672, 506);
+      ctx.lineTo(654, 516);
+      ctx.bezierCurveTo(582, 480, 496, 422, 434, 354);
+      ctx.quadraticCurveTo(416, 324, 416, 266);
+      ctx.closePath();
+      ctx.fill();
 
       // Glossy sunlit sliding trough highlight ribbon
-      ctx.strokeStyle = 'rgba(138, 224, 238, 0.52)';
-      ctx.lineWidth = 18;
+      ctx.strokeStyle = 'rgba(148, 228, 240, 0.56)';
+      ctx.lineWidth = 19;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(418, 312);
-      ctx.bezierCurveTo(466, 394, 566, 468, 672, 526);
+      ctx.moveTo(422, 298);
+      ctx.bezierCurveTo(466, 386, 566, 466, 672, 526);
       ctx.stroke();
 
       // Deep shaded lower side wall of slide chute
@@ -1303,9 +1314,9 @@
       ctx.fill();
 
       // Molded segment seam ribs across slide chute
-      ctx.strokeStyle = 'rgba(18, 46, 56, 0.48)';
+      ctx.strokeStyle = 'rgba(18, 46, 56, 0.45)';
       ctx.lineWidth = 2.0;
-      [[440, 368, 460, 344], [534, 456, 558, 434], [618, 516, 640, 492]].forEach(function (sm) {
+      [[434, 376, 476, 348], [526, 458, 568, 426], [612, 518, 648, 492]].forEach(function (sm) {
         ctx.beginPath();
         ctx.moveTo(sm[0], sm[1]);
         ctx.quadraticCurveTo((sm[0] + sm[2]) * 0.5 + 8, (sm[1] + sm[3]) * 0.5 + 6, sm[2], sm[3]);
@@ -1567,8 +1578,7 @@
     if (plot.hideSeekRound === 2 && plot.linlinHiding && L6Chars && typeof L6Chars.drawLinlin === 'function') {
       const wiggle = Math.sin(time * 4.4) * 3.0;
       ctx.save();
-      ctx.translate(84 + wiggle, 544);
-      ctx.scale(0.82, 0.82);
+      ctx.translate(84 + wiggle, 588);
       L6Chars.drawLinlin(ctx, 0, 0, time, {
         faceDir: 1,
         pose: 'hiding',
@@ -1917,10 +1927,10 @@
       }
     }
 
-    // 3. Ambient Strolling Duo: Miso's Owner + White Labrador Miso on a Leash
+    // 3. Ambient Strolling Duo: Miso's Owner + White Labrador Miso on a Leash (enters & exits in a loop)
     const owner = state.characters && state.characters.misoOwner;
     const miso = state.characters && state.characters.miso;
-    if (owner && miso) {
+    if (owner && miso && !plot.misoOffscreen) {
       const ox = owner.x;
       const oy = C.WALK_Y - 2;
       const oFace = owner.faceDir != null ? owner.faceDir : -1;
@@ -1991,17 +2001,14 @@
     if (room && room !== 'space_park') return;
     drawParkForeground(ctx, state, t);
 
-    // Gentle storybook sparkle cues on active hiding spots during Hide & Seek
+    // Gentle sparkle cues ONLY for post-hide-and-seek playground activities (zero spoiler sparkles during Hide & Seek!)
     const P = window.LydiaGame.Art.Primitives;
     const plot = (state && state.plot) || {};
     if (P && typeof P.drawSparkles === 'function') {
-      if (plot.hideSeekRound === 1) {
-        if (plot.fanfanHiding) P.drawSparkles(ctx, 533, 281, 34, t || 0);
-        if (plot.linlinHiding) P.drawSparkles(ctx, 906, 538, 28, (t || 0) + 1.2);
-      } else if (plot.hideSeekRound === 2) {
-        if (plot.fanfanHiding) P.drawSparkles(ctx, 916, 290, 30, t || 0);
-        if (plot.linlinHiding) P.drawSparkles(ctx, 96, 444, 30, (t || 0) + 1.2);
-      } else if (plot.gearsReady && !plot.gearsDone) {
+      if (plot.hideSeekRound === 1 || plot.hideSeekRound === 2) {
+        return;
+      }
+      if (plot.gearsReady && !plot.gearsDone) {
         P.drawSparkles(ctx, 885, 420, 42, t || 0);
       } else if (plot.gearsDone && !plot.jumpDone) {
         P.drawSparkles(ctx, 642, 288, 38, t || 0);
