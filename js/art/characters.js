@@ -3296,7 +3296,7 @@
       nearHandTarget = { x: 22, y: -48 + (happy ? Math.sin(t * 7) * -5 : breath.chestRise * 0.4), bendDir: -1 };
     } else if (happy) {
       nearHandTarget = { x: -26, y: -96 + Math.sin(t * 9) * 4, bendDir: 1 };
-    } else if (items.storybook || items.lunch || items.ball || items.paper || items.crayons || items.tableware || items.milk || items.honey || items.feather || items.windchime || items.hairRibbon) {
+    } else if (items.storybook || items.lunch || items.ball || items.paper || items.crayons || items.tableware || items.milk || items.honey || items.feather || items.cloudPillow || items.windchime || items.hairRibbon) {
       nearHandTarget = { x: 11 + armSwing * 4, y: -28 + (walking ? Math.abs(armSwing) * -3 : breath.chestRise * 0.35), bendDir: -1 };
     } else if (speech.talking) {
       nearHandTarget = {
@@ -3309,7 +3309,7 @@
     }
 
     // 4. Smooth engine-level pose transition (idle <-> talk <-> walk <-> happy <-> pickup)
-    const carryProp = Boolean(items.storybook || items.lunch || items.ball || items.paper || items.crayons || items.tableware || items.milk || items.honey || items.feather || items.windchime || items.hairRibbon);
+    const carryProp = Boolean(items.storybook || items.lunch || items.ball || items.paper || items.crayons || items.tableware || items.milk || items.honey || items.feather || items.cloudPillow || items.windchime || items.hairRibbon);
     let poseKey = 'idle';
     let transDur = 0.38;
     if (swinging || hairSwinging) {
@@ -3590,6 +3590,42 @@
       ctx.ellipse(0, -4, 5.5, 14, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.restore();
+    } else if (items.cloudPillow) {
+      ctx.save();
+      ctx.translate(hx + 10, hy + 2);
+      ctx.rotate(walking ? Math.sin(lydia.walkPhase) * -0.08 : -0.06);
+      const pg = ctx.createRadialGradient(-3, -4, 2, 0, 2, 16);
+      pg.addColorStop(0, '#ffffff');
+      pg.addColorStop(0.7, '#f2f0fa');
+      pg.addColorStop(1, '#d5d0e8');
+      ctx.fillStyle = pg;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(-11, 5);
+      ctx.bezierCurveTo(-16, 4, -16, -4, -10, -5);
+      ctx.bezierCurveTo(-8, -11, 0, -12, 4, -7);
+      ctx.bezierCurveTo(10, -10, 16, -5, 14, 1);
+      ctx.bezierCurveTo(16, 6, 10, 9, 4, 8);
+      ctx.bezierCurveTo(-1, 10, -8, 9, -11, 5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Lavender moon ribbon band & tiny bow
+      ctx.strokeStyle = '#9c72c8';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-2, -9);
+      ctx.quadraticCurveTo(3, 0, 2, 8);
+      ctx.stroke();
+      ctx.fillStyle = '#c49cf0';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.ellipse(-2.5, -5, 4.2, 2.5, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(4.5, -4, 4.2, 2.5, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffe078';
+      ctx.beginPath(); ctx.arc(1.2, -2, 2.3, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     } else if (items.windchime) {
       ctx.save();

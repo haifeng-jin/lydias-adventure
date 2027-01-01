@@ -26,7 +26,7 @@
       { speaker: 'mom', text: '穿过彩虹集市往左就是魔法森林！Ms. Sarah 喜欢和魔法少女聊魔杖咒语，害羞的 Joyce 则最喜欢温柔的可爱宝贝哦！', voiceId: 'l5MomHintForest' }
     ],
     momHintRose: [
-      { speaker: 'mom', text: '左前方的玫瑰花拱门通往玫瑰梦境花园！里面有只睡不着的月光小龙，换上睡美人用催眠魔法哄它打呼噜入睡吧！', voiceId: 'l5MomHintRose' }
+      { speaker: 'mom', text: '你已经从 Joyce 那里借到软绵绵的云朵抱枕啦！穿过左前方的玫瑰拱门去玫瑰花园，换上睡美人哄睡月光小龙，拿回冰晶风铃和梦境玫瑰吧！', voiceId: 'l5MomHintRose' }
     ],
     momHintLake: [
       { speaker: 'mom', text: '你已经拿到冰晶风铃啦！去星光广场北边的冰雪镜湖，换上艾莎公主把湖面冻成冰桥找爸爸吧！', voiceId: 'l5MomHintLake' }
@@ -121,10 +121,13 @@
       { speaker: 'joyce', text: '呀，戴王冠和拿魔法棒的样子好闪耀，我有点害羞……我只敢和穿平时温柔裙子的可爱宝贝 Lydia 说悄悄话！', voiceId: 'l5JoyceWrong' }
     ],
     joyceClassicGift: [
-      { speaker: 'joyce', text: '太好了，是最温柔熟悉的可爱宝贝 Lydia！我悄悄藏着一串冰晶风铃，送给你！去冰雪镜湖用艾莎公主把它交给爸爸吧！', voiceId: 'l5JoyceGift' }
+      { speaker: 'joyce', text: '太好了，是最温柔熟悉的可爱宝贝 Lydia！我的冰晶风铃被月光小龙借去玫瑰花园玩啦，它太兴奋怎么也睡不着！这只软绵绵的云朵抱枕借给你，带去玫瑰花园换上睡美人哄它睡着，就能拿回风铃哦！', voiceId: 'l5JoyceGift' }
     ],
     joyceDone: [
-      { speaker: 'joyce', text: '冰晶风铃叮叮当当的，在冰雪镜湖一定能派上大用场！', voiceId: 'l5JoyceDone' }
+      { speaker: 'joyce', text: '拿着软绵绵的云朵抱枕去玫瑰花园，换上睡美人哄睡月光小龙，就能拿回冰晶风铃啦！', voiceId: 'l5JoyceDone' }
+    ],
+    joyceAfterRose: [
+      { speaker: 'joyce', text: '太好啦，你哄睡月光小龙拿回冰晶风铃啦！快去冰雪镜湖用艾莎公主把风铃交给爸爸吧！', voiceId: 'l5JoyceAfterRose' }
     ],
     joyceAfterLake: [
       { speaker: 'joyce', text: '听说冰晶风铃帮你在冰雪镜湖盛开了冰晶莲花！快去点亮月亮灯塔，我们星光节见呀！', voiceId: 'l5JoyceAfterLake' }
@@ -141,7 +144,10 @@
       { speaker: 'dad', text: '哈哈，Lydia 过河来啦！不过这座冰晶莲花座只认艾莎公主的冰雪魔法，快变身成艾莎公主吧！', voiceId: 'l5DadWrong' }
     ],
     dadNeedWindchime: [
-      { speaker: 'dad', text: '艾莎公主真酷！要想让冰晶莲花盛开，还需要一串冰晶风铃。听说魔法森林里害羞的 Joyce 有，记得穿可爱宝贝的衣服去找她哦！', voiceId: 'l5DadNeedChime' }
+      { speaker: 'dad', text: '艾莎公主真酷！要想让冰晶莲花盛开，还需要一串冰晶风铃。听说魔法森林里害羞的 Joyce 知道风铃的下落，记得穿可爱宝贝的衣服去找她哦！', voiceId: 'l5DadNeedChime' }
+    ],
+    dadNeedRoseWindchime: [
+      { speaker: 'dad', text: '艾莎公主真酷！你已经向 Joyce 借到云朵抱枕啦，快去星光广场左前方的玫瑰花园，换上睡美人哄睡月光小龙拿回冰晶风铃吧！', voiceId: 'l5DadNeedRoseChime' }
     ],
     dadGiveFrostAndRibbon: [
       { speaker: 'dad', text: '叮叮当当——冰晶风铃响起来了！冰晶雪花宝石盛开啦，爸爸还把这条金色魔力发带送给你，听说能帮长发公主荡过长发峡谷呢！', voiceId: 'l5DadGiveFrost' }
@@ -208,23 +214,27 @@
       { speaker: 'lydia', text: '星光钥匙已经拿到啦，快回星光广场点亮月亮灯塔吧！', voiceId: 'l5PedestalEmpty' }
     ],
 
-    // Room 7: Rose Dream Garden (Sleeping Beauty / Aurora Realm!)
+    // Room 7: Rose Dream Garden (Sleeping Beauty / Aurora Realm — linked to Joyce & Mirror Lake!)
     dragonWideAwake: [
-      { speaker: 'dragon', text: '呼呼！我睡不着、一点儿也不困！我要守着梦境玫瑰花苞一直蹦蹦跳跳！', voiceId: 'l5DragonAwake' },
-      { speaker: 'lydia', text: '月光小龙精神太好啦，得切换成温柔的睡美人，施展催眠魔法哄它甜甜入睡才行！', voiceId: 'l5DragonNeedAurora' }
+      { speaker: 'dragon', text: '呼呼！这串冰晶风铃叮叮当当好好玩呀！我一点儿也不困，还要继续守着梦境玫瑰蹦蹦跳跳！', voiceId: 'l5DragonAwake' },
+      { speaker: 'lydia', text: '月光小龙抱着冰晶风铃精神太好啦，得切换成温柔的睡美人，施展催眠魔法哄它甜甜入睡才行！', voiceId: 'l5DragonNeedAurora' }
+    ],
+    dragonNeedPillow: [
+      { speaker: 'dragon', text: '唔，睡美人的魔法好温柔呀……可是草地硬邦邦的，缺一只软绵绵的云朵抱枕，我还是睡不着呀！', voiceId: 'l5DragonNeedPillow' },
+      { speaker: 'lydia', text: '原来月光小龙需要软绵绵的云朵抱枕！先去魔法森林换上可爱宝贝，找害羞的 Joyce 借云朵抱枕吧！', voiceId: 'l5DragonNeedPillowLydia' }
     ],
     dragonFallAsleep: [
-      { speaker: 'dragon', text: '呼噜——呼噜——睡美人的玫瑰魔法好温暖呀……我好困……呼噜噜……', voiceId: 'l5DragonSleepTalk' },
-      { speaker: 'lydia', text: '太棒啦！月光小龙打着响亮的呼噜睡着了，旁边的梦境玫瑰也盛开咯！快去摘下梦境玫瑰宝石吧！', voiceId: 'l5DragonSleptLydia' }
+      { speaker: 'dragon', text: '呼噜——呼噜——云朵抱枕和睡美人的玫瑰魔法好温暖呀……我好困……呼噜噜……', voiceId: 'l5DragonSleepTalk' },
+      { speaker: 'lydia', text: '太棒啦！月光小龙抱着云朵抱枕打着响亮的呼噜睡着了！我拿回了冰晶风铃，旁边的梦境玫瑰也盛开咯，快去摘下梦境玫瑰宝石吧！', voiceId: 'l5DragonSleptLydia' }
     ],
     dragonSnoozing: [
-      { speaker: 'dragon', text: '呼噜——呼噜——甜甜的玫瑰好梦……呼噜噜……', voiceId: 'l5DragonSnoozing' }
+      { speaker: 'dragon', text: '呼噜——呼噜——抱着云朵抱枕做甜甜的玫瑰好梦……呼噜噜……', voiceId: 'l5DragonSnoozing' }
     ],
     roseNeedSleep: [
-      { speaker: 'lydia', text: '这朵梦境玫瑰还在紧紧合着花苞呢！月光小龙一直蹦蹦跳跳睡不着，先切换成睡美人哄它睡着吧！', voiceId: 'l5RoseNeedSleep' }
+      { speaker: 'lydia', text: '这朵梦境玫瑰还在紧紧合着花苞呢！月光小龙一直摇着冰晶风铃睡不着，先切换成睡美人哄它睡着吧！', voiceId: 'l5RoseNeedSleep' }
     ],
     roseCollectGem: [
-      { speaker: 'lydia', text: '哇，好闪耀的梦境玫瑰宝石！现在可以带回星光广场镶嵌进月亮灯塔啦！', voiceId: 'l5RoseCollect' }
+      { speaker: 'lydia', text: '哇，好闪耀的梦境玫瑰宝石！带着它和冰晶风铃回星光广场，再去冰雪镜湖找爸爸吧！', voiceId: 'l5RoseCollect' }
     ],
     roseAlreadyCollected: [
       { speaker: 'lydia', text: '梦境玫瑰宝石已经拿到啦，快去收集其他宝石并回星光广场点亮月亮灯塔吧！', voiceId: 'l5RoseDone' }

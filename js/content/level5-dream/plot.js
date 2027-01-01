@@ -15,6 +15,7 @@
     return {
       honey: Boolean(plot && plot.hasHoney && !plot.gaveHoney),
       feather: Boolean(plot && plot.hasFeather && !plot.frogAwakened),
+      cloudPillow: Boolean(plot && plot.hasCloudPillow && !plot.dragonAsleep),
       windchime: Boolean(plot && plot.hasWindchime && !plot.gemFrost),
       hairRibbon: Boolean(plot && plot.hasHairRibbon && !plot.chasmCrossed)
     };
@@ -39,8 +40,8 @@
       return hasAllFourGems(plot) ? D.momHintTower : D.momHintPlaceOne;
     }
     if (!plot.hasHoney || !plot.hasFeather) return D.momHintMarket;
-    if (!plot.gemSun || !plot.hasWindchime) return D.momHintForest;
-    if (!plot.gemRose) return D.momHintRose;
+    if (!plot.gemSun || !plot.hasCloudPillow) return D.momHintForest;
+    if (!plot.dragonAsleep || !plot.gemRose) return D.momHintRose;
     if (!plot.gemFrost || !plot.hasHairRibbon) return D.momHintLake;
     if (!plot.gemStar) return D.momHintChasm;
     return D.momHintTower;
@@ -156,6 +157,7 @@
         hasFeather: false,
         sarahTaughtSpell: false,
         frogAwakened: false,
+        hasCloudPillow: false,
         hasWindchime: false,
         iceBridgeBuilt: false,
         hasHairRibbon: false,
@@ -487,17 +489,23 @@
       }
 
       if (hs.id === 'dream_joyce') {
-        if (plot.hasWindchime) {
-          plotCtx.startDialogue(plot.gemFrost ? D.joyceAfterLake : D.joyceDone);
+        if (plot.hasCloudPillow) {
+          if (plot.gemFrost) {
+            plotCtx.startDialogue(D.joyceAfterLake);
+          } else if (plot.hasWindchime) {
+            plotCtx.startDialogue(D.joyceAfterRose);
+          } else {
+            plotCtx.startDialogue(D.joyceDone);
+          }
           return;
         }
         if (skin !== 'classic') {
           plotCtx.startDialogue(D.joyceWrongSkin);
           return;
         }
-        plot.hasWindchime = true;
+        plot.hasCloudPillow = true;
         plotCtx.audio.playPickup();
-        plotCtx.spawnPickupParticles(955, 465, ['#9be2fa', '#e8d4ff', '#fff7cf']);
+        plotCtx.spawnPickupParticles(955, 465, ['#ffffff', '#e8d4ff', '#ffe699', '#ffc8e2']);
         plotCtx.startDialogue(D.joyceClassicGift);
         return;
       }
@@ -528,7 +536,7 @@
           return;
         }
         if (!plot.hasWindchime) {
-          plotCtx.startDialogue(D.dadNeedWindchime);
+          plotCtx.startDialogue(plot.hasCloudPillow ? D.dadNeedRoseWindchime : D.dadNeedWindchime);
           return;
         }
         plot.gemFrost = true;
@@ -620,7 +628,7 @@
         return;
       }
 
-      // ---- ROOM 7: ROSE DREAM GARDEN (Aurora Sleep Magic!) ----
+      // ---- ROOM 7: ROSE DREAM GARDEN (Aurora Sleep Magic + Joyce's Cloud Pillow -> Windchime + Rose Gem!) ----
       if (hs.id === 'sleepy_dragon') {
         const PH = window.LydiaGame.Content.PlotHelpers;
         if (plot.dragonAsleep) {
@@ -634,6 +642,10 @@
           plotCtx.startDialogue(D.dragonWideAwake);
           return;
         }
+        if (!plot.hasCloudPillow) {
+          plotCtx.startDialogue(D.dragonNeedPillow);
+          return;
+        }
         if (PH && typeof PH.startSkinMagicEgg === 'function') {
           PH.startSkinMagicEgg(plotCtx, {
             kind: 'aurora',
@@ -644,6 +656,7 @@
             lines: D.dragonFallAsleep,
             onDone: function () {
               plot.dragonAsleep = true;
+              plot.hasWindchime = true;
               plotCtx.syncHud();
             }
           });
@@ -680,11 +693,13 @@
         plot.chestScanGlow = Math.max(0, plot.chestScanGlow - dt * 1.1);
       }
 
-      // Step Aurora sleep-magic beam on the Moonlight Dragon & bloom the Dream Rose right as it falls asleep!
+      // Step Aurora sleep-magic beam on the Moonlight Dragon -> falls asleep on Cloud Pillow, releases Windchime & blooms Dream Rose!
       if (PH && typeof PH.stepSkinMagicEgg === 'function') {
         const egg = PH.getActiveSkinEgg(state);
         if (egg && egg.charId === 'sleepy_dragon' && (egg.phase === 'snore' || egg.phase === 'dialogue') && !plot.dragonAsleep) {
           plot.dragonAsleep = true;
+          plot.hasWindchime = true;
+          plotCtx.spawnPickupParticles(652, 465, ['#a8ecff', '#ffffff', '#e8d4ff', '#ffe078']);
           plotCtx.spawnPickupParticles(968, 418, ['#ff8ec4', '#ffd86b', '#ffe6f2', '#ffffff']);
           plotCtx.syncHud();
         }
