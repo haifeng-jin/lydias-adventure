@@ -2,47 +2,58 @@
   window.LydiaGame = window.LydiaGame || {};
   window.LydiaGame.Scenes = window.LydiaGame.Scenes || {};
 
-  // 7 x 16 staggered checkerboard magic lawn (56 people on alternating tiles, zero overlap!)
-  // Even rows stand on cols 0,2,4,6,8,10,12,14; odd rows stand on cols 1,3,5,7,9,11,13,15.
-  // Adjacent rows are offset by 70px horizontally and 84px vertically; same-column rows are 168px apart!
+  // 11 x 12 = 132-person tight non-overlapping diamond (rhombic) magic lawn!
+  // Adjacent rows shift horizontally by DX=45px and vertically by DY=49px;
+  // same-column rows (r and r+2) are 2*DY=98px apart, same-row neighbors are 2*DX=90px apart.
+  // ACTOR_SCALE and HERO_SCALE both equal 0.31 so Lydia matches everyone's exact proportions!
   const GRID = {
-    ROWS: 7,
-    COLS: 16,
-    TOTAL_PEOPLE: 56,
-    LEFT: 120,
+    ROWS: 11,
+    COLS: 12,
+    TOTAL_PEOPLE: 132,
+    LEFT: 112,
     TOP: 104,
-    CELL_W: 70,
-    CELL_H: 84,
-    RIGHT: 120 + 16 * 70, // 1240
-    BOTTOM: 104 + 7 * 84, // 692
+    RIGHT: 1248,
+    BOTTOM: 694,
+    DX: 45,
+    DY: 49,
+    START_X: 162.5,
+    START_Y: 192,
     ACTOR_SCALE: 0.31,
-    HERO_SCALE: 0.38,
+    HERO_SCALE: 0.31,
     isOccupiedCell: function (row, col) {
-      return row >= 0 && row < GRID.ROWS && col >= 0 && col < GRID.COLS && ((row + col) % 2 === 0);
+      return row >= 0 && row < GRID.ROWS && col >= 0 && col < GRID.COLS;
     },
-    cellCenterX: function (col) {
-      return GRID.LEFT + (col + 0.5) * GRID.CELL_W;
+    cellCenterX: function (col, row) {
+      const odd = (row || 0) % 2 === 1;
+      return GRID.START_X + col * (GRID.DX * 2) + (odd ? GRID.DX : 0);
     },
     laneY: function (row) {
-      return GRID.TOP + (row + 1) * GRID.CELL_H - 8;
+      return GRID.START_Y + row * GRID.DY;
+    },
+    diamondCenterY: function (row) {
+      return GRID.laneY(row) - GRID.DY * 0.25;
     },
     hitTest: function (x, y) {
-      if (x < GRID.LEFT - 8 || x > GRID.RIGHT + 8 || y < GRID.TOP - 22 || y > GRID.BOTTOM + 8) {
+      if (x < GRID.LEFT - 6 || x > GRID.RIGHT + 6 || y < GRID.TOP - 16 || y > GRID.BOTTOM + 6) {
         return null;
       }
-      // Check from foreground row to background row against each staggered person's full body + tile box
+      // Exact L1 diamond distance to each person's visual body center (cx, laneY - 42)
+      let best = null;
+      let bestDist = 1.08;
       for (let r = GRID.ROWS - 1; r >= 0; r--) {
-        const ly = GRID.laneY(r);
-        if (y < ly - 92 || y > ly + 10) continue;
+        const bodyY = GRID.laneY(r) - 42;
+        const dyNorm = Math.abs(y - bodyY) / GRID.DY;
+        if (dyNorm > bestDist) continue;
         for (let c = 0; c < GRID.COLS; c++) {
-          if (!GRID.isOccupiedCell(r, c)) continue;
-          const cx = GRID.cellCenterX(c);
-          if (Math.abs(x - cx) <= GRID.CELL_W * 0.5) {
-            return { row: r, col: c };
+          const cx = GRID.cellCenterX(c, r);
+          const dist = Math.abs(x - cx) / GRID.DX + dyNorm;
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = { row: r, col: c };
           }
         }
       }
-      return null;
+      return best;
     }
   };
 
@@ -329,111 +340,121 @@
     ctx.fillStyle = curbGrad;
     ctx.fillRect(0, GRID.BOTTOM, C.WIDTH, C.HEIGHT - GRID.BOTTOM);
 
-    // 7 x 16 Staggered Checkerboard Magic Lawn (people stand on light squares; dark squares keep open space!)
+    // 11 x 12 Tight Diamond (Rhombic) Magic Lawn clipped cleanly to lawn bounds
     const grid = plot && plot.grid;
-    for (let r = 0; r < GRID.ROWS; r++) {
-      for (let c = 0; c < GRID.COLS; c++) {
-        const cx = GRID.LEFT + c * GRID.CELL_W;
-        const cy = GRID.TOP + r * GRID.CELL_H;
-        const occupied = GRID.isOccupiedCell(r, c);
-        const person = grid && grid[r] && grid[r][c];
+    const dx = GRID.DX;
+    const dy = GRID.DY;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(GRID.LEFT, GRID.TOP, GRID.RIGHT - GRID.LEFT, GRID.BOTTOM - GRID.TOP);
+    ctx.clip();
+
+    ctx.fillStyle = '#65ae49';
+    ctx.fillRect(GRID.LEFT, GRID.TOP, GRID.RIGHT - GRID.LEFT, GRID.BOTTOM - GRID.TOP);
+
+    // Draw full seamless diamond lattice including outer edge half-diamonds
+    for (let r = -2; r <= GRID.ROWS + 1; r++) {
+      const cy = GRID.diamondCenterY(r);
+      const odd = ((r % 2) + 2) % 2 === 1;
+      for (let c = -1; c <= GRID.COLS; c++) {
+        const cx = GRID.START_X + c * (dx * 2) + (odd ? dx : 0);
+        const inBounds = r >= 0 && r < GRID.ROWS && c >= 0 && c < GRID.COLS;
+        const person = inBounds && grid && grid[r] && grid[r][c];
         const eff = person && person.effect;
 
-        ctx.fillStyle = occupied
-          ? (r % 2 === 0 ? '#83cd61' : '#7cc55a')
-          : (r % 2 === 0 ? '#68b24c' : '#62ab46');
-        ctx.fillRect(cx, cy, GRID.CELL_W, GRID.CELL_H);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - dy);
+        ctx.lineTo(cx + dx, cy);
+        ctx.lineTo(cx, cy + dy);
+        ctx.lineTo(cx - dx, cy);
+        ctx.closePath();
+
+        if (inBounds) {
+          ctx.fillStyle = odd ? '#77c156' : '#84ce62';
+        } else {
+          ctx.fillStyle = odd ? '#6ab44d' : '#70ba52';
+        }
+        ctx.fill();
 
         if (eff && TILE_TINTS[eff]) {
           ctx.fillStyle = TILE_TINTS[eff][0];
-          ctx.fillRect(cx, cy, GRID.CELL_W, GRID.CELL_H);
-        } else {
-          ctx.fillStyle = occupied ? 'rgba(255, 255, 224, 0.10)' : 'rgba(255, 255, 224, 0.04)';
-          ctx.fillRect(cx, cy, GRID.CELL_W, 5);
-          if (!occupied && (r * 7 + c * 11) % 5 === 1) {
-            drawFlower(ctx, cx + GRID.CELL_W * 0.5, cy + GRID.CELL_H * 0.58, '#fffdf5', '#ffe169', 2.8);
-          }
+          ctx.fill();
         }
+
+        ctx.strokeStyle = inBounds ? 'rgba(255, 252, 232, 0.34)' : 'rgba(255, 252, 232, 0.18)';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
       }
     }
-
-    // Crisp staggered checkerboard divider lines
-    ctx.strokeStyle = 'rgba(255, 252, 232, 0.22)';
-    ctx.lineWidth = 1.2;
-    for (let r = 0; r <= GRID.ROWS; r++) {
-      const y = GRID.TOP + r * GRID.CELL_H;
-      ctx.beginPath();
-      ctx.moveTo(GRID.LEFT, y);
-      ctx.lineTo(GRID.RIGHT, y);
-      ctx.stroke();
-    }
-    for (let c = 0; c <= GRID.COLS; c++) {
-      const x = GRID.LEFT + c * GRID.CELL_W;
-      ctx.beginPath();
-      ctx.moveTo(x, GRID.TOP);
-      ctx.lineTo(x, GRID.BOTTOM);
-      ctx.stroke();
-    }
+    ctx.restore();
 
     ctx.strokeStyle = 'rgba(52, 98, 36, 0.55)';
     ctx.lineWidth = 2.6;
     ctx.strokeRect(GRID.LEFT, GRID.TOP, GRID.RIGHT - GRID.LEFT, GRID.BOTTOM - GRID.TOP);
   }
 
+  function traceDiamondPath(ctx, cx, cy, rx, ry) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - ry);
+    ctx.lineTo(cx + rx, cy);
+    ctx.lineTo(cx, cy + ry);
+    ctx.lineTo(cx - rx, cy);
+    ctx.closePath();
+  }
+
   function drawGridHighlights(ctx, plot, skin, t) {
     if (!plot) return;
     const accent = SKIN_ACCENTS[skin] || '#e83e8c';
 
-    // Hover cell highlight tinted by active Lydia skin!
+    // Hover diamond highlight tinted by active Lydia skin!
     if (plot.hoverCell) {
       const hr = plot.hoverCell.row;
       const hc = plot.hoverCell.col;
-      const hx = GRID.LEFT + hc * GRID.CELL_W;
-      const hy = GRID.TOP + hr * GRID.CELL_H;
+      const hx = GRID.cellCenterX(hc, hr);
+      const hy = GRID.diamondCenterY(hr);
       ctx.save();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.roundRect(hx + 3, hy + 3, GRID.CELL_W - 6, GRID.CELL_H - 6, 8);
+      ctx.lineWidth = 2.6;
+      traceDiamondPath(ctx, hx, hy, GRID.DX - 3, GRID.DY - 3);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
     }
 
-    // Target marker on the person Lydia is walking toward
+    // Target diamond marker on the person Lydia is walking toward
     if (plot.pendingTarget) {
       const pt = plot.pendingTarget;
-      const tx = GRID.LEFT + pt.col * GRID.CELL_W;
-      const ty = GRID.TOP + pt.row * GRID.CELL_H;
+      const tx = GRID.cellCenterX(pt.col, pt.row);
+      const ty = GRID.diamondCenterY(pt.row);
       const pulse = 0.65 + 0.35 * Math.sin(t * 7.5);
       ctx.save();
-      ctx.setLineDash([6, 5]);
+      ctx.setLineDash([6, 4]);
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 2.8;
+      ctx.lineWidth = 2.6;
       ctx.globalAlpha = pulse;
-      ctx.beginPath();
-      ctx.roundRect(tx + 5, ty + 5, GRID.CELL_W - 10, GRID.CELL_H - 10, 8);
+      traceDiamondPath(ctx, tx, ty, GRID.DX - 4, GRID.DY - 4);
       ctx.stroke();
       ctx.restore();
     }
 
-    // Glowing ground ring beneath Lydia colored by active skin
+    // Glowing ground ring beneath Lydia colored by active skin (scaled to HERO_SCALE = 0.31)
     const h = plot.hero;
     if (h) {
       const pulse = 1 + Math.sin(t * 5.2) * 0.06;
       ctx.save();
       ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 3.2;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
-      ctx.ellipse(h.x, h.y + 3, 27 * pulse, 10 * pulse, 0, 0, Math.PI * 2);
+      ctx.ellipse(h.x, h.y + 3, 22 * pulse, 8.2 * pulse, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.ellipse(h.x, h.y + 3, 31 * pulse, 12.5 * pulse, 0, 0, Math.PI * 2);
+      ctx.ellipse(h.x, h.y + 3, 25.5 * pulse, 10.2 * pulse, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -552,12 +573,12 @@
     const P = window.LydiaGame.Art && window.LydiaGame.Art.Primitives;
     const kind = activeCast.kind || 'aurora';
     const u = Math.min(1, activeCast.timer / activeCast.duration);
-    const sx = hero.x + (hero.faceDir || 1) * 18;
-    const sy = hero.y - 46;
+    const sx = hero.x + (hero.faceDir || 1) * 14;
+    const sy = hero.y - 38;
     const tx = activeCast.target.x;
     const ty = activeCast.target.y - (activeCast.target.size === 'child' ? 38 : 50);
     const mx = (sx + tx) * 0.5;
-    const my = Math.min(sy, ty) - 28;
+    const my = Math.min(sy, ty) - 24;
 
     ctx.save();
     ctx.lineCap = 'round';
@@ -574,17 +595,17 @@
         ctx.strokeStyle = '#1b161f';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(bx, by, 9, 0, Math.PI * 2);
+        ctx.arc(bx, by, 8, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        if (P && P.drawFourPointStar) P.drawFourPointStar(ctx, bx + 6, by - 9, 6, '#ffe478');
+        if (P && P.drawFourPointStar) P.drawFourPointStar(ctx, bx + 5, by - 8, 5.5, '#ffe478');
       } else {
         const p = (u - 0.55) / 0.45;
         ctx.fillStyle = 'rgba(220, 198, 240, ' + (0.85 * (1 - p)).toFixed(2) + ')';
         for (let i = 0; i < 5; i++) {
           const a = (i / 5) * Math.PI * 2 + p;
           ctx.beginPath();
-          ctx.arc(tx + Math.cos(a) * (10 + p * 18), ty + Math.sin(a) * (8 + p * 14), 13 * (1 - p * 0.4), 0, Math.PI * 2);
+          ctx.arc(tx + Math.cos(a) * (10 + p * 18), ty + Math.sin(a) * (8 + p * 14), 12 * (1 - p * 0.4), 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -595,9 +616,9 @@
     if (kind === 'rainbow') {
       const bands = ['#ff5a8a', '#ffb648', '#ffe45c', '#5ce28a', '#59b8ff', '#a56dff'];
       for (let i = 0; i < bands.length; i++) {
-        const off = (i - 2.5) * 3.4;
+        const off = (i - 2.5) * 3.0;
         ctx.strokeStyle = bands[i];
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 2.8;
         ctx.beginPath();
         ctx.moveTo(sx, sy + off * 0.4);
         ctx.quadraticCurveTo(mx, my + off, tx, ty + off);
@@ -616,14 +637,14 @@
     const st = styles[kind] || styles.aurora;
 
     ctx.strokeStyle = st.outer;
-    ctx.lineWidth = 12 * (1 - u * 0.35);
+    ctx.lineWidth = 10.5 * (1 - u * 0.35);
     ctx.beginPath();
     ctx.moveTo(sx, sy);
     ctx.quadraticCurveTo(mx, my, tx, ty);
     ctx.stroke();
 
     ctx.strokeStyle = st.inner;
-    ctx.lineWidth = 4.4 * (1 - u * 0.3);
+    ctx.lineWidth = 4.0 * (1 - u * 0.3);
     ctx.beginPath();
     ctx.moveTo(sx, sy);
     ctx.quadraticCurveTo(mx, my, tx, ty);
@@ -635,7 +656,7 @@
         const omt = 1 - s;
         const px = omt * omt * sx + 2 * omt * s * mx + s * s * tx;
         const py = omt * omt * sy + 2 * omt * s * my + s * s * ty;
-        P.drawFourPointStar(ctx, px, py, 5 + (i % 2) * 3, i % 2 === 0 ? st.star1 : st.star2);
+        P.drawFourPointStar(ctx, px, py, 4.5 + (i % 2) * 2.5, i % 2 === 0 ? st.star1 : st.star2);
       }
     }
     ctx.restore();
@@ -644,18 +665,18 @@
   function drawHeroChevron(ctx, hero, skin, t) {
     if (!hero) return;
     const accent = SKIN_ACCENTS[skin] || '#e83e8c';
-    const bob = Math.sin(t * 5.4) * 3.5;
+    const bob = Math.sin(t * 5.4) * 3.0;
     const cx = hero.x;
-    const cy = hero.y - 90 + bob;
+    const cy = hero.y - 76 + bob;
     ctx.save();
     ctx.fillStyle = accent;
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.0;
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(cx, cy + 11);
-    ctx.lineTo(cx - 9, cy - 2);
-    ctx.lineTo(cx + 9, cy - 2);
+    ctx.moveTo(cx, cy + 9.5);
+    ctx.lineTo(cx - 7.5, cy - 1.5);
+    ctx.lineTo(cx + 7.5, cy - 1.5);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();

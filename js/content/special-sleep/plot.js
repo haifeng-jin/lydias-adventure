@@ -5,8 +5,8 @@
   const Scene = window.LydiaGame.Scenes.SpecialSleep;
   const GRID = Scene.GRID;
 
-  const HERO_SPEED = 540; // Nimble princess glide speed across the staggered magic lawn
-  const INSTANT_CAST_RANGE = 86;
+  const HERO_SPEED = 540; // Nimble princess glide speed across the 132-person diamond lawn
+  const INSTANT_CAST_RANGE = 76;
   const CAST_DURATION = 0.38;
 
   // All 11 existing human characters from across Lydia's Adventure!
@@ -59,16 +59,9 @@
     return arr;
   }
 
-  function buildStaggeredGrid() {
-    // Count occupied alternating checkerboard squares (56 total for 7 x 16)
-    let total = 0;
-    for (let r = 0; r < GRID.ROWS; r++) {
-      for (let c = 0; c < GRID.COLS; c++) {
-        if (GRID.isOccupiedCell(r, c)) total += 1;
-      }
-    }
-
-    // Guarantee balanced representation of all 11 cast members across the lawn
+  function buildDiamondGrid() {
+    // 11 rows x 12 cols = 132 people (exact 12 instances of each of the 11 cast members!)
+    const total = GRID.ROWS * GRID.COLS;
     const fullCycles = Math.floor(total / CHARACTER_POOL.length);
     const flat = [];
     for (let i = 0; i < total; i++) {
@@ -84,10 +77,6 @@
     for (let r = 0; r < GRID.ROWS; r++) {
       const rowArr = [];
       for (let c = 0; c < GRID.COLS; c++) {
-        if (!GRID.isOccupiedCell(r, c)) {
-          rowArr.push(null);
-          continue;
-        }
         const def = flat[idx++];
         rowArr.push({
           uid: idx,
@@ -95,7 +84,7 @@
           col: c,
           charId: def.charId,
           size: def.size,
-          x: GRID.cellCenterX(c),
+          x: GRID.cellCenterX(c, r),
           y: GRID.laneY(r),
           faceDir: Math.random() < 0.5 ? -1 : 1,
           bobPhase: Math.random() * Math.PI * 2,
@@ -130,23 +119,23 @@
   }
 
   function computeSortRow(y) {
-    const raw = (y - GRID.TOP + 8) / GRID.CELL_H - 1;
+    const raw = (y - GRID.START_Y) / GRID.DY;
     return Math.max(0, Math.min(GRID.ROWS - 1, Math.round(raw)));
   }
 
   function createPlotState() {
     const midRow = Math.floor(GRID.ROWS / 2);
     const startY = GRID.laneY(midRow);
-    const built = buildStaggeredGrid();
+    const built = buildDiamondGrid();
     return {
       grid: built.grid,
       totalPeople: built.totalPeople,
       counts: { classic: 0, wizard: 0, rapunzel: 0, elsa: 0, rainbow: 0, aurora: 0 },
       castTotal: 0,
       hero: {
-        x: 68,
+        x: 62,
         y: startY,
-        targetX: 68,
+        targetX: 62,
         targetY: startY,
         sortRow: midRow,
         faceDir: 1,
@@ -288,9 +277,9 @@
       return true;
     }
 
-    // Walk Lydia swiftly into the adjacent empty checkerboard square beside the clicked person!
+    // Walk Lydia swiftly right beside the clicked diamond target!
     const preferLeft = person.col >= GRID.COLS - 1 ? true : (hero.x <= person.x);
-    const standOffset = preferLeft ? -56 : 56;
+    const standOffset = preferLeft ? -42 : 42;
     const standX = Math.max(44, Math.min(1254, person.x + standOffset));
     hero.targetX = standX;
     hero.targetY = person.y;
