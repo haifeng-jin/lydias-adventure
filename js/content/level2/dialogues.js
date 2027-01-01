@@ -610,11 +610,22 @@
     friend: [{ speaker: 'friend', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2FriendRainbowXray' }]
   };
 
+  const auroraSleepBySpeaker = {
+    dad: [{ speaker: 'dad', text: '呼噜——呼噜——唔……Lydia，爸爸被你的睡美人魔法哄睡着啦……呼噜噜……', voiceId: 'l2DadAuroraSleep' }],
+    teacher: [{ speaker: 'teacher', text: '呼噜——呼噜——唔……Lydia，你的睡美人魔法好催眠呀……呼噜噜……', voiceId: 'l2TeacherAuroraSleep' }],
+    sarah: [{ speaker: 'sarah', text: '呼噜——呼噜——唔……Lydia，你的睡美人魔法让我好困呀……呼噜噜……', voiceId: 'l2SarahAuroraSleep' }],
+    sonali: [{ speaker: 'sonali', text: '呼噜——呼噜——唔……Lydia，你的睡美人魔法真厉害……呼噜噜……', voiceId: 'l2SonaliAuroraSleep' }],
+    sherry: [{ speaker: 'sherry', text: '呼噜——呼噜——唔……Lydia，你怎么把我变睡着啦……呼噜噜……', voiceId: 'l2SherryAuroraSleep' }],
+    joyce: [{ speaker: 'joyce', text: '呼噜——呼噜——唔……Lydia，我好想睡觉呀……呼噜噜……', voiceId: 'l2JoyceAuroraSleep' }],
+    friend: [{ speaker: 'friend', text: '呼噜——呼噜——唔……Lydia，你的睡美人魔法好厉害……呼噜噜……', voiceId: 'l2FriendAuroraSleep' }]
+  };
+
   window.LydiaGame.Content.Level2Dialogues = {
     dialogues: dialogues,
     rapunzelHairBySpeaker: rapunzelHairBySpeaker,
     elsaFreezeBySpeaker: elsaFreezeBySpeaker,
     rainbowXrayBySpeaker: rainbowXrayBySpeaker,
+    auroraSleepBySpeaker: auroraSleepBySpeaker,
     inspect: inspect,
     taskReminders: taskReminders,
     forgotCheck: forgotCheck,

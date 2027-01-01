@@ -209,7 +209,9 @@
     const speech = o.speech || (o.state ? Skel.getSpeakerSpeech(o.state, charId) : { talking: false, mouthOpen: 0, energy: 0, phase: 0 });
     const breath = Skel.getBreathing(t, cfg.breathSeed);
     const talk = Skel.getTalkingMotion(speech, t, cfg.talkSeed);
-    const blink = cfg.blinkPeriod ? (t % cfg.blinkPeriod) > (cfg.blinkPeriod - 0.14) : false;
+    const magicEffect = walking ? null : getCharMagicEffect(o.state, charId);
+    const isSleepMagic = magicEffect === 'aurora';
+    const blink = isSleepMagic || (cfg.blinkPeriod ? (t % cfg.blinkPeriod) > (cfg.blinkPeriod - 0.14) : false);
 
     const footRestFar = cfg.footRestFar || preset.footRestFar;
     const footRestNear = cfg.footRestNear || preset.footRestNear;
@@ -254,6 +256,10 @@
     if (gait) {
       farHandTarget = gait.farHand;
       nearHandTarget = gait.nearHand;
+    } else if (isSleepMagic) {
+      const snoreBreath = Math.sin(t * 3.1);
+      farHandTarget = { x: farRest.x - 4, y: farRest.y + 10 + snoreBreath * 2, bendDir: -1 };
+      nearHandTarget = { x: nearRest.x + 4, y: nearRest.y + 10 - snoreBreath * 2, bendDir: -1 };
     } else if (isSeated) {
       farHandTarget = { x: 46, y: -154 + Math.sin(t * 6.5) * 4, bendDir: -1 };
       nearHandTarget = { x: 34, y: -148 + Math.cos(t * 6.5) * 3, bendDir: -1 };
@@ -283,8 +289,8 @@
     const poseSpec = {
       pelvisDrop: targetPelvisDrop,
       upperOffsetY: breath.chestRise * preset.upperBreathScale + talk.torsoBounce * 0.65 + targetPelvisDrop,
-      torsoTilt: talk.torsoLean * leanFactor + (gait ? gait.torsoTilt : 0),
-      headAngle: breath.headTilt + talk.headNod,
+      torsoTilt: isSleepMagic ? (0.055 + Math.sin(t * 3.1) * 0.025) : (talk.torsoLean * leanFactor + (gait ? gait.torsoTilt : 0)),
+      headAngle: isSleepMagic ? (0.24 + Math.sin(t * 3.1) * 0.065) : (breath.headTilt + talk.headNod),
       farFoot: targetFarFoot,
       nearFoot: targetNearFoot,
       farHand: farHandTarget,
@@ -1158,6 +1164,13 @@
       drawPrincessFlat(ctx, nearLegIK.endX, nearLegIK.endY - 2, nearFoot.footAngle, '#6fd0ef', '#eefcff', ink);
       return;
     }
+    if (skin === 'aurora') {
+      Rig2D.drawJointedLimb(ctx, 6, hipY, farLegIK.midX, farLegIK.midY, farLegIK.endX, farLegIK.endY, 7.0, 5.9, 5.2, '#efd6e0', '#dfbecb', ink, 2.0);
+      drawPrincessFlat(ctx, farLegIK.endX, farLegIK.endY - 2, farFoot.footAngle, '#c23b72', '#f7bdd7', ink);
+      Rig2D.drawJointedLimb(ctx, -6, hipY, nearLegIK.midX, nearLegIK.midY, nearLegIK.endX, nearLegIK.endY, 7.0, 5.9, 5.2, '#fbe8f0', '#ecd0dc', ink, 2.0);
+      drawPrincessFlat(ctx, nearLegIK.endX, nearLegIK.endY - 2, nearFoot.footAngle, '#e35c95', '#ffe1ef', ink);
+      return;
+    }
     // Default classic/rainbow leggings + pastel rose sneakers
     drawLeggingsLeg(ctx, 6, hipY, farLegIK, farFoot.footAngle, '#eae0ce', '#dad0bd', '#c86f8e', ink, 7.3, 6.2, 5.5);
     drawLeggingsLeg(ctx, -6, hipY, nearLegIK, nearFoot.footAngle, '#f8f2e4', '#e8dec9', '#e38ca8', ink, 7.3, 6.2, 5.5);
@@ -1165,6 +1178,62 @@
 
   function drawLydiaBackLayer(ctx, skin, hairLag, skirtSw, hairDeep, ink, compact) {
     const P = window.LydiaGame.Art.Primitives;
+    if (skin === 'aurora') {
+      // Aurora's voluminous sunlit golden wavy hair cascading down behind her shoulders into spiral curled ringlets!
+      const sway = hairLag * 0.65 + skirtSw * 0.22;
+      const botY = compact ? -14 : -4;
+      const traceAuroraBack = function () {
+        ctx.beginPath();
+        ctx.moveTo(-24, -88);
+        ctx.bezierCurveTo(-40, -68, -42 + sway * 0.3, -38, -36 + sway * 0.45, botY - 8);
+        ctx.bezierCurveTo(-42 + sway * 0.52, botY + 4, -26 + sway * 0.45, botY + 12, -16 + sway * 0.35, botY + 4);
+        ctx.quadraticCurveTo(-8 + sway * 0.28, botY + 12, 4 + sway * 0.2, botY + 5);
+        ctx.quadraticCurveTo(18 + sway * 0.14, botY + 8, 22 + sway * 0.1, botY - 8);
+        ctx.bezierCurveTo(28, -34, 26, -66, 18, -86);
+        ctx.closePath();
+      };
+      const aurGrad = ctx.createLinearGradient(-42, -88, 22, botY + 10);
+      aurGrad.addColorStop(0, '#ffe16b');
+      aurGrad.addColorStop(0.5, '#f5c236');
+      aurGrad.addColorStop(1, '#d6941a');
+      ctx.fillStyle = aurGrad;
+      traceAuroraBack();
+      ctx.fill();
+      ctx.save();
+      traceAuroraBack();
+      ctx.clip();
+      // Sculpted curled ringlet shadow waves
+      ctx.strokeStyle = 'rgba(176, 108, 16, 0.38)';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      [-28, -16, -2, 10].forEach(function (ox) {
+        ctx.beginPath();
+        ctx.moveTo(ox, -82);
+        ctx.bezierCurveTo(ox - 8 + sway * 0.2, -52, ox + 5 + sway * 0.35, -30, ox - 8 + sway * 0.45, botY + 4);
+        ctx.stroke();
+      });
+      // Sunlit golden highlight ribbons
+      ctx.strokeStyle = 'rgba(255, 250, 214, 0.62)';
+      ctx.lineWidth = 3.0;
+      [-23, -8, 13].forEach(function (ox) {
+        ctx.beginPath();
+        ctx.moveTo(ox, -78);
+        ctx.bezierCurveTo(ox - 6 + sway * 0.2, -48, ox + 4 + sway * 0.32, -32, ox - 5 + sway * 0.4, botY - 2);
+        ctx.stroke();
+      });
+      ctx.restore();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.1;
+      traceAuroraBack();
+      ctx.stroke();
+      // Inner curl swirl accent at the lower back ringlet
+      ctx.strokeStyle = '#c48114';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(-24 + sway * 0.42, botY - 1, 5.8, 0.2, Math.PI * 1.45);
+      ctx.stroke();
+      return;
+    }
     if (skin === 'rapunzel') {
       const botY = compact ? 24 : 57;
       const sway = hairLag * 0.8 + skirtSw * 0.35;
@@ -1383,6 +1452,14 @@
       drawHand(ctx, armIK.endX, armIK.endY, isNear ? 6.1 : 6.0, skinCol, ink);
       return;
     }
+    if (skin === 'aurora') {
+      const main = isNear ? '#efa1c5' : '#da88ae';
+      const shade = isNear ? '#d67fa8' : '#be6991';
+      Rig2D.drawJointedLimb(ctx, shX, shY, armIK.midX, armIK.midY, armIK.endX, armIK.endY, 6.3, 5.5, 4.9, main, shade, ink, 1.95, opts);
+      drawPointedIceCuff(ctx, armIK.endX, armIK.endY, armIK.ang2, '#fbd6e7', ink);
+      drawHand(ctx, armIK.endX, armIK.endY, isNear ? 6.1 : 6.0, skinCol, ink);
+      return;
+    }
     if (skin === 'wizard') {
       const main = isNear ? '#292831' : '#1f1e26';
       const shade = '#18171e';
@@ -1587,6 +1664,83 @@
       ctx.strokeStyle = ink;
       ctx.lineWidth = 2.2;
       traceIceGown();
+      ctx.stroke();
+      return;
+    }
+
+    if (skin === 'aurora') {
+      const skirtBotY = compact ? 29 : 49;
+      const sxL = -36 + skirtSw * 0.62 - flare;
+      const sxR = 36 + skirtSw * 0.62 + flare;
+      const traceAuroraGown = function () {
+        ctx.beginPath();
+        ctx.moveTo(-17, -24);
+        ctx.lineTo(17, -24);
+        ctx.bezierCurveTo(26 + skirtSw * 0.25, 2, 34 + skirtSw * 0.45, skirtBotY - 12, sxR, skirtBotY - 1);
+        ctx.quadraticCurveTo(14 + skirtSw * 0.52, skirtBotY + 5, 0 + skirtSw * 0.52, skirtBotY + 2);
+        ctx.quadraticCurveTo(-16 + skirtSw * 0.52, skirtBotY + 6, sxL, skirtBotY - 1);
+        ctx.bezierCurveTo(-33 + skirtSw * 0.42, skirtBotY - 12, -25 + skirtSw * 0.22, 2, -17, -24);
+        ctx.closePath();
+      };
+      const gownGrad = ctx.createLinearGradient(-34, -24, 34, skirtBotY);
+      gownGrad.addColorStop(0, '#f086b5');
+      gownGrad.addColorStop(0.52, '#df6399');
+      gownGrad.addColorStop(1, '#bd4278');
+      ctx.fillStyle = gownGrad;
+      traceAuroraGown();
+      ctx.fill();
+
+      ctx.save();
+      traceAuroraGown();
+      ctx.clip();
+      // Deep rose-pink draped fold shadow on back/left pleats
+      ctx.fillStyle = 'rgba(136, 30, 76, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(-22, -24);
+      ctx.lineTo(-6, -24);
+      ctx.lineTo(-14 + skirtSw * 0.45, skirtBotY + 8);
+      ctx.lineTo(sxL - 8, skirtBotY + 8);
+      ctx.closePath();
+      ctx.fill();
+      // Luminous satin light sheen down front folds
+      ctx.fillStyle = 'rgba(255, 224, 238, 0.34)';
+      ctx.beginPath();
+      ctx.moveTo(2, -24);
+      ctx.lineTo(14, -24);
+      ctx.lineTo(24 + skirtSw * 0.5, skirtBotY + 6);
+      ctx.lineTo(4 + skirtSw * 0.48, skirtBotY + 6);
+      ctx.closePath();
+      ctx.fill();
+      // Crisp satin pleat drape lines
+      ctx.strokeStyle = 'rgba(156, 44, 92, 0.36)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-10, -10); ctx.quadraticCurveTo(-18 + skirtSw * 0.3, 18, -24 + skirtSw * 0.55, skirtBotY + 2);
+      ctx.moveTo(10, -10); ctx.quadraticCurveTo(18 + skirtSw * 0.32, 18, 25 + skirtSw * 0.55, skirtBotY + 2);
+      ctx.stroke();
+
+      // Aurora's iconic lighter pastel blush-pink pointed V-peplum hip panels!
+      const peplumGrad = ctx.createLinearGradient(-22, -24, 22, 6);
+      peplumGrad.addColorStop(0, '#fbd0e3');
+      peplumGrad.addColorStop(1, '#f1a1c6');
+      ctx.fillStyle = peplumGrad;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.75;
+      ctx.beginPath();
+      ctx.moveTo(-21, -24);
+      ctx.lineTo(21, -24);
+      ctx.quadraticCurveTo(25 + skirtSw * 0.16, -6, 22 + skirtSw * 0.22, 4);
+      ctx.quadraticCurveTo(11 + skirtSw * 0.16, -6, 1.5 + skirtSw * 0.12, -13);
+      ctx.quadraticCurveTo(-10 + skirtSw * 0.14, -5, -22 + skirtSw * 0.2, 4);
+      ctx.quadraticCurveTo(-24 + skirtSw * 0.14, -6, -21, -24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      traceAuroraGown();
       ctx.stroke();
       return;
     }
@@ -1905,6 +2059,121 @@
       ctx.strokeStyle = ink;
       ctx.lineWidth = 2.2;
       traceBodice();
+      ctx.stroke();
+
+      if (items.backpack && !sliding && !swinging) {
+        ctx.strokeStyle = '#384c6b';
+        ctx.lineWidth = 5.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-13, -71);
+        ctx.lineTo(-15, -28);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (skin === 'aurora') {
+      Rig2D.drawShoulderOutline(ctx, -14, shY, 6.2, ink, 1.95);
+      ctx.save();
+      ctx.translate(0, -22);
+      ctx.scale(breath.chestScaleX, breath.chestScaleY);
+      ctx.translate(0, 22);
+
+      // Soft warm skin neckline above the off-shoulder collar
+      ctx.fillStyle = '#ffe2cb';
+      ctx.beginPath();
+      ctx.moveTo(-16, -72);
+      ctx.lineTo(16, -72);
+      ctx.lineTo(18, -56);
+      ctx.lineTo(-18, -56);
+      ctx.closePath();
+      ctx.fill();
+
+      // Fitted deep rose-berry satin corset bodice with pointed Basque waist V!
+      const traceAuroraBodice = function () {
+        ctx.beginPath();
+        ctx.moveTo(-20, -64);
+        ctx.quadraticCurveTo(0, -56, 20, -64);
+        ctx.quadraticCurveTo(19, -42, 16, -24);
+        ctx.lineTo(1.5, -14);
+        ctx.lineTo(-16, -24);
+        ctx.quadraticCurveTo(-19, -42, -20, -64);
+        ctx.closePath();
+      };
+      const bodGrad = ctx.createLinearGradient(-18, -64, 18, -16);
+      bodGrad.addColorStop(0, '#e34b80');
+      bodGrad.addColorStop(0.55, '#c42e64');
+      bodGrad.addColorStop(1, '#981d49');
+      ctx.fillStyle = bodGrad;
+      traceAuroraBodice();
+      ctx.fill();
+
+      ctx.save();
+      traceAuroraBodice();
+      ctx.clip();
+      // Subtle vertical corset princess seams & front satin highlight
+      ctx.fillStyle = 'rgba(255, 212, 228, 0.24)';
+      ctx.beginPath();
+      ctx.moveTo(-4, -62); ctx.lineTo(8, -62); ctx.lineTo(5, -14); ctx.lineTo(-2, -14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(128, 20, 58, 0.45)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-9, -60); ctx.quadraticCurveTo(-8, -42, -6, -21);
+      ctx.moveTo(10, -60); ctx.quadraticCurveTo(9, -42, 7, -21);
+      ctx.moveTo(1.5, -56); ctx.lineTo(1.5, -15);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.1;
+      traceAuroraBodice();
+      ctx.stroke();
+
+      // Aurora's iconic crisp white/ivory off-shoulder winged V-collar!
+      const traceCollar = function () {
+        ctx.beginPath();
+        ctx.moveTo(-25, -67);
+        ctx.quadraticCurveTo(-13, -64, 1.5, -56);
+        ctx.quadraticCurveTo(15, -64, 25, -67);
+        ctx.quadraticCurveTo(23, -57, 17, -55);
+        ctx.quadraticCurveTo(8, -55, 1.5, -49);
+        ctx.quadraticCurveTo(-6, -55, -17, -55);
+        ctx.quadraticCurveTo(-23, -57, -25, -67);
+        ctx.closePath();
+      };
+      const colGrad = ctx.createLinearGradient(0, -68, 0, -49);
+      colGrad.addColorStop(0, '#ffffff');
+      colGrad.addColorStop(0.75, '#f9f2f6');
+      colGrad.addColorStop(1, '#e8d4df');
+      ctx.fillStyle = colGrad;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.85;
+      traceCollar();
+      ctx.fill();
+      ctx.stroke();
+
+      // Delicate golden choker necklace & tiny heart pendant at collarbone!
+      ctx.strokeStyle = '#d99e1a';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-8.5, -72);
+      ctx.quadraticCurveTo(1, -67.5, 9.5, -72);
+      ctx.stroke();
+      ctx.fillStyle = '#ffe169';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(1.2, -64.5);
+      ctx.lineTo(4.6, -68.2);
+      ctx.lineTo(1.2, -70.2);
+      ctx.lineTo(-2.2, -68.2);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
 
       if (items.backpack && !sliding && !swinging) {
@@ -2263,6 +2532,33 @@
       return;
     }
 
+    if (skin === 'aurora') {
+      // Sunlit golden-blonde hair dome + lush curled shoulder lock framing behind ear
+      const aurDome = ctx.createLinearGradient(-28, -146, 26, -82);
+      aurDome.addColorStop(0, '#ffe470');
+      aurDome.addColorStop(0.55, '#f5c334');
+      aurDome.addColorStop(1, '#d6951a');
+      ctx.fillStyle = aurDome;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(-2, -113, 30.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Curled golden shoulder ringlet lock behind ear
+      ctx.fillStyle = '#f3bf32';
+      ctx.beginPath();
+      ctx.moveTo(-24, -108);
+      ctx.bezierCurveTo(-38, -90, -37 + hairLag * 0.4, -70, -25 + hairLag * 0.45, -56);
+      ctx.quadraticCurveTo(-15 + hairLag * 0.25, -58, -16, -78);
+      ctx.quadraticCurveTo(-16, -94, -14, -106);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      return;
+    }
+
     if (skin === 'wizard') {
       const chestGrad = ctx.createLinearGradient(-30, -144, 28, -80);
       chestGrad.addColorStop(0, '#ab7d4c');
@@ -2490,6 +2786,134 @@
         swayX: hairLag * 0.36,
         links: 8
       });
+      return;
+    }
+
+    if (skin === 'aurora') {
+      // Far-cheek sunlit golden curled lock
+      ctx.fillStyle = '#f2be32';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(22.5, -116);
+      ctx.bezierCurveTo(32.5, -104, 31.0 + hairLag * 0.14, -89, 23.5 + hairLag * 0.2, -77);
+      ctx.quadraticCurveTo(21.0 + hairLag * 0.1, -88, 23.0, -98);
+      ctx.quadraticCurveTo(23.5, -107, 19.5, -113);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Seamless sunlit golden crown hairline + iconic Aurora curled bangs swoop (zero forehead gap!)
+      const traceAuroraTop = function () {
+        ctx.beginPath();
+        ctx.arc(-1.5, -114, 30.8, Math.PI - 0.14, 0.10, false);
+        // Sculpted plump curled bang wave sweeping gracefully right-to-left across forehead
+        ctx.bezierCurveTo(29.5, -110, 26.5, -103, 18.5, -106);
+        ctx.quadraticCurveTo(10.0, -113, 2.0, -117);
+        ctx.quadraticCurveTo(-8.5, -114, -17.5, -104);
+        ctx.quadraticCurveTo(-24.5, -102, -31.8, -109.5);
+        ctx.closePath();
+      };
+      const aurTopGrad = ctx.createLinearGradient(-28, -144, 28, -104);
+      aurTopGrad.addColorStop(0, '#ffea7a');
+      aurTopGrad.addColorStop(0.5, '#f7c838');
+      aurTopGrad.addColorStop(1, '#dd9e1e');
+      ctx.fillStyle = aurTopGrad;
+      traceAuroraTop();
+      ctx.fill();
+      ctx.save();
+      traceAuroraTop();
+      ctx.clip();
+      // Glossy sunlit highlight wave along Aurora's curled bangs
+      ctx.strokeStyle = 'rgba(255, 253, 224, 0.78)';
+      ctx.lineWidth = 3.0;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-14.0, -122.0);
+      ctx.quadraticCurveTo(2.0, -132.0, 18.0, -122.0);
+      ctx.moveTo(6.0, -116.5);
+      ctx.quadraticCurveTo(16.0, -118.0, 23.0, -111.0);
+      ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.0;
+      traceAuroraTop();
+      ctx.stroke();
+
+      // Sculpted curled golden bang swirl curl on the right temple (Aurora's trademark curl!)
+      ctx.fillStyle = '#fad044';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.moveTo(10.5, -118.5);
+      ctx.bezierCurveTo(20.5, -126.5, 31.0, -118.5, 27.5, -109.0);
+      ctx.bezierCurveTo(24.8, -103.5, 16.5, -104.5, 15.5, -110.0);
+      ctx.quadraticCurveTo(19.5, -112.0, 20.5, -114.5);
+      ctx.quadraticCurveTo(16.0, -116.5, 10.5, -118.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      // Tiny spiral crease inside bang curl
+      ctx.strokeStyle = '#c88714';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.arc(21.0, -111.8, 3.2, -0.4, Math.PI * 1.15);
+      ctx.stroke();
+
+      // Near-side golden curly framing lock
+      ctx.fillStyle = '#f5c334';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(-22.5, -109);
+      ctx.bezierCurveTo(-30.5, -96, -29.5 + hairLag * 0.25, -80, -21.5 + hairLag * 0.3, -68);
+      ctx.quadraticCurveTo(-15.5 + hairLag * 0.16, -78, -17.0, -92);
+      ctx.quadraticCurveTo(-17.5, -102, -16.0, -107);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Iconic Royal Golden Sleeping Beauty Pointed Princess Tiara Crown!
+      ctx.save();
+      ctx.translate(1.5, -135.5);
+      ctx.rotate(0.06);
+      const crownGrad = ctx.createLinearGradient(-18, -22, 18, 4);
+      crownGrad.addColorStop(0, '#fff29e');
+      crownGrad.addColorStop(0.45, '#fbd248');
+      crownGrad.addColorStop(1, '#d89b1a');
+      const traceAuroraCrown = function () {
+        ctx.beginPath();
+        ctx.moveTo(-17.5, 2.5);
+        ctx.quadraticCurveTo(-19.5, -4.5, -15.5, -10.5);
+        ctx.quadraticCurveTo(-11.0, -9.5, -8.5, -6.5);
+        ctx.quadraticCurveTo(-4.5, -16.5, 0, -21.5);
+        ctx.quadraticCurveTo(4.5, -16.5, 8.5, -6.5);
+        ctx.quadraticCurveTo(11.0, -9.5, 15.5, -10.5);
+        ctx.quadraticCurveTo(19.5, -4.5, 17.5, 2.5);
+        ctx.quadraticCurveTo(0, 6.2, -17.5, 2.5);
+        ctx.closePath();
+      };
+      ctx.fillStyle = crownGrad;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.65;
+      ctx.lineJoin = 'round';
+      traceAuroraCrown();
+      ctx.fill();
+      ctx.stroke();
+      // Delicate rose-pink oval gem & golden specular glint at center peak
+      ctx.fillStyle = '#e84a86';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.ellipse(0, -5.5, 3.0, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      ctx.arc(-0.9, -7.0, 1.0, 0, Math.PI * 2);
+      ctx.fill();
+      P.drawFourPointStar(ctx, 0, -17.0, 3.0, '#fffef2');
+      ctx.restore();
       return;
     }
 
@@ -2800,6 +3224,7 @@
     const isCaster = !activeEgg || !activeEgg.casterId || activeEgg.casterId === poseId;
     const handCasting = Boolean(activeEgg && isCaster && (
       (skin === 'elsa' && activeEgg.kind === 'elsa' && (activeEgg.phase === 'cast' || activeEgg.phase === 'wrap')) ||
+      (skin === 'aurora' && activeEgg.kind === 'aurora' && (activeEgg.phase === 'cast' || activeEgg.phase === 'wrap')) ||
       (skin === 'rainbow' && activeEgg.kind === 'rainbow' && activeEgg.phase !== 'release')
     ));
     const bombCastActive = Boolean(activeEgg && isCaster && skin === 'classic' && activeEgg.kind === 'classic' && activeEgg.phase === 'cast');
@@ -3278,7 +3703,7 @@
       : speech.mouthOpen;
     Rig2D.drawStorybookFace(ctx, {
       brows: {
-        color: isClassic ? '#3b2b2f' : (skin === 'wizard' ? '#6b4c33' : '#8a6552'), lw: 1.5,
+        color: isClassic ? '#3b2b2f' : (skin === 'wizard' ? '#6b4c33' : (skin === 'aurora' ? '#9b7130' : '#8a6552')), lw: 1.5,
         curves: [[-7.2, -107.4, -2.5, -108.9, 1.8, -107.5], [10.8, -107.5, 15.2, -108.9, 19.6, -107.3]]
       },
       blush: { color: 'rgba(236, 172, 154, 0.27)', ovals: [[-7.0, -93.8, 4.1, 2.4], [18.6, -93.8, 4.0, 2.4]] },
@@ -7540,6 +7965,214 @@
     }
   }
 
+  function drawAuroraSleepBack(ctx, targetX, targetY, egg, t) {
+    if (!egg) return;
+    const P = window.LydiaGame.Art.Primitives;
+    const wrapP = Math.max(0, Math.min(1, egg.wrapProgress || 0));
+    const castP = Math.max(0, Math.min(1, egg.castProgress || 0));
+    if (wrapP <= 0.01 && castP <= 0.05) return;
+    const isChild = egg.size === 'child';
+    const halfW = isChild ? 44 : 58;
+    const midY = isChild ? -84 : -134;
+    const height = isChild ? 168 : 244;
+    const time = t || 0;
+    const baseY = targetY + 10;
+
+    ctx.save();
+    // Soft rose-gold dreamy lullaby halo under feet
+    const ringScale = 0.35 + 0.65 * Math.max(wrapP, castP * 0.45);
+    const haloGrad = ctx.createRadialGradient(targetX, baseY - 2, 4, targetX, baseY - 2, halfW * 1.45 * ringScale);
+    haloGrad.addColorStop(0, 'rgba(255, 224, 240, 0.72)');
+    haloGrad.addColorStop(0.55, 'rgba(232, 134, 192, 0.36)');
+    haloGrad.addColorStop(1, 'rgba(196, 150, 238, 0)');
+    ctx.fillStyle = haloGrad;
+    ctx.beginPath();
+    ctx.ellipse(targetX, baseY - 2, halfW * 1.45 * ringScale, 15 * ringScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dreamy pastel rose-lavender sleep cloud aura & golden crescent moon behind target!
+    if (wrapP > 0.02) {
+      const auraGrad = ctx.createRadialGradient(targetX, targetY + midY, 12, targetX, targetY + midY, halfW * 1.75);
+      auraGrad.addColorStop(0, 'rgba(255, 214, 236, ' + (0.48 * wrapP).toFixed(3) + ')');
+      auraGrad.addColorStop(0.6, 'rgba(208, 174, 246, ' + (0.28 * wrapP).toFixed(3) + ')');
+      auraGrad.addColorStop(1, 'rgba(180, 146, 238, 0)');
+      ctx.fillStyle = auraGrad;
+      ctx.beginPath();
+      ctx.ellipse(targetX, targetY + midY, halfW * 1.65, height * 0.56, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glowing golden dream crescent moon floating behind shoulder
+      if (wrapP > 0.35 && typeof P.drawCrescentMoon === 'function') {
+        const moonAlpha = Math.min(1, (wrapP - 0.35) / 0.45);
+        ctx.save();
+        ctx.globalAlpha = moonAlpha * 0.92;
+        const moonX = targetX - halfW * 0.95;
+        const moonY = targetY + midY - height * 0.24 + Math.sin(time * 2.2) * 4;
+        P.drawCrescentMoon(ctx, moonX, moonY, isChild ? 13 : 16, {
+          fill: '#ffe588',
+          glow: 'rgba(255, 224, 130, 0.42)',
+          glowRadius: 24,
+          stroke: '#b57b18',
+          lineWidth: 1.4
+        });
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawAuroraSleepFront(ctx, lydiaX, targetX, targetY, egg, t) {
+    if (!egg) return;
+    const C = window.LydiaGame.Constants;
+    const P = window.LydiaGame.Art.Primitives;
+    const castP = Math.max(0, Math.min(1, egg.castProgress || 0));
+    const wrapP = Math.max(0, Math.min(1, egg.wrapProgress || 0));
+    const time = t || 0;
+    const isChild = egg.size === 'child';
+    const halfW = isChild ? 44 : 58;
+    const midY = isChild ? -84 : -134;
+    const headY = targetY - (isChild ? 142 : 228);
+    const dir = targetX >= lydiaX ? 1 : -1;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // 1. Swirling rose-pink & golden sleep-dust magic stream shooting from Aurora's outstretched hands (like Elsa!)
+    const showBeam = castP > 0.01 && (egg.phase === 'cast' || egg.phase === 'wrap' || (egg.phase === 'release' && wrapP <= 0.05));
+    if (showBeam) {
+      const startX = lydiaX + dir * 34;
+      const startY = (egg && egg.casterY != null ? egg.casterY : C.WALK_Y) - 118;
+      const endX = targetX - dir * (halfW * 0.45);
+      const endY = targetY + midY - 12;
+      const curX = startX + (endX - startX) * castP;
+      const curY = startY + (endY - startY) * castP;
+      const wave = Math.sin(time * 14) * (egg.phase === 'cast' ? 16 : 7);
+      const cp1X = startX + (curX - startX) * 0.34;
+      const cp1Y = startY - 18 + wave;
+      const cp2X = startX + (curX - startX) * 0.72;
+      const cp2Y = curY + 14 - wave * 0.85;
+
+      const beamGrad = ctx.createLinearGradient(startX, startY, curX, curY);
+      beamGrad.addColorStop(0, 'rgba(255, 240, 178, 0.96)');
+      beamGrad.addColorStop(0.48, 'rgba(255, 134, 192, 0.88)');
+      beamGrad.addColorStop(1, 'rgba(222, 176, 255, 0.92)');
+
+      // Soft dreamy pink-gold outer glow
+      ctx.strokeStyle = 'rgba(255, 168, 214, 0.42)';
+      ctx.lineWidth = 19;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.bezierCurveTo(cp1X, cp1Y, cp2X, cp2Y, curX, curY);
+      ctx.stroke();
+
+      // Main rose-gold magic ribbon
+      ctx.strokeStyle = beamGrad;
+      ctx.lineWidth = 7.8;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.bezierCurveTo(cp1X, cp1Y, cp2X, cp2Y, curX, curY);
+      ctx.stroke();
+
+      // Bright crisp inner golden stardust strand
+      ctx.strokeStyle = 'rgba(255, 252, 232, 0.92)';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY - 1);
+      ctx.bezierCurveTo(cp1X, cp1Y - wave * 0.55, cp2X, cp2Y + wave * 0.5, curX, curY);
+      ctx.stroke();
+
+      // Shimmering rose-gold starburst orb right at Aurora's casting palms & stream tip!
+      const palmPulse = 1 + Math.sin(time * 14) * 0.16;
+      P.drawFourPointStar(ctx, startX, startY, 9.5 * palmPulse, '#ffe680');
+      P.drawFourPointStar(ctx, startX, startY, 5.2 * palmPulse, '#ffffff');
+      P.drawFourPointStar(ctx, curX, curY, 8.2, '#ff9ec8');
+      P.drawFourPointStar(ctx, curX, curY, 4.4, '#fffdf4');
+
+      // Sparkling sleep-dust stars dancing along the magic stream
+      for (let i = 1; i <= 4; i++) {
+        const u = i / 5;
+        const mu = 1 - u;
+        const sx = mu * mu * mu * startX + 3 * mu * mu * u * cp1X + 3 * mu * u * u * cp2X + u * u * u * curX;
+        const sy = mu * mu * mu * startY + 3 * mu * mu * u * cp1Y + 3 * mu * u * u * cp2Y + u * u * u * curY;
+        const jitterY = Math.sin(time * 10 + i * 2.1) * 9;
+        P.drawFourPointStar(ctx, sx, sy + jitterY, 3.6 + (i % 2) * 1.4, i % 2 === 0 ? '#ffe580' : '#ffb0d6');
+      }
+    }
+
+    // 2. Asleep & Loud-Snoring Visuals: pulsing comic sleep bubble, bold rising Zzz, and booming snore sound-waves!
+    if (wrapP > 0.22) {
+      const sleepAlpha = Math.min(1, (wrapP - 0.22) / 0.55);
+      const snoreCycle = 0.5 + 0.5 * Math.sin(time * 4.6); // Syncs visually with rhythmic loud snores!
+
+      // Comic translucent sleep/snore bubble puffing in & out near mouth/nose!
+      const bubX = targetX - dir * (isChild ? 16 : 22);
+      const bubY = headY + (isChild ? 16 : 20);
+      const bubR = (isChild ? 5.2 : 6.8) + snoreCycle * (isChild ? 7.2 : 9.4);
+      ctx.save();
+      ctx.globalAlpha = sleepAlpha * 0.88;
+      const bg = ctx.createRadialGradient(bubX - bubR * 0.3, bubY - bubR * 0.3, 1, bubX, bubY, bubR);
+      bg.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+      bg.addColorStop(0.65, 'rgba(204, 236, 255, 0.56)');
+      bg.addColorStop(1, 'rgba(164, 206, 248, 0.72)');
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = '#6da6d8';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(bubX, bubY, bubR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(bubX - bubR * 0.32, bubY - bubR * 0.32, bubR * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Comic loud-snore vibrating sound-wave arcs radiating outward on each inhale peak!
+      if (snoreCycle > 0.32) {
+        const waveA = sleepAlpha * Math.min(1, (snoreCycle - 0.32) / 0.45);
+        ctx.save();
+        ctx.globalAlpha = waveA * 0.85;
+        ctx.strokeStyle = '#e85b9a';
+        ctx.lineWidth = 2.4;
+        for (let wi = 0; wi < 2; wi++) {
+          const wr = (isChild ? 16 : 22) + wi * 10 + snoreCycle * 8;
+          ctx.beginPath();
+          if (dir >= 0) {
+            ctx.arc(targetX - 10, headY + 12, wr, Math.PI * 0.78, Math.PI * 1.24);
+          } else {
+            ctx.arc(targetX + 10, headY + 12, wr, -Math.PI * 0.24, Math.PI * 0.22);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Big bold floating rose-gold "Zzz" & dreamy stars rising overhead!
+      ctx.save();
+      ctx.textAlign = 'center';
+      for (let zi = 0; zi < 3; zi++) {
+        const zp = (time * 0.56 + zi * 0.33) % 1;
+        const zx = targetX + (zi - 1) * 14 + Math.sin(zp * 5.2 + zi) * 16;
+        const zy = headY - 10 - zp * (isChild ? 78 : 98);
+        const za = Math.sin(zp * Math.PI) * sleepAlpha;
+        const fontSize = Math.round((zi === 2 ? 28 : (zi === 1 ? 23 : 18)) * (0.88 + 0.22 * snoreCycle));
+        ctx.globalAlpha = za * 0.96;
+        ctx.font = '900 ' + fontSize + 'px ' + C.FONT_FAMILY;
+        ctx.strokeStyle = '#7a2552';
+        ctx.lineWidth = 3.6;
+        ctx.strokeText(zi === 0 ? 'z' : 'Z', zx, zy);
+        ctx.fillStyle = zi % 2 === 0 ? '#ffe582' : '#ffb4d8';
+        ctx.fillText(zi === 0 ? 'z' : 'Z', zx, zy);
+        if (zi !== 1) {
+          P.drawFourPointStar(ctx, zx + 18, zy - 10, 4.5 * za + 1.5, '#fff4b8');
+        }
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   function drawCharacterWithSkinMagic(ctx, state, charId, targetX, targetY, t, drawCharFn) {
     const egg = getActiveSkinEgg(state);
     const active = Boolean(egg && egg.charId === charId);
@@ -7577,6 +8210,8 @@
         drawElsaIceFreezeBack(ctx, targetX, targetY, egg, t);
       } else if (egg.kind === 'rainbow') {
         drawRainbowXrayBack(ctx, targetX, targetY, egg, t);
+      } else if (egg.kind === 'aurora') {
+        drawAuroraSleepBack(ctx, targetX, targetY, egg, t);
       } else {
         drawRapunzelHairBindBack(ctx, targetX, targetY, egg, t);
       }
@@ -7587,6 +8222,8 @@
         drawElsaIceFreezeFront(ctx, casterX, targetX, targetY, egg, t);
       } else if (egg.kind === 'rainbow') {
         drawRainbowXrayFront(ctx, casterX, targetX, targetY, egg, t);
+      } else if (egg.kind === 'aurora') {
+        drawAuroraSleepFront(ctx, casterX, targetX, targetY, egg, t);
       } else {
         drawRapunzelHairBindFront(ctx, casterX, targetX, targetY, egg, t);
       }
@@ -7613,6 +8250,8 @@
     drawElsaIceFreezeFront: drawElsaIceFreezeFront,
     drawRainbowXrayBack: drawRainbowXrayBack,
     drawRainbowXrayFront: drawRainbowXrayFront,
+    drawAuroraSleepBack: drawAuroraSleepBack,
+    drawAuroraSleepFront: drawAuroraSleepFront,
     drawCharacterWithSkinMagic: drawCharacterWithSkinMagic,
     drawCharacterWithRapunzelBind: drawCharacterWithSkinMagic
   };

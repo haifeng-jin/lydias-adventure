@@ -527,6 +527,107 @@
   function playYum() { playSfx('yum'); }
   function playSlide() { playSfx('slide'); }
 
+  /**
+   * Loud, comical rhythmic cartoon snoring synthesizer:
+   * Layer 1: Low guttural sawtooth modulated by a ~27Hz uvula-rattle LFO through a nasal bandpass filter.
+   * Layer 2: Raspy bandpass-filtered noise breath rush modulated at the same flutter rate.
+   * Layer 3: Gentle comic whistling exhale ("phweeee...") after each loud inhale snore!
+   */
+  function playSnore(opts) {
+    const ctx = ensureContext();
+    if (!ctx) return;
+    const o = opts || {};
+    const cycles = Math.max(1, Math.min(3, o.cycles || 2));
+    const basePitch = o.pitch || 92;
+    const vol = o.volume != null ? o.volume : 0.24;
+    try {
+      const sampleRate = ctx.sampleRate || 44100;
+      const noiseLen = Math.floor(sampleRate * 0.9);
+      const noiseBuf = ctx.createBuffer(1, noiseLen, sampleRate);
+      const chData = noiseBuf.getChannelData(0);
+      for (let i = 0; i < noiseLen; i++) {
+        chData[i] = Math.random() * 2 - 1;
+      }
+
+      for (let c = 0; c < cycles; c++) {
+        const t0 = ctx.currentTime + c * 1.12;
+        const inhaleDur = 0.66;
+
+        // 1. Guttural snore tone with 27Hz uvula rattle modulation
+        const carrier = ctx.createOscillator();
+        carrier.type = 'sawtooth';
+        carrier.frequency.setValueAtTime(basePitch * 0.92, t0);
+        carrier.frequency.linearRampToValueAtTime(basePitch * 1.24, t0 + inhaleDur * 0.55);
+        carrier.frequency.linearRampToValueAtTime(basePitch * 0.98, t0 + inhaleDur);
+
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(260, t0);
+        bp.frequency.linearRampToValueAtTime(430, t0 + inhaleDur * 0.5);
+        bp.frequency.linearRampToValueAtTime(290, t0 + inhaleDur);
+        bp.Q.setValueAtTime(2.6, t0);
+
+        const snoreGain = ctx.createGain();
+        snoreGain.gain.setValueAtTime(0.0001, t0);
+        snoreGain.gain.linearRampToValueAtTime(vol, t0 + 0.08);
+        snoreGain.gain.setValueAtTime(vol * 0.95, t0 + inhaleDur * 0.72);
+        snoreGain.gain.exponentialRampToValueAtTime(0.0001, t0 + inhaleDur);
+
+        // Uvula flutter LFO modulating snore amplitude rapidly
+        const lfo = ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(27 + c * 2, t0);
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.setValueAtTime(vol * 0.58, t0);
+        lfo.connect(lfoGain);
+        lfoGain.connect(snoreGain.gain);
+
+        carrier.connect(bp);
+        bp.connect(snoreGain);
+        snoreGain.connect(ctx.destination);
+        carrier.start(t0);
+        lfo.start(t0);
+        carrier.stop(t0 + inhaleDur + 0.03);
+        lfo.stop(t0 + inhaleDur + 0.03);
+
+        // 2. Raspy nasal air-suck noise layer
+        const noiseSrc = ctx.createBufferSource();
+        noiseSrc.buffer = noiseBuf;
+        const noiseBp = ctx.createBiquadFilter();
+        noiseBp.type = 'bandpass';
+        noiseBp.frequency.setValueAtTime(540, t0);
+        noiseBp.Q.setValueAtTime(1.6, t0);
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.0001, t0);
+        noiseGain.gain.linearRampToValueAtTime(vol * 0.42, t0 + 0.1);
+        noiseGain.gain.exponentialRampToValueAtTime(0.0001, t0 + inhaleDur);
+        noiseSrc.connect(noiseBp);
+        noiseBp.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        noiseSrc.start(t0);
+        noiseSrc.stop(t0 + inhaleDur + 0.02);
+
+        // 3. Comic sleepy whistling exhale ("phweeee...")
+        const tEx = t0 + inhaleDur + 0.06;
+        const exDur = 0.32;
+        const wh = ctx.createOscillator();
+        wh.type = 'sine';
+        wh.frequency.setValueAtTime(540, tEx);
+        wh.frequency.exponentialRampToValueAtTime(340, tEx + exDur);
+        const whGain = ctx.createGain();
+        whGain.gain.setValueAtTime(0.0001, tEx);
+        whGain.gain.linearRampToValueAtTime(vol * 0.22, tEx + 0.05);
+        whGain.gain.exponentialRampToValueAtTime(0.0001, tEx + exDur);
+        wh.connect(whGain);
+        whGain.connect(ctx.destination);
+        wh.start(tEx);
+        wh.stop(tEx + exDur + 0.02);
+      }
+    } catch (e) {
+      // Ignore Web Audio synthesis errors
+    }
+  }
+
   window.LydiaGame.Audio = {
     registerVoices: registerVoices,
     registerSpeakerCues: registerSpeakerCues,
@@ -547,6 +648,7 @@
     playSchoolBell: playSchoolBell,
     playYum: playYum,
     playSlide: playSlide,
+    playSnore: playSnore,
     playVoice: playVoice,
     stopVoice: stopVoice,
     isVoiceActive: isVoiceActive,

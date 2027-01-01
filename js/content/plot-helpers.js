@@ -287,6 +287,12 @@
       audio.playSfx('iceMagic');
     } else if (kind === 'rainbow' && typeof audio.playSfx === 'function') {
       audio.playSfx('xrayScan');
+    } else if (kind === 'aurora') {
+      if (phase === 'snore' && typeof audio.playSnore === 'function') {
+        audio.playSnore({ cycles: 2, volume: 0.28 });
+      } else if (typeof audio.playSfx === 'function') {
+        audio.playSfx('sleepMagic');
+      }
     } else if (typeof audio.playHint === 'function') {
       audio.playHint();
     }
@@ -312,7 +318,7 @@
 
   /**
    * Shared skin-magic Easter egg controller across all levels & NPCs
-   * (supports 'classic', 'wizard', 'rapunzel', 'elsa', and 'rainbow').
+   * (supports 'classic', 'wizard', 'rapunzel', 'elsa', 'rainbow', and 'aurora').
    */
   function startSkinMagicEgg(plotCtx, cfg) {
     const state = plotCtx.state;
@@ -341,10 +347,10 @@
     }
 
     if (!skipLydiaNudge) {
-      // Ensure enough visual gap so hair tether / frost beam / bomb arc / wand beam reads cleanly on close NPCs
-      const isGapWide = kind === 'classic' || kind === 'wizard';
-      const minGap = isGapWide ? 88 : 76;
-      const desiredGap = isGapWide ? 96 : 82;
+      // Ensure enough visual gap so hair tether / frost beam / sleep dust / bomb arc / wand beam reads cleanly on close NPCs
+      const isGapWide = kind === 'classic' || kind === 'wizard' || kind === 'aurora';
+      const minGap = kind === 'aurora' ? 106 : (isGapWide ? 88 : 76);
+      const desiredGap = kind === 'aurora' ? 118 : (isGapWide ? 96 : 82);
       if (Math.abs(targetX - state.lydia.x) < minGap) {
         const lv = window.LydiaGame.Engine && window.LydiaGame.Engine.getLevel(state.level);
         const room = lv && lv.rooms && lv.rooms[state.currentRoom];
@@ -353,7 +359,7 @@
         state.lydia.x = Math.max(bounds.minX, Math.min(bounds.maxX, desiredX));
       }
       freezeLydia(state, dir);
-      state.lydia.animState = (kind === 'elsa' || kind === 'rainbow' || kind === 'classic' || kind === 'wizard') ? 'idle' : 'happy';
+      state.lydia.animState = (kind === 'elsa' || kind === 'rainbow' || kind === 'aurora' || kind === 'classic' || kind === 'wizard') ? 'idle' : 'happy';
     }
     const egg = {
       kind: kind,
@@ -418,6 +424,20 @@
     const easeOutCubic = (Easing && Easing.easeOutCubic) || function (p) { return 1 - Math.pow(1 - p, 3); };
     const easeInOut = (Easing && Easing.easeInOutCubic) || function (p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; };
 
+    function beginEggDialogue() {
+      egg.phase = 'dialogue';
+      egg.timer = 0;
+      plotCtx.startDialogue(egg.lines, function () {
+        const active = getActiveSkinEgg(state);
+        if (active) {
+          active.phase = 'release';
+          active.timer = 0;
+          playSkinEggSfx(plotCtx, active.kind, 'smoke');
+        }
+      }, Object.assign({ locked: true }, egg.dialogueOpts || {}));
+      egg.dialogueSeqId = state.dialogue ? state.dialogue.seqId : null;
+    }
+
     const isTransform = egg.kind === 'classic' || egg.kind === 'wizard';
     if (egg.phase === 'cast') {
       egg.timer += dt;
@@ -447,8 +467,6 @@
       egg.wrapProgress = isTransform ? p : easeOutCubic(p);
       if (p >= 1) {
         egg.wrapProgress = 1;
-        egg.phase = 'dialogue';
-        egg.timer = 0;
         if (!egg.skipLydiaNudge) state.lydia.animState = 'idle';
         const burstX = egg.particleX != null ? egg.particleX : egg.targetX;
         const burstY = egg.particleY != null
@@ -462,17 +480,25 @@
               ? ['#b8f3ff', '#62d7ff', '#e8fbff', '#ffffff']
               : egg.kind === 'rainbow'
                 ? ['#6ef7d8', '#7cf2ff', '#d6ff8a', '#ffffff']
-                : ['#fae068', '#fff5b8', '#f3c43c', '#ffffff'];
+                : egg.kind === 'aurora'
+                  ? ['#ff9ec4', '#ffd86b', '#d9b3ff', '#fff7e8']
+                  : ['#fae068', '#fff5b8', '#f3c43c', '#ffffff'];
         plotCtx.spawnPickupParticles(burstX, burstY, colors);
-        plotCtx.startDialogue(egg.lines, function () {
-          const active = getActiveSkinEgg(state);
-          if (active) {
-            active.phase = 'release';
-            active.timer = 0;
-            playSkinEggSfx(plotCtx, active.kind, 'smoke');
-          }
-        }, Object.assign({ locked: true }, egg.dialogueOpts || {}));
-        egg.dialogueSeqId = state.dialogue ? state.dialogue.seqId : null;
+        if (egg.kind === 'aurora') {
+          // Let the target fall fast asleep & erupt into loud unmistakable snores before sleep-talking!
+          egg.phase = 'snore';
+          egg.timer = 0;
+          playSkinEggSfx(plotCtx, 'aurora', 'snore');
+        } else {
+          beginEggDialogue();
+        }
+      }
+    } else if (egg.phase === 'snore') {
+      egg.castProgress = 1;
+      egg.wrapProgress = 1;
+      egg.timer += dt;
+      if (egg.timer >= 1.15) {
+        beginEggDialogue();
       }
     } else if (egg.phase === 'dialogue') {
       egg.castProgress = 1;
@@ -534,7 +560,8 @@
         wizard: L1D && L1D.wizardAnimalById,
         rapunzel: L2D && L2D.rapunzelHairBySpeaker && L2D.rapunzelHairBySpeaker[charId],
         elsa: L2D && L2D.elsaFreezeBySpeaker && L2D.elsaFreezeBySpeaker[charId],
-        rainbow: L2D && L2D.rainbowXrayBySpeaker && L2D.rainbowXrayBySpeaker[charId]
+        rainbow: L2D && L2D.rainbowXrayBySpeaker && L2D.rainbowXrayBySpeaker[charId],
+        aurora: L2D && L2D.auroraSleepBySpeaker && L2D.auroraSleepBySpeaker[charId]
       },
       onDone: o.onDone || null
     });

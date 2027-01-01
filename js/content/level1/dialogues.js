@@ -84,12 +84,21 @@
       ]
     };
 
+    const auroraSleep = [
+      {
+        speaker: 'mom',
+        text: '呼噜——呼噜——唔……Lydia，你的睡美人魔法好催眠呀……呼噜噜……',
+        voiceId: 'l1MomAuroraSleep'
+      }
+    ];
+
     const skinEggBySkin = {
       classic: classicBombUncle,
       rapunzel: rapunzelHairTie,
       elsa: elsaIceFreeze,
       rainbow: rainbowXrayScan,
-      wizard: wizardAnimalById
+      wizard: wizardAnimalById,
+      aurora: auroraSleep
     };
 
     const inspect = {
@@ -251,6 +260,7 @@
       rapunzelHairTie: rapunzelHairTie,
       elsaIceFreeze: elsaIceFreeze,
       rainbowXrayScan: rainbowXrayScan,
+      auroraSleep: auroraSleep,
       classicBombUncle: classicBombUncle,
       wizardAnimalOrder: wizardAnimalOrder,
       wizardAnimalById: wizardAnimalById,

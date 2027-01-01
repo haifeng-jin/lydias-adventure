@@ -14,7 +14,8 @@
     { id: 'rainbow', poseId: 'lydia_rainbow', skin: 'rainbow', name: '彩虹公主', accent: '#e82c8b', row: 1, col: 1 },
     { id: 'elsa', poseId: 'lydia_elsa', skin: 'elsa', name: '艾莎公主', accent: '#2aa8d8', row: 2, col: 1 },
     { id: 'rapunzel', poseId: 'lydia_rapunzel', skin: 'rapunzel', name: '长发公主', accent: '#9f4bc0', row: 3, col: 1 },
-    { id: 'wizard', poseId: 'lydia_wizard', skin: 'wizard', name: '魔法少女', accent: '#9b2936', row: 4, col: 1 }
+    { id: 'wizard', poseId: 'lydia_wizard', skin: 'wizard', name: '魔法少女', accent: '#9b2936', row: 4, col: 1 },
+    { id: 'aurora', poseId: 'lydia_aurora', skin: 'aurora', name: '睡美人', accent: '#d84a83', row: 2, col: 2 }
   ];
 
   const NPC_POOL = [
@@ -88,13 +89,14 @@
     if (skin === 'rapunzel') return L2D.rapunzelHairBySpeaker && L2D.rapunzelHairBySpeaker[charId];
     if (skin === 'elsa') return L2D.elsaFreezeBySpeaker && L2D.elsaFreezeBySpeaker[charId];
     if (skin === 'rainbow') return L2D.rainbowXrayBySpeaker && L2D.rainbowXrayBySpeaker[charId];
+    if (skin === 'aurora') return L2D.auroraSleepBySpeaker && L2D.auroraSleepBySpeaker[charId];
     return null;
   }
 
   function getAllMagicVoiceIds() {
     const ids = [];
     const seen = {};
-    const skins = ['classic', 'rainbow', 'elsa', 'rapunzel', 'wizard'];
+    const skins = ['classic', 'rainbow', 'elsa', 'rapunzel', 'wizard', 'aurora'];
     function pushLines(lines) {
       if (!Array.isArray(lines)) return;
       for (let k = 0; k < lines.length; k++) {
