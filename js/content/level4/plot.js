@@ -26,7 +26,11 @@
     { charId: 'sonali', size: 'adult', speed: 58 },
     { charId: 'sherry', size: 'child', speed: 68 },
     { charId: 'joyce', size: 'child', speed: 64 },
-    { charId: 'friend', size: 'child', speed: 72 }
+    { charId: 'friend', size: 'child', speed: 72 },
+    { charId: 'fanfan', size: 'child', speed: 68 },
+    { charId: 'linlin', size: 'child', speed: 66 },
+    { charId: 'misoOwner', size: 'adult', speed: 58 },
+    { charId: 'miso', size: 'child', speed: 70 }
   ];
 
   function createPrincessState(def) {
@@ -74,6 +78,7 @@
   function getMagicLines(charId, skin) {
     const L1D = window.LydiaGame.Content.Level1Dialogues;
     const L2D = window.LydiaGame.Content.Level2Dialogues;
+    const L6D = window.LydiaGame.Content.Level6ParkDialogues;
     if (skin === 'classic') {
       return L1D && L1D.classicBombUncle && L1D.classicBombUncle.length > 0
         ? [L1D.classicBombUncle[0]]
@@ -84,6 +89,9 @@
     }
     if (charId === 'mom') {
       return L1D && L1D.skinEggBySkin && L1D.skinEggBySkin[skin];
+    }
+    if (L6D && L6D.skinMagicBySpeaker && L6D.skinMagicBySpeaker[charId] && L6D.skinMagicBySpeaker[charId][skin]) {
+      return L6D.skinMagicBySpeaker[charId][skin];
     }
     if (!L2D) return null;
     if (skin === 'rapunzel') return L2D.rapunzelHairBySpeaker && L2D.rapunzelHairBySpeaker[charId];

@@ -361,6 +361,7 @@
   }
 
   function drawWalkerCharacter(ctx, w, laneState, t, Chars) {
+    const L6Chars = window.LydiaGame.Art && window.LydiaGame.Art.Level6Characters;
     const localX = w.x / GRID.LANE_SCALE;
     const localY = window.LydiaGame.Constants.WALK_Y;
     const Skel = window.LydiaGame.Skeleton;
@@ -401,6 +402,20 @@
           break;
         case 'friend':
           Chars.drawClassmate(ctx, localX, localY, false, t, opts);
+          break;
+        case 'fanfan':
+          if (L6Chars && L6Chars.drawFanfan) L6Chars.drawFanfan(ctx, localX, localY, t, opts);
+          break;
+        case 'linlin':
+          if (L6Chars && L6Chars.drawLinlin) L6Chars.drawLinlin(ctx, localX, localY, t, opts);
+          break;
+        case 'misoOwner':
+          if (L6Chars && L6Chars.drawMisoOwner) {
+            L6Chars.drawMisoOwner(ctx, localX, localY, -1, walking ? 'idle' : 'talk', t, Object.assign({}, opts, { holdingLeash: false }));
+          }
+          break;
+        case 'miso':
+          if (L6Chars && L6Chars.drawMiso) L6Chars.drawMiso(ctx, localX, localY, -1, t, opts);
           break;
         default:
           break;

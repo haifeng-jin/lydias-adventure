@@ -675,36 +675,59 @@
       { icon: '😴', n: counts.aurora || 0 }
     ];
 
-    const pw = 456;
-    const ph = 38;
-    const px = 492; // Positioned cleanly right of top-left 6-avatar bar and left of top-right gear button!
+    // Measure live DOM bounds of #princess-bar & #btn-settings inside shared .canvas-frame
+    // (offsetLeft/offsetWidth stay accurate even under mobile portrait CSS rotate(90deg)!)
+    let safeLeft = 430;
+    let safeRight = 1192;
+    if (typeof document !== 'undefined') {
+      const canvasEl = document.getElementById('game-canvas');
+      const barEl = document.getElementById('princess-bar');
+      const gearEl = document.getElementById('btn-settings');
+      const cw = canvasEl && canvasEl.offsetWidth;
+      if (cw && cw > 0) {
+        if (barEl && !barEl.classList.contains('is-hidden') && barEl.offsetWidth > 0) {
+          safeLeft = ((barEl.offsetLeft + barEl.offsetWidth) / cw) * 1280 + 18;
+        }
+        if (gearEl && gearEl.offsetWidth > 0) {
+          safeRight = (gearEl.offsetLeft / cw) * 1280 - 18;
+        }
+      }
+    }
+
+    const availW = Math.max(240, safeRight - safeLeft);
+    const pw = Math.min(436, availW);
+    const ph = pw < 370 ? 34 : 38;
+    const px = safeLeft + (availW - pw) * 0.5;
     const py = 14;
+    const radius = ph * 0.5;
 
     ctx.save();
     ctx.fillStyle = 'rgba(42, 26, 48, 0.2)';
     ctx.beginPath();
-    ctx.roundRect(px + 2, py + 3, pw, ph, 19);
+    ctx.roundRect(px + 2, py + 3, pw, ph, radius);
     ctx.fill();
 
     if (P && typeof P.fillStrokeRounded === 'function') {
-      P.fillStrokeRounded(ctx, px, py, pw, ph, 19, '#fff9f2', INK, 2.4);
+      P.fillStrokeRounded(ctx, px, py, pw, ph, radius, '#fff9f2', INK, 2.4);
     } else {
       ctx.fillStyle = '#fff9f2';
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.roundRect(px, py, pw, ph, 19);
+      ctx.roundRect(px, py, pw, ph, radius);
       ctx.fill();
       ctx.stroke();
     }
 
-    ctx.font = '800 15.5px "Nunito", "PingFang SC", sans-serif';
+    const fontPx = Math.max(12, Math.min(15.5, (pw / 436) * 15.5));
+    ctx.font = '800 ' + fontPx.toFixed(1) + 'px "Nunito", "PingFang SC", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const segW = (pw - 20) / items.length;
+    const padX = pw < 370 ? 8 : 10;
+    const segW = (pw - padX * 2) / items.length;
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
-      const cx = px + 10 + segW * (i + 0.5);
+      const cx = px + padX + segW * (i + 0.5);
       ctx.fillStyle = it.n > 0 ? '#5b284d' : '#9c8c96';
       ctx.fillText(it.icon + ' ' + it.n, cx, py + ph * 0.5 + 1);
     }

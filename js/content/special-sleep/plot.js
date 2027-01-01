@@ -407,7 +407,7 @@
     allowPointerDuringDialogue: true,
     isInputBlocked: function () { return false; },
     getInitialVoiceIds: function () {
-      return ['l8SleepStart'];
+      return ['l8MagicLawnStart'];
     },
     getAllVoiceIds: function () {
       const Meta = window.LydiaGame.Content.CharactersMeta;
