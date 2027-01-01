@@ -2,31 +2,47 @@
   window.LydiaGame = window.LydiaGame || {};
   window.LydiaGame.Scenes = window.LydiaGame.Scenes || {};
 
-  // 10 x 10 = 100-cell sunny storybook magic lawn fitting cleanly inside 1280 x 720
+  // 7 x 16 staggered checkerboard magic lawn (56 people on alternating tiles, zero overlap!)
+  // Even rows stand on cols 0,2,4,6,8,10,12,14; odd rows stand on cols 1,3,5,7,9,11,13,15.
+  // Adjacent rows are offset by 70px horizontally and 84px vertically; same-column rows are 168px apart!
   const GRID = {
-    ROWS: 10,
-    COLS: 10,
-    LEFT: 118,
-    TOP: 86,
-    CELL_W: 112,
-    CELL_H: 61,
-    RIGHT: 118 + 10 * 112, // 1238
-    BOTTOM: 86 + 10 * 61,  // 696
-    ACTOR_SCALE: 0.30,
-    HERO_SCALE: 0.37,
+    ROWS: 7,
+    COLS: 16,
+    TOTAL_PEOPLE: 56,
+    LEFT: 120,
+    TOP: 104,
+    CELL_W: 70,
+    CELL_H: 84,
+    RIGHT: 120 + 16 * 70, // 1240
+    BOTTOM: 104 + 7 * 84, // 692
+    ACTOR_SCALE: 0.31,
+    HERO_SCALE: 0.38,
+    isOccupiedCell: function (row, col) {
+      return row >= 0 && row < GRID.ROWS && col >= 0 && col < GRID.COLS && ((row + col) % 2 === 0);
+    },
     cellCenterX: function (col) {
       return GRID.LEFT + (col + 0.5) * GRID.CELL_W;
     },
     laneY: function (row) {
-      return GRID.TOP + (row + 1) * GRID.CELL_H - 7;
+      return GRID.TOP + (row + 1) * GRID.CELL_H - 8;
     },
     hitTest: function (x, y) {
-      if (x < GRID.LEFT || x >= GRID.RIGHT || y < GRID.TOP || y >= GRID.BOTTOM) {
+      if (x < GRID.LEFT - 8 || x > GRID.RIGHT + 8 || y < GRID.TOP - 22 || y > GRID.BOTTOM + 8) {
         return null;
       }
-      const col = Math.max(0, Math.min(GRID.COLS - 1, Math.floor((x - GRID.LEFT) / GRID.CELL_W)));
-      const row = Math.max(0, Math.min(GRID.ROWS - 1, Math.floor((y - GRID.TOP) / GRID.CELL_H)));
-      return { row: row, col: col };
+      // Check from foreground row to background row against each staggered person's full body + tile box
+      for (let r = GRID.ROWS - 1; r >= 0; r--) {
+        const ly = GRID.laneY(r);
+        if (y < ly - 92 || y > ly + 10) continue;
+        for (let c = 0; c < GRID.COLS; c++) {
+          if (!GRID.isOccupiedCell(r, c)) continue;
+          const cx = GRID.cellCenterX(c);
+          if (Math.abs(x - cx) <= GRID.CELL_W * 0.5) {
+            return { row: r, col: c };
+          }
+        }
+      }
+      return null;
     }
   };
 
@@ -222,12 +238,12 @@
     const C = window.LydiaGame.Constants;
 
     // Warm sunny sky strip behind the garden hedge
-    const sky = ctx.createLinearGradient(0, 0, 0, 96);
+    const sky = ctx.createLinearGradient(0, 0, 0, GRID.TOP + 4);
     sky.addColorStop(0, '#7ccaf4');
-    sky.addColorStop(0.58, '#c2ebfc');
+    sky.addColorStop(0.62, '#c2ebfc');
     sky.addColorStop(1, '#eef9e4');
     ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, C.WIDTH, 98);
+    ctx.fillRect(0, 0, C.WIDTH, GRID.TOP + 6);
 
     // Sun glow top-right
     const sunGrad = ctx.createRadialGradient(1150, 32, 6, 1150, 32, 115);
@@ -235,34 +251,35 @@
     sunGrad.addColorStop(0.4, 'rgba(255, 232, 140, 0.45)');
     sunGrad.addColorStop(1, 'rgba(255, 232, 140, 0)');
     ctx.fillStyle = sunGrad;
-    ctx.fillRect(1020, 0, 260, 105);
+    ctx.fillRect(1020, 0, 260, 110);
 
     const drift = (t * 7) % 240;
     drawCloud(ctx, 975 - drift * 0.16, 28, 0.78);
 
-    // Lush storybook hedge border along top edge of 10x10 lawn
-    const hedgeGrad = ctx.createLinearGradient(0, 56, 0, GRID.TOP + 4);
+    // Lush storybook hedge border along top edge of the staggered magic lawn
+    const hedgeTop = GRID.TOP - 26;
+    const hedgeGrad = ctx.createLinearGradient(0, hedgeTop - 8, 0, GRID.TOP + 4);
     hedgeGrad.addColorStop(0, '#509e48');
     hedgeGrad.addColorStop(0.6, '#3d843a');
     hedgeGrad.addColorStop(1, '#2b6129');
     ctx.fillStyle = hedgeGrad;
-    ctx.fillRect(0, 62, C.WIDTH, GRID.TOP - 58);
+    ctx.fillRect(0, hedgeTop, C.WIDTH, GRID.TOP - hedgeTop + 4);
 
     const blossomCols = ['#ff9ecb', '#ffe478', '#d7a6ff', '#ffb6d8', '#8be4ff'];
     for (let hx = 14; hx < C.WIDTH + 34; hx += 44) {
-      const bumpR = 17 + Math.sin(hx * 0.15) * 3.5;
+      const bumpR = 16 + Math.sin(hx * 0.15) * 3.2;
       ctx.fillStyle = hx % 88 === 14 ? '#56a84f' : '#479440';
       ctx.strokeStyle = 'rgba(40, 72, 36, 0.5)';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(hx, 66, bumpR, Math.PI * 0.95, Math.PI * 2.05);
+      ctx.arc(hx, hedgeTop + 4, bumpR, Math.PI * 0.95, Math.PI * 2.05);
       ctx.fill();
       ctx.stroke();
     }
     for (let i = 0; i < 18; i++) {
       const fx = 42 + i * 72 + Math.sin(i * 1.7) * 10;
-      const fy = 69 + (i % 2) * 7;
-      drawFlower(ctx, fx, fy, blossomCols[i % blossomCols.length], '#fff6b0', 3.9);
+      const fy = hedgeTop + 8 + (i % 2) * 7;
+      drawFlower(ctx, fx, fy, blossomCols[i % blossomCols.length], '#fff6b0', 3.8);
     }
 
     // Left welcoming stone porch & white picket fence
@@ -291,7 +308,7 @@
     }
 
     for (let r = 0; r < 5; r++) {
-      const cy = GRID.TOP + 58 + r * 124;
+      const cy = GRID.TOP + 54 + r * 118;
       drawFlower(ctx, 28, cy, blossomCols[r % blossomCols.length], '#ffe680', 5.2);
       drawFlower(ctx, 48, cy + 20, blossomCols[(r + 2) % blossomCols.length], '#fff6b0', 4.2);
     }
@@ -312,37 +329,37 @@
     ctx.fillStyle = curbGrad;
     ctx.fillRect(0, GRID.BOTTOM, C.WIDTH, C.HEIGHT - GRID.BOTTOM);
 
-    // 10 x 10 Checkerboard Magic Lawn (each enchanted cell shimmers in its spell color!)
+    // 7 x 16 Staggered Checkerboard Magic Lawn (people stand on light squares; dark squares keep open space!)
     const grid = plot && plot.grid;
     for (let r = 0; r < GRID.ROWS; r++) {
       for (let c = 0; c < GRID.COLS; c++) {
         const cx = GRID.LEFT + c * GRID.CELL_W;
         const cy = GRID.TOP + r * GRID.CELL_H;
-        const even = (r + c) % 2 === 0;
+        const occupied = GRID.isOccupiedCell(r, c);
         const person = grid && grid[r] && grid[r][c];
         const eff = person && person.effect;
 
-        ctx.fillStyle = even
-          ? (r % 2 === 0 ? '#80c95e' : '#78c057')
-          : (r % 2 === 0 ? '#6ab54e' : '#63ac48');
+        ctx.fillStyle = occupied
+          ? (r % 2 === 0 ? '#83cd61' : '#7cc55a')
+          : (r % 2 === 0 ? '#68b24c' : '#62ab46');
         ctx.fillRect(cx, cy, GRID.CELL_W, GRID.CELL_H);
 
         if (eff && TILE_TINTS[eff]) {
-          ctx.fillStyle = TILE_TINTS[eff][even ? 0 : 1];
+          ctx.fillStyle = TILE_TINTS[eff][0];
           ctx.fillRect(cx, cy, GRID.CELL_W, GRID.CELL_H);
         } else {
-          ctx.fillStyle = even ? 'rgba(255, 255, 224, 0.09)' : 'rgba(255, 255, 224, 0.04)';
+          ctx.fillStyle = occupied ? 'rgba(255, 255, 224, 0.10)' : 'rgba(255, 255, 224, 0.04)';
           ctx.fillRect(cx, cy, GRID.CELL_W, 5);
-          if ((r * 7 + c * 11) % 9 === 2) {
-            drawFlower(ctx, cx + 14, cy + 14, '#fffdf5', '#ffe169', 2.4);
+          if (!occupied && (r * 7 + c * 11) % 5 === 1) {
+            drawFlower(ctx, cx + GRID.CELL_W * 0.5, cy + GRID.CELL_H * 0.58, '#fffdf5', '#ffe169', 2.8);
           }
         }
       }
     }
 
-    // Crisp 10 x 10 grid divider lines
-    ctx.strokeStyle = 'rgba(255, 252, 232, 0.24)';
-    ctx.lineWidth = 1.25;
+    // Crisp staggered checkerboard divider lines
+    ctx.strokeStyle = 'rgba(255, 252, 232, 0.22)';
+    ctx.lineWidth = 1.2;
     for (let r = 0; r <= GRID.ROWS; r++) {
       const y = GRID.TOP + r * GRID.CELL_H;
       ctx.beginPath();

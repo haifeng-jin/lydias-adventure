@@ -5,8 +5,8 @@
   const Scene = window.LydiaGame.Scenes.SpecialSleep;
   const GRID = Scene.GRID;
 
-  const HERO_SPEED = 540; // Nimble princess glide speed across the 10x10 lawn
-  const INSTANT_CAST_RANGE = 78;
+  const HERO_SPEED = 540; // Nimble princess glide speed across the staggered magic lawn
+  const INSTANT_CAST_RANGE = 86;
   const CAST_DURATION = 0.38;
 
   // All 11 existing human characters from across Lydia's Adventure!
@@ -59,11 +59,20 @@
     return arr;
   }
 
-  function buildRandom100Grid() {
-    const total = GRID.ROWS * GRID.COLS;
+  function buildStaggeredGrid() {
+    // Count occupied alternating checkerboard squares (56 total for 7 x 16)
+    let total = 0;
+    for (let r = 0; r < GRID.ROWS; r++) {
+      for (let c = 0; c < GRID.COLS; c++) {
+        if (GRID.isOccupiedCell(r, c)) total += 1;
+      }
+    }
+
+    // Guarantee balanced representation of all 11 cast members across the lawn
+    const fullCycles = Math.floor(total / CHARACTER_POOL.length);
     const flat = [];
     for (let i = 0; i < total; i++) {
-      const def = i < CHARACTER_POOL.length * 8
+      const def = i < CHARACTER_POOL.length * fullCycles
         ? CHARACTER_POOL[i % CHARACTER_POOL.length]
         : CHARACTER_POOL[Math.floor(Math.random() * CHARACTER_POOL.length)];
       flat.push(def);
@@ -75,9 +84,13 @@
     for (let r = 0; r < GRID.ROWS; r++) {
       const rowArr = [];
       for (let c = 0; c < GRID.COLS; c++) {
+        if (!GRID.isOccupiedCell(r, c)) {
+          rowArr.push(null);
+          continue;
+        }
         const def = flat[idx++];
         rowArr.push({
-          uid: r * GRID.COLS + c + 1,
+          uid: idx,
           row: r,
           col: c,
           charId: def.charId,
@@ -92,7 +105,7 @@
       }
       grid.push(rowArr);
     }
-    return grid;
+    return { grid: grid, totalPeople: total };
   }
 
   function recountEffects(plot) {
@@ -117,15 +130,17 @@
   }
 
   function computeSortRow(y) {
-    const raw = (y - GRID.TOP + 7) / GRID.CELL_H - 1;
+    const raw = (y - GRID.TOP + 8) / GRID.CELL_H - 1;
     return Math.max(0, Math.min(GRID.ROWS - 1, Math.round(raw)));
   }
 
   function createPlotState() {
-    const startY = GRID.laneY(4);
+    const midRow = Math.floor(GRID.ROWS / 2);
+    const startY = GRID.laneY(midRow);
+    const built = buildStaggeredGrid();
     return {
-      grid: buildRandom100Grid(),
-      totalPeople: GRID.ROWS * GRID.COLS,
+      grid: built.grid,
+      totalPeople: built.totalPeople,
       counts: { classic: 0, wizard: 0, rapunzel: 0, elsa: 0, rainbow: 0, aurora: 0 },
       castTotal: 0,
       hero: {
@@ -133,7 +148,7 @@
         y: startY,
         targetX: 68,
         targetY: startY,
-        sortRow: 4,
+        sortRow: midRow,
         faceDir: 1,
         walking: false,
         animTimer: 0,
@@ -273,8 +288,9 @@
       return true;
     }
 
-    // Walk Lydia swiftly right next to the clicked person!
-    const standOffset = hero.x <= person.x ? -44 : 44;
+    // Walk Lydia swiftly into the adjacent empty checkerboard square beside the clicked person!
+    const preferLeft = person.col >= GRID.COLS - 1 ? true : (hero.x <= person.x);
+    const standOffset = preferLeft ? -56 : 56;
     const standX = Math.max(44, Math.min(1254, person.x + standOffset));
     hero.targetX = standX;
     hero.targetY = person.y;
@@ -359,7 +375,7 @@
   const rooms = {
     magic_lawn_100: {
       id: 'magic_lawn_100',
-      label: '百人魔法草坪',
+      label: '魔法大草坪',
       surface: 'grass',
       walkBounds: { minX: 44, maxX: 1254 },
       hotspots: []
@@ -370,7 +386,7 @@
     id: 8,
     meta: {
       numLabel: '特别关二',
-      title: '✨ 百人魔法草坪',
+      title: '✨ 魔法大草坪',
       cardClass: 'level-card-sleep100',
       isSpecial: true
     },
@@ -399,7 +415,7 @@
       return Meta && typeof Meta.collectVoiceIds === 'function' ? Meta.collectVoiceIds(D) : [];
     },
     getCompletionConfig: function () {
-      return { title: '百人魔法草坪好玩吗？', nextLevelId: 7 };
+      return { title: '魔法大草坪好玩吗？', nextLevelId: 7 };
     },
     renderScene: Scene.render,
     onStart: onStart,
