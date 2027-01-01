@@ -229,18 +229,25 @@
     const state = plotCtx.state;
     const plot = state.plot;
     const D = getL6D().dialogues;
-    if (plot.fanfanHiding || plot.linlinHiding) return;
+    if (plot.fanfanHiding || plot.linlinHiding) return false;
 
     if (plot.hideSeekRound === 1) {
       plot.hideSeekRound = 0;
+      plot.round1Done = true;
+      plot.pendingHideSeekNext = 'start_r2';
       plotCtx.syncHud();
       plotCtx.startDialogue(D.round1Complete, function () {
-        startHideSeekRound(plotCtx, 2);
+        if (plot.pendingHideSeekNext === 'start_r2') {
+          plot.pendingHideSeekNext = null;
+          startHideSeekRound(plotCtx, 2);
+        }
       });
+      return true;
     } else if (plot.hideSeekRound === 2) {
       plot.hideSeekRound = 0;
       plot.hideSeekDone = true;
       plot.gearsReady = true;
+      plot.pendingHideSeekNext = null;
       if (state.characters) {
         if (state.characters.fanfan) {
           state.characters.fanfan.x = 768;
@@ -255,6 +262,39 @@
       }
       plotCtx.syncHud();
       plotCtx.startDialogue(D.round2Complete);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Self-healing Hide & Seek progression guard: even if the player clicks another
+   * hotspot/NPC mid-dialogue (cancelling an unlocked dialogue's onComplete), the
+   * moment dialogue clears this guarantees the next Hide & Seek stage ALWAYS advances!
+   */
+  function ensureHideSeekProgress(plotCtx) {
+    const state = plotCtx.state;
+    const plot = state && state.plot;
+    if (!plot || state.currentRoom !== 'space_park' || plot.hideSeekDone) return;
+    const Dialogue = window.LydiaGame.Dialogue;
+    if (Dialogue && Dialogue.isActive(state)) return;
+
+    if (plot.pendingHideSeekNext === 'start_r1') {
+      plot.pendingHideSeekNext = null;
+      startHideSeekRound(plotCtx, 1);
+      return;
+    }
+    if (plot.pendingHideSeekNext === 'start_r2') {
+      plot.pendingHideSeekNext = null;
+      startHideSeekRound(plotCtx, 2);
+      return;
+    }
+    if ((plot.hideSeekRound === 1 || plot.hideSeekRound === 2) && !plot.fanfanHiding && !plot.linlinHiding) {
+      checkHideSeekRoundDone(plotCtx);
+      return;
+    }
+    if (plot.friendsGreeted && plot.hideSeekRound === 0 && !plot.hideSeekDone) {
+      startHideSeekRound(plotCtx, plot.round1Done ? 2 : 1);
     }
   }
 
@@ -299,6 +339,8 @@
         goodbyeActive: false,
         friendsGreeted: false,
         hideSeekRound: 0,
+        round1Done: false,
+        pendingHideSeekNext: null,
         fanfanHiding: false,
         linlinHiding: false,
         hideSeekDone: false,
@@ -634,6 +676,7 @@
         return true;
       }
 
+      ensureHideSeekProgress(plotCtx);
       stepMisoStroll(state, dt);
       syncDynamicParkHotspots(state);
       return false;
@@ -710,11 +753,15 @@
       if (hs.id === 'park_fanfan' || hs.id === 'park_linlin') {
         if (!plot.friendsGreeted) {
           plot.friendsGreeted = true;
+          plot.pendingHideSeekNext = 'start_r1';
           PH.markNormalTalkIfFirst(state, 'fanfan');
           PH.markNormalTalkIfFirst(state, 'linlin');
           plotCtx.syncHud();
           plotCtx.startDialogue(D.greetFriends, function () {
-            startHideSeekRound(plotCtx, 1);
+            if (plot.pendingHideSeekNext === 'start_r1') {
+              plot.pendingHideSeekNext = null;
+              startHideSeekRound(plotCtx, 1);
+            }
           });
           return;
         }
@@ -727,7 +774,7 @@
         return;
       }
 
-      // ---- HIDE & SEEK SPOTS (ROUND 1 & ROUND 2) ----
+      // ---- HIDE & SEEK SPOTS (ROUND 1 & ROUND 2 — only active where a friend is actually hiding!) ----
       if (hs.id === 'hide_bubble') {
         if (plot.hideSeekRound === 1 && plot.fanfanHiding) {
           plot.fanfanHiding = false;
@@ -740,8 +787,6 @@
             colors: ['#ffe382', '#9be2f5', '#ffffff'],
             onComplete: function () { checkHideSeekRoundDone(plotCtx); }
           });
-        } else {
-          plotCtx.startDialogue(D.hideSpotEmpty);
         }
         return;
       }
@@ -758,8 +803,6 @@
             colors: ['#ffbfd8', '#ffe382', '#ffffff'],
             onComplete: function () { checkHideSeekRoundDone(plotCtx); }
           });
-        } else {
-          plotCtx.startDialogue(D.hideSpotEmpty);
         }
         return;
       }
@@ -776,8 +819,6 @@
             colors: ['#ffe382', '#9be2f5', '#ffffff'],
             onComplete: function () { checkHideSeekRoundDone(plotCtx); }
           });
-        } else {
-          plotCtx.startDialogue(D.hideSpotEmpty);
         }
         return;
       }
@@ -794,42 +835,49 @@
             colors: ['#ffe078', '#c8a6e8', '#ffffff'],
             onComplete: function () { checkHideSeekRoundDone(plotCtx); }
           });
-        } else {
-          plotCtx.startDialogue(D.hideSpotEmpty);
         }
         return;
       }
 
-      // ---- SPACE PLAYGROUND ACTIVITIES (GEARS -> SOLAR JUMP -> TEAL SLIDE) ----
+      // ---- SPACE PLAYGROUND ACTIVITIES (GEARS MINIGAME -> SOLAR JUMP MINIGAME -> TEAL SLIDE) ----
       if (hs.id === 'space_gears') {
         if (!plot.gearsReady) {
           plotCtx.remindMainTask();
           return;
         }
-        plot.gearsSpinTimer = 3.2;
-        if (audio && typeof audio.playSfx === 'function') {
-          audio.playSfx('gearSpin');
-        }
-        plotCtx.spawnPickupParticles(885, 420, ['#ffd84c', '#fff3a6', '#38a7bc', '#ffffff']);
-        plotCtx.spawnPickupParticles(734, 134, ['#ffe382', '#ffd449', '#ffffff']);
-        plotCtx.spawnPickupParticles(996, 178, ['#ffe382', '#ffd449', '#ffffff']);
-        const firstTime = !plot.gearsDone;
-        plot.gearsDone = true;
-        if (state.characters) {
-          if (state.characters.fanfan) {
-            state.characters.fanfan.x = 768;
-            state.characters.fanfan.faceDir = 1;
-            state.characters.fanfan.pose = 'happy';
+        const MG = window.LydiaGame.Content.Level6ParkMinigames;
+        const onGearsWon = function () {
+          plot.gearsSpinTimer = 3.2;
+          if (audio && typeof audio.playSfx === 'function') {
+            audio.playSfx('gearSpin');
           }
-          if (state.characters.linlin) {
-            state.characters.linlin.x = 974;
-            state.characters.linlin.faceDir = -1;
-            state.characters.linlin.pose = 'happy';
+          plotCtx.spawnPickupParticles(885, 420, ['#ffd84c', '#fff3a6', '#38a7bc', '#ffffff']);
+          plotCtx.spawnPickupParticles(734, 134, ['#ffe382', '#ffd449', '#ffffff']);
+          plotCtx.spawnPickupParticles(996, 178, ['#ffe382', '#ffd449', '#ffffff']);
+          const firstTime = !plot.gearsDone;
+          plot.gearsDone = true;
+          if (state.characters) {
+            if (state.characters.fanfan) {
+              state.characters.fanfan.x = 768;
+              state.characters.fanfan.faceDir = 1;
+              state.characters.fanfan.pose = 'happy';
+            }
+            if (state.characters.linlin) {
+              state.characters.linlin.x = 974;
+              state.characters.linlin.faceDir = -1;
+              state.characters.linlin.pose = 'happy';
+            }
           }
-        }
-        plotCtx.syncHud();
-        if (firstTime) {
-          plotCtx.startDialogue(D.spinGearsDone);
+          plotCtx.syncHud();
+          if (firstTime) {
+            plotCtx.startDialogue(D.spinGearsDone);
+          }
+        };
+        if (MG && typeof MG.openGearsMinigame === 'function') {
+          PH.freezeLydia(state, 1);
+          MG.openGearsMinigame({ audio: audio, onComplete: onGearsWon });
+        } else {
+          onGearsWon();
         }
         return;
       }
@@ -840,22 +888,31 @@
           return;
         }
         if (plot.jumpAnimating) return;
-        PH.freezeLydia(state, 1);
-        state.lydia.x = 642;
-        if (state.characters) {
-          if (state.characters.fanfan) {
-            state.characters.fanfan.x = 564;
-            state.characters.fanfan.faceDir = 1;
+        const MG = window.LydiaGame.Content.Level6ParkMinigames;
+        const onJumpWon = function () {
+          PH.freezeLydia(state, 1);
+          state.lydia.x = 642;
+          if (state.characters) {
+            if (state.characters.fanfan) {
+              state.characters.fanfan.x = 564;
+              state.characters.fanfan.faceDir = 1;
+            }
+            if (state.characters.linlin) {
+              state.characters.linlin.x = 720;
+              state.characters.linlin.faceDir = -1;
+            }
           }
-          if (state.characters.linlin) {
-            state.characters.linlin.x = 720;
-            state.characters.linlin.faceDir = -1;
+          plot.jumpAnimating = true;
+          plot.jumpTimer = 0;
+          if (audio && typeof audio.playSfx === 'function') {
+            audio.playSfx('boingJump');
           }
-        }
-        plot.jumpAnimating = true;
-        plot.jumpTimer = 0;
-        if (audio && typeof audio.playSfx === 'function') {
-          audio.playSfx('boingJump');
+        };
+        if (MG && typeof MG.openJumpMinigame === 'function') {
+          PH.freezeLydia(state, 1);
+          MG.openJumpMinigame({ audio: audio, skin: state.skin, onComplete: onJumpWon });
+        } else {
+          onJumpWon();
         }
         return;
       }

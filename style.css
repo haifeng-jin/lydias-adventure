@@ -1245,3 +1245,178 @@ body {
     display: none;
   }
 }
+
+/* =====================================================================
+ * Interactive Minigame Modal (Prominent Primary-Screen UI for Level 6)
+ * ===================================================================== */
+.stage-overlay-minigame {
+  z-index: 42;
+  background: rgba(12, 18, 34, 0.8);
+}
+
+.story-card-minigame {
+  width: min(760px, 94%);
+  padding: 18px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.minigame-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0 36px;
+}
+
+.minigame-title {
+  margin: 0;
+  font-size: 24px;
+}
+
+.minigame-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1b7285 0%, #135565 100%);
+  color: #fff8de;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(18, 70, 84, 0.25);
+}
+
+.minigame-stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#minigame-canvas {
+  width: min(640px, 100%);
+  height: auto;
+  aspect-ratio: 560 / 380;
+  border-radius: 18px;
+  border: 3px solid #3b2e35;
+  box-shadow: 0 8px 24px rgba(15, 24, 42, 0.32);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  display: block;
+}
+
+#minigame-canvas:active {
+  cursor: grabbing;
+}
+
+.minigame-footer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.minigame-feedback {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #4b3d46;
+  min-height: 24px;
+  line-height: 1.4;
+}
+
+.minigame-feedback.is-success {
+  color: #1c7c54;
+}
+
+.minigame-feedback.is-retry {
+  color: #c8523d;
+}
+
+.minigame-charge-btn {
+  width: min(380px, 100%);
+  padding: 13px 22px;
+  font-size: 17px;
+  font-weight: 800;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffb84d 0%, #ef8335 100%);
+  color: #fffdf8;
+  border: 2.5px solid #3b2e35;
+  box-shadow: 0 4px 0 #8a4318;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+}
+
+.minigame-charge-btn.is-charging,
+.minigame-charge-btn:active {
+  transform: translateY(3px) scale(0.985);
+  box-shadow: 0 1px 0 #8a4318;
+  filter: brightness(1.08);
+}
+
+.minigame-charge-btn.is-hidden {
+  display: none;
+}
+
+/* Compact phone landscape minigame layout (fits 365-420px vertical height with zero scroll!) */
+@media (max-width: 560px) and (orientation: portrait),
+       (max-height: 520px) and (orientation: landscape) {
+  .story-card-minigame {
+    width: min(640px, 96%);
+    max-height: 96%;
+    padding: 8px 14px 10px;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .minigame-header {
+    gap: 8px;
+    padding: 0 32px;
+  }
+
+  .minigame-title {
+    font-size: 17px;
+  }
+
+  .minigame-badge {
+    font-size: 12px;
+    padding: 3px 10px;
+  }
+
+  #minigame-canvas {
+    width: auto;
+    height: min(230px, 56dvh);
+    max-width: 100%;
+    border-radius: 14px;
+    border-width: 2.2px;
+  }
+
+  #overlay-minigame[data-game="jump"] #minigame-canvas {
+    height: min(198px, 48dvh);
+  }
+
+  .minigame-footer {
+    gap: 5px;
+  }
+
+  .minigame-feedback {
+    font-size: 12.5px;
+    min-height: 18px;
+  }
+
+  .minigame-charge-btn {
+    width: min(320px, 100%);
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+}
+

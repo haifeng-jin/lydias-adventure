@@ -22,7 +22,12 @@
 
   function isHideSeekActive(state) {
     const p = state && state.plot;
-    return Boolean(p && (p.hideSeekRound === 1 || p.hideSeekRound === 2));
+    return Boolean(p && (p.hideSeekRound === 1 || p.hideSeekRound === 2) && (p.fanfanHiding || p.linlinHiding));
+  }
+
+  function isHideSpotClickable(state, roundOwner, hiderKey) {
+    const p = state && state.plot;
+    return Boolean(p && p.hideSeekRound === roundOwner && p[hiderKey]);
   }
 
   const rooms = {
@@ -129,7 +134,7 @@
       walkBounds: { minX: 155, maxX: 1145 },
       defaultSpawnX: 215,
       hotspots: [
-        // Hide-and-Seek Spots (priority 4, visible only during Hide & Seek Round 1 & Round 2)
+        // Hide-and-Seek Spots (priority 4, visible only while actively searching; already-found spots disable automatically)
         {
           id: 'hide_bubble',
           type: 'action',
@@ -138,7 +143,7 @@
           rect: { x: 480, y: 228, w: 106, h: 108 },
           walkTargetX: 533,
           faceDir: 1,
-          visible: isHideSeekActive
+          visible: function (state) { return isHideSpotClickable(state, 1, 'fanfanHiding'); }
         },
         {
           id: 'hide_bench',
@@ -148,7 +153,7 @@
           rect: { x: 758, y: 540, w: 288, h: 158 },
           walkTargetX: 732,
           faceDir: 1,
-          visible: isHideSeekActive
+          visible: function (state) { return isHideSpotClickable(state, 1, 'linlinHiding'); }
         },
         {
           id: 'hide_rocket',
@@ -158,7 +163,7 @@
           rect: { x: 800, y: 212, w: 130, h: 152 },
           walkTargetX: 855,
           faceDir: 1,
-          visible: isHideSeekActive
+          visible: function (state) { return isHideSpotClickable(state, 2, 'fanfanHiding'); }
         },
         {
           id: 'hide_bushes',
@@ -168,7 +173,7 @@
           rect: { x: 14, y: 410, w: 136, h: 122 },
           walkTargetX: 170,
           faceDir: -1,
-          visible: isHideSeekActive
+          visible: function (state) { return isHideSpotClickable(state, 2, 'linlinHiding'); }
         },
         // Strolling Miso & Owner (priority 4; visible only while strolling on-screen)
         {

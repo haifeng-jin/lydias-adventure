@@ -222,6 +222,7 @@
       skinGrid: document.getElementById('skin-grid'),
       btnCloseSkin: document.getElementById('btn-close-skin'),
       overlayLoading: document.getElementById('overlay-loading'),
+      overlayMinigame: document.getElementById('overlay-minigame'),
       loadingTitle: document.getElementById('loading-title'),
       loadingBarTrack: document.getElementById('loading-bar-track'),
       loadingBarFill: document.getElementById('loading-bar-fill'),
@@ -281,8 +282,12 @@
     return Boolean(dom.overlayLoading && !dom.overlayLoading.classList.contains('is-hidden'));
   }
 
+  function isMinigameModalOpen() {
+    return Boolean(dom.overlayMinigame && !dom.overlayMinigame.classList.contains('is-hidden'));
+  }
+
   function isGamePausedByModal() {
-    return isSkinModalOpen() || isSettingsModalOpen() || isLoadingOverlayOpen() || (isLevelSelectOpen() && levelSelectCanResume);
+    return isMinigameModalOpen() || isSkinModalOpen() || isSettingsModalOpen() || isLoadingOverlayOpen() || (isLevelSelectOpen() && levelSelectCanResume);
   }
 
   function syncBgmTheme() {
@@ -731,6 +736,11 @@
     if (dom.overlaySettings) dom.overlaySettings.classList.add('is-hidden');
     if (dom.overlayComplete) dom.overlayComplete.classList.add('is-hidden');
     if (dom.overlaySkin) dom.overlaySkin.classList.add('is-hidden');
+    if (window.LydiaGame.Content && window.LydiaGame.Content.Level6ParkMinigames && typeof window.LydiaGame.Content.Level6ParkMinigames.close === 'function') {
+      window.LydiaGame.Content.Level6ParkMinigames.close();
+    } else if (dom.overlayMinigame) {
+      dom.overlayMinigame.classList.add('is-hidden');
+    }
 
     const lv = activeLevel();
     const initialIds = lv && typeof lv.getInitialVoiceIds === 'function' ? lv.getInitialVoiceIds(state) : [];
