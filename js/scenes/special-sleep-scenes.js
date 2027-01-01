@@ -2,7 +2,7 @@
   window.LydiaGame = window.LydiaGame || {};
   window.LydiaGame.Scenes = window.LydiaGame.Scenes || {};
 
-  // 10 x 10 = 100-cell sunny storybook lawn fitting cleanly inside 1280 x 720
+  // 10 x 10 = 100-cell sunny storybook magic lawn fitting cleanly inside 1280 x 720
   const GRID = {
     ROWS: 10,
     COLS: 10,
@@ -13,7 +13,7 @@
     RIGHT: 118 + 10 * 112, // 1238
     BOTTOM: 86 + 10 * 61,  // 696
     ACTOR_SCALE: 0.30,
-    AURORA_SCALE: 0.37,
+    HERO_SCALE: 0.37,
     cellCenterX: function (col) {
       return GRID.LEFT + (col + 0.5) * GRID.CELL_W;
     },
@@ -30,16 +30,25 @@
     }
   };
 
-  // High-DPI offscreen sprite cache for all 11 existing cast members (awake & asleep)
-  // Enables rendering 100 detailed storybook characters at rock-solid 60 FPS on mobile & desktop!
+  const SKIN_ACCENTS = {
+    classic: '#ef8354',
+    wizard: '#b33444',
+    rapunzel: '#d99826',
+    elsa: '#2aa8d8',
+    rainbow: '#e82c8b',
+    aurora: '#d84a83'
+  };
+
+  // High-DPI offscreen sprite cache for all 11 existing cast members x all 6 magic states!
+  // Keeps 100 detailed storybook characters running at a silky-smooth 60 FPS on mobile & desktop.
   const spriteCache = {};
   const SPRITE_DPR = 2;
-  const SPRITE_W = 108;
-  const SPRITE_H = 126;
+  const SPRITE_W = 128;
+  const SPRITE_H = 136;
   const SPRITE_FOOT_X = SPRITE_W * 0.5;
-  const SPRITE_FOOT_Y = SPRITE_H - 12;
+  const SPRITE_FOOT_Y = SPRITE_H - 14;
 
-  function drawCastMemberDirect(ctx, charId, faceDir, asleep, t, mockState) {
+  function drawCastMemberDirect(ctx, charId, faceDir, t, mockState) {
     const Chars = window.LydiaGame.Art && window.LydiaGame.Art.Characters;
     const L6Chars = window.LydiaGame.Art && window.LydiaGame.Art.Level6Characters;
     const opts = {
@@ -94,9 +103,21 @@
     }
   }
 
-  function getCharacterSprite(charId, asleep, faceDir) {
-    const dir = faceDir >= 0 ? 1 : -1;
-    const key = charId + ':' + (asleep ? 's' : 'a') + ':' + dir;
+  function getPersonSprite(person) {
+    const Chars = window.LydiaGame.Art && window.LydiaGame.Art.Characters;
+    const dir = person.faceDir >= 0 ? 1 : -1;
+    const eff = person.effect || 'none';
+    const wearsGlasses = person.charId === 'mom' || person.charId === 'dad';
+
+    // Share cached sprites cleanly for Weird Uncle & 7 Animals (minimizing memory!)
+    let key;
+    if (eff === 'classic') {
+      key = 'uncle:' + dir;
+    } else if (eff === 'wizard') {
+      key = 'animal:' + (person.animalId || 'frog') + ':' + (wearsGlasses ? 'g' : 'n') + ':' + dir;
+    } else {
+      key = person.charId + ':' + eff + ':' + dir;
+    }
     if (spriteCache[key]) return spriteCache[key];
 
     const off = document.createElement('canvas');
@@ -110,20 +131,52 @@
     octx.translate(SPRITE_FOOT_X, SPRITE_FOOT_Y);
     octx.scale(GRID.ACTOR_SCALE, GRID.ACTOR_SCALE);
 
+    const mockEgg = eff !== 'none'
+      ? {
+          kind: eff,
+          charId: person.charId,
+          size: person.size || 'adult',
+          animalId: person.animalId || 'frog',
+          phase: eff === 'aurora' ? 'snore' : 'dialogue',
+          castProgress: 0,
+          wrapProgress: 1,
+          timer: 0.9,
+          casterX: dir * 60
+        }
+      : null;
+
     const mockState = {
       phase: 'playing',
-      skin: 'aurora',
-      lydia: { x: 0 },
+      skin: eff !== 'none' ? eff : 'classic',
+      lydia: { x: dir * 60 },
       speech: { speaker: null, talking: false, mouthOpen: 0, energy: 0, phase: 0 },
       skeleton: { entries: {} },
-      plot: asleep
-        ? { skinEgg: { kind: 'aurora', charId: charId, phase: 'snore', timer: 0.8 } }
-        : { skinEgg: null }
+      plot: {
+        skinEgg: mockEgg,
+        rapunzelEgg: eff === 'rapunzel' ? mockEgg : null
+      }
     };
 
-    drawCastMemberDirect(octx, charId, dir, asleep, asleep ? 1.2 : 0.4, mockState);
-    octx.restore();
+    if (eff === 'classic' && Chars && Chars.drawWeirdUncle) {
+      Chars.drawWeirdUncle(octx, 0, 0, dir, 0.8, {
+        state: mockState,
+        speech: { talking: false, mouthOpen: 0, energy: 0, phase: 0 }
+      });
+    } else if (eff === 'wizard' && Chars && Chars.drawTransformedAnimal) {
+      Chars.drawTransformedAnimal(octx, person.animalId || 'frog', 0, 0, dir, 0.8, {
+        state: mockState,
+        speech: { talking: false, mouthOpen: 0, energy: 0, phase: 0 },
+        wearsGlasses: wearsGlasses
+      });
+    } else if (eff !== 'none' && Chars && Chars.drawCharacterWithSkinMagic) {
+      Chars.drawCharacterWithSkinMagic(octx, mockState, person.charId, 0, 0, 0.9, function () {
+        drawCastMemberDirect(octx, person.charId, dir, 0.9, mockState);
+      });
+    } else {
+      drawCastMemberDirect(octx, person.charId, dir, 0.4, mockState);
+    }
 
+    octx.restore();
     spriteCache[key] = off;
     return off;
   }
@@ -156,10 +209,19 @@
     ctx.restore();
   }
 
+  const TILE_TINTS = {
+    classic: ['rgba(186, 132, 224, 0.36)', 'rgba(164, 114, 206, 0.32)'],
+    wizard: ['rgba(255, 214, 118, 0.34)', 'rgba(238, 192, 98, 0.30)'],
+    rapunzel: ['rgba(255, 226, 110, 0.40)', 'rgba(244, 206, 86, 0.34)'],
+    elsa: ['rgba(142, 224, 255, 0.46)', 'rgba(116, 204, 246, 0.40)'],
+    rainbow: ['rgba(255, 168, 226, 0.34)', 'rgba(156, 224, 255, 0.34)'],
+    aurora: ['rgba(246, 180, 222, 0.38)', 'rgba(222, 164, 226, 0.32)']
+  };
+
   function drawBackdrop(ctx, plot, t) {
     const C = window.LydiaGame.Constants;
 
-    // Warm sunny rose-tinted sky strip behind the garden hedge
+    // Warm sunny sky strip behind the garden hedge
     const sky = ctx.createLinearGradient(0, 0, 0, 96);
     sky.addColorStop(0, '#7ccaf4');
     sky.addColorStop(0.58, '#c2ebfc');
@@ -176,8 +238,7 @@
     ctx.fillRect(1020, 0, 260, 105);
 
     const drift = (t * 7) % 240;
-    drawCloud(ctx, 180 + drift * 0.22, 30, 0.74);
-    drawCloud(ctx, 940 - drift * 0.18, 28, 0.82);
+    drawCloud(ctx, 975 - drift * 0.16, 28, 0.78);
 
     // Lush storybook hedge border along top edge of 10x10 lawn
     const hedgeGrad = ctx.createLinearGradient(0, 56, 0, GRID.TOP + 4);
@@ -204,7 +265,7 @@
       drawFlower(ctx, fx, fy, blossomCols[i % blossomCols.length], '#fff6b0', 3.9);
     }
 
-    // Left welcoming stone porch & white picket fence (Aurora's launch zone!)
+    // Left welcoming stone porch & white picket fence
     const leftGrad = ctx.createLinearGradient(0, GRID.TOP, GRID.LEFT, GRID.TOP);
     leftGrad.addColorStop(0, '#efe3ce');
     leftGrad.addColorStop(0.78, '#e0d1b7');
@@ -229,7 +290,6 @@
       ctx.stroke();
     }
 
-    // Cozy flower clusters on left porch
     for (let r = 0; r < 5; r++) {
       const cy = GRID.TOP + 58 + r * 124;
       drawFlower(ctx, 28, cy, blossomCols[r % blossomCols.length], '#ffe680', 5.2);
@@ -252,7 +312,7 @@
     ctx.fillStyle = curbGrad;
     ctx.fillRect(0, GRID.BOTTOM, C.WIDTH, C.HEIGHT - GRID.BOTTOM);
 
-    // 10 x 10 Checkerboard Magic Lawn (asleep tiles glow dreamy rose-lavender!)
+    // 10 x 10 Checkerboard Magic Lawn (each enchanted cell shimmers in its spell color!)
     const grid = plot && plot.grid;
     for (let r = 0; r < GRID.ROWS; r++) {
       for (let c = 0; c < GRID.COLS; c++) {
@@ -260,27 +320,22 @@
         const cy = GRID.TOP + r * GRID.CELL_H;
         const even = (r + c) % 2 === 0;
         const person = grid && grid[r] && grid[r][c];
-        const asleep = Boolean(person && person.asleep);
+        const eff = person && person.effect;
 
-        if (asleep) {
-          // Dreamy tranquil lavender-rose tint so awake vs asleep tiles pop at a glance!
-          ctx.fillStyle = even ? '#8cb89b' : '#7ea98f';
-          ctx.fillRect(cx, cy, GRID.CELL_W, GRID.CELL_H);
-          ctx.fillStyle = even ? 'rgba(246, 184, 224, 0.34)' : 'rgba(222, 168, 228, 0.30)';
+        ctx.fillStyle = even
+          ? (r % 2 === 0 ? '#80c95e' : '#78c057')
+          : (r % 2 === 0 ? '#6ab54e' : '#63ac48');
+        ctx.fillRect(cx, cy, GRID.CELL_W, GRID.CELL_H);
+
+        if (eff && TILE_TINTS[eff]) {
+          ctx.fillStyle = TILE_TINTS[eff][even ? 0 : 1];
           ctx.fillRect(cx, cy, GRID.CELL_W, GRID.CELL_H);
         } else {
-          ctx.fillStyle = even
-            ? (r % 2 === 0 ? '#80c95e' : '#78c057')
-            : (r % 2 === 0 ? '#6ab54e' : '#63ac48');
-          ctx.fillRect(cx, cy, GRID.CELL_W, GRID.CELL_H);
-          // Crisp sunlit top bevel per tile
           ctx.fillStyle = even ? 'rgba(255, 255, 224, 0.09)' : 'rgba(255, 255, 224, 0.04)';
           ctx.fillRect(cx, cy, GRID.CELL_W, 5);
-        }
-
-        // Tiny subtle grass tuft or daisy on alternating tiles
-        if (!asleep && (r * 7 + c * 11) % 9 === 2) {
-          drawFlower(ctx, cx + 14, cy + 14, '#fffdf5', '#ffe169', 2.4);
+          if ((r * 7 + c * 11) % 9 === 2) {
+            drawFlower(ctx, cx + 14, cy + 14, '#fffdf5', '#ffe169', 2.4);
+          }
         }
       }
     }
@@ -308,21 +363,20 @@
     ctx.strokeRect(GRID.LEFT, GRID.TOP, GRID.RIGHT - GRID.LEFT, GRID.BOTTOM - GRID.TOP);
   }
 
-  function drawGridHighlights(ctx, plot, t) {
+  function drawGridHighlights(ctx, plot, skin, t) {
     if (!plot) return;
+    const accent = SKIN_ACCENTS[skin] || '#e83e8c';
 
-    // Hover cell highlight (pink-gold glow for awake targets!)
+    // Hover cell highlight tinted by active Lydia skin!
     if (plot.hoverCell) {
       const hr = plot.hoverCell.row;
       const hc = plot.hoverCell.col;
-      const person = plot.grid && plot.grid[hr] && plot.grid[hr][hc];
       const hx = GRID.LEFT + hc * GRID.CELL_W;
       const hy = GRID.TOP + hr * GRID.CELL_H;
-      const awake = Boolean(person && !person.asleep);
       ctx.save();
-      ctx.fillStyle = awake ? 'rgba(255, 224, 240, 0.28)' : 'rgba(220, 200, 240, 0.14)';
-      ctx.strokeStyle = awake ? '#ff6ea8' : 'rgba(186, 150, 212, 0.55)';
-      ctx.lineWidth = awake ? 2.8 : 1.6;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.roundRect(hx + 3, hy + 3, GRID.CELL_W - 6, GRID.CELL_H - 6, 8);
       ctx.fill();
@@ -330,15 +384,15 @@
       ctx.restore();
     }
 
-    // Target marker on the awake person Aurora is walking toward
-    if (plot.pendingTarget && !plot.pendingTarget.asleep) {
+    // Target marker on the person Lydia is walking toward
+    if (plot.pendingTarget) {
       const pt = plot.pendingTarget;
       const tx = GRID.LEFT + pt.col * GRID.CELL_W;
       const ty = GRID.TOP + pt.row * GRID.CELL_H;
       const pulse = 0.65 + 0.35 * Math.sin(t * 7.5);
       ctx.save();
       ctx.setLineDash([6, 5]);
-      ctx.strokeStyle = '#ff4f97';
+      ctx.strokeStyle = accent;
       ctx.lineWidth = 2.8;
       ctx.globalAlpha = pulse;
       ctx.beginPath();
@@ -347,22 +401,22 @@
       ctx.restore();
     }
 
-    // Glowing rose-pink ground ring beneath Sleeping Beauty Aurora
-    const a = plot.aurora;
-    if (a) {
+    // Glowing ground ring beneath Lydia colored by active skin
+    const h = plot.hero;
+    if (h) {
       const pulse = 1 + Math.sin(t * 5.2) * 0.06;
       ctx.save();
-      ctx.fillStyle = 'rgba(255, 198, 226, 0.34)';
-      ctx.strokeStyle = '#e83e8c';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.strokeStyle = accent;
       ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.ellipse(a.x, a.y + 3, 27 * pulse, 10 * pulse, 0, 0, Math.PI * 2);
+      ctx.ellipse(h.x, h.y + 3, 27 * pulse, 10 * pulse, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.ellipse(a.x, a.y + 3, 31 * pulse, 12.5 * pulse, 0, 0, Math.PI * 2);
+      ctx.ellipse(h.x, h.y + 3, 31 * pulse, 12.5 * pulse, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -391,21 +445,30 @@
     ctx.restore();
   }
 
-  function drawSleepPerson(ctx, person, t) {
-    const sprite = getCharacterSprite(person.charId, person.asleep, person.faceDir);
+  function drawGridPerson(ctx, person, t) {
+    const sprite = getPersonSprite(person);
     if (!sprite) return;
 
-    const bob = person.asleep
-      ? Math.sin(t * 2.5 + person.bobPhase) * 0.025
-      : Math.sin(t * 2.2 + person.bobPhase) * 0.015;
-    const tilt = person.asleep
+    const eff = person.effect;
+    const isFrozen = eff === 'elsa';
+    const isAsleep = eff === 'aurora';
+    const isAnimal = eff === 'wizard';
+    const bob = isFrozen
+      ? 0
+      : (isAsleep
+        ? Math.sin(t * 2.5 + person.bobPhase) * 0.025
+        : (isAnimal
+          ? Math.abs(Math.sin(t * 4.2 + person.bobPhase)) * 0.04
+          : Math.sin(t * 2.2 + person.bobPhase) * 0.015));
+    const tilt = isAsleep
       ? 0.075 * person.faceDir + Math.sin(t * 2.1 + person.bobPhase) * 0.028
       : 0;
+    const shiverX = isFrozen ? Math.sin(t * 26 + person.bobPhase) * 0.7 : 0;
 
     ctx.save();
-    ctx.translate(person.x, person.y);
+    ctx.translate(person.x + shiverX, person.y);
     if (tilt !== 0) ctx.rotate(tilt);
-    ctx.scale(1 - bob * 0.45, 1 + bob);
+    ctx.scale(1 - bob * 0.4, 1 + bob);
     ctx.drawImage(
       sprite,
       0, 0, sprite.width, sprite.height,
@@ -413,122 +476,162 @@
     );
     ctx.restore();
 
-    if (person.asleep) {
+    if (isAsleep) {
       const headH = person.size === 'child' ? 54 : 70;
       drawFloatingZzz(ctx, person.x, person.y - headH, person.bobPhase, t);
     }
   }
 
-  function drawLiveAurora(ctx, aurora, baseState, activeCast, t) {
+  function drawLiveHero(ctx, hero, baseState, activeCast, t) {
     const C = window.LydiaGame.Constants;
     const Chars = window.LydiaGame.Art && window.LydiaGame.Art.Characters;
-    if (!Chars || !Chars.drawLydia || !aurora) return;
+    if (!Chars || !Chars.drawLydia || !hero) return;
 
-    const localX = aurora.x / GRID.AURORA_SCALE;
+    const skin = baseState.skin || 'classic';
+    const localX = hero.x / GRID.HERO_SCALE;
     const isCasting = Boolean(activeCast);
     const mockEgg = isCasting
       ? {
-          kind: 'aurora',
+          kind: activeCast.kind || skin,
           phase: 'cast',
           timer: activeCast.timer,
           casterX: localX,
-          targetX: activeCast.target.x / GRID.AURORA_SCALE
+          targetX: activeCast.target.x / GRID.HERO_SCALE
         }
       : null;
 
     const laneState = {
       phase: baseState.phase,
-      skin: 'aurora',
+      skin: skin,
       pointer: { active: false },
       lydia: {
-        poseId: 'special_sleep_aurora',
+        poseId: 'special_sandbox_hero',
         x: localX,
         y: C.WALK_Y,
-        faceDir: aurora.faceDir || 1,
-        animState: isCasting ? 'happy' : (aurora.walking ? 'walk' : 'idle'),
-        walkPhase: aurora.walkPhase || 0,
-        animTimer: aurora.animTimer || 0,
-        motion: aurora.motion || { speedNorm: 0, lean: 0, hairLag: 0, skirtSway: 0 }
+        faceDir: hero.faceDir || 1,
+        animState: isCasting ? 'happy' : (hero.walking ? 'walk' : 'idle'),
+        walkPhase: hero.walkPhase || 0,
+        animTimer: hero.animTimer || 0,
+        motion: hero.motion || { speedNorm: 0, lean: 0, hairLag: 0, skirtSway: 0 }
       },
       speech: baseState.speech,
       skeleton: baseState.skeleton,
       plot: {
         skinEgg: mockEgg,
-        rapunzelEgg: null
+        rapunzelEgg: mockEgg && mockEgg.kind === 'rapunzel' ? mockEgg : null
       }
     };
 
     ctx.save();
-    ctx.translate(0, aurora.y);
-    ctx.scale(GRID.AURORA_SCALE, GRID.AURORA_SCALE);
+    ctx.translate(0, hero.y);
+    ctx.scale(GRID.HERO_SCALE, GRID.HERO_SCALE);
     ctx.translate(0, -C.WALK_Y);
     Chars.drawLydia(ctx, laneState, t, {});
     ctx.restore();
   }
 
-  function drawActiveSleepBeam(ctx, aurora, activeCast, t) {
-    if (!aurora || !activeCast || !activeCast.target) return;
+  function drawActiveMagicBeam(ctx, hero, activeCast) {
+    if (!hero || !activeCast || !activeCast.target) return;
     const P = window.LydiaGame.Art && window.LydiaGame.Art.Primitives;
+    const kind = activeCast.kind || 'aurora';
     const u = Math.min(1, activeCast.timer / activeCast.duration);
-    const sx = aurora.x + (aurora.faceDir || 1) * 18;
-    const sy = aurora.y - 46;
+    const sx = hero.x + (hero.faceDir || 1) * 18;
+    const sy = hero.y - 46;
     const tx = activeCast.target.x;
     const ty = activeCast.target.y - (activeCast.target.size === 'child' ? 38 : 50);
     const mx = (sx + tx) * 0.5;
-    const my = Math.min(sy, ty) - 26;
+    const my = Math.min(sy, ty) - 28;
 
     ctx.save();
-    ctx.globalAlpha = Math.max(0, 1 - u * 0.65);
-
-    // Outer dreamy pink-rose glow arc
-    ctx.strokeStyle = 'rgba(255, 138, 198, 0.72)';
-    ctx.lineWidth = 13 * (1 - u * 0.35);
     ctx.lineCap = 'round';
+    ctx.globalAlpha = Math.max(0, 1 - u * 0.62);
+
+    if (kind === 'classic') {
+      // Cute comic bomb arcing + smoke puff pop!
+      if (u < 0.55) {
+        const b = u / 0.55;
+        const omt = 1 - b;
+        const bx = omt * omt * sx + 2 * omt * b * mx + b * b * tx;
+        const by = omt * omt * sy + 2 * omt * b * my + b * b * ty;
+        ctx.fillStyle = '#332c38';
+        ctx.strokeStyle = '#1b161f';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(bx, by, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        if (P && P.drawFourPointStar) P.drawFourPointStar(ctx, bx + 6, by - 9, 6, '#ffe478');
+      } else {
+        const p = (u - 0.55) / 0.45;
+        ctx.fillStyle = 'rgba(220, 198, 240, ' + (0.85 * (1 - p)).toFixed(2) + ')';
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2 + p;
+          ctx.beginPath();
+          ctx.arc(tx + Math.cos(a) * (10 + p * 18), ty + Math.sin(a) * (8 + p * 14), 13 * (1 - p * 0.4), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (kind === 'rainbow') {
+      const bands = ['#ff5a8a', '#ffb648', '#ffe45c', '#5ce28a', '#59b8ff', '#a56dff'];
+      for (let i = 0; i < bands.length; i++) {
+        const off = (i - 2.5) * 3.4;
+        ctx.strokeStyle = bands[i];
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy + off * 0.4);
+        ctx.quadraticCurveTo(mx, my + off, tx, ty + off);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    const styles = {
+      wizard: { outer: 'rgba(186, 60, 88, 0.78)', inner: '#ffe57f', star1: '#ffe57f', star2: '#ff8da6' },
+      rapunzel: { outer: 'rgba(232, 174, 46, 0.85)', inner: '#fff3a8', star1: '#fff3a8', star2: '#ffd44f' },
+      elsa: { outer: 'rgba(92, 206, 248, 0.82)', inner: '#ecfbff', star1: '#ffffff', star2: '#8de4ff' },
+      aurora: { outer: 'rgba(255, 138, 198, 0.78)', inner: '#fff3b8', star1: '#ffe885', star2: '#ff9ed2' }
+    };
+    const st = styles[kind] || styles.aurora;
+
+    ctx.strokeStyle = st.outer;
+    ctx.lineWidth = 12 * (1 - u * 0.35);
     ctx.beginPath();
     ctx.moveTo(sx, sy);
     ctx.quadraticCurveTo(mx, my, tx, ty);
     ctx.stroke();
 
-    // Inner bright warm-gold stardust core
-    ctx.strokeStyle = '#fff3b8';
-    ctx.lineWidth = 4.6 * (1 - u * 0.3);
+    ctx.strokeStyle = st.inner;
+    ctx.lineWidth = 4.4 * (1 - u * 0.3);
     ctx.beginPath();
     ctx.moveTo(sx, sy);
     ctx.quadraticCurveTo(mx, my, tx, ty);
     ctx.stroke();
 
-    // Twinkling stars dancing along the sleep beam
     if (P && typeof P.drawFourPointStar === 'function') {
       for (let i = 0; i < 6; i++) {
         const s = ((i / 6) + u * 0.9) % 1;
         const omt = 1 - s;
         const px = omt * omt * sx + 2 * omt * s * mx + s * s * tx;
         const py = omt * omt * sy + 2 * omt * s * my + s * s * ty;
-        P.drawFourPointStar(ctx, px, py, 5 + (i % 2) * 3, i % 2 === 0 ? '#ffe885' : '#ff9ed2');
+        P.drawFourPointStar(ctx, px, py, 5 + (i % 2) * 3, i % 2 === 0 ? st.star1 : st.star2);
       }
     }
-
-    // Soft expanding rose halo around the newly sleeping person
-    const haloR = 14 + u * 30;
-    const hg = ctx.createRadialGradient(tx, ty, 3, tx, ty, haloR);
-    hg.addColorStop(0, 'rgba(255, 224, 246, 0.85)');
-    hg.addColorStop(0.55, 'rgba(255, 146, 204, 0.42)');
-    hg.addColorStop(1, 'rgba(255, 146, 204, 0)');
-    ctx.fillStyle = hg;
-    ctx.beginPath();
-    ctx.arc(tx, ty, haloR, 0, Math.PI * 2);
-    ctx.fill();
-
     ctx.restore();
   }
 
-  function drawAuroraChevron(ctx, aurora, t) {
-    if (!aurora) return;
+  function drawHeroChevron(ctx, hero, skin, t) {
+    if (!hero) return;
+    const accent = SKIN_ACCENTS[skin] || '#e83e8c';
     const bob = Math.sin(t * 5.4) * 3.5;
-    const cx = aurora.x;
-    const cy = aurora.y - 90 + bob;
+    const cx = hero.x;
+    const cy = hero.y - 90 + bob;
     ctx.save();
-    ctx.fillStyle = '#e83e8c';
+    ctx.fillStyle = accent;
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2.2;
     ctx.lineJoin = 'round';
@@ -542,83 +645,68 @@
     ctx.restore();
   }
 
-  function drawProgressPill(ctx, plot) {
+  function drawMagicTallyPill(ctx, plot) {
     const P = window.LydiaGame.Art && window.LydiaGame.Art.Primitives;
     const INK = (window.LydiaGame.Constants && window.LydiaGame.Constants.INK) || '#3b2e35';
-    const asleep = (plot && plot.asleepCount) || 0;
-    const total = (plot && plot.totalPeople) || 100;
-    const pct = Math.max(0, Math.min(1, asleep / total));
+    const counts = (plot && plot.counts) || {};
+    const items = [
+      { icon: '💣', n: counts.classic || 0 },
+      { icon: '🪄', n: counts.wizard || 0 },
+      { icon: '🎀', n: counts.rapunzel || 0 },
+      { icon: '❄️', n: counts.elsa || 0 },
+      { icon: '🌈', n: counts.rainbow || 0 },
+      { icon: '😴', n: counts.aurora || 0 }
+    ];
 
-    const pw = 290;
-    const ph = 42;
-    const px = (1280 - pw) * 0.5;
+    const pw = 456;
+    const ph = 38;
+    const px = 492; // Positioned cleanly right of top-left 6-avatar bar and left of top-right gear button!
     const py = 14;
 
     ctx.save();
-    // Storybook cream-rose rounded pill with soft drop shadow
-    ctx.fillStyle = 'rgba(42, 26, 48, 0.22)';
+    ctx.fillStyle = 'rgba(42, 26, 48, 0.2)';
     ctx.beginPath();
-    ctx.roundRect(px + 2, py + 4, pw, ph, 21);
+    ctx.roundRect(px + 2, py + 3, pw, ph, 19);
     ctx.fill();
 
     if (P && typeof P.fillStrokeRounded === 'function') {
-      P.fillStrokeRounded(ctx, px, py, pw, ph, 21, '#fff9f2', INK, 2.6);
+      P.fillStrokeRounded(ctx, px, py, pw, ph, 19, '#fff9f2', INK, 2.4);
     } else {
       ctx.fillStyle = '#fff9f2';
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.6;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.roundRect(px, py, pw, ph, 21);
+      ctx.roundRect(px, py, pw, ph, 19);
       ctx.fill();
       ctx.stroke();
     }
 
-    // Mini rose-gold progress bar inside pill
-    const bx = px + 16;
-    const by = py + 14;
-    const bw = 132;
-    const bh = 14;
-    ctx.fillStyle = '#eedce7';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.roundRect(bx, by, bw, bh, 7);
-    ctx.fill();
-    ctx.stroke();
-
-    if (pct > 0) {
-      const fw = Math.max(10, bw * pct);
-      const fg = ctx.createLinearGradient(bx, by, bx + bw, by);
-      fg.addColorStop(0, '#ff8ac0');
-      fg.addColorStop(0.55, '#e84d95');
-      fg.addColorStop(1, '#ffd45c');
-      ctx.fillStyle = fg;
-      ctx.beginPath();
-      ctx.roundRect(bx + 1, by + 1, fw - 2, bh - 2, 6);
-      ctx.fill();
-    }
-
-    // Crisp counter text: 😴 0 / 100
-    ctx.fillStyle = '#7c2856';
-    ctx.font = '800 18px "Nunito", "PingFang SC", sans-serif';
-    ctx.textAlign = 'left';
+    ctx.font = '800 15.5px "Nunito", "PingFang SC", sans-serif';
+    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('😴 ' + asleep + ' / ' + total, bx + bw + 14, py + ph * 0.5 + 1);
+    const segW = (pw - 20) / items.length;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      const cx = px + 10 + segW * (i + 0.5);
+      ctx.fillStyle = it.n > 0 ? '#5b284d' : '#9c8c96';
+      ctx.fillText(it.icon + ' ' + it.n, cx, py + ph * 0.5 + 1);
+    }
     ctx.restore();
   }
 
   function render(ctx, state, t) {
     const plot = state.plot || {};
     const grid = plot.grid || [];
-    const aurora = plot.aurora || null;
+    const hero = plot.hero || null;
     const activeCast = plot.activeCast || null;
-    const auroraRow = aurora ? Math.max(0, Math.min(GRID.ROWS - 1, Math.round(aurora.sortRow != null ? aurora.sortRow : 4))) : -1;
+    const skin = state.skin || 'classic';
+    const heroRow = hero ? Math.max(0, Math.min(GRID.ROWS - 1, Math.round(hero.sortRow != null ? hero.sortRow : 4))) : -1;
 
     drawBackdrop(ctx, plot, t);
-    drawGridHighlights(ctx, plot, t);
+    drawGridHighlights(ctx, plot, skin, t);
 
     // Depth-sort row by row (0 -> 9) so foreground rows overlap rows behind naturally!
-    let auroraDrawn = false;
+    let heroDrawn = false;
     for (let r = 0; r < GRID.ROWS; r++) {
       const rowActors = [];
       const rowCells = grid[r] || [];
@@ -628,9 +716,9 @@
           rowActors.push({ kind: 'person', x: person.x, y: person.y, data: person });
         }
       }
-      if (aurora && auroraRow === r) {
-        rowActors.push({ kind: 'aurora', x: aurora.x, y: aurora.y + 2, data: aurora });
-        auroraDrawn = true;
+      if (hero && heroRow === r) {
+        rowActors.push({ kind: 'hero', x: hero.x, y: hero.y + 2, data: hero });
+        heroDrawn = true;
       }
 
       rowActors.sort(function (a, b) {
@@ -640,21 +728,21 @@
 
       for (let k = 0; k < rowActors.length; k++) {
         const item = rowActors[k];
-        if (item.kind === 'aurora') {
-          drawLiveAurora(ctx, item.data, state, activeCast, t);
+        if (item.kind === 'hero') {
+          drawLiveHero(ctx, item.data, state, activeCast, t);
         } else {
-          drawSleepPerson(ctx, item.data, t);
+          drawGridPerson(ctx, item.data, t);
         }
       }
     }
 
-    if (aurora && !auroraDrawn) {
-      drawLiveAurora(ctx, aurora, state, activeCast, t);
+    if (hero && !heroDrawn) {
+      drawLiveHero(ctx, hero, state, activeCast, t);
     }
 
-    drawActiveSleepBeam(ctx, aurora, activeCast, t);
-    drawAuroraChevron(ctx, aurora, t);
-    drawProgressPill(ctx, plot);
+    drawActiveMagicBeam(ctx, hero, activeCast);
+    drawHeroChevron(ctx, hero, skin, t);
+    drawMagicTallyPill(ctx, plot);
   }
 
   window.LydiaGame.Scenes.SpecialSleep = {

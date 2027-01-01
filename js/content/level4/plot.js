@@ -462,7 +462,8 @@
     meta: {
       numLabel: '特别关一',
       title: '🌸 魔法花园',
-      cardClass: 'level-card-special'
+      cardClass: 'level-card-special',
+      isSpecial: true
     },
     initialRoom: 'magic_garden',
     initialSpawnX: GRID.cellCenterX(1),

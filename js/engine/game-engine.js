@@ -245,11 +245,18 @@
       return levels[id] && levels[id].meta;
     });
     if (!allHaveMeta) return;
+    let specialDividerInserted = false;
     dom.levelGrid.innerHTML = levelOrder
       .map(function (id) {
         const m = levels[id].meta;
         const cls = 'level-card' + (m.cardClass ? ' ' + m.cardClass : '');
+        let prefix = '';
+        if (m.isSpecial && !specialDividerInserted) {
+          specialDividerInserted = true;
+          prefix = '<div class="level-grid-divider" role="separator"><span>✨ 特别关卡</span></div>';
+        }
         return (
+          prefix +
           '<button class="' + cls + '" type="button" data-level-id="' + id + '">' +
           '<span class="level-card-num">' + m.numLabel + '</span>' +
           '<span class="level-card-title">' + m.title + '</span>' +
@@ -663,17 +670,31 @@
 
   function finishLevel() {
     const lv = activeLevel();
+    const Dialogue = window.LydiaGame.Dialogue;
     state.phase = 'complete';
     const cfg = typeof lv.getCompletionConfig === 'function' ? lv.getCompletionConfig(state) : {};
     if (dom.completeTitle) dom.completeTitle.textContent = cfg.title || '关卡完成！';
+
+    if (cfg.showLevelSelectOnComplete) {
+      if (dom.overlayComplete) dom.overlayComplete.classList.add('is-hidden');
+      levelSelectCanResume = false;
+      syncLevelSelectCloseUi();
+      if (dom.overlayStart) dom.overlayStart.classList.remove('is-hidden');
+      if (Dialogue) {
+        Dialogue.setPassive(state, (window.LydiaGame.Constants && window.LydiaGame.Constants.DEFAULT_SPEAKER) || 'lydia', (cfg.title || '关卡完成！') + ' 请选择接下来想玩的关卡吧！');
+      }
+      syncHud();
+      return;
+    }
+
     if (dom.btnNextLevel) {
       if (cfg.nextLevelId && levels[cfg.nextLevelId]) {
         const nextMeta = levels[cfg.nextLevelId].meta;
         dom.btnNextLevel.textContent = nextMeta && nextMeta.numLabel ? '进入' + nextMeta.numLabel + ' →' : '进入下一关 →';
         dom.btnNextLevel.dataset.nextLevel = String(cfg.nextLevelId);
       } else {
-        dom.btnNextLevel.textContent = '从第一关重新开始';
-        dom.btnNextLevel.dataset.nextLevel = String(levelOrder[0] || 1);
+        dom.btnNextLevel.textContent = '选择关卡';
+        dom.btnNextLevel.dataset.nextLevel = '';
       }
     }
     if (dom.overlayComplete) dom.overlayComplete.classList.remove('is-hidden');
@@ -1336,9 +1357,16 @@
     }
     if (dom.btnNextLevel) {
       dom.btnNextLevel.addEventListener('click', function () {
-        const nextId = Number(dom.btnNextLevel.dataset.nextLevel) || levelOrder[0] || 1;
+        const raw = dom.btnNextLevel.dataset.nextLevel;
+        const nextId = raw ? Number(raw) : 0;
         if (nextId && levels[nextId]) {
           startLevel(nextId, { showProgress: true });
+        } else {
+          if (dom.overlayComplete) dom.overlayComplete.classList.add('is-hidden');
+          levelSelectCanResume = false;
+          syncLevelSelectCloseUi();
+          if (dom.overlayStart) dom.overlayStart.classList.remove('is-hidden');
+          syncHud();
         }
       });
     }

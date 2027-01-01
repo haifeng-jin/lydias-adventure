@@ -481,7 +481,8 @@
         title: '第六关完成！',
         desc: 'Lydia 骑着粉色滑板车在太空公园和番番、琳琳玩了捉迷藏、太空齿轮、太阳系跳高和大滑梯，还认识了可爱的白拉布拉多 Miso 和它的主人！',
         chips: ['🛴 粉色滑板车出行', '🙈 公园捉迷藏冠军', '🐕 偶遇 Miso 与主人'],
-        nextLevelId: 7
+        nextLevelId: null,
+        showLevelSelectOnComplete: true
       };
     },
     getTimeOfDay: function () {
