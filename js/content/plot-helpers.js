@@ -471,7 +471,7 @@
             active.timer = 0;
             playSkinEggSfx(plotCtx, active.kind, 'smoke');
           }
-        }, egg.dialogueOpts);
+        }, Object.assign({ locked: true }, egg.dialogueOpts || {}));
         egg.dialogueSeqId = state.dialogue ? state.dialogue.seqId : null;
       }
     } else if (egg.phase === 'dialogue') {

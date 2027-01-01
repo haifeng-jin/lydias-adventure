@@ -619,7 +619,11 @@
     const AudioFX = window.LydiaGame.Audio;
     const Dialogue = window.LydiaGame.Dialogue;
     if (state.transition.active) return;
-    Dialogue.cancel(state);
+    if (Dialogue.flush(state)) {
+      if (state.phase !== 'playing' || Dialogue.isLocked(state)) {
+        return;
+      }
+    }
     AudioFX.playDoor();
     state.phase = 'transition';
     state.hoveredHotspotId = null;
@@ -814,10 +818,22 @@
 
   function executeHotspotAction(hs) {
     const World = window.LydiaGame.World;
+    const Dialogue = window.LydiaGame.Dialogue;
     const lv = activeLevel();
     const plotCtx = getPlotContext();
     state.lydia.faceDir = hs.faceDir || state.lydia.faceDir;
     state.lydia.pendingAction = null;
+
+    if (Dialogue && Dialogue.isActive(state) && !Dialogue.isLocked(state)) {
+      Dialogue.flush(state);
+      if (
+        state.phase !== 'playing' ||
+        Dialogue.isLocked(state) ||
+        (typeof lv.isInputBlocked === 'function' && lv.isInputBlocked(state))
+      ) {
+        return;
+      }
+    }
 
     if (World) {
       World.syncMainTask(state, lv);
@@ -906,7 +922,7 @@
 
     AudioFX.unlock();
     if (state.phase !== 'playing' || isGamePausedByModal()) return;
-    if (state.dialogue.blocking && !lv.allowPointerDuringDialogue) {
+    if (Dialogue.isLocked(state) && !lv.allowPointerDuringDialogue) {
       ev.preventDefault();
       Dialogue.advance(state);
       return;
@@ -956,6 +972,7 @@
   }
 
   function handleCanvasPointerMove(ev) {
+    const Dialogue = window.LydiaGame.Dialogue;
     const isTouch = ev.pointerType === 'touch';
     let pt = null;
     if (!isTouch) {
@@ -963,7 +980,8 @@
       state.pointer = { x: pt.x, y: pt.y, active: true };
     }
     const lv = activeLevel();
-    if (state.phase !== 'playing' || isGamePausedByModal() || (state.dialogue.blocking && !(lv && lv.allowPointerDuringDialogue))) {
+    const locked = Dialogue && Dialogue.isLocked(state);
+    if (state.phase !== 'playing' || isGamePausedByModal() || (locked && !(lv && lv.allowPointerDuringDialogue))) {
       state.hoveredHotspotId = null;
       return;
     }
@@ -971,7 +989,7 @@
       if (lv && typeof lv.onPointerMove === 'function') {
         lv.onPointerMove(getPlotContext(), pt, ev);
       }
-      if (!state.dialogue.blocking) {
+      if (!locked) {
         const hs = findHotspotAt(pt.x, pt.y, 6);
         state.hoveredHotspotId = hs ? hs.id : null;
       } else {
@@ -1134,7 +1152,7 @@
         state.lydia.animState === 'pickup' ||
         (typeof lv.isInputBlocked === 'function' && lv.isInputBlocked(state));
 
-      if (!state.dialogue.blocking && !busy) {
+      if (!Dialogue.isLocked(state) && !busy) {
         const room = lv.rooms[state.currentRoom];
         const arrived = stepWalkTowards(state.lydia, state.lydia.targetX, {
           speed: C.WALK_SPEED,

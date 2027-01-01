@@ -184,6 +184,7 @@
       const state = plotCtx && plotCtx.state;
       if (!state) return;
       if (state.lydia && state.lydia.animState === 'hairSwing') return;
+      if (window.LydiaGame.Dialogue && window.LydiaGame.Dialogue.isLocked(state)) return;
       const item = SKIN_BAR_ITEMS.find(function (s) { return s.id === skinId; });
       if (!item) return;
       if (window.LydiaGame.Engine && typeof window.LydiaGame.Engine.setSkin === 'function') {
@@ -668,10 +669,10 @@
             plotCtx.spawnPickupParticles(640, 245, ['#ffd35c', '#7ce2ff', '#d698ff', '#ff8aa8', '#fffdf4']);
             plotCtx.startDialogue(D.towerPlaceAll, function () {
               plot.festivalTimer = 2.4;
-            });
+            }, { locked: true });
           } else {
             plotCtx.startDialogue(D.towerPlaceOne, function () {
-              state.lydia.animState = 'idle';
+              if (state.lydia.animState === 'happy') state.lydia.animState = 'idle';
             });
           }
         }
@@ -712,7 +713,7 @@
           plotCtx.syncHud();
           if (sw.firstClear) {
             plotCtx.startDialogue(D.chasmSwungSuccess, function () {
-              state.lydia.animState = 'idle';
+              if (state.lydia.animState === 'happy') state.lydia.animState = 'idle';
             });
           } else {
             state.lydia.animState = 'idle';

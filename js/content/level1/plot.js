@@ -31,7 +31,7 @@
       state.lydia.animState = 'happy';
       plotCtx.startDialogue(result.lines, function () {
         beginEnding(plotCtx);
-      });
+      }, { locked: true });
     } else {
       state.lydia.animState = 'idle';
       plotCtx.startDialogue(result.lines, function () {

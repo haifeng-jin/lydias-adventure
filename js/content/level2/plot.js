@@ -29,7 +29,7 @@
       state.hoveredHotspotId = null;
       plot.d8FadeTimer = 0;
       plotCtx.audio.playDoor();
-    });
+    }, { locked: true });
   }
 
   window.LydiaGame.Content.Level2 = {

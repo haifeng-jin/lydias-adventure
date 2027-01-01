@@ -24,11 +24,20 @@
       fullText: text,
       shownChars: text.length,
       blocking: false,
+      locked: false,
       waitingForVoice: false,
       autoAdvanceTimer: null,
       autoFinishWhenSilent: false,
       onComplete: null
     }, overrides || {});
+  }
+
+  function isActive(state) {
+    return Boolean(state && state.dialogue && state.dialogue.blocking);
+  }
+
+  function isLocked(state) {
+    return Boolean(state && state.dialogue && state.dialogue.blocking && state.dialogue.locked);
   }
 
   function createEmptyDialogue(initialText) {
@@ -45,6 +54,7 @@
     }
     if (domRefs.box) {
       domRefs.box.classList.toggle('is-blocking', Boolean(d.blocking));
+      domRefs.box.classList.toggle('is-locked', Boolean(d.blocking && d.locked));
       domRefs.box.style.setProperty('--speaker-accent', meta.color || '#e06d53');
       if (meta.borderColor) {
         domRefs.box.style.setProperty('--speaker-border', meta.borderColor);
@@ -72,6 +82,7 @@
     const d = state.dialogue;
     d.seqId = dialogueSeq;
     d.blocking = false;
+    d.locked = false;
     d.waitingForVoice = false;
     d.autoAdvanceTimer = null;
     d.onComplete = null;
@@ -85,6 +96,12 @@
     if (typeof callback === 'function') {
       callback();
     }
+  }
+
+  function flush(state) {
+    if (!state || !state.dialogue || !state.dialogue.blocking) return false;
+    finishQueue(state);
+    return true;
   }
 
   function stepNextLine(state) {
@@ -125,7 +142,7 @@
           state.dialogue.autoAdvanceTimer = endedNaturally ? 0.35 : 1.4;
         } else if (endedNaturally) {
           state.dialogue.autoAdvanceTimer = 0.45;
-        } else if (state.dialogue.autoFinishWhenSilent) {
+        } else if (state.dialogue.autoFinishWhenSilent || !state.dialogue.locked) {
           state.dialogue.autoAdvanceTimer = 1.4;
         }
         syncDom(state);
@@ -147,12 +164,17 @@
       if (typeof onComplete === 'function') onComplete();
       return;
     }
+    const isLockedMode = Boolean(opts && opts.locked);
+    if (typeof AudioFX.stopVoice === 'function') {
+      AudioFX.stopVoice();
+    }
     state.dialogue = makeDialogueState({
       queue: lines.slice(),
       speaker: lines[0].speaker || defaultSpeaker,
       fullText: lines[0].text || '',
       shownChars: 0,
       blocking: true,
+      locked: isLockedMode,
       autoFinishWhenSilent: Boolean(opts && opts.autoFinishWhenSilent),
       onComplete: onComplete || null
     });
@@ -164,9 +186,11 @@
     if (voiceIds.length > 0 && typeof AudioFX.prefetchVoices === 'function') {
       AudioFX.prefetchVoices(voiceIds);
     }
-    state.lydia.targetX = state.lydia.x;
-    if (state.lydia.animState === 'walk') {
-      state.lydia.animState = 'idle';
+    if (isLockedMode && state.lydia) {
+      state.lydia.targetX = state.lydia.x;
+      if (state.lydia.animState === 'walk') {
+        state.lydia.animState = 'idle';
+      }
     }
     playCurrentLine(state);
   }
@@ -204,8 +228,8 @@
       if (d.index < d.queue.length - 1) {
         d.autoAdvanceTimer = Math.max(1.8, d.fullText.length * 0.08);
         syncDom(state);
-      } else if (d.autoFinishWhenSilent) {
-        d.autoAdvanceTimer = 1.4;
+      } else if (d.autoFinishWhenSilent || !d.locked) {
+        d.autoAdvanceTimer = Math.max(1.4, d.fullText.length * 0.07);
         syncDom(state);
       }
     }
@@ -221,9 +245,12 @@
   window.LydiaGame.Dialogue = {
     configure: configure,
     createEmptyDialogue: createEmptyDialogue,
+    isActive: isActive,
+    isLocked: isLocked,
     syncDom: syncDom,
     setPassive: setPassive,
     cancel: cancel,
+    flush: flush,
     start: start,
     advance: advance,
     onMuted: onMuted,

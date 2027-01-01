@@ -43,7 +43,7 @@
       plot.sleeping = true;
       state.lydia.sleepEyesClosed = true;
       plotCtx.syncHud();
-    });
+    }, { locked: true });
   }
 
   window.LydiaGame.Content.Level4Home = {
@@ -251,7 +251,7 @@
             if (state.lydia.animState === 'eat' && state.lydia.animTimer > 0.35) {
               state.lydia.animTimer = 0.35;
             }
-          });
+          }, { locked: true });
           return;
         }
         return 'remind';
@@ -455,7 +455,7 @@
           plot.milkDrunk = true;
           plotCtx.syncHud();
           plotCtx.startDialogue(D.drinkMilk, function () {
-            state.lydia.animState = 'idle';
+            if (state.lydia.animState === 'happy') state.lydia.animState = 'idle';
           });
         }
       } else if (state.lydia.animState === 'brush') {
@@ -467,7 +467,7 @@
           plotCtx.spawnPickupParticles(525, 385, ['#ffffff', '#a8ecff', '#ffe382']);
           plotCtx.syncHud();
           plotCtx.startDialogue(D.brushTeethDone, function () {
-            state.lydia.animState = 'idle';
+            if (state.lydia.animState === 'happy') state.lydia.animState = 'idle';
           });
         }
       } else if (state.lydia.animState === 'bath') {
@@ -483,7 +483,7 @@
           plotCtx.audio.playPickup();
           plotCtx.spawnPickupParticles(815, 510, ['#e8fbff', '#ffe382', '#ffffff']);
           plotCtx.startDialogue(D.bathDone, function () {
-            state.lydia.animState = 'idle';
+            if (state.lydia.animState === 'happy') state.lydia.animState = 'idle';
           });
         }
       } else if (plot.readingStory && !plot.transitionedToL5) {

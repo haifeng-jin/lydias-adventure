@@ -256,7 +256,7 @@
     if (plot.stage === 'put_away' && plot.cubbyHasBackpack && plot.shelfHasLunch && !plot.npcWalk) {
       plotCtx.startDialogue(D.mengHandoffArt, function () {
         startD8SwapToArt(plotCtx);
-      });
+      }, { locked: true });
     }
   }
 
@@ -332,7 +332,7 @@
                 }
               });
             }
-          });
+          }, { locked: true });
         }
       });
       PH.freezeLydia(state, -1);
@@ -403,7 +403,7 @@
         if (teacher) teacher.pose = 'happy';
         plotCtx.startDialogue(lines, function () {
           beginEnding(plotCtx);
-        });
+        }, { locked: true });
       };
 
       if (!plotCtx.isCharacterInRoom('teacher', 'dropoff')) {
