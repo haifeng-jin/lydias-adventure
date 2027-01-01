@@ -191,29 +191,43 @@
     }
   };
 
-  // Per-clip cache-busting for re-recorded audio files so browsers immediately fetch updated clips
-  const VOICE_REVISIONS = {
-    l1MomRapunzelHair: '2', l1MomElsaFreeze: '2', l1MomRainbowXray: '2', l1MomAuroraSleep: '2',
-    l2DadRapunzelHair: '2', l2DadElsaFreeze: '2', l2DadRainbowXray: '2', l2DadAuroraSleep: '2',
-    l2TeacherRapunzelHair: '2', l2TeacherElsaFreeze: '2', l2TeacherRainbowXray: '2', l2TeacherAuroraSleep: '2',
-    l2SarahRapunzelHair: '2', l2SarahElsaFreeze: '2', l2SarahRainbowXray: '2', l2SarahAuroraSleep: '2',
-    l2SonaliRapunzelHair: '2', l2SonaliElsaFreeze: '2', l2SonaliRainbowXray: '2', l2SonaliAuroraSleep: '2',
-    l2SherryRapunzelHair: '2', l2SherryElsaFreeze: '2', l2SherryRainbowXray: '2', l2SherryAuroraSleep: '2',
-    l2JoyceRapunzelHair: '2', l2JoyceElsaFreeze: '2', l2JoyceRainbowXray: '2', l2JoyceAuroraSleep: '2',
-    l2FriendRapunzelHair: '2', l2FriendElsaFreeze: '2', l2FriendRainbowXray: '2', l2FriendAuroraSleep: '2'
-  };
+  // Deterministic UTF-8 FNV-1a 32-bit hash matching tools/generate_voices.py::content_hash()
+  // Automatically derives per-clip cache-busting query (?h=<8hex>) from dialogue speaker + text!
+  const voiceHashRegistry = {};
 
-  function voiceIdToPath(voiceId) {
+  function hashDialogueContent(speaker, text) {
+    const str = String(speaker || '') + '\n' + String(text || '');
+    let bytes;
+    if (typeof TextEncoder === 'function') {
+      bytes = new TextEncoder().encode(str);
+    } else {
+      const encoded = unescape(encodeURIComponent(str));
+      bytes = new Array(encoded.length);
+      for (let i = 0; i < encoded.length; i++) {
+        bytes[i] = encoded.charCodeAt(i);
+      }
+    }
+    let h = 0x811c9dc5;
+    for (let i = 0; i < bytes.length; i++) {
+      h ^= bytes[i];
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return ('00000000' + h.toString(16)).slice(-8);
+  }
+
+  function voiceIdToPath(voiceId, speaker, text) {
     const base = 'audio/' + voiceId.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase() + '.wav';
-    const rev = VOICE_REVISIONS[voiceId];
-    return rev ? (base + '?v=' + rev) : base;
+    const hash = (speaker != null || text != null)
+      ? hashDialogueContent(speaker, text)
+      : voiceHashRegistry[voiceId];
+    return hash ? (base + '?h=' + hash) : base;
   }
 
   /**
-   * Collect deduplicated voiceId strings from any dialogue module tree.
+   * Collect deduplicated { voiceId, speaker, text } entries from any dialogue module tree.
    */
-  function collectVoiceIds(sources) {
-    const ids = [];
+  function collectVoiceEntries(sources) {
+    const entries = [];
     const seenIds = {};
     const seen = new WeakSet();
 
@@ -227,7 +241,11 @@
       }
       if (typeof node.voiceId === 'string' && node.voiceId && !seenIds[node.voiceId]) {
         seenIds[node.voiceId] = true;
-        ids.push(node.voiceId);
+        entries.push({
+          voiceId: node.voiceId,
+          speaker: typeof node.speaker === 'string' ? node.speaker : '',
+          text: typeof node.text === 'string' ? node.text : ''
+        });
       }
       const keys = Object.keys(node);
       for (let i = 0; i < keys.length; i++) {
@@ -236,18 +254,30 @@
     }
 
     walk(sources);
-    return ids;
+    return entries;
   }
 
   /**
-   * Derive the complete voiceId -> audio/<kebab>.wav manifest directly from
-   * dialogue modules so dialogue scripts remain the single source of truth.
+   * Collect deduplicated voiceId strings from any dialogue module tree.
+   */
+  function collectVoiceIds(sources) {
+    return collectVoiceEntries(sources).map(function (entry) {
+      return entry.voiceId;
+    });
+  }
+
+  /**
+   * Derive the complete voiceId -> audio/<kebab>.wav?h=<contentHash> manifest directly from
+   * dialogue modules so dialogue scripts remain the single source of truth for text, TTS, and cache keys.
    */
   function buildVoiceManifest(sources) {
     const manifest = {};
-    const ids = collectVoiceIds(sources);
-    for (let i = 0; i < ids.length; i++) {
-      manifest[ids[i]] = voiceIdToPath(ids[i]);
+    const entries = collectVoiceEntries(sources);
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      const h = hashDialogueContent(e.speaker, e.text);
+      voiceHashRegistry[e.voiceId] = h;
+      manifest[e.voiceId] = voiceIdToPath(e.voiceId, e.speaker, e.text);
     }
     return manifest;
   }
@@ -400,6 +430,7 @@
     LYDIA_SKINS: LYDIA_SKINS,
     DEFAULT_LYDIA_SKIN: DEFAULT_LYDIA_SKIN,
     VOICE_MANIFEST: {},
+    hashDialogueContent: hashDialogueContent,
     voiceIdToPath: voiceIdToPath,
     collectVoiceIds: collectVoiceIds,
     buildVoiceManifest: buildVoiceManifest,

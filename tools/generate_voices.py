@@ -184,8 +184,40 @@ VOICE_PROFILES = {
 BACKOFF_SECONDS = [5, 12, 25, 45, 65]
 
 
+HASH_MANIFEST_FILENAME = "voice-hashes.json"
+
+
 def voice_id_to_filename(voice_id: str) -> str:
     return re.sub(r"([a-z0-9])([A-Z])", r"\1-\2", voice_id).lower() + ".wav"
+
+
+def content_hash(speaker: str, text: str) -> str:
+    """Deterministic UTF-8 FNV-1a 32-bit hash matching CharactersMeta.hashDialogueContent()."""
+    data = f"{speaker or ''}\n{text or ''}".encode("utf-8")
+    h = 0x811C9DC5
+    for b in data:
+        h ^= b
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return f"{h:08x}"
+
+
+def load_hash_manifest(path: str) -> dict:
+    if not os.path.isfile(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_hash_manifest(path: str, data: dict):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2, sort_keys=True)
+        f.write("\n")
+    os.replace(tmp, path)
 
 
 def _unescape_js_string(raw: str) -> str:
@@ -423,34 +455,69 @@ def main():
     parser = argparse.ArgumentParser(description="Generate all game voice clips with Gemini TTS.")
     parser.add_argument("--key-file", default=DEFAULT_KEY_FILE, help="Path to Gemini API key file")
     parser.add_argument("--out-dir", default=DEFAULT_AUDIO_DIR, help="Output directory for WAV files")
-    parser.add_argument("--force", action="store_true", help="Regenerate even if valid WAV exists")
+    parser.add_argument("--force", action="store_true", help="Regenerate even if valid WAV and matching hash exist")
     parser.add_argument("--delay", type=float, default=1.0, help="Delay in seconds between requests")
-    parser.add_argument("--dry-run", action="store_true", help="Parse dialogue files and validate WAVs without calling API")
+    parser.add_argument("--dry-run", action="store_true", help="Parse dialogue files and validate WAVs + text hashes without calling API")
+    parser.add_argument("--sync-hashes", action="store_true", help="Record current dialogue hashes into voice-hashes.json for all existing valid WAVs without calling API")
     args = parser.parse_args()
 
     lines = load_lines_from_dialogues()
     os.makedirs(args.out_dir, exist_ok=True)
+    hash_manifest_path = os.path.join(args.out_dir, HASH_MANIFEST_FILENAME)
+    manifest_exists = os.path.isfile(hash_manifest_path)
+    recorded_hashes = load_hash_manifest(hash_manifest_path)
+
+    if args.sync_hashes:
+        synced = {}
+        missing = []
+        for vid, filename, speaker, text in lines:
+            out_path = os.path.join(args.out_dir, filename)
+            ok, info = validate_wav(out_path)
+            if ok:
+                synced[vid] = {"hash": content_hash(speaker, text), "speaker": speaker, "file": filename}
+            else:
+                missing.append((vid, filename, info))
+        save_hash_manifest(hash_manifest_path, synced)
+        print(f"Synced {len(synced)}/{len(lines)} voice hashes to {hash_manifest_path} (missing/invalid: {len(missing)}).")
+        return 0 if not missing else 1
 
     pending = []
     skipped = []
     for item in lines:
-        _, filename, _, _ = item
+        vid, filename, speaker, text = item
+        expected_hash = content_hash(speaker, text)
         out_path = os.path.join(args.out_dir, filename)
         if not args.force:
             ok, info = validate_wav(out_path)
             if ok:
-                skipped.append((filename, info))
+                rec = recorded_hashes.get(vid)
+                rec_hash = rec.get("hash") if isinstance(rec, dict) else None
+                if not manifest_exists or rec_hash == expected_hash:
+                    skipped.append((vid, filename, speaker, expected_hash, info))
+                    continue
+                pending.append((item, expected_hash, f"stale text hash ({rec_hash or 'untracked'} -> {expected_hash})"))
                 continue
-        pending.append(item)
+            pending.append((item, expected_hash, info))
+        else:
+            pending.append((item, expected_hash, "forced"))
 
     if args.dry_run:
         print(f"Total parsed lines: {len(lines)}, valid existing: {len(skipped)}, to generate: {len(pending)}")
-        for vid, fn, spk, _ in pending:
-            print(f"  PENDING {vid} -> {fn} ({spk})")
+        for (vid, fn, spk, _), _, reason in pending:
+            print(f"  PENDING {vid} -> {fn} ({spk}) [{reason}]")
         return 0 if not pending else 1
 
+    # Prune deleted voiceIds and keep valid skipped entries tracked in hash manifest
+    active_ids = {item[0] for item in lines}
+    updated_hashes = {
+        k: v for k, v in recorded_hashes.items() if k in active_ids and isinstance(v, dict)
+    }
+    for vid, fn, spk, h, _ in skipped:
+        updated_hashes[vid] = {"hash": h, "speaker": spk, "file": fn}
+
     if not pending:
-        print(f"All {len(lines)} voice files already exist and are valid.")
+        save_hash_manifest(hash_manifest_path, updated_hashes)
+        print(f"All {len(lines)} voice files already exist, are valid, and match current dialogue hashes.")
         return 0
 
     api_key = load_api_key(args.key_file)
@@ -461,22 +528,24 @@ def main():
     succeeded = []
     failed = []
 
-    first = pending[0]
+    first_item, first_hash, _ = pending[0]
     selected_ep, probe_info, probe_err = probe_endpoint(
-        api_key, first[1], first[2], first[3], args.out_dir
+        api_key, first_item[1], first_item[2], first_item[3], args.out_dir
     )
     if not selected_ep:
         print(f"ERROR: All candidate endpoints failed: {probe_err}", file=sys.stderr)
         return 2
 
     if probe_info:
-        print(f"  [1/{len(pending)}] OK {first[1]} ({probe_info})")
-        succeeded.append((first[1], probe_info))
+        print(f"  [1/{len(pending)}] OK {first_item[1]} ({probe_info})")
+        succeeded.append((first_item[1], probe_info))
+        updated_hashes[first_item[0]] = {"hash": first_hash, "speaker": first_item[2], "file": first_item[1]}
+        save_hash_manifest(hash_manifest_path, updated_hashes)
         remaining = pending[1:]
     else:
         remaining = pending
 
-    for idx, (_, filename, speaker, text) in enumerate(remaining, start=len(succeeded) + 1):
+    for idx, ((vid, filename, speaker, text), expected_hash, _) in enumerate(remaining, start=len(succeeded) + 1):
         if args.delay > 0 and (idx > 1 or probe_info):
             time.sleep(args.delay)
         profile = VOICE_PROFILES[speaker]
@@ -487,10 +556,13 @@ def main():
         if ok:
             print(f"    OK {filename} ({info})")
             succeeded.append((filename, info))
+            updated_hashes[vid] = {"hash": expected_hash, "speaker": speaker, "file": filename}
+            save_hash_manifest(hash_manifest_path, updated_hashes)
         else:
             print(f"    FAIL {filename}: {err}", file=sys.stderr)
             failed.append((filename, err))
 
+    save_hash_manifest(hash_manifest_path, updated_hashes)
     print("\n=== Summary ===")
     print(f"Endpoint: {selected_ep[0]}")
     print(f"Skipped existing: {len(skipped)}")
