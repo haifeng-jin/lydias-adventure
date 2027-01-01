@@ -466,7 +466,14 @@
     } catch (e) {
       // ignore storage errors
     }
+    if (!opts || opts.notifyLevel !== false) {
+      const lv = state ? activeLevel() : null;
+      if (lv && typeof lv.onSkinChanged === 'function') {
+        lv.onSkinChanged(getPlotContext(), activeSkin);
+      }
+    }
     syncSkinUi();
+    syncSquadBar();
     if (isSkinModalOpen()) {
       drawSkinPreviews(elapsedTime);
     }
@@ -553,11 +560,11 @@
           return (
             '<button class="princess-card" type="button" data-squad-id="' + m.id + '" ' +
             'style="--princess-accent:' + accent + ';" ' +
-            'title="切换控制' + m.name + ' (按 ' + (idx + 1) + ')" aria-pressed="false">' +
+            'aria-label="切换为' + m.name + '" ' +
+            'title="切换为' + m.name + ' (按 ' + (idx + 1) + ')" aria-pressed="false">' +
             '<span class="princess-avatar-wrap">' +
             '<canvas class="princess-avatar-canvas" width="108" height="108" data-avatar-skin="' + m.skin + '"></canvas>' +
             '</span>' +
-            '<span class="princess-card-name">' + m.name + '</span>' +
             '</button>'
           );
         })

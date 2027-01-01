@@ -258,32 +258,160 @@
     ctx.restore();
   }
 
+  function drawHudItemIcon(ctx, cx, cy, kind, t) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (kind === 'honey') {
+      // Plump golden honey jar with cream lid & amber glint
+      P.fillStrokeRounded(ctx, -11, -7, 22, 20, 7, '#f8b93c', INK, 1.8);
+      ctx.fillStyle = '#ffe582';
+      ctx.beginPath(); ctx.ellipse(-4, 0, 3.5, 6, -0.15, 0, Math.PI * 2); ctx.fill();
+      P.fillStrokeRounded(ctx, -9, -13, 18, 7, 3, '#fff6df', INK, 1.6);
+      ctx.fillStyle = '#e07a5f';
+      ctx.fillRect(-10, 1, 20, 5);
+    } else if (kind === 'feather') {
+      // Glowing purple-gold owl feather
+      ctx.rotate(0.32);
+      const fg = ctx.createLinearGradient(0, -16, 0, 14);
+      fg.addColorStop(0, '#fff5b8');
+      fg.addColorStop(0.5, '#d6b0ff');
+      fg.addColorStop(1, '#8c62c4');
+      ctx.fillStyle = fg;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.ellipse(0, -2, 8, 15, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#fff9df';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(0, 16); ctx.stroke();
+    } else if (kind === 'cloudPillow') {
+      // Crisp outlined fluffy white Cloud Pillow with lavender ribbon bow & golden moon!
+      const pg = ctx.createRadialGradient(-3, -4, 2, 0, 2, 18);
+      pg.addColorStop(0, '#ffffff');
+      pg.addColorStop(0.7, '#eef0fc');
+      pg.addColorStop(1, '#c8c4e4');
+      ctx.fillStyle = pg;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-12, 7);
+      ctx.bezierCurveTo(-18, 6, -18, -4, -11, -6);
+      ctx.bezierCurveTo(-9, -13, 0, -14, 5, -8);
+      ctx.bezierCurveTo(12, -12, 19, -5, 16, 2);
+      ctx.bezierCurveTo(18, 8, 11, 12, 4, 10);
+      ctx.bezierCurveTo(-2, 12, -9, 11, -12, 7);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#9262c8';
+      ctx.lineWidth = 3.0;
+      ctx.beginPath(); ctx.moveTo(-1, -11); ctx.quadraticCurveTo(3, 0, 2, 10); ctx.stroke();
+      ctx.fillStyle = '#c498f2'; ctx.strokeStyle = INK; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(-3, -6, 5, 2.8, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(5, -5, 5, 2.8, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffe078';
+      ctx.beginPath(); ctx.arc(1, -2, 2.8, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'windchime') {
+      // Sparkling cyan hexagonal ice crystal windchime
+      ctx.fillStyle = '#9be8ff';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(0, -14); ctx.lineTo(12, -6); ctx.lineTo(8, -2); ctx.lineTo(-8, -2); ctx.lineTo(-12, -6);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      [[-7, 7, 7], [0, 10, 9], [7, 7, 7]].forEach(function (ch) {
+        ctx.strokeStyle = '#489ec4'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(ch[0], -2); ctx.lineTo(ch[0], ch[1] - 4); ctx.stroke();
+        ctx.fillStyle = '#ccf6ff'; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(ch[0], ch[1] - 5); ctx.lineTo(ch[0] + 3.2, ch[1]);
+        ctx.lineTo(ch[0], ch[1] + 5); ctx.lineTo(ch[0] - 3.2, ch[1]);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      });
+    } else if (kind === 'hairRibbon') {
+      // Radiant golden magic hair ribbon bow
+      ctx.fillStyle = '#ffd558';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.ellipse(-8, -2, 8, 6, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(8, -2, 8, 6, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-2, 2); ctx.lineTo(-8, 14); ctx.lineTo(-1, 11); ctx.closePath();
+      ctx.moveTo(2, 2); ctx.lineTo(8, 14); ctx.lineTo(1, 11); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff5b8';
+      ctx.beginPath(); ctx.arc(0, -2, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      P.drawFourPointStar(ctx, 0, 0, 9 + Math.sin(t * 3) * 1.5, '#ffd862');
+    }
+    ctx.restore();
+  }
+
   function drawDreamHudStrip(ctx, state, t) {
     const C = window.LydiaGame.Constants;
     const P = window.LydiaGame.Art.Primitives;
     const p = state.plot || {};
-    const x = 890, y = 14, w = 310, h = 48;
+    const x = 736, y = 12, w = 460, h = 64;
     ctx.save();
-    P.fillStrokeRounded(ctx, x, y, w, h, 24, 'rgba(255, 250, 240, 0.9)', 'rgba(130, 102, 168, 0.68)', 2.0);
+    // Outer frosted cream storybook pill
+    P.fillStrokeRounded(ctx, x, y, w, h, 32, 'rgba(255, 250, 240, 0.93)', 'rgba(130, 102, 168, 0.72)', 2.2);
+
+    // Left section: Dream Gems (enlarged label + 4 large radiant gem sockets!)
     ctx.fillStyle = '#4c3a6e';
-    ctx.font = '800 13px ' + C.FONT_FAMILY;
+    ctx.font = '800 16px ' + C.FONT_FAMILY;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('梦境宝石', x + 15, y + 24);
-    drawDreamGemBadge(ctx, x + 98, y + 24, 'sun', Boolean(p.gemSun || p.placedSun), t);
-    drawDreamGemBadge(ctx, x + 132, y + 24, 'frost', Boolean(p.gemFrost || p.placedFrost), t);
-    drawDreamGemBadge(ctx, x + 166, y + 24, 'rose', Boolean(p.gemRose || p.placedRose), t);
-    drawDreamGemBadge(ctx, x + 200, y + 24, 'star', Boolean(p.gemStar || p.placedStar), t);
+    ctx.fillText('梦境宝石', x + 18, y + 32);
 
-    const items = [];
-    if (p.hasHoney && !p.gaveHoney) items.push('🍯');
-    if (p.hasFeather && !p.frogAwakened) items.push('🪶');
-    if (p.hasCloudPillow && !p.dragonAsleep) items.push('☁️');
-    if (p.hasWindchime && !p.gemFrost) items.push('🎐');
-    if (p.hasHairRibbon) items.push('🎀');
-    ctx.font = '700 16px ' + C.FONT_FAMILY;
-    ctx.textAlign = 'center';
-    ctx.fillText(items.length ? items.join('') : '✨', x + 260, y + 25);
+    const gemSpecs = [
+      { kind: 'sun', lit: Boolean(p.gemSun || p.placedSun), gx: x + 114 },
+      { kind: 'frost', lit: Boolean(p.gemFrost || p.placedFrost), gx: x + 154 },
+      { kind: 'rose', lit: Boolean(p.gemRose || p.placedRose), gx: x + 194 },
+      { kind: 'star', lit: Boolean(p.gemStar || p.placedStar), gx: x + 234 }
+    ];
+    gemSpecs.forEach(function (gs) {
+      ctx.save();
+      ctx.translate(gs.gx, y + 32);
+      ctx.scale(1.24, 1.24);
+      drawDreamGemBadge(ctx, 0, 0, gs.kind, gs.lit, t);
+      ctx.restore();
+    });
+
+    // Subtle divider between Gems & Carried Items tray
+    ctx.strokeStyle = 'rgba(130, 102, 168, 0.32)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x + 264, y + 13);
+    ctx.lineTo(x + 264, y + h - 13);
+    ctx.stroke();
+
+    // Right section: Spacious Dedicated Carried-Item Tray with large crisp storybook icons!
+    const trayX = x + 276, trayY = y + 8, trayW = 172, trayH = 48;
+    P.fillStrokeRounded(ctx, trayX, trayY, trayW, trayH, 24, 'rgba(239, 229, 252, 0.88)', 'rgba(146, 118, 186, 0.48)', 1.6);
+
+    const carried = [];
+    if (p.hasHoney && !p.gaveHoney) carried.push('honey');
+    if (p.hasFeather && !p.frogAwakened) carried.push('feather');
+    if (p.hasCloudPillow && !p.dragonAsleep) carried.push('cloudPillow');
+    if (p.hasWindchime && !p.gemFrost) carried.push('windchime');
+    if (p.hasHairRibbon && !p.chasmCrossed) carried.push('hairRibbon');
+
+    if (carried.length === 0) {
+      ctx.fillStyle = 'rgba(116, 94, 152, 0.65)';
+      ctx.font = '700 13.5px ' + C.FONT_FAMILY;
+      ctx.textAlign = 'center';
+      ctx.fillText('✨ 随身物品', trayX + trayW / 2, trayY + trayH / 2 + 0.5);
+    } else {
+      const slotSpan = Math.min(44, (trayW - 26) / carried.length);
+      const startX = trayX + trayW / 2 - ((carried.length - 1) * slotSpan) / 2;
+      carried.forEach(function (kind, idx) {
+        drawHudItemIcon(ctx, startX + idx * slotSpan, trayY + trayH / 2, kind, t);
+      });
+    }
     ctx.restore();
   }
 

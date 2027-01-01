@@ -172,12 +172,24 @@
     return Math.max(0, Math.min(GRID.ROWS - 1, Math.round(raw)));
   }
 
-  function selectPrincess(plot, id) {
+  function selectPrincess(plot, id, opts) {
     if (!plot || !id) return false;
-    const found = plot.princesses.some(function (p) { return p.id === id; });
+    const found = plot.princesses.find(function (p) { return p.id === id; });
     if (!found) return false;
-    plot.selectedId = id;
+    plot.selectedId = found.id;
+    if ((!opts || opts.syncEngine !== false) && window.LydiaGame.Engine && typeof window.LydiaGame.Engine.setSkin === 'function') {
+      window.LydiaGame.Engine.setSkin(found.skin, { playSound: false, notifyLevel: false });
+    }
     return true;
+  }
+
+  function onSkinChanged(plotCtx, skinId) {
+    const plot = plotCtx && plotCtx.state && plotCtx.state.plot;
+    if (!plot || !Array.isArray(plot.princesses)) return;
+    const match = plot.princesses.find(function (p) { return p.skin === skinId; });
+    if (match) {
+      selectPrincess(plot, match.id, { syncEngine: false });
+    }
   }
 
   function getSquadMembers(state) {
@@ -427,6 +439,7 @@
 
   function onStart(plotCtx) {
     const plot = plotCtx.state.plot;
+    onSkinChanged(plotCtx, plotCtx.state.skin);
     // Start with 2 distinct visitors strolling in immediately so the garden feels alive
     spawnWalker(plot, { row: 1, x: GRID.cellCenterX(6) + 28, avoidAllOccupiedLanes: true });
     spawnWalker(plot, { row: 3, x: GRID.cellCenterX(7) + 46, avoidAllOccupiedLanes: true });
@@ -462,6 +475,7 @@
     getSquadMembers: getSquadMembers,
     getSelectedSquadId: getSelectedSquadId,
     onSelectSquadMember: onSelectSquadMember,
+    onSkinChanged: onSkinChanged,
     onPointerDown: onPointerDown,
     onPointerMove: onPointerMove,
     allowPointerDuringDialogue: true,

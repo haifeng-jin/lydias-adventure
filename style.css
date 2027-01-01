@@ -130,7 +130,7 @@ body {
   transform: scale(0.92);
 }
 
-/* Special-level top-left princess switcher bar */
+/* Special-level top-left princess switcher bar (compact avatar-only circles) */
 .princess-bar {
   position: absolute;
   top: 10px;
@@ -138,9 +138,9 @@ body {
   z-index: 16;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   padding: 5px 7px;
-  border-radius: 16px;
+  border-radius: 999px;
   background: rgba(24, 34, 52, 0.56);
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
@@ -156,29 +156,30 @@ body {
   --princess-accent: #e82c8b;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 10px 3px 4px;
-  border-radius: 12px;
-  border: 2px solid rgba(255, 252, 240, 0.38);
-  background: rgba(255, 250, 240, 0.86);
+  justify-content: center;
+  gap: 0;
+  padding: 2.5px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 252, 240, 0.42);
+  background: rgba(255, 250, 240, 0.88);
   color: var(--ink);
   transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 .princess-card:hover {
-  transform: translateY(-1px);
+  transform: translateY(-1px) scale(1.04);
   background: #fffdf8;
 }
 
 .princess-card:active {
-  transform: scale(0.95);
+  transform: scale(0.94);
 }
 
 .princess-card.is-selected {
   background: #ffffff;
   border-color: var(--princess-accent);
-  box-shadow: 0 0 0 2.5px rgba(255, 255, 255, 0.72), 0 4px 12px rgba(0, 0, 0, 0.24);
-  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.82), 0 4px 14px rgba(0, 0, 0, 0.28);
+  transform: translateY(-1px) scale(1.08);
 }
 
 .princess-avatar-wrap {
@@ -201,10 +202,7 @@ body {
 }
 
 .princess-card-name {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--ink);
-  white-space: nowrap;
+  display: none;
 }
 
 /* Overlays & z-index layering */
@@ -820,24 +818,24 @@ body {
     top: 6px;
     left: 7px;
     gap: 5px;
-    padding: 3px 5px;
-    border-radius: 12px;
+    padding: 3.5px 5px;
+    border-radius: 999px;
   }
 
   .princess-card {
-    gap: 4px;
-    padding: 2px 7px 2px 3px;
-    border-radius: 10px;
+    gap: 0;
+    padding: 2px;
+    border-radius: 50%;
   }
 
   .princess-avatar-wrap,
   .princess-avatar-canvas {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
   }
 
   .princess-card-name {
-    font-size: 10.5px;
+    display: none;
   }
 
   .dialogue-dock {
@@ -1044,27 +1042,26 @@ body {
   .princess-bar {
     top: 5px;
     left: 5px;
-    gap: 2.5px;
-    padding: 2px 3px;
-    border-radius: 9px;
+    gap: 4px;
+    padding: 3px 4.5px;
+    border-radius: 999px;
   }
 
   .princess-card {
-    gap: 2px;
-    padding: 1.5px 3.5px 1.5px 2px;
-    border-width: 1.5px;
-    border-radius: 7px;
+    gap: 0;
+    padding: 1.5px;
+    border-width: 2px;
+    border-radius: 50%;
   }
 
   .princess-avatar-wrap,
   .princess-avatar-canvas {
-    width: 20px;
-    height: 20px;
+    width: 28px;
+    height: 28px;
   }
 
   .princess-card-name {
-    display: inline;
-    font-size: 8.8px;
+    display: none;
   }
 
   /* Modals tuned for phone landscape height (~365-420px) with zero scroll overflow */
