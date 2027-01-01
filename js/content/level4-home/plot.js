@@ -127,12 +127,17 @@
     getAllVoiceIds: function () {
       const Meta = window.LydiaGame.Content.CharactersMeta;
       const L1D = window.LydiaGame.Content.Level1Dialogues;
+      const L2D = window.LydiaGame.Content.Level2Dialogues;
       return Meta && typeof Meta.collectVoiceIds === 'function'
         ? Meta.collectVoiceIds([
             window.LydiaGame.Content.Level4HomeDialogues,
             L1D && L1D.skinEggBySkin,
             L1D && L1D.classicBombUncle,
-            L1D && L1D.wizardAnimalById
+            L1D && L1D.wizardAnimalById,
+            L2D && L2D.rapunzelHairBySpeaker && L2D.rapunzelHairBySpeaker.dad,
+            L2D && L2D.elsaFreezeBySpeaker && L2D.elsaFreezeBySpeaker.dad,
+            L2D && L2D.rainbowXrayBySpeaker && L2D.rainbowXrayBySpeaker.dad,
+            L2D && L2D.auroraSleepBySpeaker && L2D.auroraSleepBySpeaker.dad
           ])
         : [];
     },
@@ -161,6 +166,9 @@
     },
     onStart: function (plotCtx) {
       const D = window.LydiaGame.Content.Level4HomeDialogues.dialogues;
+      const PH = window.LydiaGame.Content.PlotHelpers;
+      PH.markNormalTalkIfFirst(plotCtx.state, 'mom');
+      PH.markNormalTalkIfFirst(plotCtx.state, 'dad');
       plotCtx.startDialogue(D.opening);
     },
     onBeforePortal: function (plotCtx, hs) {
@@ -191,6 +199,7 @@
         }
         if (stage === 'ready' && !plot.bedroomGreeted) {
           plot.bedroomGreeted = true;
+          window.LydiaGame.Content.PlotHelpers.markNormalTalkIfFirst(state, 'mom');
           plotCtx.startDialogue(D.bedroomMomGreet);
         }
       }
@@ -258,11 +267,7 @@
       }
 
       if (hs.id === 'mom_kitchen') {
-        if (!plot.tableSet) {
-          plotCtx.startDialogue(D.momNeedTable);
-          return;
-        }
-        if (!plot.momServed) {
+        if (plot.tableSet && !plot.momServed) {
           plot.momServed = true;
           if (state.characters.mom) state.characters.mom.pose = 'happy';
           PH.markNormalTalkIfFirst(state, 'mom');
@@ -280,15 +285,15 @@
           size: 'adult',
           linesBySkin: L1D && L1D.skinEggBySkin
         })) return;
+        if (!plot.tableSet) {
+          plotCtx.startDialogue(D.momNeedTable);
+          return;
+        }
         return 'remind';
       }
 
       if (hs.id === 'dad_kitchen') {
-        if (!plot.tableSet || !plot.momServed) {
-          plotCtx.startDialogue(D.dadNeedSoup);
-          return;
-        }
-        if (!plot.dadServed) {
+        if (plot.tableSet && plot.momServed && !plot.dadServed) {
           plot.dadServed = true;
           if (state.characters.dad) state.characters.dad.pose = 'happy';
           PH.markNormalTalkIfFirst(state, 'dad');
@@ -300,12 +305,15 @@
           });
           return;
         }
+        if (PH.tryTriggerSchoolSkinTalk(plotCtx, 'dad', { targetX: 1008, size: 'adult' })) return;
+        if (!plot.tableSet || !plot.momServed) {
+          plotCtx.startDialogue(D.dadNeedSoup);
+          return;
+        }
         if (plot.milkDrunk) {
-          if (PH.tryTriggerSchoolSkinTalk(plotCtx, 'dad', { targetX: 1008, size: 'adult' })) return;
           plotCtx.startDialogue(D.dadAfterMilk);
           return;
         }
-        if (PH.tryTriggerSchoolSkinTalk(plotCtx, 'dad', { targetX: 1008, size: 'adult' })) return;
         return 'remind';
       }
 
@@ -331,15 +339,21 @@
 
       // ---- ROOM 2: BEDROOM NIGHT ----
       if (hs.id === 'mom_bedroom') {
+        if (plot.teethBrushed && plot.hasBedtimeBook) {
+          startBedtimeStoryAndSleep(plotCtx);
+          return;
+        }
+        if (PH.tryStartSkinMagicEgg(plotCtx, {
+          charId: 'mom',
+          targetX: 445,
+          size: 'adult',
+          linesBySkin: L1D && L1D.skinEggBySkin
+        })) return;
         if (!plot.teethBrushed) {
           plotCtx.startDialogue(D.momNeedBrush);
           return;
         }
-        if (!plot.hasBedtimeBook) {
-          plotCtx.startDialogue(D.momNeedBook);
-          return;
-        }
-        startBedtimeStoryAndSleep(plotCtx);
+        plotCtx.startDialogue(D.momNeedBook);
         return;
       }
 
