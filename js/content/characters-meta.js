@@ -191,8 +191,22 @@
     }
   };
 
+  // Per-clip cache-busting for re-recorded audio files so browsers immediately fetch updated clips
+  const VOICE_REVISIONS = {
+    l1MomRapunzelHair: '2', l1MomElsaFreeze: '2', l1MomRainbowXray: '2', l1MomAuroraSleep: '2',
+    l2DadRapunzelHair: '2', l2DadElsaFreeze: '2', l2DadRainbowXray: '2', l2DadAuroraSleep: '2',
+    l2TeacherRapunzelHair: '2', l2TeacherElsaFreeze: '2', l2TeacherRainbowXray: '2', l2TeacherAuroraSleep: '2',
+    l2SarahRapunzelHair: '2', l2SarahElsaFreeze: '2', l2SarahRainbowXray: '2', l2SarahAuroraSleep: '2',
+    l2SonaliRapunzelHair: '2', l2SonaliElsaFreeze: '2', l2SonaliRainbowXray: '2', l2SonaliAuroraSleep: '2',
+    l2SherryRapunzelHair: '2', l2SherryElsaFreeze: '2', l2SherryRainbowXray: '2', l2SherryAuroraSleep: '2',
+    l2JoyceRapunzelHair: '2', l2JoyceElsaFreeze: '2', l2JoyceRainbowXray: '2', l2JoyceAuroraSleep: '2',
+    l2FriendRapunzelHair: '2', l2FriendElsaFreeze: '2', l2FriendRainbowXray: '2', l2FriendAuroraSleep: '2'
+  };
+
   function voiceIdToPath(voiceId) {
-    return 'audio/' + voiceId.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase() + '.wav';
+    const base = 'audio/' + voiceId.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase() + '.wav';
+    const rev = VOICE_REVISIONS[voiceId];
+    return rev ? (base + '?v=' + rev) : base;
   }
 
   /**

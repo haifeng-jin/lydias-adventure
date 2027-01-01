@@ -268,7 +268,7 @@
     rapunzelHairTie: [
       {
         speaker: 'teacher',
-        text: 'Lydia，你的头发真长啊！',
+        text: '哈哈 Lydia，你的金色大辫子比教室里的跳绳还要长呀，把 Ms. Meng 都缠住啦！',
         voiceId: 'l2TeacherRapunzelHair'
       }
     ],
@@ -581,43 +581,43 @@
   }
 
   const rapunzelHairBySpeaker = {
-    dad: [{ speaker: 'dad', text: 'Lydia，你的头发真长啊！', voiceId: 'l2DadRapunzelHair' }],
+    dad: [{ speaker: 'dad', text: '哇哈哈，爸爸被 Lydia 的长发卷成金色春卷啦，动弹不得咯！', voiceId: 'l2DadRapunzelHair' }],
     teacher: dialogues.rapunzelHairTie,
-    sarah: [{ speaker: 'sarah', text: 'Lydia，你的头发真长啊！', voiceId: 'l2SarahRapunzelHair' }],
-    sonali: [{ speaker: 'sonali', text: 'Lydia，你的头发真长啊！', voiceId: 'l2SonaliRapunzelHair' }],
-    sherry: [{ speaker: 'sherry', text: 'Lydia，你的头发真长啊！', voiceId: 'l2SherryRapunzelHair' }],
-    joyce: [{ speaker: 'joyce', text: 'Lydia，你的头发真长啊！', voiceId: 'l2JoyceRapunzelHair' }],
-    friend: [{ speaker: 'friend', text: 'Lydia，你的头发真长啊！', voiceId: 'l2FriendRapunzelHair' }]
+    sarah: [{ speaker: 'sarah', text: '哇，这亮晶晶的金色长发像用大画笔画出来的金丝带，太有艺术感啦！', voiceId: 'l2SarahRapunzelHair' }],
+    sonali: [{ speaker: 'sonali', text: '哎呀 Lydia，这闪闪发亮的金色长发把 Ms. Sonali 包成一份大礼物啦！', voiceId: 'l2SonaliRapunzelHair' }],
+    sherry: [{ speaker: 'sherry', text: '咯咯咯，好痒呀 Lydia！你的长发像故事书里的魔法金绳一样把我捆住啦！', voiceId: 'l2SherryRapunzelHair' }],
+    joyce: [{ speaker: 'joyce', text: '嘻嘻，Lydia 的金色长发软绵绵的，像一条暖和的金黄色大围巾围在我身上！', voiceId: 'l2JoyceRapunzelHair' }],
+    friend: [{ speaker: 'friend', text: '哇塞！Lydia 的金色长发像超级蜘蛛侠的丝一样，把我转圈圈包起来啦！', voiceId: 'l2FriendRapunzelHair' }]
   };
 
   const elsaFreezeBySpeaker = {
-    dad: [{ speaker: 'dad', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2DadElsaFreeze' }],
-    teacher: [{ speaker: 'teacher', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2TeacherElsaFreeze' }],
-    sarah: [{ speaker: 'sarah', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2SarahElsaFreeze' }],
-    sonali: [{ speaker: 'sonali', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2SonaliElsaFreeze' }],
-    sherry: [{ speaker: 'sherry', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2SherryElsaFreeze' }],
-    joyce: [{ speaker: 'joyce', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2JoyceElsaFreeze' }],
-    friend: [{ speaker: 'friend', text: 'Lydia，你的魔法好厉害，我被你冻住了！', voiceId: 'l2FriendElsaFreeze' }]
+    dad: [{ speaker: 'dad', text: '哇哦，艾莎公主把爸爸冻成大冰棍啦，连眼镜片上都结出小雪花咯！', voiceId: 'l2DadElsaFreeze' }],
+    teacher: [{ speaker: 'teacher', text: '嘶——好清凉呀 Lydia！Ms. Meng 变成 D8 教室门口闪闪发光的冰雪雕像啦！', voiceId: 'l2TeacherElsaFreeze' }],
+    sarah: [{ speaker: 'sarah', text: '哇，好漂亮的冰蓝色水晶！Ms. Sarah 想用蓝色蜡笔把这朵大雪花画下来！', voiceId: 'l2SarahElsaFreeze' }],
+    sonali: [{ speaker: 'sonali', text: '哎呀呀，好凉爽的魔法冰雪，把 Ms. Sonali 冻成一座亮晶晶的小冰山啦！', voiceId: 'l2SonaliElsaFreeze' }],
+    sherry: [{ speaker: 'sherry', text: '啊呀，凉丝丝的好好玩！Lydia 你把我变成冰雪城堡里的水晶小人啦！', voiceId: 'l2SherryElsaFreeze' }],
+    joyce: [{ speaker: 'joyce', text: '哇！冰块里面亮晶晶的，好像下起了一场只属于我们的魔法小雪呀！', voiceId: 'l2JoyceElsaFreeze' }],
+    friend: [{ speaker: 'friend', text: '呜哇，好冷好酷！我被冻成一动不动的小冰雕啦，连拍皮球都停在空中咯！', voiceId: 'l2FriendElsaFreeze' }]
   };
 
   const rainbowXrayBySpeaker = {
-    dad: [{ speaker: 'dad', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2DadRainbowXray' }],
-    teacher: [{ speaker: 'teacher', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2TeacherRainbowXray' }],
-    sarah: [{ speaker: 'sarah', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2SarahRainbowXray' }],
-    sonali: [{ speaker: 'sonali', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2SonaliRainbowXray' }],
-    sherry: [{ speaker: 'sherry', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2SherryRainbowXray' }],
-    joyce: [{ speaker: 'joyce', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2JoyceRainbowXray' }],
-    friend: [{ speaker: 'friend', text: '你怎么在扫描我的骨骼啊？', voiceId: 'l2FriendRainbowXray' }]
+    dad: [{ speaker: 'dad', text: '哎呀不得了，彩虹光束把爸爸照得透透的，晚上吃的大饺子都被你数清楚啦！', voiceId: 'l2DadRainbowXray' }],
+    teacher: [{ speaker: 'teacher', text: '哇，七彩光芒照在身上好神奇呀，连 Ms. Meng 的小红花贴纸都发光啦！', voiceId: 'l2TeacherRainbowXray' }],
+    sarah: [{ speaker: 'sarah', text: '红橙黄绿青蓝紫！Lydia 的彩虹透视眼就像打翻了一整盒发光的魔法颜料！', voiceId: 'l2SarahRainbowXray' }],
+    sonali: [{ speaker: 'sonali', text: '好耀眼的彩虹魔法呀！把 Ms. Sonali 照得像万花筒一样五颜六色！', voiceId: 'l2SonaliRainbowXray' }],
+    sherry: [{ speaker: 'sherry', text: '哇塞！彩虹公主照出我的小骨头在跳舞啦，亮晶晶的好像霓虹灯！', voiceId: 'l2SherryRainbowXray' }],
+    joyce: [{ speaker: 'joyce', text: '嘻嘻，身上亮起七种颜色的彩虹光，就像披上了一件会发光的魔法雨衣！', voiceId: 'l2JoyceRainbowXray' }],
+    friend: [{ speaker: 'friend', text: '酷毙啦！Lydia 的彩虹射线把我变成透明的酷炫小机器人啦！', voiceId: 'l2FriendRainbowXray' }]
   };
 
   const auroraSleepBySpeaker = {
-    dad: [{ speaker: 'dad', text: '呼噜——呼噜——唔……Lydia，爸爸被你的睡美人魔法哄睡着啦……呼噜噜……', voiceId: 'l2DadAuroraSleep' }],
-    teacher: [{ speaker: 'teacher', text: '呼噜——呼噜——唔……Lydia，你的睡美人魔法好催眠呀……呼噜噜……', voiceId: 'l2TeacherAuroraSleep' }],
-    sarah: [{ speaker: 'sarah', text: '呼噜——呼噜——唔……Lydia，你的睡美人魔法让我好困呀……呼噜噜……', voiceId: 'l2SarahAuroraSleep' }],
-    sonali: [{ speaker: 'sonali', text: '呼噜——呼噜——唔……Lydia，你的睡美人魔法真厉害……呼噜噜……', voiceId: 'l2SonaliAuroraSleep' }],
-    sherry: [{ speaker: 'sherry', text: '呼噜——呼噜——唔……Lydia，你怎么把我变睡着啦……呼噜噜……', voiceId: 'l2SherryAuroraSleep' }],
-    joyce: [{ speaker: 'joyce', text: '呼噜——呼噜——唔……Lydia，我好想睡觉呀……呼噜噜……', voiceId: 'l2JoyceAuroraSleep' }],
-    friend: [{ speaker: 'friend', text: '呼噜——呼噜——唔……Lydia，你的睡美人魔法好厉害……呼噜噜……', voiceId: 'l2FriendAuroraSleep' }]
+    dad: [{ speaker: 'dad', text: '呼噜——呼噜——爸爸本来还想陪你玩一会儿呢……眼皮怎么打架啦……呼噜噜……', voiceId: 'l2DadAuroraSleep' }],
+    teacher: [{ speaker: 'teacher', text: '呼噜——呼噜——同学们乖乖午睡哦……Ms. Meng 先打个小盹……呼噜噜……', voiceId: 'l2TeacherAuroraSleep' }],
+    sarah: [{ speaker: 'sarah', text: '呼噜——呼噜——我在梦里画了一朵会打呼噜的大太阳花……呼噜噜……', voiceId: 'l2SarahAuroraSleep' }],
+    sonali: [{ speaker: 'sonali', text: '呼噜——呼噜——这朵玫瑰魔法好香好暖和……D7 教室也进入午睡时间啦……呼噜噜……', voiceId: 'l2SonaliAuroraSleep' }],
+    sherry: [{ speaker: 'sherry', text: '呼噜——呼噜——我的积木城堡还没搭完呢……怎么就钻进云朵被窝啦……呼噜噜……', voiceId: 'l2SherryAuroraSleep' }],
+    joyce: [{ speaker: 'joyce', text: '呼噜——呼噜——绘本里的小星星都在跟我说晚安啦……呼噜噜……', voiceId: 'l2JoyceAuroraSleep' }],
+    friend: [{ speaker: 'friend', text: '呼噜——呼噜——小皮球别乱跑呀……等我睡醒再接着踢……呼噜噜……', voiceId: 'l2FriendAuroraSleep' }]
   };
 
   window.LydiaGame.Content.Level2Dialogues = {

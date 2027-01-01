@@ -24,7 +24,7 @@
     const rapunzelHairTie = [
       {
         speaker: 'mom',
-        text: 'Lydia，你的头发真长啊！',
+        text: '哎呀，Lydia 的金色长发又软又滑，把妈妈裹成一只暖呼呼的金色大毛茧啦！',
         voiceId: 'l1MomRapunzelHair'
       }
     ];
@@ -32,7 +32,7 @@
     const elsaIceFreeze = [
       {
         speaker: 'mom',
-        text: 'Lydia，你的魔法好厉害，我被你冻住了！',
+        text: '呀，好凉快！妈妈变成晶莹剔透的冰公主啦，手里的便当都变成冰淇淋咯！',
         voiceId: 'l1MomElsaFreeze'
       }
     ];
@@ -40,7 +40,7 @@
     const rainbowXrayScan = [
       {
         speaker: 'mom',
-        text: '你怎么在扫描我的骨骼啊？',
+        text: '哈哈，彩虹透视眼一照，妈妈心里藏着给 Lydia 准备的小惊喜都被看光啦！',
         voiceId: 'l1MomRainbowXray'
       }
     ];
@@ -87,7 +87,7 @@
     const auroraSleep = [
       {
         speaker: 'mom',
-        text: '呼噜——呼噜——唔……Lydia，你的睡美人魔法好催眠呀……呼噜噜……',
+        text: '呼噜——呼噜——唔……妈妈刚想给 Lydia 讲睡前故事，怎么自己先被哄睡着啦……呼噜噜……',
         voiceId: 'l1MomAuroraSleep'
       }
     ];
