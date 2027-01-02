@@ -372,7 +372,7 @@
   };
 
   const LevelSpecialSleep = {
-    id: 8,
+    id: 102,
     meta: {
       numLabel: '特别关二',
       title: '✨ 魔法大草坪',
@@ -404,7 +404,7 @@
       return Meta && typeof Meta.collectVoiceIds === 'function' ? Meta.collectVoiceIds(D) : [];
     },
     getCompletionConfig: function () {
-      return { title: '魔法大草坪好玩吗？', nextLevelId: 7 };
+      return { title: '魔法大草坪好玩吗？', nextLevelId: 101 };
     },
     renderScene: Scene.render,
     onStart: onStart,

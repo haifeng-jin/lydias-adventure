@@ -769,9 +769,13 @@
     if (dom.overlaySettings) dom.overlaySettings.classList.add('is-hidden');
     if (dom.overlayComplete) dom.overlayComplete.classList.add('is-hidden');
     if (dom.overlaySkin) dom.overlaySkin.classList.add('is-hidden');
-    if (window.LydiaGame.Content && window.LydiaGame.Content.Level6ParkMinigames && typeof window.LydiaGame.Content.Level6ParkMinigames.close === 'function') {
-      window.LydiaGame.Content.Level6ParkMinigames.close();
-    } else if (dom.overlayMinigame) {
+    if (window.LydiaGame.Content) {
+      ['Level6ParkMinigames', 'Level7AirportMinigames', 'Level8FlightMinigames', 'Level9JilinMinigames'].forEach(function (k) {
+        const mgr = window.LydiaGame.Content[k];
+        if (mgr && typeof mgr.close === 'function') mgr.close();
+      });
+    }
+    if (dom.overlayMinigame) {
       dom.overlayMinigame.classList.add('is-hidden');
     }
 

@@ -1569,6 +1569,26 @@
     "hash": "89be6b6a",
     "speaker": "fanfan"
   },
+  "l6ScooterRoadArrive": {
+    "file": "l6-scooter-road-arrive.wav",
+    "hash": "d3b24e69",
+    "speaker": "lydia"
+  },
+  "l6ScooterRoadBump": {
+    "file": "l6-scooter-road-bump.wav",
+    "hash": "0614e0fc",
+    "speaker": "lydia"
+  },
+  "l6ScooterRoadGood": {
+    "file": "l6-scooter-road-good.wav",
+    "hash": "659044f7",
+    "speaker": "lydia"
+  },
+  "l6ScooterRoadStart": {
+    "file": "l6-scooter-road-start.wav",
+    "hash": "273b6be0",
+    "speaker": "lydia"
+  },
   "l6ScooterWait": {
     "file": "l6-scooter-wait.wav",
     "hash": "e350e332",
@@ -1589,10 +1609,650 @@
     "hash": "5014bc49",
     "speaker": "lydia"
   },
+  "l7AgentAurora": {
+    "file": "l7-agent-aurora.wav",
+    "hash": "532c1063",
+    "speaker": "airportAgent"
+  },
+  "l7AgentElsa": {
+    "file": "l7-agent-elsa.wav",
+    "hash": "29c388bc",
+    "speaker": "airportAgent"
+  },
+  "l7AgentRainbow": {
+    "file": "l7-agent-rainbow.wav",
+    "hash": "e1401a14",
+    "speaker": "airportAgent"
+  },
+  "l7AgentRapunzel": {
+    "file": "l7-agent-rapunzel.wav",
+    "hash": "327d596c",
+    "speaker": "airportAgent"
+  },
+  "l7ArchBeep": {
+    "file": "l7-arch-beep.wav",
+    "hash": "0cc9e82c",
+    "speaker": "dad"
+  },
+  "l7ArchPass": {
+    "file": "l7-arch-pass.wav",
+    "hash": "63dc4028",
+    "speaker": "lydia"
+  },
+  "l7BoardSuccess": {
+    "file": "l7-board-success.wav",
+    "hash": "f2007bb7",
+    "speaker": "airportAgent"
+  },
+  "l7BunnyPeek": {
+    "file": "l7-bunny-peek.wav",
+    "hash": "03a69554",
+    "speaker": "lydia"
+  },
+  "l7BunnyRescued": {
+    "file": "l7-bunny-rescued.wav",
+    "hash": "645a35f7",
+    "speaker": "lydia"
+  },
+  "l7CheckinDone": {
+    "file": "l7-checkin-done.wav",
+    "hash": "f306cdf2",
+    "speaker": "airportAgent"
+  },
+  "l7DadChat": {
+    "file": "l7-dad-chat.wav",
+    "hash": "cdc2aab2",
+    "speaker": "dad"
+  },
+  "l7FillWater": {
+    "file": "l7-fill-water.wav",
+    "hash": "6bfc8dff",
+    "speaker": "lydia"
+  },
+  "l7MgSecItem": {
+    "file": "l7-mg-sec-item.wav",
+    "hash": "59e12a7e",
+    "speaker": "lydia"
+  },
+  "l7MgSecStart": {
+    "file": "l7-mg-sec-start.wav",
+    "hash": "5584b743",
+    "speaker": "lydia"
+  },
+  "l7MgSecWin": {
+    "file": "l7-mg-sec-win.wav",
+    "hash": "37affa01",
+    "speaker": "lydia"
+  },
+  "l7MgTagOne": {
+    "file": "l7-mg-tag-one.wav",
+    "hash": "de8e9abe",
+    "speaker": "lydia"
+  },
+  "l7MgTagStart": {
+    "file": "l7-mg-tag-start.wav",
+    "hash": "e5e9ec16",
+    "speaker": "lydia"
+  },
+  "l7MgTagWin": {
+    "file": "l7-mg-tag-win.wav",
+    "hash": "3b9e79f8",
+    "speaker": "lydia"
+  },
+  "l7NeedWater": {
+    "file": "l7-need-water.wav",
+    "hash": "7f35db58",
+    "speaker": "mom"
+  },
+  "l7OfficerAurora": {
+    "file": "l7-officer-aurora.wav",
+    "hash": "d484a437",
+    "speaker": "securityOfficer"
+  },
+  "l7OfficerElsa": {
+    "file": "l7-officer-elsa.wav",
+    "hash": "f78d00f5",
+    "speaker": "securityOfficer"
+  },
+  "l7OfficerRainbow": {
+    "file": "l7-officer-rainbow.wav",
+    "hash": "b95be4dd",
+    "speaker": "securityOfficer"
+  },
+  "l7OfficerRapunzel": {
+    "file": "l7-officer-rapunzel.wav",
+    "hash": "f5198f15",
+    "speaker": "securityOfficer"
+  },
+  "l7OpenLydia": {
+    "file": "l7-open-lydia.wav",
+    "hash": "cfc0b620",
+    "speaker": "lydia"
+  },
+  "l7OpenMom": {
+    "file": "l7-open-mom.wav",
+    "hash": "b4b3dff9",
+    "speaker": "mom"
+  },
+  "l7RainbowXrayEgg": {
+    "file": "l7-rainbow-xray-egg.wav",
+    "hash": "1f61689a",
+    "speaker": "lydia"
+  },
+  "l7SecurityDone": {
+    "file": "l7-security-done.wav",
+    "hash": "eb9106c7",
+    "speaker": "securityOfficer"
+  },
+  "l7SecurityEnter": {
+    "file": "l7-security-enter.wav",
+    "hash": "46c012f2",
+    "speaker": "securityOfficer"
+  },
+  "l7WindowPlane": {
+    "file": "l7-window-plane.wav",
+    "hash": "060fc55d",
+    "speaker": "lydia"
+  },
+  "l7WrongGate": {
+    "file": "l7-wrong-gate.wav",
+    "hash": "91836a15",
+    "speaker": "lydia"
+  },
+  "l8FlAttAurora": {
+    "file": "l8-fl-att-aurora.wav",
+    "hash": "de27acb9",
+    "speaker": "flightAttendant"
+  },
+  "l8FlAttElsa": {
+    "file": "l8-fl-att-elsa.wav",
+    "hash": "74ad0bf1",
+    "speaker": "flightAttendant"
+  },
+  "l8FlAttRainbow": {
+    "file": "l8-fl-att-rainbow.wav",
+    "hash": "0b8e2c45",
+    "speaker": "flightAttendant"
+  },
+  "l8FlAttRapunzel": {
+    "file": "l8-fl-att-rapunzel.wav",
+    "hash": "263d5128",
+    "speaker": "flightAttendant"
+  },
+  "l8FlAttendantChat": {
+    "file": "l8-fl-attendant-chat.wav",
+    "hash": "1f309e94",
+    "speaker": "flightAttendant"
+  },
+  "l8FlAttendantMeal": {
+    "file": "l8-fl-attendant-meal.wav",
+    "hash": "40d8c367",
+    "speaker": "flightAttendant"
+  },
+  "l8FlBaggageIntro": {
+    "file": "l8-fl-baggage-intro.wav",
+    "hash": "e9418235",
+    "speaker": "dad"
+  },
+  "l8FlBaggageWinLydia": {
+    "file": "l8-fl-baggage-win-lydia.wav",
+    "hash": "c35725e2",
+    "speaker": "lydia"
+  },
+  "l8FlBaggageWinMom": {
+    "file": "l8-fl-baggage-win-mom.wav",
+    "hash": "8e4fa3aa",
+    "speaker": "mom"
+  },
+  "l8FlCaptainArrive": {
+    "file": "l8-fl-captain-arrive.wav",
+    "hash": "d878f75b",
+    "speaker": "captain"
+  },
+  "l8FlCaptainTakeoff": {
+    "file": "l8-fl-captain-takeoff.wav",
+    "hash": "9ec6f2b4",
+    "speaker": "lydia"
+  },
+  "l8FlCloudsDone": {
+    "file": "l8-fl-clouds-done.wav",
+    "hash": "271e9f75",
+    "speaker": "lydia"
+  },
+  "l8FlDadChat": {
+    "file": "l8-fl-dad-chat.wav",
+    "hash": "73103c8e",
+    "speaker": "dad"
+  },
+  "l8FlDadMap": {
+    "file": "l8-fl-dad-map.wav",
+    "hash": "8aaaf263",
+    "speaker": "dad"
+  },
+  "l8FlMapLydia": {
+    "file": "l8-fl-map-lydia.wav",
+    "hash": "b4863a21",
+    "speaker": "lydia"
+  },
+  "l8FlMealYum": {
+    "file": "l8-fl-meal-yum.wav",
+    "hash": "2d8e0a12",
+    "speaker": "lydia"
+  },
+  "l8FlMgBagStart": {
+    "file": "l8-fl-mg-bag-start.wav",
+    "hash": "c9c02d39",
+    "speaker": "lydia"
+  },
+  "l8FlMgBagWin": {
+    "file": "l8-fl-mg-bag-win.wav",
+    "hash": "067eeac6",
+    "speaker": "lydia"
+  },
+  "l8FlMgBagWrong": {
+    "file": "l8-fl-mg-bag-wrong.wav",
+    "hash": "2edf6f32",
+    "speaker": "lydia"
+  },
+  "l8FlMgBeltStart": {
+    "file": "l8-fl-mg-belt-start.wav",
+    "hash": "96c83dea",
+    "speaker": "lydia"
+  },
+  "l8FlMgBeltWin": {
+    "file": "l8-fl-mg-belt-win.wav",
+    "hash": "2ba5e086",
+    "speaker": "lydia"
+  },
+  "l8FlMgCloudPop": {
+    "file": "l8-fl-mg-cloud-pop.wav",
+    "hash": "d8286da7",
+    "speaker": "lydia"
+  },
+  "l8FlMgCloudStart": {
+    "file": "l8-fl-mg-cloud-start.wav",
+    "hash": "74114bbf",
+    "speaker": "lydia"
+  },
+  "l8FlMgCloudWin": {
+    "file": "l8-fl-mg-cloud-win.wav",
+    "hash": "d5762ca4",
+    "speaker": "lydia"
+  },
+  "l8FlMomChat": {
+    "file": "l8-fl-mom-chat.wav",
+    "hash": "56fdb7b6",
+    "speaker": "mom"
+  },
+  "l8FlMomSleep": {
+    "file": "l8-fl-mom-sleep.wav",
+    "hash": "dc0ae685",
+    "speaker": "mom"
+  },
+  "l8FlMomWindow": {
+    "file": "l8-fl-mom-window.wav",
+    "hash": "c12aef01",
+    "speaker": "mom"
+  },
+  "l8FlNapLydia": {
+    "file": "l8-fl-nap-lydia.wav",
+    "hash": "d82ece4a",
+    "speaker": "lydia"
+  },
+  "l8FlOpen1": {
+    "file": "l8-fl-open1.wav",
+    "hash": "0753a11a",
+    "speaker": "captain"
+  },
+  "l8FlOpen2": {
+    "file": "l8-fl-open2.wav",
+    "hash": "78e46efe",
+    "speaker": "lydia"
+  },
   "l8MagicLawnStart": {
     "file": "l8-magic-lawn-start.wav",
     "hash": "e631a920",
     "speaker": "lydia"
+  },
+  "l9BoardTrain": {
+    "file": "l9-board-train.wav",
+    "hash": "01c1f61f",
+    "speaker": "lydia"
+  },
+  "l9CabinArriveDad": {
+    "file": "l9-cabin-arrive-dad.wav",
+    "hash": "acadb661",
+    "speaker": "dad"
+  },
+  "l9CabinArriveLydia": {
+    "file": "l9-cabin-arrive-lydia.wav",
+    "hash": "e63fe0e0",
+    "speaker": "lydia"
+  },
+  "l9CoinDoneLydia": {
+    "file": "l9-coin-done-lydia.wav",
+    "hash": "8366f0b0",
+    "speaker": "lydia"
+  },
+  "l9CoinDoneMom": {
+    "file": "l9-coin-done-mom.wav",
+    "hash": "c05c13a0",
+    "speaker": "mom"
+  },
+  "l9ConductorArrive": {
+    "file": "l9-conductor-arrive.wav",
+    "hash": "55c05387",
+    "speaker": "conductor"
+  },
+  "l9ConductorAurora": {
+    "file": "l9-conductor-aurora.wav",
+    "hash": "eca1ae18",
+    "speaker": "conductor"
+  },
+  "l9ConductorCabin": {
+    "file": "l9-conductor-cabin.wav",
+    "hash": "d5d9a122",
+    "speaker": "conductor"
+  },
+  "l9ConductorElsa": {
+    "file": "l9-conductor-elsa.wav",
+    "hash": "88d6700a",
+    "speaker": "conductor"
+  },
+  "l9ConductorRainbow": {
+    "file": "l9-conductor-rainbow.wav",
+    "hash": "bb1b6b70",
+    "speaker": "conductor"
+  },
+  "l9ConductorRapunzel": {
+    "file": "l9-conductor-rapunzel.wav",
+    "hash": "c33b0961",
+    "speaker": "conductor"
+  },
+  "l9ConductorStation": {
+    "file": "l9-conductor-station.wav",
+    "hash": "80bc3d8d",
+    "speaker": "conductor"
+  },
+  "l9DadArrive": {
+    "file": "l9-dad-arrive.wav",
+    "hash": "37c646c5",
+    "speaker": "dad"
+  },
+  "l9DadCabin": {
+    "file": "l9-dad-cabin.wav",
+    "hash": "b3e40b95",
+    "speaker": "dad"
+  },
+  "l9DadJilinChat": {
+    "file": "l9-dad-jilin-chat.wav",
+    "hash": "2688c27c",
+    "speaker": "dad"
+  },
+  "l9DadStation": {
+    "file": "l9-dad-station.wav",
+    "hash": "9e106e47",
+    "speaker": "dad"
+  },
+  "l9FeastAll": {
+    "file": "l9-feast-all.wav",
+    "hash": "bfc44934",
+    "speaker": "mom"
+  },
+  "l9FeastCelebrate": {
+    "file": "l9-feast-celebrate.wav",
+    "hash": "e12b0d92",
+    "speaker": "lydia"
+  },
+  "l9FeastGrandpa": {
+    "file": "l9-feast-grandpa.wav",
+    "hash": "93e90f1f",
+    "speaker": "grandpa"
+  },
+  "l9FeastWaipo": {
+    "file": "l9-feast-waipo.wav",
+    "hash": "6455670c",
+    "speaker": "waipo"
+  },
+  "l9GateScan": {
+    "file": "l9-gate-scan.wav",
+    "hash": "d1c7a65f",
+    "speaker": "lydia"
+  },
+  "l9GiftsDoneGrandma": {
+    "file": "l9-gifts-done-grandma.wav",
+    "hash": "d1ac3631",
+    "speaker": "grandma"
+  },
+  "l9GiftsDoneLydia": {
+    "file": "l9-gifts-done-lydia.wav",
+    "hash": "e3e22c16",
+    "speaker": "lydia"
+  },
+  "l9GrandmaAurora": {
+    "file": "l9-grandma-aurora.wav",
+    "hash": "101cfe46",
+    "speaker": "grandma"
+  },
+  "l9GrandmaChat": {
+    "file": "l9-grandma-chat.wav",
+    "hash": "0e66be8a",
+    "speaker": "grandma"
+  },
+  "l9GrandmaElsa": {
+    "file": "l9-grandma-elsa.wav",
+    "hash": "c5c1f295",
+    "speaker": "grandma"
+  },
+  "l9GrandmaRainbow": {
+    "file": "l9-grandma-rainbow.wav",
+    "hash": "f0d55dca",
+    "speaker": "grandma"
+  },
+  "l9GrandmaRapunzel": {
+    "file": "l9-grandma-rapunzel.wav",
+    "hash": "dd6b7d85",
+    "speaker": "grandma"
+  },
+  "l9GrandpaAurora": {
+    "file": "l9-grandpa-aurora.wav",
+    "hash": "ba91e85b",
+    "speaker": "grandpa"
+  },
+  "l9GrandpaChat": {
+    "file": "l9-grandpa-chat.wav",
+    "hash": "cdf147c6",
+    "speaker": "grandpa"
+  },
+  "l9GrandpaElsa": {
+    "file": "l9-grandpa-elsa.wav",
+    "hash": "fba01ea6",
+    "speaker": "grandpa"
+  },
+  "l9GrandpaRainbow": {
+    "file": "l9-grandpa-rainbow.wav",
+    "hash": "7f9b6097",
+    "speaker": "grandpa"
+  },
+  "l9GrandpaRapunzel": {
+    "file": "l9-grandpa-rapunzel.wav",
+    "hash": "dfcf6097",
+    "speaker": "grandpa"
+  },
+  "l9GreetGrandma": {
+    "file": "l9-greet-grandma.wav",
+    "hash": "dc5505da",
+    "speaker": "grandma"
+  },
+  "l9GreetLydia": {
+    "file": "l9-greet-lydia.wav",
+    "hash": "5b8055c6",
+    "speaker": "lydia"
+  },
+  "l9GreetWaigong": {
+    "file": "l9-greet-waigong.wav",
+    "hash": "ab1b91b4",
+    "speaker": "waigong"
+  },
+  "l9GreetWaipo": {
+    "file": "l9-greet-waipo.wav",
+    "hash": "d782232b",
+    "speaker": "waipo"
+  },
+  "l9InspectBoard": {
+    "file": "l9-inspect-board.wav",
+    "hash": "6ffc68cc",
+    "speaker": "lydia"
+  },
+  "l9InspectRiver": {
+    "file": "l9-inspect-river.wav",
+    "hash": "7c1f5ef5",
+    "speaker": "lydia"
+  },
+  "l9JilinArrive": {
+    "file": "l9-jilin-arrive.wav",
+    "hash": "4f82b8e6",
+    "speaker": "lydia"
+  },
+  "l9MomCabin": {
+    "file": "l9-mom-cabin.wav",
+    "hash": "f525a2d8",
+    "speaker": "mom"
+  },
+  "l9MomJilinChat": {
+    "file": "l9-mom-jilin-chat.wav",
+    "hash": "08dbf315",
+    "speaker": "mom"
+  },
+  "l9MomStation": {
+    "file": "l9-mom-station.wav",
+    "hash": "778b06ea",
+    "speaker": "mom"
+  },
+  "l9NeedCoin": {
+    "file": "l9-need-coin.wav",
+    "hash": "1aa1239f",
+    "speaker": "lydia"
+  },
+  "l9NeedGate": {
+    "file": "l9-need-gate.wav",
+    "hash": "a062ea57",
+    "speaker": "lydia"
+  },
+  "l9NeedGifts": {
+    "file": "l9-need-gifts.wav",
+    "hash": "d8d65016",
+    "speaker": "lydia"
+  },
+  "l9NeedGreet": {
+    "file": "l9-need-greet.wav",
+    "hash": "f49ccbc8",
+    "speaker": "lydia"
+  },
+  "l9OpenDad": {
+    "file": "l9-open-dad.wav",
+    "hash": "456f3c77",
+    "speaker": "dad"
+  },
+  "l9OpenLydia": {
+    "file": "l9-open-lydia.wav",
+    "hash": "f534b582",
+    "speaker": "lydia"
+  },
+  "l9OpenMom": {
+    "file": "l9-open-mom.wav",
+    "hash": "c99757ea",
+    "speaker": "mom"
+  },
+  "l9RemindBoard": {
+    "file": "l9-remind-board.wav",
+    "hash": "be562484",
+    "speaker": "lydia"
+  },
+  "l9RemindCoin": {
+    "file": "l9-remind-coin.wav",
+    "hash": "ac304e6d",
+    "speaker": "lydia"
+  },
+  "l9RemindGate": {
+    "file": "l9-remind-gate.wav",
+    "hash": "9cde822c",
+    "speaker": "lydia"
+  },
+  "l9RemindGifts": {
+    "file": "l9-remind-gifts.wav",
+    "hash": "55d45914",
+    "speaker": "lydia"
+  },
+  "l9RemindGreet": {
+    "file": "l9-remind-greet.wav",
+    "hash": "610d304a",
+    "speaker": "lydia"
+  },
+  "l9RemindSnacks": {
+    "file": "l9-remind-snacks.wav",
+    "hash": "46ce51e5",
+    "speaker": "lydia"
+  },
+  "l9ReunionGreet": {
+    "file": "l9-reunion-greet.wav",
+    "hash": "b29c4959",
+    "speaker": "grandpa"
+  },
+  "l9TrainSnacks": {
+    "file": "l9-train-snacks.wav",
+    "hash": "56f9cfa7",
+    "speaker": "lydia"
+  },
+  "l9WaigongAurora": {
+    "file": "l9-waigong-aurora.wav",
+    "hash": "f5edbaeb",
+    "speaker": "waigong"
+  },
+  "l9WaigongChat": {
+    "file": "l9-waigong-chat.wav",
+    "hash": "de32ddfa",
+    "speaker": "waigong"
+  },
+  "l9WaigongElsa": {
+    "file": "l9-waigong-elsa.wav",
+    "hash": "b4ec17e0",
+    "speaker": "waigong"
+  },
+  "l9WaigongRainbow": {
+    "file": "l9-waigong-rainbow.wav",
+    "hash": "d339d6e0",
+    "speaker": "waigong"
+  },
+  "l9WaigongRapunzel": {
+    "file": "l9-waigong-rapunzel.wav",
+    "hash": "03e2efd1",
+    "speaker": "waigong"
+  },
+  "l9WaipoAurora": {
+    "file": "l9-waipo-aurora.wav",
+    "hash": "c9b98aec",
+    "speaker": "waipo"
+  },
+  "l9WaipoChat": {
+    "file": "l9-waipo-chat.wav",
+    "hash": "7e38dd7e",
+    "speaker": "waipo"
+  },
+  "l9WaipoElsa": {
+    "file": "l9-waipo-elsa.wav",
+    "hash": "15fd2279",
+    "speaker": "waipo"
+  },
+  "l9WaipoRainbow": {
+    "file": "l9-waipo-rainbow.wav",
+    "hash": "265481f8",
+    "speaker": "waipo"
+  },
+  "l9WaipoRapunzel": {
+    "file": "l9-waipo-rapunzel.wav",
+    "hash": "b5954413",
+    "speaker": "waipo"
   },
   "lydiaAlarmClock": {
     "file": "lydia-alarm-clock.wav",

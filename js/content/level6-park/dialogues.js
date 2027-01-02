@@ -29,6 +29,20 @@
       { speaker: 'lydia', text: '今天周六不坐小汽车，我要自己骑帅气的粉色滑板车去公园！', voiceId: 'l6InspectCarSat' }
     ],
 
+    // ---- ACT 2.5: SCOOTER OBSTACLE ROAD (Home -> Space Park) ----
+    scooterRoadStart: [
+      { speaker: 'lydia', text: '出发去太空公园咯！路上有小水洼和小路锥，点一下屏幕就能骑着滑板车跳过去哦！', voiceId: 'l6ScooterRoadStart' }
+    ],
+    scooterRoadGood: [
+      { speaker: 'lydia', text: '耶！跳得真高，轻松跨过去啦！', voiceId: 'l6ScooterRoadGood' }
+    ],
+    scooterRoadBump: [
+      { speaker: 'lydia', text: '哎呀，差点压到小障碍啦！下次看到它早一点点屏幕起跳哦！', voiceId: 'l6ScooterRoadBump' }
+    ],
+    scooterRoadArrive: [
+      { speaker: 'lydia', text: '太棒啦，所有障碍都跳过去啦！前面就是太空公园咯！', voiceId: 'l6ScooterRoadArrive' }
+    ],
+
     // ---- ACT 3: SPACE PARK — ARRIVAL & FRIENDS ----
     parkArrive: [
       { speaker: 'lydia', text: '太空公园到啦！快停好粉色滑板车，去跟番番和琳琳打声招呼吧！', voiceId: 'l6ParkArrive' }

@@ -9,6 +9,9 @@
       G.Content.Level4HomeDialogues,
       G.Content.Level5DreamDialogues,
       G.Content.Level6ParkDialogues,
+      G.Content.Level7AirportDialogues,
+      G.Content.Level8FlightDialogues,
+      G.Content.Level9JilinDialogues,
       G.Content.SpecialSleepDialogues
     ]);
     Meta.VOICE_MANIFEST = manifest;
@@ -30,6 +33,15 @@
     }
     if (G.Content.Level6Park) {
       G.Engine.registerLevel(G.Content.Level6Park);
+    }
+    if (G.Content.Level7Airport) {
+      G.Engine.registerLevel(G.Content.Level7Airport);
+    }
+    if (G.Content.Level8Flight) {
+      G.Engine.registerLevel(G.Content.Level8Flight);
+    }
+    if (G.Content.Level9Jilin) {
+      G.Engine.registerLevel(G.Content.Level9Jilin);
     }
     if (G.Content.LevelSpecial) {
       G.Engine.registerLevel(G.Content.LevelSpecial);

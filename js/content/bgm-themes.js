@@ -323,6 +323,24 @@
       stepDiv: 2,
       totalSteps: 64,
       notes: parkNotes
+    },
+    airport_sfo: {
+      bpm: 114,
+      stepDiv: 2,
+      totalSteps: 64,
+      notes: campusNotes
+    },
+    sky_flight: {
+      bpm: 96,
+      stepDiv: 2,
+      totalSteps: 64,
+      notes: dreamNotes
+    },
+    summer_jilin: {
+      bpm: 116,
+      stepDiv: 2,
+      totalSteps: 64,
+      notes: parkNotes
     }
   };
 })();

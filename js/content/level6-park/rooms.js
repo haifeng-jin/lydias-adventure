@@ -5,6 +5,7 @@
   const roomMapOrder = [
     { id: 'bedroom_saturday', label: '周六卧室' },
     { id: 'garage_saturday', label: '周六车库' },
+    { id: 'scooter_road', label: '小区林荫滑板车道' },
     { id: 'space_park', label: '太空公园' }
   ];
 
@@ -126,6 +127,17 @@
           faceDir: 1
         }
       ]
+    },
+
+    scooter_road: {
+      id: 'scooter_road',
+      name: '户外 · 小区林荫滑板车道',
+      shortName: '滑板车道',
+      label: '小区林荫滑板车道',
+      surface: 'asphalt',
+      walkBounds: { minX: 120, maxX: 1180 },
+      defaultSpawnX: 314,
+      hotspots: []
     },
 
     space_park: {

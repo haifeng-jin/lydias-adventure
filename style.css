@@ -515,6 +515,30 @@ body {
   background: linear-gradient(155deg, #fffdf9 0%, #e4f7f9 55%, #fcebf4 100%);
 }
 
+.level-card-l7 {
+  --card-accent: #2c6496;
+  --card-bg-end: #e4f0fb;
+  --card-border: rgba(44, 100, 150, 0.58);
+  --card-shadow: rgba(32, 74, 114, 0.25);
+  background: linear-gradient(155deg, #fffdf9 0%, #e4f1fc 55%, #fdf3e2 100%);
+}
+
+.level-card-l8 {
+  --card-accent: #3d6db5;
+  --card-bg-end: #e6effc;
+  --card-border: rgba(61, 109, 181, 0.58);
+  --card-shadow: rgba(42, 78, 134, 0.25);
+  background: linear-gradient(155deg, #fffdf9 0%, #e8f1fd 52%, #fceef4 100%);
+}
+
+.level-card-l9 {
+  --card-accent: #b8424a;
+  --card-bg-end: #fbeae8;
+  --card-border: rgba(184, 66, 74, 0.58);
+  --card-shadow: rgba(138, 46, 52, 0.25);
+  background: linear-gradient(155deg, #fffdf9 0%, #fceee9 50%, #e7f6ea 100%);
+}
+
 .level-grid-divider {
   grid-column: 1 / -1;
   display: flex;
@@ -1172,7 +1196,8 @@ body {
   }
 
   .story-card-start .story-title {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
+    font-size: 18px;
   }
 
   .story-card-complete .story-title {
@@ -1181,28 +1206,28 @@ body {
 
   .level-grid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 6px;
-    margin-bottom: 8px;
+    gap: 5px;
+    margin-bottom: 6px;
   }
 
   .level-grid-divider {
     margin: 0;
-    font-size: 10.5px;
+    font-size: 10px;
     gap: 8px;
   }
 
   .level-grid-divider span {
-    padding: 1px 8px;
+    padding: 0.5px 8px;
   }
 
   .level-card {
-    padding: 7px 7px;
-    gap: 3px;
-    border-radius: 13px;
+    padding: 5px 6px;
+    gap: 2px;
+    border-radius: 12px;
   }
 
   .level-card-title {
-    font-size: 14.5px;
+    font-size: 13px;
   }
 
   .primary-btn {

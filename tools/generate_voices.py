@@ -29,6 +29,9 @@ DIALOGUE_FILES = [
     os.path.join(PROJECT_DIR, "js", "content", "level4-home", "dialogues.js"),
     os.path.join(PROJECT_DIR, "js", "content", "level5-dream", "dialogues.js"),
     os.path.join(PROJECT_DIR, "js", "content", "level6-park", "dialogues.js"),
+    os.path.join(PROJECT_DIR, "js", "content", "level7-airport", "dialogues.js"),
+    os.path.join(PROJECT_DIR, "js", "content", "level8-flight", "dialogues.js"),
+    os.path.join(PROJECT_DIR, "js", "content", "level9-jilin", "dialogues.js"),
     os.path.join(PROJECT_DIR, "js", "content", "special-sleep", "dialogues.js"),
 ]
 
@@ -170,6 +173,51 @@ _VOICE_TABLE = {
         "Orus",
         "a friendly, warm, easygoing adult man from Hong Kong speaking Mandarin Chinese with a distinct, authentic, natural Hong Kong Cantonese accent (港普口音) while walking his white Labrador dog Miso in a neighborhood park, talking kindly to a 5-year-old girl named Lydia",
         "Speak Mandarin Chinese with a clear, warm, unmistakable Hong Kong Cantonese accent (Cantonese-inflected Mandarin cadence and intonation, friendly uncle tone). Pronounce 'Miso' and 'Lydia' naturally.",
+    ),
+    "airportAgent": (
+        "Autonoe",
+        "a cheerful, warm, polite female airport check-in and boarding gate agent at San Francisco International Airport smiling warmly at a 5-year-old girl named Lydia",
+        "Speak clear, friendly, welcoming Putonghua. Pronounce 'Lydia', 'SFO', and 'G8' naturally.",
+    ),
+    "securityOfficer": (
+        "Enceladus",
+        "a kind, reassuring, gently humorous male airport security officer talking warmly to a 5-year-old girl named Lydia and her parents",
+        "Speak clear, warm, upbeat Putonghua with friendly reassurance and light humor. Pronounce 'Lydia' naturally.",
+    ),
+    "flightAttendant": (
+        "Vindemiatrix",
+        "a gentle, sweet, smiling female airline flight attendant on a trans-Pacific flight to Beijing talking kindly to a 5-year-old girl named Lydia",
+        "Speak clear, warm, soothing Putonghua with joyful hospitality. Pronounce 'Lydia' naturally.",
+    ),
+    "captain": (
+        "Charon",
+        "a calm, warm, reassuring airline captain making a cheerful cabin PA announcement on a flight from San Francisco to Beijing",
+        "Speak clear, steady, friendly Putonghua with warm pilot gravitas.",
+    ),
+    "conductor": (
+        "Erinome",
+        "a bright, friendly, smiling female Fuxing high-speed rail train attendant traveling from Beijing to Jilin City",
+        "Speak clear, crisp, warm Putonghua with cheerful train hospitality. Pronounce 'Lydia' naturally.",
+    ),
+    "grandpa": (
+        "Algenib",
+        "a warm, jovial, loving Chinese grandfather (爷爷) in Jilin City welcoming his 5-year-old granddaughter Lydia home for summer vacation",
+        "Speak warm, affectionate, joyful Putonghua with gentle grandfatherly warmth. Pronounce 'Lydia' lovingly.",
+    ),
+    "grandma": (
+        "Gacrux",
+        "a tender, beaming, loving Chinese grandmother (奶奶) in Jilin City welcoming her 5-year-old granddaughter Lydia home for summer vacation",
+        "Speak warm, doting, cheerful Putonghua with loving grandmotherly energy. Pronounce 'Lydia' lovingly.",
+    ),
+    "waigong": (
+        "Iapetus",
+        "a gentle, smiling, affectionate Chinese maternal grandfather (姥爷) in Jilin City greeting his 5-year-old granddaughter Lydia",
+        "Speak warm, friendly, joyful Putonghua with gentle grandfatherly humor. Pronounce 'Lydia' lovingly.",
+    ),
+    "waipo": (
+        "Pulcherrima",
+        "a sweet, warm, joyful Chinese maternal grandmother (姥姥) in Jilin City greeting her 5-year-old granddaughter Lydia with summer treats",
+        "Speak warm, gentle, affectionate Putonghua with cheerful grandmotherly love. Pronounce 'Lydia' lovingly.",
     ),
 }
 

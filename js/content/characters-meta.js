@@ -183,6 +183,60 @@
       borderColor: 'rgba(71, 107, 86, 0.78)',
       cue: { freq: 233.08, dur: 0.095, vol: 0.036, type: 'sine', slideTo: 277.18 }
     },
+    airportAgent: {
+      name: '值机阿姨',
+      color: '#2c6496',
+      borderColor: 'rgba(44, 100, 150, 0.76)',
+      cue: { freq: 440.0, dur: 0.09, vol: 0.035, type: 'sine', slideTo: 523.25 }
+    },
+    securityOfficer: {
+      name: '安检叔叔',
+      color: '#3e6288',
+      borderColor: 'rgba(62, 98, 136, 0.76)',
+      cue: { freq: 261.63, dur: 0.095, vol: 0.036, type: 'sine', slideTo: 311.13 }
+    },
+    flightAttendant: {
+      name: '空乘阿姨',
+      color: '#c94c6a',
+      borderColor: 'rgba(201, 76, 106, 0.76)',
+      cue: { freq: 466.16, dur: 0.09, vol: 0.035, type: 'sine', slideTo: 554.37 }
+    },
+    captain: {
+      name: '机长广播',
+      color: '#31547c',
+      borderColor: 'rgba(49, 84, 124, 0.76)',
+      cue: { freq: 220.0, dur: 0.1, vol: 0.036, type: 'sine', slideTo: 261.63 }
+    },
+    conductor: {
+      name: '列车员阿姨',
+      color: '#a83c4c',
+      borderColor: 'rgba(168, 60, 76, 0.76)',
+      cue: { freq: 440.0, dur: 0.09, vol: 0.035, type: 'sine', slideTo: 493.88 }
+    },
+    grandpa: {
+      name: '爷爷',
+      color: '#4e738c',
+      borderColor: 'rgba(78, 115, 140, 0.78)',
+      cue: { freq: 220.0, dur: 0.1, vol: 0.036, type: 'sine', slideTo: 261.63 }
+    },
+    grandma: {
+      name: '奶奶',
+      color: '#b85c78',
+      borderColor: 'rgba(184, 92, 120, 0.78)',
+      cue: { freq: 392.0, dur: 0.095, vol: 0.035, type: 'sine', slideTo: 440.0 }
+    },
+    waigong: {
+      name: '姥爷',
+      color: '#6b7548',
+      borderColor: 'rgba(107, 117, 72, 0.78)',
+      cue: { freq: 233.08, dur: 0.1, vol: 0.036, type: 'sine', slideTo: 277.18 }
+    },
+    waipo: {
+      name: '姥姥',
+      color: '#cc6f52',
+      borderColor: 'rgba(204, 111, 82, 0.78)',
+      cue: { freq: 415.3, dur: 0.095, vol: 0.035, type: 'sine', slideTo: 466.16 }
+    },
     hint: {
       name: '小提示',
       color: '#c98c24',

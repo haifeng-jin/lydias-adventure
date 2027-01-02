@@ -374,8 +374,299 @@
     return { x: x, y: y };
   }
 
+  const SCOOTER_OBSTACLE_KINDS = ['puddle_duck', 'mini_cone', 'twig_pinecone', 'rainbow_puddle'];
+  let activeRoadPlotCtx = null;
+
+  function createScooterRoadState() {
+    return {
+      scrollX: 0,
+      speed: 195,
+      heroX: 314,
+      rideY: 596,
+      jumpActive: false,
+      jumpTimer: 0,
+      jumpDur: 1.15,
+      jumpHeight: 122,
+      jumpY: 0,
+      tilt: 0,
+      jumpBuffered: false,
+      clearedCount: 0,
+      totalTargets: 4,
+      bumpCount: 0,
+      bumpInvuln: 0,
+      bumpWobble: 0,
+      starPopTimer: 0,
+      finishing: false,
+      finishTimer: 0,
+      puffTimer: 0,
+      startedDialogue: false,
+      nextObsId: 5,
+      obstacles: [
+        { id: 1, kind: 'puddle_duck', x: 860, cleared: false, bumped: false, sparkleTimer: 0 },
+        { id: 2, kind: 'mini_cone', x: 1280, cleared: false, bumped: false, sparkleTimer: 0 },
+        { id: 3, kind: 'twig_pinecone', x: 1700, cleared: false, bumped: false, sparkleTimer: 0 },
+        { id: 4, kind: 'rainbow_puddle', x: 2120, cleared: false, bumped: false, sparkleTimer: 0 }
+      ]
+    };
+  }
+
+  function queueExtraScooterObstacle(road) {
+    let maxX = 960;
+    for (let i = 0; i < road.obstacles.length; i++) {
+      if (road.obstacles[i].x > maxX) maxX = road.obstacles[i].x;
+    }
+    const id = road.nextObsId++;
+    road.obstacles.push({
+      id: id,
+      kind: SCOOTER_OBSTACLE_KINDS[(id - 1) % SCOOTER_OBSTACLE_KINDS.length],
+      x: Math.max(1220, maxX + 420),
+      cleared: false,
+      bumped: false,
+      sparkleTimer: 0
+    });
+  }
+
+  function launchScooterJump(plotCtx, road) {
+    road.jumpActive = true;
+    road.jumpTimer = 0;
+    road.jumpBuffered = false;
+    const audio = plotCtx && plotCtx.audio;
+    if (audio) {
+      if (typeof audio.playSfx === 'function') {
+        audio.playSfx('boingJump');
+      } else if (typeof audio.playPickup === 'function') {
+        audio.playPickup();
+      }
+    }
+    if (plotCtx && typeof plotCtx.spawnPickupParticles === 'function') {
+      plotCtx.spawnPickupParticles(road.heroX, road.rideY - 12, ['#ff9ec4', '#ffe382', '#9be2f5', '#ffffff']);
+    }
+  }
+
+  function triggerScooterRoadJump(plotCtx) {
+    if (!plotCtx || !plotCtx.state || plotCtx.state.currentRoom !== 'scooter_road') return false;
+    const plot = plotCtx.state.plot;
+    const road = plot && plot.scooterRoad;
+    if (!road || road.finishing) return true;
+    if (!road.jumpActive) {
+      launchScooterJump(plotCtx, road);
+    } else if (road.jumpTimer / road.jumpDur >= 0.78) {
+      road.jumpBuffered = true;
+    }
+    return true;
+  }
+
+  function startScooterRoadFinish(plotCtx) {
+    const state = plotCtx.state;
+    const road = state && state.plot && state.plot.scooterRoad;
+    if (!road || road.finishing) return;
+    road.finishing = true;
+    road.finishTimer = 0;
+    road.clearedCount = road.totalTargets;
+    road.starPopTimer = 0.55;
+    const audio = plotCtx.audio;
+    if (audio) {
+      if (typeof audio.playPickup === 'function') audio.playPickup();
+      if (typeof audio.playSfx === 'function') audio.playSfx('scooterGlide');
+    }
+    plotCtx.spawnPickupParticles(road.heroX + 24, road.rideY - road.jumpY - 70, ['#ffe382', '#ff9ec4', '#9be2f5', '#ffffff']);
+    plotCtx.spawnPickupParticles(640, 48, ['#ffe382', '#fff7c4', '#ff9ec4', '#ffffff']);
+    plotCtx.startDialogue(getL6D().dialogues.scooterRoadArrive);
+    plotCtx.syncHud();
+  }
+
+  function enterSpaceParkFromScooterRoad(plotCtx) {
+    const state = plotCtx.state;
+    const plot = state.plot;
+    plot.scooterRoad = null;
+    activeRoadPlotCtx = null;
+    state.currentRoom = 'space_park';
+    state.lydia.x = 215;
+    state.lydia.targetX = 215;
+    state.lydia.faceDir = 1;
+    state.lydia.pendingAction = null;
+    state.lydia.animState = 'idle';
+    state.hoveredHotspotId = null;
+    plotCtx.setFadeAlpha(0);
+    syncDynamicParkHotspots(state);
+    if (!plot.parkArrived) {
+      plot.parkArrived = true;
+      plotCtx.syncHud();
+      plotCtx.startDialogue(getL6D().dialogues.parkArrive);
+    } else {
+      plotCtx.syncHud();
+    }
+  }
+
+  function stepScooterRoad(plotCtx, dt) {
+    const state = plotCtx.state;
+    const plot = state.plot;
+    if (!plot.scooterRoad) {
+      plot.scooterRoad = createScooterRoadState();
+    }
+    const road = plot.scooterRoad;
+    activeRoadPlotCtx = plotCtx;
+
+    state.lydia.faceDir = 1;
+    state.lydia.animState = 'scooter';
+    state.lydia.x = road.heroX;
+    state.lydia.targetX = road.heroX;
+
+    if (!road.startedDialogue) {
+      road.startedDialogue = true;
+      plotCtx.startDialogue(getL6D().dialogues.scooterRoadStart);
+    }
+
+    if (road.bumpInvuln > 0) road.bumpInvuln = Math.max(0, road.bumpInvuln - dt);
+    if (road.bumpWobble > 0) road.bumpWobble = Math.max(0, road.bumpWobble - dt);
+    if (road.starPopTimer > 0) road.starPopTimer = Math.max(0, road.starPopTimer - dt);
+
+    // Step smooth, floaty, kid-friendly parabolic jump arc
+    if (road.jumpActive) {
+      road.jumpTimer += dt;
+      const u = Math.min(1, road.jumpTimer / road.jumpDur);
+      road.jumpY = 4 * u * (1 - u) * road.jumpHeight;
+      if (u < 0.48) {
+        road.tilt = -0.14 * Math.sin((u / 0.48) * Math.PI * 0.5);
+      } else {
+        road.tilt = -0.14 * Math.cos(((u - 0.48) / 0.52) * Math.PI * 0.5);
+      }
+      if (u >= 1) {
+        road.jumpActive = false;
+        road.jumpTimer = 0;
+        road.jumpY = 0;
+        road.tilt = 0;
+        plotCtx.spawnPickupParticles(road.heroX + 10, road.rideY - 6, ['#ffe382', '#ffbfd8', '#ffffff']);
+        if (road.jumpBuffered && !road.finishing) {
+          launchScooterJump(plotCtx, road);
+        }
+      }
+    } else {
+      road.jumpY = 0;
+      road.tilt = 0;
+    }
+
+    // Celebratory glide off the right edge into Space Park!
+    if (road.finishing) {
+      road.finishTimer += dt;
+      road.scrollX += road.speed * 0.45 * dt;
+      if (!road.jumpActive || road.finishTimer > 0.35) {
+        road.heroX += 390 * dt;
+      }
+      road.puffTimer -= dt;
+      if (road.puffTimer <= 0) {
+        plotCtx.spawnPickupParticles(road.heroX - 36, road.rideY - road.jumpY - 14, ['#ff9ec4', '#ffe382', '#ffffff']);
+        road.puffTimer = 0.14;
+      }
+      if (road.finishTimer > 1.45) {
+        plotCtx.setFadeAlpha(Math.min(1, (road.finishTimer - 1.45) / 0.65));
+      }
+      if (road.finishTimer >= 2.15 || road.heroX > 1420) {
+        enterSpaceParkFromScooterRoad(plotCtx);
+      }
+      return true;
+    }
+
+    // Calm forward cruise & obstacle scrolling
+    road.scrollX += road.speed * dt;
+    road.puffTimer -= dt;
+    if (road.puffTimer <= 0 && !road.jumpActive) {
+      plotCtx.spawnPickupParticles(road.heroX - 42, road.rideY - 10, ['#ffbfd8', '#fff5b8']);
+      road.puffTimer = 0.42;
+    }
+
+    const D = getL6D().dialogues;
+    const audio = plotCtx.audio;
+    let remainingActive = 0;
+
+    for (let i = 0; i < road.obstacles.length; i++) {
+      const obs = road.obstacles[i];
+      obs.x -= road.speed * dt;
+      if (obs.sparkleTimer > 0) {
+        obs.sparkleTimer = Math.max(0, obs.sparkleTimer - dt);
+      }
+
+      // 1. Forgiving bump check (narrow 36px hitbox, low 28px height, generous invulnerability!)
+      if (!obs.cleared && !obs.bumped && road.bumpInvuln <= 0) {
+        if (Math.abs(obs.x - road.heroX) < 18 && road.jumpY < 28) {
+          obs.bumped = true;
+          road.bumpCount += 1;
+          road.bumpInvuln = 0.75;
+          road.bumpWobble = 0.55;
+          if (audio && typeof audio.playSfx === 'function') {
+            audio.playSfx('boingJump');
+          }
+          plotCtx.spawnPickupParticles(road.heroX + 12, road.rideY - 16, ['#ffd27d', '#ffffff']);
+
+          // Auto-clear safety net after 4 total bumps so a young child NEVER gets stuck!
+          if (road.bumpCount >= 4) {
+            startScooterRoadFinish(plotCtx);
+            return true;
+          }
+          plotCtx.startDialogue(D.scooterRoadBump);
+          queueExtraScooterObstacle(road);
+          continue;
+        }
+      }
+
+      // 2. Clean jump-over clear check!
+      if (!obs.cleared && !obs.bumped && obs.x < road.heroX - 38) {
+        obs.cleared = true;
+        obs.sparkleTimer = 0.6;
+        road.clearedCount = Math.min(road.totalTargets, road.clearedCount + 1);
+        road.starPopTimer = 0.55;
+        if (audio && typeof audio.playPickup === 'function') {
+          audio.playPickup();
+        }
+        const starX = 640 - 124 + 82 + (road.clearedCount - 1) * 44;
+        plotCtx.spawnPickupParticles(road.heroX + 10, road.rideY - road.jumpY - 62, ['#ffe382', '#ff9ec4', '#9be2f5', '#ffffff']);
+        plotCtx.spawnPickupParticles(starX, 45, ['#ffe382', '#fff7c4', '#ffffff']);
+        plotCtx.syncHud();
+
+        if (road.clearedCount >= road.totalTargets) {
+          startScooterRoadFinish(plotCtx);
+          return true;
+        }
+        if (road.clearedCount === 1 || road.clearedCount === 3) {
+          plotCtx.startDialogue(D.scooterRoadGood);
+        }
+      }
+
+      if (!obs.cleared && !obs.bumped && obs.x >= road.heroX - 38) {
+        remainingActive++;
+      }
+    }
+
+    // Prune far off-screen obstacles and ensure enough gentle obstacles remain ahead
+    road.obstacles = road.obstacles.filter(function (obs) { return obs.x > -180; });
+    const needed = road.totalTargets - road.clearedCount;
+    while (remainingActive < needed) {
+      queueExtraScooterObstacle(road);
+      remainingActive++;
+    }
+    return true;
+  }
+
+  // Optional Space / ArrowUp keyboard jump support while actively riding on scooter_road
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('keydown', function (ev) {
+      if (ev.code !== 'Space' && ev.code !== 'ArrowUp') return;
+      if (!activeRoadPlotCtx || !activeRoadPlotCtx.state) return;
+      const st = activeRoadPlotCtx.state;
+      if (st.phase !== 'playing' || st.currentRoom !== 'scooter_road') return;
+      const modals = ['overlay-start', 'overlay-settings', 'overlay-skin', 'overlay-complete', 'overlay-minigame'];
+      for (let i = 0; i < modals.length; i++) {
+        const el = typeof document !== 'undefined' ? document.getElementById(modals[i]) : null;
+        if (el && !el.classList.contains('is-hidden')) return;
+      }
+      ev.preventDefault();
+      triggerScooterRoadJump(activeRoadPlotCtx);
+    });
+  }
+
   window.LydiaGame.Content.Level6Park = {
     id: 6,
+    allowPointerDuringDialogue: true,
     evalSlidePoint: evalSlidePoint,
     meta: {
       numLabel: '第六关',
@@ -395,6 +686,7 @@
       return {
         garageVisited: false,
         parkArrived: false,
+        scooterRoad: null,
         scooterRiding: false,
         scooterTimer: 0,
         scooterPuffTimer: 0,
@@ -449,12 +741,16 @@
     },
     getMainTask: function (state) {
       const p = state.plot || {};
-      const R = getL6D().taskReminders;
+      const L6D = getL6D();
+      const R = L6D.taskReminders;
       if (state.currentRoom === 'bedroom_saturday') {
         return { id: 'l6_go_garage', label: '下楼去车库', reminder: R.l6_go_garage };
       }
       if (state.currentRoom === 'garage_saturday') {
         return { id: 'l6_ride_scooter', label: '骑粉色滑板车出发', reminder: R.l6_ride_scooter };
+      }
+      if (state.currentRoom === 'scooter_road') {
+        return { id: 'l6_scooter_road', label: '滑板车跨障碍去公园', reminder: L6D.dialogues.scooterRoadStart };
       }
       if (!p.friendsGreeted) {
         return { id: 'l6_greet_friends', label: '找番番和琳琳打招呼', reminder: R.l6_greet_friends };
@@ -481,8 +777,7 @@
         title: '第六关完成！',
         desc: 'Lydia 骑着粉色滑板车在太空公园和番番、琳琳玩了捉迷藏、太空齿轮、太阳系跳高和大滑梯，还认识了可爱的白拉布拉多 Miso 和它的主人！',
         chips: ['🛴 粉色滑板车出行', '🙈 公园捉迷藏冠军', '🐕 偶遇 Miso 与主人'],
-        nextLevelId: null,
-        showLevelSelectOnComplete: true
+        nextLevelId: 7
       };
     },
     getTimeOfDay: function () {
@@ -507,17 +802,42 @@
         : [];
     },
     renderScene: function (ctx, state, t) {
+      if (state && state.currentRoom === 'scooter_road') {
+        const RoadScene = window.LydiaGame.Scenes && window.LydiaGame.Scenes.Level6ScooterRoad;
+        if (RoadScene && typeof RoadScene.render === 'function') {
+          RoadScene.render(ctx, state, t);
+          return;
+        }
+      }
       window.LydiaGame.Scenes.Level6Park.render(ctx, state, t);
     },
     renderHero: function (ctx, state, t) {
       const C = window.LydiaGame.Constants;
       const Chars = window.LydiaGame.Art.Characters;
       const L6Scene = window.LydiaGame.Scenes.Level6Park;
+      const RoadScene = window.LydiaGame.Scenes && window.LydiaGame.Scenes.Level6ScooterRoad;
       const plot = state.plot || {};
+
+      if (state && state.currentRoom === 'scooter_road') {
+        if (RoadScene && typeof RoadScene.renderHero === 'function') {
+          RoadScene.renderHero(ctx, state, t);
+          return;
+        }
+      }
 
       if (plot.scooterRiding || plot.scooterRidingHome) {
         const dir = state.lydia.faceDir || 1;
-        // Draw Pink Scooter aligned so BOTH of Lydia's hands firmly grip the pink handlebars!
+        if (RoadScene && typeof RoadScene.drawLydiaOnPinkScooter === 'function') {
+          const Skel = window.LydiaGame.Skeleton;
+          const speech = Skel ? Skel.getSpeakerSpeech(state, 'lydia') : { mouthOpen: 0, phase: 0 };
+          RoadScene.drawLydiaOnPinkScooter(ctx, state.lydia.x, C.WALK_Y, 1.02, t, {
+            faceDir: dir,
+            skin: state.skin || 'classic',
+            jumpY: Math.abs(Math.sin((t || 0) * 10)) * 1.4,
+            speech: speech
+          });
+          return;
+        }
         ctx.save();
         L6Scene.drawPinkScooter(ctx, state.lydia.x + dir * 2, C.WALK_Y, dir, t, {
           scale: 1.18,
@@ -579,6 +899,13 @@
       Chars.drawLydia(ctx, state, t, {});
     },
     renderForeground: function (ctx, state, t) {
+      if (state && state.currentRoom === 'scooter_road') {
+        const RoadScene = window.LydiaGame.Scenes && window.LydiaGame.Scenes.Level6ScooterRoad;
+        if (RoadScene && typeof RoadScene.renderForeground === 'function') {
+          RoadScene.renderForeground(ctx, state, t);
+        }
+        return;
+      }
       if (window.LydiaGame.Scenes.Level6Park && typeof window.LydiaGame.Scenes.Level6Park.renderForeground === 'function') {
         window.LydiaGame.Scenes.Level6Park.renderForeground(ctx, state, t);
       }
@@ -589,6 +916,21 @@
         (p && (p.scooterRiding || p.scooterRidingHome || p.jumpAnimating || p.slideAnimating)) ||
         window.LydiaGame.Content.PlotHelpers.hasActiveSkinEgg(state)
       );
+    },
+    onPointerDown: function (plotCtx, pt, ev) {
+      const state = plotCtx && plotCtx.state;
+      if (!state) return false;
+      if (state.currentRoom === 'scooter_road') {
+        if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+        return triggerScooterRoadJump(plotCtx);
+      }
+      const Dialogue = window.LydiaGame.Dialogue;
+      if (Dialogue && Dialogue.isLocked(state)) {
+        if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+        Dialogue.advance(state);
+        return true;
+      }
+      return false;
     },
     onStart: function (plotCtx) {
       const D = getL6D().dialogues;
@@ -604,7 +946,18 @@
         plot.garageVisited = true;
         plotCtx.syncHud();
         plotCtx.startDialogue(D.garageEnter);
+      } else if (roomId === 'scooter_road') {
+        if (!plot.scooterRoad) {
+          plot.scooterRoad = createScooterRoadState();
+        }
+        activeRoadPlotCtx = plotCtx;
+        plotCtx.syncHud();
+        if (!plot.scooterRoad.startedDialogue) {
+          plot.scooterRoad.startedDialogue = true;
+          plotCtx.startDialogue(D.scooterRoadStart);
+        }
       } else if (roomId === 'space_park') {
+        activeRoadPlotCtx = null;
         syncDynamicParkHotspots(plotCtx.state);
         if (!plot.parkArrived) {
           plot.parkArrived = true;
@@ -618,6 +971,10 @@
       const plot = state.plot;
       const PH = window.LydiaGame.Content.PlotHelpers;
       const C = window.LydiaGame.Constants;
+
+      if (state.currentRoom === 'scooter_road') {
+        return stepScooterRoad(plotCtx, dt);
+      }
 
       if (PH.stepSkinMagicEgg(plotCtx, dt)) {
         stepMisoStroll(state, dt);
@@ -635,7 +992,7 @@
         plot.linlinPopTimer = Math.max(0, plot.linlinPopTimer - dt);
       }
 
-      // Scooter ride OUT of garage -> transitions cleanly into Space Park!
+      // Scooter ride OUT of garage -> transitions smoothly into playable Scooter Obstacle Road!
       if (plot.scooterRiding) {
         plot.scooterTimer += dt;
         state.lydia.faceDir = 1;
@@ -652,20 +1009,19 @@
         if (plot.scooterTimer >= 1.85) {
           plot.scooterRiding = false;
           plot.scooterTimer = 0;
-          state.currentRoom = 'space_park';
-          state.lydia.x = 215;
-          state.lydia.targetX = 215;
+          plot.scooterRoad = createScooterRoadState();
+          state.currentRoom = 'scooter_road';
+          state.lydia.x = plot.scooterRoad.heroX;
+          state.lydia.targetX = plot.scooterRoad.heroX;
           state.lydia.faceDir = 1;
           state.lydia.pendingAction = null;
-          state.lydia.animState = 'idle';
+          state.lydia.animState = 'scooter';
           state.hoveredHotspotId = null;
           plotCtx.setFadeAlpha(0);
-          syncDynamicParkHotspots(state);
-          if (!plot.parkArrived) {
-            plot.parkArrived = true;
-            plotCtx.syncHud();
-            plotCtx.startDialogue(getL6D().dialogues.parkArrive);
-          }
+          activeRoadPlotCtx = plotCtx;
+          plot.scooterRoad.startedDialogue = true;
+          plotCtx.syncHud();
+          plotCtx.startDialogue(getL6D().dialogues.scooterRoadStart);
         }
         return true;
       }
