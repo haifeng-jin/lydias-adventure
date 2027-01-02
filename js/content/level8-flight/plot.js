@@ -388,7 +388,7 @@
         plot.napTimer += dt;
         if (plot.napTimer >= 3.2 && !dActive) {
           beginSunriseAndBeijingTransition(plotCtx);
-        } else if (plot.napTimer >= 5.5) {
+        } else if (plot.napTimer >= 18.0) {
           beginSunriseAndBeijingTransition(plotCtx);
         }
         return true;

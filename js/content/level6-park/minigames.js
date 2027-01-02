@@ -472,9 +472,11 @@
         if (gState.completed) {
           gState.angle += dt * 4.5;
           gState.completeTimer += dt;
-          if (gState.completeTimer >= 0.95) {
+          const muted = Boolean(gState.audio && typeof gState.audio.isMuted === 'function' && gState.audio.isMuted());
+          const voiceBusy = !muted && Boolean(gState.voicePlaying || gState.queuedVoiceId);
+          if (gState.completeTimer >= 0.95 && (!voiceBusy || gState.completeTimer >= 10.0)) {
             const cb = gState.onComplete;
-            close();
+            close(false);
             if (typeof cb === 'function') cb();
           }
         }
@@ -659,6 +661,9 @@
       successTimer: 0,
       particles: [],
       lastVoiceId: null,
+      queuedVoiceId: null,
+      voicePlaying: false,
+      voiceGen: 0,
       skin: o.skin || 'classic',
       audio: o.audio || null,
       onComplete: o.onComplete || null
@@ -837,7 +842,9 @@
           }
         } else if (jState.phase === 'success') {
           jState.successTimer += dt;
-          if (jState.successTimer >= 1.05) {
+          const muted = Boolean(jState.audio && typeof jState.audio.isMuted === 'function' && jState.audio.isMuted());
+          const voiceBusy = !muted && Boolean(jState.voicePlaying);
+          if (jState.successTimer >= 1.05 && (!voiceBusy || jState.successTimer >= 10.0)) {
             const cb = jState.onComplete;
             close(false);
             if (typeof cb === 'function') cb();

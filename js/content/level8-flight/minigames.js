@@ -430,7 +430,9 @@
         }
         if (bState.completed) {
           bState.completeTimer += dt;
-          if (bState.completeTimer >= 1.35) {
+          const muted = Boolean(bState.audio && typeof bState.audio.isMuted === 'function' && bState.audio.isMuted());
+          const voiceBusy = !muted && Boolean(bState.voicePlaying);
+          if (bState.completeTimer >= 1.35 && (!voiceBusy || bState.completeTimer >= 10.0)) {
             const cb = bState.onComplete;
             close(false);
             if (typeof cb === 'function') cb();
@@ -997,7 +999,9 @@
         }
         if (cState.completed) {
           cState.completeTimer += dt;
-          if (cState.completeTimer >= 1.55) {
+          const muted = Boolean(cState.audio && typeof cState.audio.isMuted === 'function' && cState.audio.isMuted());
+          const voiceBusy = !muted && Boolean(cState.voicePlaying);
+          if (cState.completeTimer >= 1.55 && (!voiceBusy || cState.completeTimer >= 10.0)) {
             const cb = cState.onComplete;
             close(false);
             if (typeof cb === 'function') cb();
@@ -1371,7 +1375,9 @@
         }
         if (bgState.completed) {
           bgState.completeTimer += dt;
-          if (bgState.completeTimer >= 1.45) {
+          const muted = Boolean(bgState.audio && typeof bgState.audio.isMuted === 'function' && bgState.audio.isMuted());
+          const voiceBusy = !muted && Boolean(bgState.voicePlaying);
+          if (bgState.completeTimer >= 1.45 && (!voiceBusy || bgState.completeTimer >= 10.0)) {
             const cb = bgState.onComplete;
             close(false);
             if (typeof cb === 'function') cb();

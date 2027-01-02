@@ -17,21 +17,7 @@
       walkBounds: { minX: 115, maxX: 1145 },
       defaultSpawnX: 430,
       hotspots: [
-        // Peeking pink bunny ears (priority 4, appears right above suitcase zipper before rescued)
-        {
-          id: 'checkin_bunny',
-          type: 'item',
-          label: '小粉兔',
-          actionVerb: '抱出来',
-          rect: { x: 522, y: 376, w: 98, h: 112 },
-          walkTargetX: 472,
-          faceDir: 1,
-          visible: function (state) {
-            const p = state && state.plot;
-            return Boolean(p && p.bunnyPeeking && !p.bunnyRescued);
-          }
-        },
-        // Family luggage cart & suitcases on scale
+        // Family luggage cart & suitcases on scale (hidden once luggage is tagged & sent on belt)
         {
           id: 'checkin_luggage',
           type: 'action',
@@ -41,29 +27,29 @@
           walkTargetX: 446,
           faceDir: 1,
           visible: function (state) {
-            return !(state && state.plot && state.plot.checkedIn);
+            return !(state && state.plot && state.plot.luggageTagged);
           }
         },
-        // Check-in counter & baggage belt
+        // Check-in counter & baggage belt (hidden once luggage is tagged so counter taps go cleanly to the agent!)
         {
           id: 'checkin_counter',
           type: 'action',
           label: '值机柜台',
           actionVerb: '办理托运',
-          rect: { x: 650, y: 405, w: 298, h: 155 },
+          rect: { x: 650, y: 422, w: 298, h: 138 },
           walkTargetX: 625,
           faceDir: 1,
           visible: function (state) {
-            return !(state && state.plot && state.plot.checkedIn);
+            return !(state && state.plot && state.plot.luggageTagged);
           }
         },
-        // Airport check-in agent behind counter
+        // Airport check-in agent behind counter (expanded hit area covering agent & desk so boarding-pass handoff is effortless!)
         {
           id: 'checkin_agent',
           type: 'npc',
-          label: '地勤姐姐',
-          actionVerb: '打招呼',
-          rect: { x: 758, y: 292, w: 96, h: 165 },
+          label: '值机阿姨',
+          actionVerb: '领登机牌',
+          rect: { x: 706, y: 282, w: 196, h: 256 },
           walkTargetX: 668,
           faceDir: 1,
           charInRoom: ['airportAgent', 'sfo_checkin']
@@ -89,7 +75,7 @@
           faceDir: -1,
           charInRoom: ['dad', 'sfo_checkin']
         },
-        // Departure flight board SFO -> PEK · G8
+        // Departure flight board SFO -> PEK · A20
         {
           id: 'checkin_board',
           type: 'inspect',
@@ -245,12 +231,12 @@
             return !(state && state.plot && state.plot.boardingAnim);
           }
         },
-        // Three clear numbered boarding gates (G6, G7, G8)
+        // Three clear numbered boarding gates (A18, A19, A20)
         {
-          id: 'gate_g6',
+          id: 'gate_a18',
           type: 'action',
-          label: 'G6 登机口',
-          actionVerb: '看看 G6',
+          label: 'A18 登机口',
+          actionVerb: '看看 A18',
           rect: { x: 582, y: 382, w: 112, h: 168 },
           walkTargetX: 636,
           faceDir: 1,
@@ -259,10 +245,10 @@
           }
         },
         {
-          id: 'gate_g7',
+          id: 'gate_a19',
           type: 'action',
-          label: 'G7 登机口',
-          actionVerb: '看看 G7',
+          label: 'A19 登机口',
+          actionVerb: '看看 A19',
           rect: { x: 718, y: 382, w: 112, h: 168 },
           walkTargetX: 772,
           faceDir: 1,
@@ -271,9 +257,9 @@
           }
         },
         {
-          id: 'gate_g8',
+          id: 'gate_a20',
           type: 'action',
-          label: 'G8 登机口',
+          label: 'A20 登机口',
           actionVerb: '刷登机牌',
           rect: { x: 856, y: 356, w: 102, h: 228 },
           walkTargetX: 838,
@@ -282,7 +268,7 @@
             return !(state && state.plot && state.plot.boardingAnim);
           }
         },
-        // Gate Agent at G8
+        // Gate Agent at A20
         {
           id: 'gate_agent',
           type: 'npc',

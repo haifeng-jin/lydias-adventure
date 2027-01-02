@@ -398,6 +398,8 @@
       starPopTimer: 0,
       finishing: false,
       finishTimer: 0,
+      exitGlideStarted: false,
+      exitTimer: 0,
       puffTimer: 0,
       startedDialogue: false,
       nextObsId: 5,
@@ -546,22 +548,42 @@
       road.tilt = 0;
     }
 
-    // Celebratory glide off the right edge into Space Park!
+    // Celebratory cruise while arrival voice finishes, then glide off the right edge into Space Park!
     if (road.finishing) {
+      const Dialogue = window.LydiaGame.Dialogue;
+      const dActive = Dialogue ? Dialogue.isActive(state) : false;
       road.finishTimer += dt;
-      road.scrollX += road.speed * 0.45 * dt;
-      if (!road.jumpActive || road.finishTimer > 0.35) {
-        road.heroX += 390 * dt;
+      // Clear any remaining road obstacles smoothly off-left while cruising
+      for (let i = 0; i < road.obstacles.length; i++) {
+        road.obstacles[i].x -= road.speed * 0.85 * dt;
       }
+      road.obstacles = road.obstacles.filter(function (obs) { return obs.x > -180; });
+
       road.puffTimer -= dt;
       if (road.puffTimer <= 0) {
         plotCtx.spawnPickupParticles(road.heroX - 36, road.rideY - road.jumpY - 14, ['#ff9ec4', '#ffe382', '#ffffff']);
-        road.puffTimer = 0.14;
+        road.puffTimer = road.exitGlideStarted ? 0.14 : 0.28;
       }
-      if (road.finishTimer > 1.45) {
-        plotCtx.setFadeAlpha(Math.min(1, (road.finishTimer - 1.45) / 0.65));
+
+      if (!road.exitGlideStarted) {
+        // Keep Lydia happily gliding along the wooden-wall sidewalk until arrival voice finishes!
+        road.scrollX += road.speed * 0.85 * dt;
+        if (road.finishTimer >= 1.15 && (!dActive || road.finishTimer >= 12.0)) {
+          road.exitGlideStarted = true;
+          road.exitTimer = 0;
+        }
+        return true;
       }
-      if (road.finishTimer >= 2.15 || road.heroX > 1420) {
+
+      road.exitTimer += dt;
+      road.scrollX += road.speed * 0.45 * dt;
+      if (!road.jumpActive || road.exitTimer > 0.25) {
+        road.heroX += 460 * dt;
+      }
+      if (road.exitTimer > 0.45) {
+        plotCtx.setFadeAlpha(Math.min(1, (road.exitTimer - 0.45) / 0.55));
+      }
+      if (road.exitTimer >= 1.05 || road.heroX > 1420) {
         enterSpaceParkFromScooterRoad(plotCtx);
       }
       return true;
@@ -689,6 +711,8 @@
         scooterRoad: null,
         scooterRiding: false,
         scooterTimer: 0,
+        scooterFadeStarted: false,
+        scooterFadeTimer: 0,
         scooterPuffTimer: 0,
         scooterRidingHome: false,
         scooterHomeTimer: 0,
@@ -992,23 +1016,35 @@
         plot.linlinPopTimer = Math.max(0, plot.linlinPopTimer - dt);
       }
 
-      // Scooter ride OUT of garage -> transitions smoothly into playable Scooter Obstacle Road!
+      // Scooter ride OUT of garage -> waits for voice to finish before fading into Scooter Obstacle Road!
       if (plot.scooterRiding) {
+        const Dialogue = window.LydiaGame.Dialogue;
+        const dActive = Dialogue ? Dialogue.isActive(state) : false;
         plot.scooterTimer += dt;
         state.lydia.faceDir = 1;
         state.lydia.animState = 'scooter';
-        state.lydia.x += 430 * dt;
+        if (state.lydia.x < 1380) {
+          state.lydia.x += 380 * dt;
+        }
         plot.scooterPuffTimer -= dt;
-        if (plot.scooterPuffTimer <= 0) {
+        if (plot.scooterPuffTimer <= 0 && state.lydia.x < 1340) {
           plotCtx.spawnPickupParticles(state.lydia.x - 28, C.WALK_Y - 12, ['#ff9ec4', '#ffe382', '#ffffff']);
           plot.scooterPuffTimer = 0.16;
         }
-        if (plot.scooterTimer > 1.25) {
-          plotCtx.setFadeAlpha(Math.min(1, (plot.scooterTimer - 1.25) / 0.55));
+        if (!plot.scooterFadeStarted) {
+          if (plot.scooterTimer >= 1.35 && (!dActive || plot.scooterTimer >= 12.0)) {
+            plot.scooterFadeStarted = true;
+            plot.scooterFadeTimer = 0;
+          }
+          return true;
         }
-        if (plot.scooterTimer >= 1.85) {
+        plot.scooterFadeTimer += dt;
+        plotCtx.setFadeAlpha(Math.min(1, plot.scooterFadeTimer / 0.55));
+        if (plot.scooterFadeTimer >= 0.58) {
           plot.scooterRiding = false;
           plot.scooterTimer = 0;
+          plot.scooterFadeStarted = false;
+          plot.scooterFadeTimer = 0;
           plot.scooterRoad = createScooterRoadState();
           state.currentRoom = 'scooter_road';
           state.lydia.x = plot.scooterRoad.heroX;
@@ -1189,6 +1225,8 @@
         state.lydia.x = 325;
         plot.scooterRiding = true;
         plot.scooterTimer = 0;
+        plot.scooterFadeStarted = false;
+        plot.scooterFadeTimer = 0;
         plot.scooterPuffTimer = 0;
         if (audio && typeof audio.playSfx === 'function') {
           audio.playSfx('scooterGlide');

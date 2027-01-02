@@ -100,6 +100,8 @@
         gateScanned: false,
         boardingTrain: false,
         boardTimer: 0,
+        boardFadeStarted: false,
+        boardFadeTimer: 0,
         cabinVisited: false,
         trainSpeed: 180,
         coinChallengeDone: false,
@@ -261,15 +263,25 @@
         plot.trainSpeed = Math.min(350, plot.trainSpeed + dt * 52);
       }
 
-      // Boarding Fuxing train transition (Beijing Station -> Fuxing Cabin)
+      // Boarding Fuxing train transition (Beijing Station -> waits for boardTrain voice -> Fuxing Cabin)
       if (plot.boardingTrain) {
+        const Dialogue = window.LydiaGame.Dialogue;
+        const dActive = Dialogue ? Dialogue.isActive(state) : false;
         plot.boardTimer += dt;
-        if (plot.boardTimer > 0.85) {
-          plotCtx.setFadeAlpha(Math.min(1, (plot.boardTimer - 0.85) / 0.55));
+        if (!plot.boardFadeStarted) {
+          if (plot.boardTimer >= 0.85 && (!dActive || plot.boardTimer >= 12.0)) {
+            plot.boardFadeStarted = true;
+            plot.boardFadeTimer = 0;
+          }
+          return true;
         }
-        if (plot.boardTimer >= 1.45) {
+        plot.boardFadeTimer += dt;
+        plotCtx.setFadeAlpha(Math.min(1, plot.boardFadeTimer / 0.55));
+        if (plot.boardFadeTimer >= 0.58) {
           plot.boardingTrain = false;
           plot.boardTimer = 0;
+          plot.boardFadeStarted = false;
+          plot.boardFadeTimer = 0;
           moveCastToCabin(plotCtx);
           state.currentRoom = 'fuxing_cabin';
           state.visitedRooms.fuxing_cabin = true;
@@ -383,6 +395,8 @@
         state.lydia.x = 935;
         plot.boardingTrain = true;
         plot.boardTimer = 0;
+        plot.boardFadeStarted = false;
+        plot.boardFadeTimer = 0;
         if (audio && typeof audio.playSfx === 'function') {
           audio.playSfx('carStart');
         } else if (audio && typeof audio.playDoor === 'function') {

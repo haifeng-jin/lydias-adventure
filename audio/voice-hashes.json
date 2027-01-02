@@ -1609,6 +1609,11 @@
     "hash": "5014bc49",
     "speaker": "lydia"
   },
+  "l7AgentAskLuggage": {
+    "file": "l7-agent-ask-luggage.wav",
+    "hash": "67fdd5bf",
+    "speaker": "airportAgent"
+  },
   "l7AgentAurora": {
     "file": "l7-agent-aurora.wav",
     "hash": "532c1063",
@@ -1636,27 +1641,17 @@
   },
   "l7ArchPass": {
     "file": "l7-arch-pass.wav",
-    "hash": "63dc4028",
+    "hash": "70e15d00",
     "speaker": "lydia"
   },
   "l7BoardSuccess": {
     "file": "l7-board-success.wav",
-    "hash": "f2007bb7",
+    "hash": "f0d31d41",
     "speaker": "airportAgent"
-  },
-  "l7BunnyPeek": {
-    "file": "l7-bunny-peek.wav",
-    "hash": "03a69554",
-    "speaker": "lydia"
-  },
-  "l7BunnyRescued": {
-    "file": "l7-bunny-rescued.wav",
-    "hash": "645a35f7",
-    "speaker": "lydia"
   },
   "l7CheckinDone": {
     "file": "l7-checkin-done.wav",
-    "hash": "f306cdf2",
+    "hash": "a4cfb088",
     "speaker": "airportAgent"
   },
   "l7DadChat": {
@@ -1666,7 +1661,7 @@
   },
   "l7FillWater": {
     "file": "l7-fill-water.wav",
-    "hash": "6bfc8dff",
+    "hash": "87f072c9",
     "speaker": "lydia"
   },
   "l7MgSecItem": {
@@ -1698,6 +1693,11 @@
     "file": "l7-mg-tag-win.wav",
     "hash": "3b9e79f8",
     "speaker": "lydia"
+  },
+  "l7NeedBoardingPass": {
+    "file": "l7-need-boarding-pass.wav",
+    "hash": "4bbbd0f7",
+    "speaker": "airportAgent"
   },
   "l7NeedWater": {
     "file": "l7-need-water.wav",
@@ -1756,7 +1756,7 @@
   },
   "l7WrongGate": {
     "file": "l7-wrong-gate.wav",
-    "hash": "91836a15",
+    "hash": "1fff063b",
     "speaker": "lydia"
   },
   "l8FlAttAurora": {
@@ -2114,6 +2114,36 @@
     "hash": "4f82b8e6",
     "speaker": "lydia"
   },
+  "l9MgCoinStart": {
+    "file": "l9-mg-coin-start.wav",
+    "hash": "fe6e10ac",
+    "speaker": "lydia"
+  },
+  "l9MgCoinStep": {
+    "file": "l9-mg-coin-step.wav",
+    "hash": "f5d84d5d",
+    "speaker": "lydia"
+  },
+  "l9MgCoinWin": {
+    "file": "l9-mg-coin-win.wav",
+    "hash": "c094af8f",
+    "speaker": "lydia"
+  },
+  "l9MgGiftOne": {
+    "file": "l9-mg-gift-one.wav",
+    "hash": "03e6a84f",
+    "speaker": "lydia"
+  },
+  "l9MgGiftStart": {
+    "file": "l9-mg-gift-start.wav",
+    "hash": "2a7cb440",
+    "speaker": "lydia"
+  },
+  "l9MgGiftWin": {
+    "file": "l9-mg-gift-win.wav",
+    "hash": "f3a940a2",
+    "speaker": "lydia"
+  },
   "l9MomCabin": {
     "file": "l9-mom-cabin.wav",
     "hash": "f525a2d8",
@@ -2172,6 +2202,11 @@
   "l9RemindCoin": {
     "file": "l9-remind-coin.wav",
     "hash": "ac304e6d",
+    "speaker": "lydia"
+  },
+  "l9RemindFeast": {
+    "file": "l9-remind-feast.wav",
+    "hash": "910c8e8d",
     "speaker": "lydia"
   },
   "l9RemindGate": {

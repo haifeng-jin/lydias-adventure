@@ -8,14 +8,14 @@
       { speaker: 'mom', text: 'Lydia 快看，我们到旧金山国际机场啦！今天要坐大飞机飞去北京，再回吉林老家过暑假咯！', voiceId: 'l7OpenMom' },
       { speaker: 'lydia', text: '哇，好大的机场呀！爸爸妈妈，快去前面柜台托运行李拿登机牌吧！', voiceId: 'l7OpenLydia' }
     ],
-    bunnyPeek: [
-      { speaker: 'lydia', text: '咦？大行李箱拉链里怎么冒出两只粉粉的兔耳朵呀！快把小粉兔抱出来吧！', voiceId: 'l7BunnyPeek' }
+    agentAskLuggage: [
+      { speaker: 'airportAgent', text: '小朋友你好呀！先把大行李箱贴好贴纸托运，阿姨就给你打印去北京的 A20 登机牌哦！', voiceId: 'l7AgentAskLuggage' }
     ],
-    bunnyRescued: [
-      { speaker: 'lydia', text: '哈哈，抓到你啦小粉兔！你不能托运，要乖乖陪我一起坐飞机哦！', voiceId: 'l7BunnyRescued' }
+    needBoardingPass: [
+      { speaker: 'airportAgent', text: '行李托运好啦！快来柜台找阿姨领取去北京的 A20 登机牌吧！', voiceId: 'l7NeedBoardingPass' }
     ],
     checkinDone: [
-      { speaker: 'airportAgent', text: '行李托运好啦！这是去北京的 G8 登机牌，祝小朋友旅途愉快，快去右边过安检吧！', voiceId: 'l7CheckinDone' }
+      { speaker: 'airportAgent', text: '这是你们去北京的 A20 登机牌，请拿好哦！祝小朋友旅途愉快，快去右边过安检吧！', voiceId: 'l7CheckinDone' }
     ],
 
     // ---- ROOM 2: SFO SECURITY CHECKPOINT ----
@@ -29,7 +29,7 @@
       { speaker: 'dad', text: '嘀嘀嘀——哎呀黄灯响啦！哈哈，是我兜里的小硬币忘记拿出来了，再走一次！', voiceId: 'l7ArchBeep' }
     ],
     archPass: [
-      { speaker: 'lydia', text: '叮咚，绿灯亮啦！爸爸、妈妈还有我都通过安检咯，快去右边候机厅找 G8 登机口吧！', voiceId: 'l7ArchPass' }
+      { speaker: 'lydia', text: '叮咚，绿灯亮啦！爸爸、妈妈还有我都通过安检咯，快去右边候机厅找 A20 登机口吧！', voiceId: 'l7ArchPass' }
     ],
 
     // ---- ROOM 3: SFO INTERNATIONAL GATE HALL ----
@@ -40,13 +40,13 @@
       { speaker: 'mom', text: '登机前先去蓝色饮水机把小水壶接满吧，长途飞北京就能随时喝水咯！', voiceId: 'l7NeedWater' }
     ],
     fillWater: [
-      { speaker: 'lydia', text: '咕噜咕噜——蓝色饮水机帮我把水壶接满啦！现在快去找 G8 登机口吧！', voiceId: 'l7FillWater' }
+      { speaker: 'lydia', text: '咕噜咕噜——蓝色饮水机帮我把水壶接满啦！现在快去找 A20 登机口吧！', voiceId: 'l7FillWater' }
     ],
     wrongGate: [
-      { speaker: 'lydia', text: '登机牌上写的是 G8 登机口哦，再往旁边找找金色小飞机标志的 G8 吧！', voiceId: 'l7WrongGate' }
+      { speaker: 'lydia', text: '登机牌上写的是 A20 登机口哦，再往旁边找找金色小飞机标志的 A20 吧！', voiceId: 'l7WrongGate' }
     ],
     boardSuccess: [
-      { speaker: 'airportAgent', text: '嘀——绿灯亮！G8 登机牌刷好啦，欢迎登机，Lydia 一家北京见咯！', voiceId: 'l7BoardSuccess' }
+      { speaker: 'airportAgent', text: '嘀——绿灯亮！A20 登机牌刷好啦，欢迎登机，Lydia 一家北京见咯！', voiceId: 'l7BoardSuccess' }
     ],
 
     // ---- FAMILY CHAT & RAINBOW X-RAY EASTER EGG ----
@@ -86,15 +86,14 @@
 
   // Main-task voice reminders reusing exact canonical dialogue entries (zero voice bloat!)
   const taskReminders = {
-    l7_checkin_start: [dialogues.opening[1]],
-    l7_rescue_bunny: dialogues.bunnyPeek,
-    l7_tag_luggage: [minigameVoices.tagStart],
+    l7_tag_luggage: [dialogues.opening[1]],
+    l7_get_boarding_pass: dialogues.needBoardingPass,
     l7_go_security: dialogues.checkinDone,
     l7_security_scan: dialogues.securityEnter,
     l7_security_arch: dialogues.securityDone,
     l7_go_gate: dialogues.archPass,
     l7_fill_water: dialogues.needWater,
-    l7_board_g8: dialogues.wrongGate
+    l7_board_a20: dialogues.wrongGate
   };
 
   window.LydiaGame.Content.Level7AirportDialogues = {

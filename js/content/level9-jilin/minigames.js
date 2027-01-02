@@ -356,7 +356,9 @@
 
         if (cState.completed) {
           cState.completeTimer += dt;
-          if (cState.completeTimer >= 1.25) {
+          const muted = Boolean(cState.audio && typeof cState.audio.isMuted === 'function' && cState.audio.isMuted());
+          const voiceBusy = !muted && Boolean(cState.voicePlaying);
+          if (cState.completeTimer >= 1.25 && (!voiceBusy || cState.completeTimer >= 10.0)) {
             const cb = cState.onComplete;
             close(false);
             if (typeof cb === 'function') cb();
@@ -1068,7 +1070,9 @@
 
         if (gState.completed) {
           gState.completeTimer += dt;
-          if (gState.completeTimer >= 1.35) {
+          const muted = Boolean(gState.audio && typeof gState.audio.isMuted === 'function' && gState.audio.isMuted());
+          const voiceBusy = !muted && Boolean(gState.voicePlaying);
+          if (gState.completeTimer >= 1.35 && (!voiceBusy || gState.completeTimer >= 10.0)) {
             const cb = gState.onComplete;
             close(false);
             if (typeof cb === 'function') cb();

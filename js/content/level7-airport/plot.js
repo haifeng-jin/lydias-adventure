@@ -87,21 +87,18 @@
     const MG = window.LydiaGame.Content.Level7AirportMinigames;
     const audio = plotCtx.audio;
 
-    plot.pendingOpenTagMinigame = false;
     const onTagWon = function () {
-      plot.checkedIn = true;
+      plot.luggageTagged = true;
       plot.suitcaseSlideTimer = 1.55;
       if (state.characters && state.characters.airportAgent) {
-        state.characters.airportAgent.pose = 'happy';
+        state.characters.airportAgent.pose = 'wave';
       }
       if (audio && typeof audio.playPickup === 'function') {
         audio.playPickup();
       }
-      plotCtx.spawnPickupParticles(805, 420, ['#ffe382', '#6fe0f2', '#ff9ec4', '#ffffff']);
-      plotCtx.spawnPickupParticles(1168, 376, ['#44d47c', '#ffe382', '#ffffff']);
-      PH.markNormalTalkIfFirst(state, 'airportAgent');
+      plotCtx.spawnPickupParticles(805, 400, ['#ffe382', '#6fe0f2', '#ff9ec4', '#ffffff']);
       plotCtx.syncHud();
-      plotCtx.startDialogue(D.checkinDone);
+      plotCtx.startDialogue(D.needBoardingPass);
     };
 
     if (MG && typeof MG.openLuggageTagMinigame === 'function') {
@@ -150,7 +147,7 @@
     meta: {
       numLabel: '第七关',
       title: '🛫 旧金山出发',
-      desc: '暑假旅行出发！在旧金山国际机场救出偷偷躲进行李箱的小粉兔、贴好贴纸拿 G8 登机牌、过彩色 X 光机与安检门、接满饮水机温水，找到 G8 登机口飞向北京！',
+      desc: '暑假旅行出发！在旧金山国际机场给行李贴贴纸托运、找值机阿姨领 A20 登机牌、过彩色 X 光机与安检门、接满饮水机温水，找到 A20 登机口飞向北京！',
       cardClass: 'level-card-l7'
     },
     initialRoom: 'sfo_checkin',
@@ -163,9 +160,7 @@
     },
     createPlotState: function () {
       return {
-        bunnyPeeking: false,
-        bunnyRescued: false,
-        pendingOpenTagMinigame: false,
+        luggageTagged: false,
         checkedIn: false,
         suitcaseSlideTimer: 0,
         securityVisited: false,
@@ -217,14 +212,11 @@
     getMainTask: function (state) {
       const p = (state && state.plot) || {};
       const R = getL7D().taskReminders;
-      if (!p.bunnyRescued) {
-        if (p.bunnyPeeking) {
-          return { id: 'l7_rescue_bunny', label: '抱出小粉兔', reminder: R.l7_rescue_bunny };
-        }
-        return { id: 'l7_checkin_start', label: '去柜台托运行李', reminder: R.l7_checkin_start };
+      if (!p.luggageTagged) {
+        return { id: 'l7_tag_luggage', label: '去柜台贴贴纸托运行李', reminder: R.l7_tag_luggage };
       }
       if (!p.checkedIn) {
-        return { id: 'l7_tag_luggage', label: '贴行李贴纸拿登机牌', reminder: R.l7_tag_luggage };
+        return { id: 'l7_get_boarding_pass', label: '找值机阿姨领登机牌', reminder: R.l7_get_boarding_pass };
       }
       if (state.currentRoom === 'sfo_checkin') {
         return { id: 'l7_go_security', label: '去右边过安检', reminder: R.l7_go_security };
@@ -236,12 +228,12 @@
         return { id: 'l7_security_arch', label: '走过安检门', reminder: R.l7_security_arch };
       }
       if (state.currentRoom === 'sfo_security') {
-        return { id: 'l7_go_gate', label: '去候机厅找 G8', reminder: R.l7_go_gate };
+        return { id: 'l7_go_gate', label: '去候机厅找 A20', reminder: R.l7_go_gate };
       }
       if (!p.waterFilled) {
         return { id: 'l7_fill_water', label: '去蓝色饮水机接水', reminder: R.l7_fill_water };
       }
-      return { id: 'l7_board_g8', label: '去 G8 登机口登机', reminder: R.l7_board_g8 };
+      return { id: 'l7_board_a20', label: '去 A20 登机口登机', reminder: R.l7_board_a20 };
     },
     getTaskReminder: function (state) {
       const task = Level7Airport.getMainTask(state);
@@ -260,7 +252,7 @@
       return 'airport_sfo';
     },
     getInitialVoiceIds: function () {
-      return ['l7OpenMom', 'l7OpenLydia', 'l7BunnyPeek', 'l7BunnyRescued'];
+      return ['l7OpenMom', 'l7OpenLydia', 'l7AgentAskLuggage', 'l7NeedBoardingPass'];
     },
     getAllVoiceIds: function () {
       const Meta = window.LydiaGame.Content.CharactersMeta;
@@ -284,15 +276,7 @@
     },
     renderHero: function (ctx, state, t) {
       const Chars = window.LydiaGame.Art.Characters;
-      const L7Scene = window.LydiaGame.Scenes.Level7Airport;
-      const plot = (state && state.plot) || {};
       Chars.drawLydia(ctx, state, t, {});
-      // Once rescued from the suitcase, Lydia carries her adorable pink plush bunny in her arms!
-      if (plot.bunnyRescued && L7Scene && typeof L7Scene.drawPinkBunnyPlushie === 'function') {
-        const dir = state.lydia.faceDir >= 0 ? 1 : -1;
-        const bob = state.lydia.animState === 'walk' ? Math.abs(Math.sin((state.lydia.walkPhase || 0))) * 4.5 : Math.sin((t || 0) * 3.0) * 1.6;
-        L7Scene.drawPinkBunnyPlushie(ctx, state.lydia.x + dir * 24, state.lydia.y - 98 - bob, 0.72, t, {});
-      }
     },
     renderForeground: function (ctx, state, t) {
       const L7Scene = window.LydiaGame.Scenes.Level7Airport;
@@ -390,14 +374,6 @@
         }
       }
 
-      // Self-healing open of Minigame 1 right after bunny rescue dialogue clears!
-      if (plot.pendingOpenTagMinigame && !plot.checkedIn && state.currentRoom === 'sfo_checkin') {
-        if (!Dialogue || !Dialogue.isActive(state)) {
-          openLuggageMinigameFlow(plotCtx);
-          return true;
-        }
-      }
-
       // Metal Detector Arch 2-Step Comedy Animation (Dad yellow coin beep -> Green "叮咚！" family walk-through!)
       if (plot.archAnimating) {
         const dad = state.characters && state.characters.dad;
@@ -491,7 +467,7 @@
         }
       }
 
-      // Gate G8 Boarding Pass Scan & Transparent Jet Bridge Finale!
+      // Gate A20 Boarding Pass Scan & Transparent Jet Bridge Finale!
       if (plot.boardingAnim) {
         const mom = state.characters && state.characters.mom;
         const dad = state.characters && state.characters.dad;
@@ -561,73 +537,47 @@
         return;
       }
 
-      if (hs.id === 'checkin_bunny') {
-        if (!plot.bunnyRescued) {
-          plot.bunnyRescued = true;
-          plot.bunnyPeeking = false;
-          plot.pendingOpenTagMinigame = true;
-          if (audio && typeof audio.playPickup === 'function') audio.playPickup();
-          plotCtx.spawnPickupParticles(588, 434, ['#ff9ec4', '#ffe382', '#ffffff']);
-          plotCtx.syncHud();
-          plotCtx.startDialogue(D.bunnyRescued, function () {
-            if (plot.pendingOpenTagMinigame && !plot.checkedIn) {
-              openLuggageMinigameFlow(plotCtx);
-            }
-          });
-        }
-        return;
-      }
-
       if (hs.id === 'checkin_luggage' || hs.id === 'checkin_counter') {
-        if (plot.checkedIn) {
+        if (!plot.luggageTagged) {
+          openLuggageMinigameFlow(plotCtx);
+          return;
+        }
+        if (!plot.checkedIn) {
+          plot.checkedIn = true;
+          if (state.characters && state.characters.airportAgent) {
+            state.characters.airportAgent.pose = 'happy';
+          }
+          if (audio && typeof audio.playPickup === 'function') audio.playPickup();
+          plotCtx.spawnPickupParticles(805, 405, ['#ffe382', '#6fe0f2', '#ff9ec4', '#ffffff']);
+          plotCtx.spawnPickupParticles(1168, 376, ['#44d47c', '#ffe382', '#ffffff']);
+          PH.markNormalTalkIfFirst(state, 'airportAgent');
+          plotCtx.syncHud();
           plotCtx.startDialogue(D.checkinDone);
           return;
         }
-        if (!plot.bunnyPeeking && !plot.bunnyRescued) {
-          plot.bunnyPeeking = true;
-          if (audio && typeof audio.playSfx === 'function') audio.playSfx('boingJump');
-          plotCtx.spawnPickupParticles(588, 434, ['#ff9ec4', '#ffe382', '#ffffff']);
-          plotCtx.syncHud();
-          plotCtx.startDialogue(D.bunnyPeek);
-          return;
-        }
-        if (plot.bunnyPeeking && !plot.bunnyRescued) {
-          // Kid tapped luggage again while bunny is peeking — rescue it seamlessly!
-          plot.bunnyRescued = true;
-          plot.bunnyPeeking = false;
-          plot.pendingOpenTagMinigame = true;
-          if (audio && typeof audio.playPickup === 'function') audio.playPickup();
-          plotCtx.spawnPickupParticles(588, 434, ['#ff9ec4', '#ffe382', '#ffffff']);
-          plotCtx.syncHud();
-          plotCtx.startDialogue(D.bunnyRescued, function () {
-            if (plot.pendingOpenTagMinigame && !plot.checkedIn) {
-              openLuggageMinigameFlow(plotCtx);
-            }
-          });
-          return;
-        }
-        // Bunny already rescued -> open Luggage Tag Sticker Minigame!
-        openLuggageMinigameFlow(plotCtx);
+        plotCtx.startDialogue(D.checkinDone);
         return;
       }
 
       if (hs.id === 'checkin_agent') {
         const agent = state.characters && state.characters.airportAgent;
+        // Quest handoff ALWAYS takes priority after tagging luggage — never blocked by skin magic!
+        if (plot.luggageTagged && !plot.checkedIn) {
+          plot.checkedIn = true;
+          if (agent) agent.pose = 'happy';
+          if (audio && typeof audio.playPickup === 'function') audio.playPickup();
+          plotCtx.spawnPickupParticles(805, 405, ['#ffe382', '#6fe0f2', '#ff9ec4', '#ffffff']);
+          plotCtx.spawnPickupParticles(1168, 376, ['#44d47c', '#ffe382', '#ffffff']);
+          PH.markNormalTalkIfFirst(state, 'airportAgent');
+          plotCtx.syncHud();
+          plotCtx.startDialogue(D.checkinDone);
+          return;
+        }
         if (agent && tryTriggerAirportSkinTalk(plotCtx, 'airportAgent', { targetX: agent.x, targetY: 578 })) {
           return;
         }
-        if (!plot.checkedIn) {
-          if (!plot.bunnyRescued && !plot.bunnyPeeking) {
-            plot.bunnyPeeking = true;
-            if (audio && typeof audio.playSfx === 'function') audio.playSfx('boingJump');
-            plotCtx.spawnPickupParticles(588, 434, ['#ff9ec4', '#ffe382', '#ffffff']);
-            plotCtx.syncHud();
-            plotCtx.startDialogue(D.bunnyPeek);
-          } else if (plot.bunnyRescued) {
-            openLuggageMinigameFlow(plotCtx);
-          } else {
-            plotCtx.startDialogue(D.bunnyPeek);
-          }
+        if (!plot.luggageTagged) {
+          plotCtx.startDialogue(D.agentAskLuggage);
           return;
         }
         plotCtx.startDialogue(D.checkinDone);
@@ -698,14 +648,14 @@
         return;
       }
 
-      if (hs.id === 'gate_g6' || hs.id === 'gate_g7') {
+      if (hs.id === 'gate_a18' || hs.id === 'gate_a19') {
         if (audio && typeof audio.playHint === 'function') audio.playHint();
         plotCtx.spawnPickupParticles(912, 405, ['#ffe382', '#ffd54f', '#ffffff']);
         plotCtx.startDialogue(D.wrongGate);
         return;
       }
 
-      if (hs.id === 'gate_g8') {
+      if (hs.id === 'gate_a20') {
         if (!plot.waterFilled) {
           plotCtx.startDialogue(D.needWater);
           return;

@@ -493,21 +493,21 @@
     // 3. Terrazzo floor
     drawTerrazzoFloor(ctx, 520);
 
-    // 4. Overhead LED Departure Board (SFO -> PEK · G8)
+    // 4. Overhead LED Departure Board (SFO -> PEK · A20)
     P.fillStrokeRounded(ctx, 426, 118, 348, 108, 14, '#1b2c48', INK, 2.8);
     P.fillStrokeRounded(ctx, 438, 130, 324, 84, 9, '#122038', '#3c5882', 1.6);
     // Glowing golden flight route
     ctx.fillStyle = '#ffe066';
-    ctx.font = '800 30px ' + C.FONT_FAMILY;
+    ctx.font = '800 29px ' + C.FONT_FAMILY;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText('SFO ✈ PEK', 458, 162);
-    // Bright G8 gate pill
-    P.fillStrokeRounded(ctx, 666, 140, 82, 44, 10, '#f4b942', '#fff4c2', 2.0);
+    ctx.fillText('SFO ✈ PEK', 454, 162);
+    // Bright A20 gate pill
+    P.fillStrokeRounded(ctx, 660, 140, 90, 44, 10, '#f4b942', '#fff4c2', 2.0);
     ctx.fillStyle = '#1b2c48';
-    ctx.font = '900 26px ' + C.FONT_FAMILY;
+    ctx.font = '900 24px ' + C.FONT_FAMILY;
     ctx.textAlign = 'center';
-    ctx.fillText('G8', 707, 163);
+    ctx.fillText('A20', 705, 163);
     // Bottom boarding status bar (green dot + ON TIME visual bar)
     ctx.fillStyle = '#4ad67a';
     ctx.beginPath();
@@ -560,7 +560,7 @@
         state: state,
         charId: 'airportAgent',
         noShadow: true,
-        holdingBoardingPass: Boolean(plot.checkedIn),
+        holdingBoardingPass: Boolean(plot.luggageTagged),
         speech: Skel ? Skel.getSpeakerSpeech(state, 'airportAgent') : null
       });
     }
@@ -581,7 +581,7 @@
     P.fillStrokeRounded(ctx, 725, 414, 14, 10, 2, '#9aa8b8', INK, 1.6);
     // Boarding pass printer on right side
     P.fillStrokeRounded(ctx, 846, 402, 42, 22, 5, '#dce5ef', INK, 1.8);
-    if (plot.checkedIn) {
+    if (plot.luggageTagged) {
       P.fillStrokeRounded(ctx, 854, 391, 24, 13, 2, '#fff9db', INK, 1.4);
     }
 
@@ -591,17 +591,17 @@
         state: state,
         charId: 'airportAgent',
         withSkinMagic: true,
-        holdingBoardingPass: Boolean(plot.checkedIn),
+        holdingBoardingPass: Boolean(plot.luggageTagged),
         speech: Skel ? Skel.getSpeakerSpeech(state, 'airportAgent') : null
       });
     }
 
-    // 9. Luggage Scale Pad + Family Luggage Cart (2 suitcases + sneaky pink bunny!)
+    // 9. Luggage Scale Pad + Family Luggage Cart (2 neat travel suitcases ready for tagging!)
     P.fillStrokeRounded(ctx, 524, 542, 118, 22, 6, '#64748b', INK, 2.2);
     ctx.fillStyle = '#94a3b8';
     ctx.fillRect(532, 546, 102, 6);
 
-    if (!plot.checkedIn) {
+    if (!plot.luggageTagged) {
       // Chrome luggage push-cart frame
       ctx.strokeStyle = INK;
       ctx.lineWidth = 6;
@@ -627,24 +627,20 @@
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(512, 470); ctx.lineTo(512, 542); ctx.moveTo(544, 470); ctx.lineTo(544, 542); ctx.stroke();
 
-      // Suitcase 2 (big mint-blue family suitcase with zipper slightly open before bunny rescued!)
-      const wiggle = (!plot.bunnyRescued && !plot.bunnyPeeking) ? Math.sin(time * 5.0) * 1.4 : 0;
-      ctx.save();
-      ctx.translate(wiggle, 0);
+      // Suitcase 2 (big mint-blue family hardshell suitcase ready for stickers!)
       P.fillStrokeRounded(ctx, 548, 444, 84, 110, 14, '#60bee8', INK, 2.4);
-      // Zipper crack along top
-      if (!plot.bunnyRescued) {
-        ctx.fillStyle = '#25394f';
-        ctx.beginPath();
-        ctx.ellipse(588, 445, 22, 5.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Peeking adorable pink bunny ears & face popping out!
-      if (plot.bunnyPeeking && !plot.bunnyRescued) {
-        const popY = 434 + Math.sin(time * 6.5) * 3.2;
-        drawPinkBunnyPlushie(ctx, 588, popY, 1.05, time, { earsOnly: true });
-      }
-      ctx.restore();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(566, 460); ctx.lineTo(566, 538);
+      ctx.moveTo(590, 460); ctx.lineTo(590, 538);
+      ctx.moveTo(614, 460); ctx.lineTo(614, 538);
+      ctx.stroke();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(576, 444); ctx.lineTo(576, 434); ctx.lineTo(604, 434); ctx.lineTo(604, 444);
+      ctx.stroke();
     }
 
     // 10. Mom & Dad in check-in hall (with full skin-magic support!)
@@ -1087,22 +1083,22 @@
     // Lower drip grate
     P.fillStrokeRounded(ctx, 224, 524, 64, 12, 4, '#6b7d90', INK, 1.6);
 
-    // 6. Three Clear Numbered Boarding Gates: G6, G7, G8!
+    // 6. Three Clear Numbered Boarding Gates: A18, A19, A20!
     function drawMinorGate(gx, label) {
       // Standing gate sign totem
       P.fillStrokeRounded(ctx, gx + 42, 444, 18, 96, 5, '#b8c6d4', INK, 2.0);
       P.fillStrokeRounded(ctx, gx + 14, 486, 74, 58, 10, '#dce6f0', INK, 2.1);
       P.fillStrokeRounded(ctx, gx, 386, 102, 58, 12, '#285e9c', INK, 2.4);
       ctx.fillStyle = '#fffdf8';
-      ctx.font = '900 28px ' + C.FONT_FAMILY;
+      ctx.font = '900 26px ' + C.FONT_FAMILY;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(label, gx + 51, 416);
     }
-    drawMinorGate(586, 'G6');
-    drawMinorGate(722, 'G7');
+    drawMinorGate(586, 'A18');
+    drawMinorGate(722, 'A19');
 
-    // Prominent Gate G8 with Golden Airplane Badge & Optical Boarding Pass Scanner Podium!
+    // Prominent Gate A20 with Golden Airplane Badge & Optical Boarding Pass Scanner Podium!
     const g8Pulse = 0.6 + 0.4 * Math.sin(time * 4.5);
     if (plot.waterFilled && !plot.boardingAnim) {
       ctx.fillStyle = 'rgba(255, 220, 96, ' + (0.28 * g8Pulse).toFixed(3) + ')';
@@ -1110,24 +1106,24 @@
       ctx.arc(912, 414, 72, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Gate G8 sign totem
+    // Gate A20 sign totem
     P.fillStrokeRounded(ctx, 898, 434, 24, 118, 6, '#9cb0c4', INK, 2.1);
-    P.fillStrokeRounded(ctx, 854, 358, 116, 78, 14, '#1b4782', INK, 2.6);
+    P.fillStrokeRounded(ctx, 850, 358, 124, 78, 14, '#1b4782', INK, 2.6);
     ctx.strokeStyle = '#ffd54f';
     ctx.lineWidth = 3.2;
-    P.roundedRect(ctx, 860, 364, 104, 66, 10);
+    P.roundedRect(ctx, 856, 364, 112, 66, 10);
     ctx.stroke();
-    // Golden airplane badge + big G8 label
+    // Golden airplane badge + big A20 label
     ctx.fillStyle = '#ffd857';
-    ctx.font = '900 32px ' + C.FONT_FAMILY;
+    ctx.font = '900 28px ' + C.FONT_FAMILY;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('✈ G8', 912, 396);
+    ctx.fillText('✈ A20', 912, 396);
     ctx.fillStyle = '#bfe6ff';
     ctx.font = '700 13px ' + C.FONT_FAMILY;
     ctx.fillText('北京 PEK', 912, 421);
 
-    // Boarding Pass Scanner Podium right at G8
+    // Boarding Pass Scanner Podium right at A20
     P.drawShadowEllipse(ctx, 906, 566, 46, 10, 0.2);
     P.fillStrokeRounded(ctx, 868, 468, 76, 94, 10, '#e8eef5', INK, 2.3);
     ctx.fillStyle = '#244573';
@@ -1142,7 +1138,7 @@
       ctx.fill();
     }
 
-    // 7. Gate Agent at G8
+    // 7. Gate Agent at A20
     const agent = state.characters && state.characters.airportAgent;
     if (agent && agent.room === 'sfo_gate' && L7Chars) {
       L7Chars.drawAirportAgent(ctx, agent.x, C.WALK_Y, agent.faceDir, agent.pose || 'wave', time, {
@@ -1204,10 +1200,10 @@
     // Subtle visual sparkle guide on the next story hotspot (100% kid-friendly, zero reading!)
     if (!P || typeof P.drawSparkles !== 'function') return;
     if (room === 'sfo_checkin') {
-      if (plot.bunnyPeeking && !plot.bunnyRescued) {
-        P.drawSparkles(ctx, 588, 424, 42, time);
-      } else if (!plot.checkedIn) {
+      if (!plot.luggageTagged) {
         P.drawSparkles(ctx, 578, 474, 44, time);
+      } else if (!plot.checkedIn) {
+        P.drawSparkles(ctx, 805, 372, 46, time);
       } else {
         P.drawSparkles(ctx, 1168, 376, 46, time);
       }

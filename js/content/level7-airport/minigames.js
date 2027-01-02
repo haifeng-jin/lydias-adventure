@@ -737,7 +737,9 @@
             const slideU = Math.min(1, (stateObj.completeTimer - 0.55) / 0.95);
             stateObj.suitcaseSlideX = slideU * slideU * 340;
           }
-          if (stateObj.completeTimer >= 1.55) {
+          const muted = Boolean(stateObj.audio && typeof stateObj.audio.isMuted === 'function' && stateObj.audio.isMuted());
+          const voiceBusy = !muted && Boolean(stateObj.voicePlaying);
+          if (stateObj.completeTimer >= 1.55 && (!voiceBusy || stateObj.completeTimer >= 10.0)) {
             const cb = stateObj.onComplete;
             close(false);
             if (typeof cb === 'function') cb();
@@ -1118,7 +1120,9 @@
                 : ['#6ff7d2', '#ffe382', '#7cc8ff', '#ffffff']
             );
           }
-          if (stateObj.scanTimer >= 1.95) {
+          const muted = Boolean(stateObj.audio && typeof stateObj.audio.isMuted === 'function' && stateObj.audio.isMuted());
+          const voiceBusy = !muted && Boolean(stateObj.voicePlaying);
+          if (stateObj.scanTimer >= 1.95 && (!voiceBusy || stateObj.scanTimer >= 10.0)) {
             const cb = stateObj.onComplete;
             close(false);
             if (typeof cb === 'function') cb();
