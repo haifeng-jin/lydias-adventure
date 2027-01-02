@@ -17,6 +17,19 @@
       defaultSpawnX: 508,
       hotspots: [
         {
+          id: 'cozy_blanket',
+          type: 'action',
+          label: '粉色飞机小毛毯',
+          actionVerb: '盖毛毯小睡',
+          rect: { x: 386, y: 432, w: 112, h: 112 },
+          walkTargetX: 508,
+          faceDir: -1,
+          visible: function (state) {
+            const p = state && state.plot;
+            return Boolean(p && p.routeMapDone && !p.napDone && !p.napAnimating);
+          }
+        },
+        {
           id: 'lydia_seat',
           type: 'action',
           label: 'Lydia 的靠窗座位',
@@ -28,24 +41,11 @@
         {
           id: 'route_map',
           type: 'action',
-          label: '椅背航线屏幕',
+          label: '前排椅背屏幕',
           actionVerb: '看航线地图',
-          rect: { x: 222, y: 365, w: 235, h: 175 },
+          rect: { x: 184, y: 374, w: 96, h: 176 },
           walkTargetX: 508,
           faceDir: -1
-        },
-        {
-          id: 'cozy_blanket',
-          type: 'action',
-          label: '粉色飞机小毛毯',
-          actionVerb: '盖毛毯小睡',
-          rect: { x: 392, y: 438, w: 106, h: 104 },
-          walkTargetX: 508,
-          faceDir: -1,
-          visible: function (state) {
-            const p = state && state.plot;
-            return Boolean(p && p.routeMapDone && !p.napDone && !p.napAnimating);
-          }
         },
         {
           id: 'meal_cart',

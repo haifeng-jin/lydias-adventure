@@ -789,38 +789,24 @@
     // Cream headrest cap peeking on top
     P.fillStrokeRounded(ctx, -12, -178, 34, 24, 9, headCol, INK, 1.8);
 
-    // Angled side-view seatback entertainment screen (small perspective quad!)
-    ctx.save();
+    // Subtle contoured molding line on rear plastic shell (no screens visible from 3/4 side angle!)
+    ctx.strokeStyle = nightMix > 0.5 ? 'rgba(205, 220, 255, 0.22)' : 'rgba(92, 108, 128, 0.24)';
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(14, -148);
-    ctx.lineTo(34, -142);
-    ctx.lineTo(37, -104);
-    ctx.lineTo(17, -110);
-    ctx.closePath();
-    ctx.fillStyle = '#25354d';
-    ctx.fill();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.9;
+    ctx.moveTo(15, -148);
+    ctx.quadraticCurveTo(24, -112, 22, -78);
     ctx.stroke();
 
-    // Tiny glowing blue flight-map indicator screen sheen (prompts clicking for full Popup Map UI!)
-    const screenGlow = o.highlightScreen ? (0.72 + 0.28 * Math.sin((o.time || 0) * 5.2)) : 0.45;
-    ctx.fillStyle = 'rgba(84, 186, 248, ' + screenGlow.toFixed(2) + ')';
-    ctx.beginPath();
-    ctx.moveTo(16.5, -144);
-    ctx.lineTo(31.5, -139.5);
-    ctx.lineTo(34, -108.5);
-    ctx.lineTo(19, -113);
-    ctx.closePath();
-    ctx.fill();
-    // Tiny golden dot route cue on the angled screen
-    ctx.strokeStyle = '#ffe378';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(19.5, -122);
-    ctx.quadraticCurveTo(25, -132, 31, -124);
-    ctx.stroke();
-    ctx.restore();
+    // Gentle inviting golden glow ONLY on Lydia's front seatback when it's time to check the flight map!
+    if (o.highlightSeat) {
+      const pulse = 0.22 + 0.16 * Math.sin((o.time || 0) * 4.8);
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 228, 124, ' + pulse.toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.ellipse(22, -114, 28, 56, -0.06, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
     // Lower mesh seatback magazine pocket
     ctx.beginPath();
@@ -958,13 +944,60 @@
     ctx.restore();
   }
 
-  // Draws Lydia seated cleanly inside her window seat (supports all 6 skins & lip-sync!)
+  // Draws Lydia seated cleanly inside her window seat (bent sitting legs/shoes + all 6 skins & lip-sync!)
   function drawSeatedLydiaInCabin(ctx, state, seatX, seatY, scale, t) {
     const C = window.LydiaGame.Constants;
+    const INK = C.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const Rig2D = window.LydiaGame.Art.Rig2D;
     const Chars = window.LydiaGame.Art.Characters;
     if (!Chars || typeof Chars.drawLydia !== 'function') return;
 
     const plot = (state && state.plot) || {};
+    const skin = (state && state.skin) || (state && state.lydia && state.lydia.skin) || 'classic';
+
+    // Match each of Lydia's 6 skins' leg/tights and shoe colors!
+    const LEG_STYLES = {
+      classic: { legFar: '#f2ceb4', legNear: '#ffe2cb', legShade: '#e4bc9f', shoeFar: '#db6e95', shoeNear: '#f082a8', sole: '#fffdf8' },
+      wizard: { legFar: '#3c3e46', legNear: '#4b4d56', legShade: '#2f3138', shoeFar: '#4c3b66', shoeNear: '#624d82', sole: '#e8e4f0' },
+      rapunzel: { legFar: '#f2ceb4', legNear: '#ffe2cb', legShade: '#e4bc9f', shoeFar: '#9a6bb8', shoeNear: '#b584d4', sole: '#fff7fc' },
+      elsa: { legFar: '#dceff8', legNear: '#ebf6fc', legShade: '#c4dfee', shoeFar: '#5ca9d6', shoeNear: '#79c2ec', sole: '#f2fbff' },
+      rainbow: { legFar: '#f7e6cf', legNear: '#fff4e3', legShade: '#e6cfa8', shoeFar: '#e0725c', shoeNear: '#f58c76', sole: '#fffdf8' },
+      aurora: { legFar: '#efd6e0', legNear: '#fbe8f0', legShade: '#dfbecb', shoeFar: '#d15a89', shoeNear: '#ea74a3', sole: '#fff5f9' }
+    };
+    const ls = LEG_STYLES[skin] || LEG_STYLES.classic;
+
+    // 1. Seated bent legs & shoes hanging naturally over the front-left edge of her seat cushion (like Mom & Dad!)
+    ctx.save();
+    ctx.translate(seatX, seatY);
+    ctx.scale(scale, scale);
+
+    function drawSeatedKidLeg(hipX, hipY, kneeX, kneeY, footX, footY, legFill, legShade, shoeCol) {
+      if (Rig2D && typeof Rig2D.drawJointedLimb === 'function') {
+        Rig2D.drawJointedLimb(ctx, hipX, hipY, kneeX, kneeY, footX, footY, 7.6, 6.6, 5.6, legFill, legShade, INK, 2.0);
+      } else {
+        ctx.strokeStyle = legFill;
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(hipX, hipY);
+        ctx.lineTo(kneeX, kneeY);
+        ctx.lineTo(footX, footY);
+        ctx.stroke();
+      }
+      // Cute rounded storybook shoe facing left (-x)
+      P.fillStrokeRounded(ctx, footX - 18, footY - 3, 25, 13, 6, shoeCol, INK, 1.9);
+      ctx.fillStyle = ls.sole;
+      ctx.fillRect(footX - 16.5, footY + 6.2, 22, 3.0);
+    }
+
+    // Far leg (slightly forward-left) & Near leg (slightly back-right)
+    drawSeatedKidLeg(-12, -26, -46, -24, -48, 16, ls.legFar, ls.legShade, ls.shoeFar);
+    drawSeatedKidLeg(-2, -23, -36, -21, -38, 21, ls.legNear, ls.legShade, ls.shoeNear);
+    ctx.restore();
+
+    // 2. Clipped upper body + skirt/dress resting naturally ON TOP of the seat cushion!
     const seatedAnim = plot.napAnimating ? 'idle' : ((state.lydia && state.lydia.animState) || 'idle');
     const proxyState = Object.assign({}, state, {
       lydia: Object.assign({}, state.lydia, {
@@ -978,12 +1011,12 @@
     });
 
     ctx.save();
-    // Clip cleanly right at seat cushion bottom so her legs tuck naturally into the seat!
+    // Clip cleanly right at seat cushion surface so dress hem rests over her seated thighs!
     ctx.beginPath();
-    ctx.rect(seatX - 110, seatY - 260, 220, 245);
+    ctx.rect(seatX - 110, seatY - 260, 220, 240);
     ctx.clip();
 
-    ctx.translate(seatX - 4, seatY + 26);
+    ctx.translate(seatX - 4, seatY + 28);
     ctx.scale(scale, scale);
     ctx.translate(0, -C.WALK_Y);
     Chars.drawLydia(ctx, proxyState, t, {});
@@ -1195,13 +1228,13 @@
     }
 
     // 6. FRONT ROW SEATBACKS (3 staggered seats directly in front of Lydia, Mom, and Dad!)
-    //    Includes blurred geometric front passengers + angled seatback screens!
-    const highlightScreen = Boolean(plot.mealDone && !plot.routeMapDone && !plot.napAnimating);
+    //    No visible angled screens from 3/4 side view; only Lydia's front seat highlights for Route Map!
+    const highlightSeat = Boolean(plot.mealDone && !plot.routeMapDone && !plot.napAnimating);
     drawFrontSeatback(ctx, 232, 530, 0.80, {
       nightMix: nightMix,
       sunriseMix: sunriseMix,
       time: time,
-      highlightScreen: highlightScreen,
+      highlightSeat: highlightSeat,
       passengerColor: '#cbd4df',
       passengerShade: '#9aa7b8'
     });
@@ -1209,7 +1242,7 @@
       nightMix: nightMix,
       sunriseMix: sunriseMix,
       time: time,
-      highlightScreen: highlightScreen,
+      highlightSeat: false,
       passengerColor: '#decac2',
       passengerShade: '#b59d94'
     });
@@ -1217,7 +1250,7 @@
       nightMix: nightMix,
       sunriseMix: sunriseMix,
       time: time,
-      highlightScreen: highlightScreen,
+      highlightSeat: false,
       passengerColor: '#c4d4cc',
       passengerShade: '#95ab9f'
     });
@@ -1706,7 +1739,7 @@
           const cartX = Math.round(((att && att.x != null ? att.x : 1042) - 154) + 64);
           P.drawSparkles(ctx, cartX, 512, 46, time);
         } else if (plot.mealDone && !plot.routeMapDone) {
-          P.drawSparkles(ctx, 354, 460, 44, time);
+          P.drawSparkles(ctx, 248, 434, 44, time);
         } else if (plot.routeMapDone && !plot.napDone) {
           P.drawSparkles(ctx, 444, 488, 44, time);
         }
