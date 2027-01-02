@@ -666,9 +666,9 @@
   }
 
   /* =========================================================================
-   * MINIGAME 2: MAGICAL WINDOW CLOUDS (Tap 3 fluffy clouds -> Bunny, Dino, Rainbow!)
+   * MINIGAME 2: POPUP IN-FLIGHT ROUTE MAP UI (SFO -> PEK Trans-Pacific Tracker!)
    * ======================================================================= */
-  function openCloudsMinigame(opts) {
+  function openRouteMapMinigame(opts) {
     close(false);
     const o = opts || {};
     const dom = getDom();
@@ -676,16 +676,13 @@
     const ctx = dom.canvas.getContext('2d');
     const INK = (window.LydiaGame.Constants && window.LydiaGame.Constants.INK) || '#3b2e35';
     const P = window.LydiaGame.Art && window.LydiaGame.Art.Primitives;
+    const C = window.LydiaGame.Constants;
 
-    const cState = {
-      type: 'clouds',
+    const rState = {
+      type: 'routeMap',
       time: 0,
-      clouds: [
-        { id: 'bunny', baseX: 175, baseY: 162, driftR: 18, speed: 0.75, phase: 0.2, morphed: false, morphAnim: 0 },
-        { id: 'dino', baseX: 300, baseY: 256, driftR: 22, speed: 0.65, phase: 2.1, morphed: false, morphAnim: 0 },
-        { id: 'rainbow', baseX: 382, baseY: 146, driftR: 18, speed: 0.70, phase: 4.0, morphed: false, morphAnim: 0 }
-      ],
-      morphedCount: 0,
+      progress: 0.20,
+      targetProgress: 0.84,
       completed: false,
       completeTimer: 0,
       particles: [],
@@ -697,312 +694,72 @@
       onComplete: o.onComplete || null
     };
 
-    dom.overlay.dataset.game = 'clouds';
+    dom.overlay.dataset.game = 'routeMap';
     dom.overlay.classList.remove('is-hidden');
     if (dom.btnCharge) dom.btnCharge.classList.add('is-hidden');
 
-    playPromptVoice(cState.audio, 'l8FlMgCloudStart', cState, { interrupt: true });
-
-    function getCloudPos(cl) {
-      return {
-        x: cl.baseX + Math.sin(cState.time * cl.speed + cl.phase) * cl.driftR,
-        y: cl.baseY + Math.cos(cState.time * cl.speed * 1.3 + cl.phase) * 7
-      };
+    if (rState.audio && typeof rState.audio.playPickup === 'function') {
+      rState.audio.playPickup();
     }
-
-    function morphCloud(cl) {
-      if (!cl || cl.morphed || cState.completed) return;
-      cl.morphed = true;
-      cl.morphAnim = 0.01;
-      cState.morphedCount += 1;
-      const pos = getCloudPos(cl);
-      spawnConfetti(cState.particles, pos.x, pos.y, 24, ['#ffe382', '#ff9ec4', '#7ce6ff', '#b5f59e', '#ffffff']);
-      if (cState.audio) {
-        if (typeof cState.audio.playSfx === 'function') {
-          cState.audio.playSfx('dreamTransform');
-        } else if (typeof cState.audio.playPickup === 'function') {
-          cState.audio.playPickup();
-        }
-      }
-      if (cState.morphedCount >= 3) {
-        cState.completed = true;
-        cState.completeTimer = 0;
-        spawnConfetti(cState.particles, 280, 190, 34, ['#ffe382', '#ff9ec4', '#7ce6ff', '#d4a6ff', '#ffffff']);
-        playPromptVoice(cState.audio, 'l8FlMgCloudWin', cState, { interrupt: true });
-      } else {
-        playPromptVoice(cState.audio, 'l8FlMgCloudPop', cState, { interrupt: false });
-      }
-    }
+    playPromptVoice(rState.audio, 'l8FlMapLydia', rState, { interrupt: true });
 
     function onPointerDown(ev) {
-      if (cState.completed) return;
       ev.preventDefault();
       const pt = clientToCanvas(dom.canvas, ev.clientX, ev.clientY);
-      let best = null;
-      let bestDist = 82; // generous kid-friendly tap radius!
-      for (let i = 0; i < cState.clouds.length; i++) {
-        const cl = cState.clouds[i];
-        if (cl.morphed) continue;
-        const pos = getCloudPos(cl);
-        const d = Math.hypot(pt.x - pos.x, pt.y - pos.y);
-        if (d < bestDist) {
-          bestDist = d;
-          best = cl;
-        }
+      spawnConfetti(rState.particles, pt.x, pt.y, 14, ['#ffe382', '#73ccf8', '#ff9ec4', '#ffffff']);
+      if (rState.audio && typeof rState.audio.playPickup === 'function') {
+        rState.audio.playPickup();
       }
-      if (best) {
-        morphCloud(best);
-      }
+      rState.progress = Math.min(rState.targetProgress, rState.progress + 0.14);
     }
 
     function onReplayClick() {
-      playPromptVoice(cState.audio, 'l8FlMgCloudStart', cState, { interrupt: true });
+      playPromptVoice(rState.audio, 'l8FlMapLydia', rState, { interrupt: true });
     }
 
     function onCloseClick() {
+      const cb = rState.onComplete;
       close(true);
+      if (typeof cb === 'function') cb();
     }
 
     dom.canvas.addEventListener('pointerdown', onPointerDown);
     if (dom.btnReplay) dom.btnReplay.addEventListener('click', onReplayClick);
     if (dom.btnClose) dom.btnClose.addEventListener('click', onCloseClick);
 
-    function drawFluffyMarshmallowCloud(ctx, x, y, t, seed) {
-      ctx.save();
-      ctx.translate(x, y);
-      // Warm shimmer halo inviting taps
-      const pulse = 0.55 + 0.45 * Math.sin(t * 4.5 + seed);
-      const halo = ctx.createRadialGradient(0, 0, 18, 0, 0, 68);
-      halo.addColorStop(0, 'rgba(255, 250, 210, ' + (0.48 * pulse).toFixed(3) + ')');
-      halo.addColorStop(1, 'rgba(255, 250, 210, 0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(0, 0, 68, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Fluffy pillow cloud silhouette
-      ctx.fillStyle = '#fffdf9';
-      ctx.strokeStyle = '#6b94ba';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.arc(-28, 8, 22, Math.PI * 0.5, Math.PI * 1.55);
-      ctx.arc(-8, -10, 27, Math.PI * 1.05, Math.PI * 1.92);
-      ctx.arc(24, -4, 23, Math.PI * 1.25, Math.PI * 0.25);
-      ctx.arc(28, 12, 18, Math.PI * 1.75, Math.PI * 0.55);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Soft bottom cloud shadow
-      ctx.fillStyle = 'rgba(182, 216, 245, 0.42)';
-      ctx.beginPath();
-      ctx.ellipse(2, 18, 38, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Little golden sparkle star perched on cloud
-      if (P && typeof P.drawFourPointStar === 'function') {
-        P.drawFourPointStar(ctx, 28, -22, 6 + pulse * 3, '#ffe378');
-      }
-      ctx.restore();
-    }
-
-    function drawBunnyCloud(ctx, x, y, anim, t) {
-      const pop = 0.65 + 0.35 * Math.min(1, anim) + Math.sin(Math.min(1, anim) * Math.PI) * 0.16;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(pop, pop);
-      ctx.rotate(Math.sin(t * 2.8) * 0.05);
-
-      // Fluffy bunny ears
-      ctx.fillStyle = '#fffdfb';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.ellipse(-14, -34, 9.5, 22, -0.18, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(10, -35, 9.5, 22, 0.16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Pink inner ears
-      ctx.fillStyle = '#ffb5d2';
-      ctx.beginPath();
-      ctx.ellipse(-14, -33, 4.8, 13.5, -0.18, 0, Math.PI * 2);
-      ctx.ellipse(10, -34, 4.8, 13.5, 0.16, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Cotton bunny body + tail + head cloud puffs
-      ctx.fillStyle = '#fffdfb';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(32, 16, 11, 0, Math.PI * 2); // fluffy tail
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(6, 14, 30, 22, 0, 0, Math.PI * 2); // body
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(-6, -8, 25, 22, 0, 0, Math.PI * 2); // head
-      ctx.fill();
-      ctx.stroke();
-
-      // Happy smiling face & rosy cheeks
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.1;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(-14, -10, 3.6, Math.PI + 0.3, -0.3);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(2, -10, 3.6, Math.PI + 0.3, -0.3);
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255, 148, 185, 0.55)';
-      ctx.beginPath();
-      ctx.ellipse(-20, -4, 4.8, 2.8, 0, 0, Math.PI * 2);
-      ctx.ellipse(8, -4, 4.8, 2.8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#c95c78';
-      ctx.lineWidth = 1.9;
-      ctx.beginPath();
-      ctx.arc(-6, -4, 4.2, 0.15, Math.PI - 0.15);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawDinoCloud(ctx, x, y, anim, t) {
-      const pop = 0.65 + 0.35 * Math.min(1, anim) + Math.sin(Math.min(1, anim) * Math.PI) * 0.16;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(pop, pop);
-      ctx.rotate(Math.sin(t * 2.5 + 1.2) * 0.04);
-
-      // Cute mint-tinted dorsal spikes along back
-      ctx.fillStyle = '#9be8c2';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.0;
-      [[-24, -22], [-12, -28], [2, -24], [14, -14], [24, -2]].forEach(function (sp) {
-        ctx.beginPath();
-        ctx.arc(sp[0], sp[1], 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      });
-
-      // Fluffy friendly dinosaur cloud silhouette
-      ctx.fillStyle = '#f5fff9';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      // Snout & head on left, round belly, cute tail on right
-      ctx.moveTo(-42, -16);
-      ctx.bezierCurveTo(-48, -32, -22, -38, -12, -20);
-      ctx.bezierCurveTo(6, -18, 22, -4, 42, 4);
-      ctx.quadraticCurveTo(48, 12, 34, 18);
-      ctx.quadraticCurveTo(18, 28, -8, 26);
-      ctx.quadraticCurveTo(-30, 26, -34, 8);
-      ctx.quadraticCurveTo(-46, 2, -42, -16);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Cute tummy cloud patch
-      ctx.fillStyle = '#d5f7e6';
-      ctx.beginPath();
-      ctx.ellipse(-6, 12, 16, 10, 0.1, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Happy eye, rosy cheek & friendly smile
-      ctx.fillStyle = INK;
-      ctx.beginPath();
-      ctx.arc(-28, -19, 3.0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(-29, -20.2, 1.1, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255, 160, 180, 0.5)';
-      ctx.beginPath();
-      ctx.ellipse(-22, -13, 4.5, 2.6, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.9;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(-33, -12, 5.5, 0.15, Math.PI * 0.78);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawRainbowCloud(ctx, x, y, anim, t) {
-      const pop = 0.65 + 0.35 * Math.min(1, anim) + Math.sin(Math.min(1, anim) * Math.PI) * 0.15;
-      ctx.save();
-      ctx.translate(x, y + 10);
-      ctx.scale(pop, pop);
-
-      const bands = ['#ff7d7d', '#ffb35c', '#ffe46b', '#86e39b', '#73ccf8', '#a896ff'];
-      for (let i = 0; i < bands.length; i++) {
-        ctx.strokeStyle = bands[i];
-        ctx.lineWidth = 6.5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(0, 8, 54 - i * 5.8, Math.PI, 0, false);
-        ctx.stroke();
-      }
-      // Subtle outer ink rim on rainbow
-      ctx.strokeStyle = 'rgba(59, 46, 53, 0.45)';
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.arc(0, 8, 57.5, Math.PI, 0, false);
-      ctx.stroke();
-
-      // Two cute cloud puffs anchoring each rainbow foot
-      [[-46, 10], [46, 10]].forEach(function (pt) {
-        ctx.fillStyle = '#fffdf9';
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 2.0;
-        ctx.beginPath();
-        ctx.arc(pt[0] - 10, pt[1] + 2, 12, 0, Math.PI * 2);
-        ctx.arc(pt[0] + 2, pt[1] - 4, 14, 0, Math.PI * 2);
-        ctx.arc(pt[0] + 13, pt[1] + 2, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      });
-
-      // Twinkling sparkle stars around rainbow
-      if (P && typeof P.drawFourPointStar === 'function') {
-        const tw = 0.65 + 0.35 * Math.sin(t * 5.5);
-        P.drawFourPointStar(ctx, -32, -40, 7 * tw, '#fff29c');
-        P.drawFourPointStar(ctx, 36, -34, 8 * tw, '#ffe278');
-      }
-      ctx.restore();
-    }
-
     activeGame = {
-      type: 'clouds',
-      state: cState,
+      type: 'routeMap',
+      state: rState,
       time: 0,
-      _morphAll: function () {
-        for (let i = 0; i < cState.clouds.length; i++) {
-          morphCloud(cState.clouds[i]);
-        }
+      _finishRoute: function () {
+        rState.progress = rState.targetProgress;
+        rState.completed = true;
       },
       update: function (dt) {
-        cState.time += dt;
-        stepParticles(cState.particles, dt);
-        for (let i = 0; i < cState.clouds.length; i++) {
-          const cl = cState.clouds[i];
-          if (cl.morphed && cl.morphAnim < 1) {
-            cl.morphAnim = Math.min(1, cl.morphAnim + dt * 3.2);
+        rState.time += dt;
+        stepParticles(rState.particles, dt);
+
+        if (rState.progress < rState.targetProgress) {
+          rState.progress = Math.min(rState.targetProgress, rState.progress + dt * 0.25);
+          if (Math.random() < dt * 7.5) {
+            const u = rState.progress;
+            const omt = 1 - u;
+            const ax = omt * omt * 96 + 2 * omt * u * 280 + u * u * 468;
+            const ay = omt * omt * 246 + 2 * omt * u * 72 + u * u * 204;
+            spawnConfetti(rState.particles, ax, ay, 2, ['#ffe382', '#ffffff', '#9be8ff']);
           }
+        } else if (!rState.completed) {
+          rState.completed = true;
+          rState.completeTimer = 0;
+          spawnConfetti(rState.particles, 468, 204, 24, ['#ffe382', '#ff9ec4', '#73ccf8', '#ffffff']);
         }
-        if (cState.completed) {
-          cState.completeTimer += dt;
-          const muted = Boolean(cState.audio && typeof cState.audio.isMuted === 'function' && cState.audio.isMuted());
-          const voiceBusy = !muted && Boolean(cState.voicePlaying);
-          if (cState.completeTimer >= 1.55 && (!voiceBusy || cState.completeTimer >= 10.0)) {
-            const cb = cState.onComplete;
+
+        if (rState.completed) {
+          rState.completeTimer += dt;
+          const muted = Boolean(rState.audio && typeof rState.audio.isMuted === 'function' && rState.audio.isMuted());
+          const voiceBusy = !muted && Boolean(rState.voicePlaying);
+          if (rState.completeTimer >= 0.9 && (!voiceBusy || rState.completeTimer >= 10.0)) {
+            const cb = rState.onComplete;
             close(false);
             if (typeof cb === 'function') cb();
           }
@@ -1011,102 +768,212 @@
       render: function () {
         const w = dom.canvas.width;
         const h = dom.canvas.height;
-        const t = cState.time;
+        const t = rState.time;
         ctx.clearRect(0, 0, w, h);
 
-        // Warm airplane interior wall surrounding the giant oval window
-        const wallGrad = ctx.createLinearGradient(0, 0, 0, h);
-        wallGrad.addColorStop(0, '#f5efe4');
-        wallGrad.addColorStop(1, '#dfd5c5');
-        ctx.fillStyle = wallGrad;
-        ctx.fillRect(0, 0, w, h);
+        // Sleek Widebody Seatback Entertainment Tablet Bezel
+        P.fillStrokeRounded(ctx, 8, 8, w - 16, h - 16, 22, '#233552', INK, 3.0);
 
-        // Clip inside giant rounded oval window opening
+        const sx = 24;
+        const sy = 24;
+        const sw = w - 48;
+        const sh = h - 48;
+        const oceanGrad = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+        oceanGrad.addColorStop(0, '#1e69ad');
+        oceanGrad.addColorStop(0.55, '#2b82c9');
+        oceanGrad.addColorStop(1, '#1d5b96');
+        P.fillStrokeRounded(ctx, sx, sy, sw, sh, 15, oceanGrad, '#12385c', 2.2);
+
         ctx.save();
-        ctx.beginPath();
-        if (P && typeof P.roundedRect === 'function') {
-          P.roundedRect(ctx, 32, 22, w - 64, h - 44, 145);
-        } else {
-          ctx.rect(32, 22, w - 64, h - 44);
-        }
+        P.roundedRect(ctx, sx, sy, sw, sh, 15);
         ctx.clip();
 
-        // Sparkling summer high-altitude blue sky
-        const sky = ctx.createLinearGradient(0, 22, 0, h - 22);
-        sky.addColorStop(0, '#4ea6e8');
-        sky.addColorStop(0.55, '#8fd3fa');
-        sky.addColorStop(1, '#dff4ff');
-        ctx.fillStyle = sky;
-        ctx.fillRect(32, 22, w - 64, h - 44);
-
-        // Warm golden sun in upper-left sky
-        ctx.fillStyle = 'rgba(255, 244, 178, 0.36)';
-        ctx.beginPath();
-        ctx.arc(118, 86, 62, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fff0a3';
-        ctx.beginPath();
-        ctx.arc(118, 86, 30, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Soft distant cloud sea along lower horizon
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
-        for (let i = 0; i < 9; i++) {
-          const cx = 60 + i * 62 + Math.sin(t * 0.4 + i) * 8;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 1.4;
+        for (let gy = sy + 44; gy < sy + sh; gy += 48) {
           ctx.beginPath();
-          ctx.arc(cx, h - 28, 44, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(sx, gy);
+          ctx.lineTo(sx + sw, gy);
+          ctx.stroke();
+        }
+        for (let gx = sx + 64; gx < sx + sw; gx += 76) {
+          ctx.beginPath();
+          ctx.moveTo(gx, sy);
+          ctx.lineTo(gx, sy + sh);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(180, 232, 255, 0.28)';
+        ctx.lineWidth = 2.0;
+        for (let i = 0; i < 6; i++) {
+          const wx = sx + 70 + ((i * 86 + t * 14) % (sw - 120));
+          const wy = sy + 188 + (i % 3) * 42;
+          ctx.beginPath();
+          ctx.arc(wx, wy, 14, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
         }
 
-        // Sleek silver airplane wingtip visible in lower-right window corner
-        ctx.fillStyle = '#dfe7f0';
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 2.0;
+        // California / North America West Coast (left)
+        ctx.fillStyle = '#8ad17f';
+        ctx.strokeStyle = '#3f7a44';
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(w - 22, h - 78);
-        ctx.lineTo(395, h - 38);
-        ctx.lineTo(410, h - 20);
-        ctx.lineTo(w - 10, h - 18);
+        ctx.moveTo(sx - 10, sy + 74);
+        ctx.bezierCurveTo(sx + 66, sy + 88, sx + 106, sy + 168, sx + 104, sy + 236);
+        ctx.bezierCurveTo(sx + 100, sy + 286, sx + 76, sy + 324, sx - 10, sy + 340);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Draw the 3 interactive clouds / magical morphs!
-        for (let i = 0; i < cState.clouds.length; i++) {
-          const cl = cState.clouds[i];
-          const pos = getCloudPos(cl);
-          if (!cl.morphed) {
-            drawFluffyMarshmallowCloud(ctx, pos.x, pos.y, t, i * 1.9);
-          } else if (cl.id === 'bunny') {
-            drawBunnyCloud(ctx, pos.x, pos.y, cl.morphAnim, t);
-          } else if (cl.id === 'dino') {
-            drawDinoCloud(ctx, pos.x, pos.y, cl.morphAnim, t);
-          } else {
-            drawRainbowCloud(ctx, pos.x, pos.y, cl.morphAnim, t);
-          }
+        // China / East Asia landmass (right)
+        ctx.fillStyle = '#92d684';
+        ctx.beginPath();
+        ctx.moveTo(sx + sw + 10, sy + 52);
+        ctx.bezierCurveTo(sx + sw - 92, sy + 64, sx + sw - 128, sy + 148, sx + sw - 118, sy + 224);
+        ctx.bezierCurveTo(sx + sw - 108, sy + 288, sx + sw - 70, sy + 324, sx + sw + 10, sy + 340);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        if (P && typeof P.drawCloud === 'function') {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+          P.drawCloud(ctx, sx + 160 + Math.sin(t * 0.7) * 16, sy + 92, 0.65);
+          P.drawCloud(ctx, sx + 345 + Math.cos(t * 0.6) * 14, sy + 272, 0.58);
         }
 
-        drawParticles(ctx, cState.particles);
-        ctx.restore(); // end window clip
+        // Curved Golden Trans-Pacific Flight Path (SFO -> PEK)
+        const p0x = 96;
+        const p0y = 246;
+        const pcx = 280;
+        const pcy = 72;
+        const p2x = 468;
+        const p2y = 204;
 
-        // Sculpted cream airplane window frame bezel
+        ctx.strokeStyle = 'rgba(255, 240, 175, 0.55)';
+        ctx.lineWidth = 4.0;
+        ctx.setLineDash([10, 8]);
+        ctx.beginPath();
+        ctx.moveTo(p0x, p0y);
+        ctx.quadraticCurveTo(pcx, pcy, p2x, p2y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const u = rState.progress;
+        ctx.strokeStyle = '#ffe066';
+        ctx.lineWidth = 5.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        const steps = 28;
+        for (let i = 0; i <= steps; i++) {
+          const s = (u * i) / steps;
+          const om = 1 - s;
+          const px = om * om * p0x + 2 * om * s * pcx + s * s * p2x;
+          const py = om * om * p0y + 2 * om * s * pcy + s * s * p2y;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // SFO Origin Pin & Pill Label
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(p0x, p0y, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        P.fillStrokeRounded(ctx, p0x - 42, p0y + 16, 84, 28, 10, '#fffaf0', INK, 2.0);
+        ctx.fillStyle = '#233552';
+        ctx.font = '800 14px ' + (C ? C.FONT_FAMILY : 'sans-serif');
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('旧金山 SFO', p0x, p0y + 30);
+
+        // Beijing PEK Destination Star Pin & Pill Label
+        const starPulse = 1 + Math.sin(t * 5.0) * 0.12;
         ctx.save();
-        if (P && typeof P.roundedRect === 'function') {
-          P.roundedRect(ctx, 32, 22, w - 64, h - 44, 145);
-          ctx.strokeStyle = '#c8bfb0';
-          ctx.lineWidth = 14;
-          ctx.stroke();
-          P.roundedRect(ctx, 32, 22, w - 64, h - 44, 145);
-          ctx.strokeStyle = INK;
-          ctx.lineWidth = 3.0;
-          ctx.stroke();
-        }
+        ctx.translate(p2x, p2y);
+        ctx.scale(starPulse, starPulse);
+        drawStarShape(ctx, 0, 0, 16, 7.5);
+        ctx.fillStyle = '#ffd94a';
+        ctx.strokeStyle = '#c43e36';
+        ctx.lineWidth = 2.2;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        P.fillStrokeRounded(ctx, p2x - 42, p2y + 20, 84, 28, 10, '#d94b40', INK, 2.0);
+        ctx.fillStyle = '#fff8dc';
+        ctx.font = '800 14px ' + (C ? C.FONT_FAMILY : 'sans-serif');
+        ctx.fillText('北京 PEK', p2x, p2y + 34);
+
+        // Animated Crisp Storybook Airliner cruising along the arc!
+        const omt = 1 - u;
+        const ax = omt * omt * p0x + 2 * omt * u * pcx + u * u * p2x;
+        const ay = omt * omt * p0y + 2 * omt * u * pcy + u * u * p2y;
+        const tx = 2 * omt * (pcx - p0x) + 2 * u * (p2x - pcx);
+        const ty = 2 * omt * (pcy - p0y) + 2 * u * (p2y - pcy);
+        const ang = Math.atan2(ty, tx);
+
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(ang);
+        const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 32);
+        halo.addColorStop(0, 'rgba(255, 246, 178, 0.72)');
+        halo.addColorStop(1, 'rgba(255, 246, 178, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, 32, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#5bb8f5';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(4, -3);
+        ctx.lineTo(-10, -21);
+        ctx.lineTo(-1, -20);
+        ctx.lineTo(10, -3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(4, 3);
+        ctx.lineTo(-10, 21);
+        ctx.lineTo(-1, 20);
+        ctx.lineTo(10, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#e85d52';
+        ctx.beginPath();
+        ctx.moveTo(-14, -2);
+        ctx.lineTo(-22, -11);
+        ctx.lineTo(-12, -10);
+        ctx.lineTo(-9, -2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(2, 0, 21, 7.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#2d5c8c';
+        ctx.beginPath();
+        ctx.ellipse(14, -1.5, 4.5, 2.5, 0.12, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
 
-        // Top-right 3 Star Progress Badges (zero text!)
-        for (let s = 0; s < 3; s++) {
-          drawStarBadge(ctx, 418 + s * 46, 48, 17, s < cState.morphedCount, t + s * 0.4, INK);
+        // Top progress bar pill inside tablet
+        P.fillStrokeRounded(ctx, 130, 38, 300, 24, 12, 'rgba(18, 42, 74, 0.72)', '#6ec8f5', 1.8);
+        const pct = Math.min(1, u / rState.targetProgress);
+        if (pct > 0.02) {
+          P.fillStrokeRounded(ctx, 134, 42, Math.max(18, 292 * pct), 16, 8, '#ffe066', INK, 1.2);
         }
+
+        drawParticles(ctx, rState.particles);
+        ctx.restore();
       },
       teardown: function () {
         dom.canvas.removeEventListener('pointerdown', onPointerDown);
@@ -1119,7 +986,7 @@
   }
 
   /* =========================================================================
-   * MINIGAME 3: BEIJING BAGGAGE CAROUSEL (Tap family star+bunny suitcase!)
+   * MINIGAME 3: BEIJING BAGGAGE CAROUSEL (Matches Level 7 Airplane+Panda Suitcase!)
    * ======================================================================= */
   function openBaggageCarouselMinigame(opts) {
     close(false);
@@ -1136,12 +1003,12 @@
     const RY = 86;
 
     const SUITCASES = [
-      { id: 'target', isTarget: true, body: '#f7a08b', shade: '#e07d68', trim: '#fff4e0', angleOff: 0.45, wobble: 0 },
-      { id: 'mint', isTarget: false, body: '#7fd1b9', shade: '#5db39a', trim: '#eefcf7', pattern: 'stripe', angleOff: 1.50, wobble: 0 },
-      { id: 'sky', isTarget: false, body: '#7ab8e8', shade: '#5694c7', trim: '#e8f5ff', pattern: 'straps', angleOff: 2.55, wobble: 0 },
+      { id: 'target', isTarget: true, body: '#59b9e6', shade: '#3e98ca', trim: '#eef8ff', angleOff: 0.45, wobble: 0 },
+      { id: 'coral', isTarget: false, body: '#f28b82', shade: '#d46b62', trim: '#fff4e0', pattern: 'stripe', angleOff: 1.50, wobble: 0 },
+      { id: 'mint', isTarget: false, body: '#7fd1b9', shade: '#5db39a', trim: '#eefcf7', pattern: 'straps', angleOff: 2.55, wobble: 0 },
       { id: 'yellow', isTarget: false, body: '#f5d262', shade: '#dbb13c', trim: '#fff8db', pattern: 'dots', angleOff: 3.60, wobble: 0 },
       { id: 'lavender', isTarget: false, body: '#b79ae0', shade: '#9273bf', trim: '#f5eeff', pattern: 'tag', angleOff: 4.65, wobble: 0 },
-      { id: 'teal', isTarget: false, body: '#58b4c4', shade: '#3c91a1', trim: '#e5f9fc', pattern: 'stripe', angleOff: 5.70, wobble: 0 }
+      { id: 'orange', isTarget: false, body: '#f5a65b', shade: '#d6843c', trim: '#fff3e0', pattern: 'stripe', angleOff: 5.70, wobble: 0 }
     ];
 
     const bgState = {
@@ -1299,20 +1166,20 @@
 
       // Decorative detail per suitcase
       if (bag.isTarget) {
-        // Warm cream travel band + GLOWING GOLDEN STAR + CUTE PINK BUNNY STICKER!
-        ctx.fillStyle = bag.trim;
-        ctx.fillRect(-bw / 2 + 2, -20, bw - 4, 10);
-        // Glowing golden 5-point star on left side
-        ctx.save();
-        drawStarShape(ctx, -14, -15, 13, 6.2);
-        ctx.fillStyle = '#ffd94a';
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.8;
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-        // Cute pink bunny sticker on right side
-        drawCuteBunnySticker(ctx, 15, -13, 0.96, INK);
+        // Exact Level 7 Mint-Blue Hardshell Suitcase with Airplane & Panda Stickers!
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+        ctx.lineWidth = 2.4;
+        [-27, -15].forEach(function (ry) {
+          ctx.beginPath();
+          ctx.moveTo(-bw / 2 + 6, ry);
+          ctx.lineTo(bw / 2 - 6, ry);
+          ctx.stroke();
+        });
+        const L8Scene = window.LydiaGame.Scenes && window.LydiaGame.Scenes.Level8Flight;
+        if (L8Scene && typeof L8Scene.drawMiniAirplaneSticker === 'function') {
+          L8Scene.drawMiniAirplaneSticker(ctx, -14, -15, 1.04, INK);
+          L8Scene.drawMiniPandaSticker(ctx, 15, -12, 1.04, INK);
+        }
       } else if (bag.pattern === 'stripe') {
         ctx.fillStyle = bag.trim;
         ctx.fillRect(-bw / 2 + 2, -22, bw - 4, 8);
@@ -1473,18 +1340,16 @@
           drawSuitcaseSprite(ctx, bag, pos.x, pos.y, t, showHintArrow);
         }
 
-        // Top-left Visual Clue Badge (Golden Star + Pink Bunny icon — zero text!)
+        // Top-left Visual Clue Badge (Level 7 Mint-Blue Suitcase Airplane + Panda icons — zero text!)
         ctx.save();
         if (P && typeof P.fillStrokeRounded === 'function') {
-          P.fillStrokeRounded(ctx, 20, 32, 118, 56, 26, '#fffaf0', '#e07d68', 2.8);
+          P.fillStrokeRounded(ctx, 18, 30, 126, 58, 26, '#e6f6ff', '#3e98ca', 2.8);
         }
-        drawStarShape(ctx, 54, 60, 16, 7.5);
-        ctx.fillStyle = '#ffd94a';
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.8;
-        ctx.fill();
-        ctx.stroke();
-        drawCuteBunnySticker(ctx, 98, 63, 1.15, INK);
+        const L8Scene = window.LydiaGame.Scenes && window.LydiaGame.Scenes.Level8Flight;
+        if (L8Scene && typeof L8Scene.drawMiniAirplaneSticker === 'function') {
+          L8Scene.drawMiniAirplaneSticker(ctx, 56, 59, 1.38, INK);
+          L8Scene.drawMiniPandaSticker(ctx, 106, 59, 1.38, INK);
+        }
         ctx.restore();
 
         // Top-right progress star
@@ -1504,7 +1369,7 @@
 
   window.LydiaGame.Content.Level8FlightMinigames = {
     openSeatbeltMinigame: openSeatbeltMinigame,
-    openCloudsMinigame: openCloudsMinigame,
+    openRouteMapMinigame: openRouteMapMinigame,
     openBaggageCarouselMinigame: openBaggageCarouselMinigame,
     close: close,
     isOpen: isOpen,

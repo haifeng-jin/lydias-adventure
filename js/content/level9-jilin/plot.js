@@ -63,15 +63,15 @@
   }
 
   function moveCastToCabin(plotCtx) {
-    plotCtx.moveCharacter('dad', 'fuxing_cabin', { x: 192, faceDir: 1, pose: 'sit' });
-    plotCtx.moveCharacter('mom', 'fuxing_cabin', { x: 352, faceDir: 1, pose: 'sit' });
-    plotCtx.moveCharacter('conductor', 'fuxing_cabin', { x: 1010, faceDir: -1, pose: 'idle' });
+    plotCtx.moveCharacter('dad', 'fuxing_cabin', { x: 190, faceDir: 1, pose: 'sit', walking: false });
+    plotCtx.moveCharacter('mom', 'fuxing_cabin', { x: 335, faceDir: 1, pose: 'sit', walking: false });
+    plotCtx.moveCharacter('conductor', 'fuxing_cabin', { x: 1010, faceDir: -1, pose: 'idle', walking: false });
   }
 
   function moveCastToJilin(plotCtx) {
     plotCtx.moveCharacter('conductor', null);
-    plotCtx.moveCharacter('dad', 'jilin_reunion', { x: 124, faceDir: 1, pose: 'happy' });
-    plotCtx.moveCharacter('mom', 'jilin_reunion', { x: 1112, faceDir: -1, pose: 'happy' });
+    plotCtx.moveCharacter('dad', 'jilin_reunion', { x: 124, faceDir: 1, pose: 'happy', walking: false });
+    plotCtx.moveCharacter('mom', 'jilin_reunion', { x: 1112, faceDir: -1, pose: 'happy', walking: false });
     plotCtx.moveCharacter('grandpa', 'jilin_reunion', { x: 372, faceDir: 1, pose: 'wave' });
     plotCtx.moveCharacter('grandma', 'jilin_reunion', { x: 478, faceDir: 1, pose: 'happy' });
     plotCtx.moveCharacter('waigong', 'jilin_reunion', { x: 886, faceDir: -1, pose: 'wave' });
@@ -99,9 +99,14 @@
       return {
         gateScanned: false,
         boardingTrain: false,
+        boardStage: null, // 'walkIn' | 'depart'
         boardTimer: 0,
+        boardDepartTimer: 0,
         boardFadeStarted: false,
         boardFadeTimer: 0,
+        lydiaBoarded: false,
+        dadBoarded: false,
+        momBoarded: false,
         cabinVisited: false,
         trainSpeed: 180,
         coinChallengeDone: false,
@@ -120,9 +125,9 @@
     },
     createInitialCharacters: function () {
       return {
-        mom: { room: 'beijing_station', x: 518, faceDir: -1, pose: 'idle' },
-        dad: { room: 'beijing_station', x: 630, faceDir: -1, pose: 'idle' },
-        conductor: { room: 'beijing_station', x: 790, faceDir: -1, pose: 'wave' },
+        mom: { room: 'beijing_station', x: 518, faceDir: -1, pose: 'idle', walking: false, walkPhase: 0 },
+        dad: { room: 'beijing_station', x: 630, faceDir: -1, pose: 'idle', walking: false, walkPhase: 0 },
+        conductor: { room: 'beijing_station', x: 790, faceDir: -1, pose: 'wave', walking: false, walkPhase: 0 },
         grandpa: { room: 'jilin_reunion', x: 372, faceDir: 1, pose: 'wave' },
         grandma: { room: 'jilin_reunion', x: 478, faceDir: 1, pose: 'happy' },
         waigong: { room: 'jilin_reunion', x: 886, faceDir: -1, pose: 'wave' },
@@ -210,7 +215,11 @@
     },
     renderHero: function (ctx, state, t) {
       const plot = (state && state.plot) || {};
-      if (plot.boardingTrain && (plot.boardTimer || 0) >= 0.35) {
+      if (state.currentRoom === 'beijing_station' && plot.boardingTrain && plot.lydiaBoarded) {
+        return;
+      }
+      if (state.currentRoom === 'fuxing_cabin') {
+        // Seated cleanly inside Lydia's own Fuxing HSR seat (drawn by level9-jilin-scenes.js)!
         return;
       }
       window.LydiaGame.Art.Characters.drawLydia(ctx, state, t, {});
@@ -258,18 +267,73 @@
         return true;
       }
 
+      // Keep Lydia seated comfortably in her Fuxing HSR seat while inside fuxing_cabin
+      if (state.currentRoom === 'fuxing_cabin' && state.lydia) {
+        state.lydia.x = 480;
+        state.lydia.targetX = 480;
+        state.lydia.faceDir = 1;
+      }
+
       // Smooth Fuxing HSR speedometer ramp up to 350 km/h!
       if (state.currentRoom === 'fuxing_cabin' && plot.trainSpeed < 350) {
         plot.trainSpeed = Math.min(350, plot.trainSpeed + dt * 52);
       }
 
-      // Boarding Fuxing train transition (Beijing Station -> waits for boardTrain voice -> Fuxing Cabin)
+      // Boarding Fuxing train transition: ALL THREE (Lydia, Dad, Mom) walk to door & board together!
       if (plot.boardingTrain) {
         const Dialogue = window.LydiaGame.Dialogue;
         const dActive = Dialogue ? Dialogue.isActive(state) : false;
+        const mom = state.characters && state.characters.mom;
+        const dad = state.characters && state.characters.dad;
         plot.boardTimer += dt;
+
+        if (plot.boardStage === 'walkIn') {
+          if (!plot.lydiaBoarded) {
+            const doneL = plotCtx.stepWalkTowards(state.lydia, 942, { speed: 235, surface: 'tile', phaseRate: 11 }, dt);
+            state.lydia.animState = doneL ? 'idle' : 'walk';
+            state.lydia.targetX = state.lydia.x;
+            if (doneL || state.lydia.x >= 936) {
+              plot.lydiaBoarded = true;
+              plotCtx.spawnPickupParticles(940, 440, ['#ff9ec4', '#ffe378', '#ffffff']);
+            }
+          }
+          if (dad && !plot.dadBoarded) {
+            dad.walking = true;
+            const doneD = plotCtx.stepWalkTowards(dad, 942, { speed: 275, surface: 'tile', phaseRate: 10.5 }, dt);
+            if (doneD || dad.x >= 936) {
+              dad.walking = false;
+              plot.dadBoarded = true;
+              plotCtx.spawnPickupParticles(940, 430, ['#73ccf8', '#ffe378', '#ffffff']);
+            }
+          } else if (!dad) {
+            plot.dadBoarded = true;
+          }
+          if (mom && !plot.momBoarded) {
+            mom.walking = true;
+            const doneM = plotCtx.stepWalkTowards(mom, 942, { speed: 265, surface: 'tile', phaseRate: 10.5 }, dt);
+            if (doneM || mom.x >= 936) {
+              mom.walking = false;
+              plot.momBoarded = true;
+              plotCtx.spawnPickupParticles(940, 430, ['#d7b8ff', '#ffe378', '#ffffff']);
+            }
+          } else if (!mom) {
+            plot.momBoarded = true;
+          }
+
+          if (plot.lydiaBoarded && plot.dadBoarded && plot.momBoarded) {
+            plot.boardStage = 'depart';
+            plot.boardDepartTimer = 0;
+            if (plotCtx.audio && typeof plotCtx.audio.playSfx === 'function') {
+              plotCtx.audio.playSfx('carStart');
+            }
+          }
+          return true;
+        }
+
+        // Doors glide shut & long Fuxing train accelerates smoothly once voice completes!
+        plot.boardDepartTimer = (plot.boardDepartTimer || 0) + dt;
         if (!plot.boardFadeStarted) {
-          if (plot.boardTimer >= 0.85 && (!dActive || plot.boardTimer >= 12.0)) {
+          if (plot.boardDepartTimer >= 0.95 && (!dActive || plot.boardTimer >= 13.0)) {
             plot.boardFadeStarted = true;
             plot.boardFadeTimer = 0;
           }
@@ -279,14 +343,16 @@
         plotCtx.setFadeAlpha(Math.min(1, plot.boardFadeTimer / 0.55));
         if (plot.boardFadeTimer >= 0.58) {
           plot.boardingTrain = false;
+          plot.boardStage = null;
           plot.boardTimer = 0;
+          plot.boardDepartTimer = 0;
           plot.boardFadeStarted = false;
           plot.boardFadeTimer = 0;
           moveCastToCabin(plotCtx);
           state.currentRoom = 'fuxing_cabin';
           state.visitedRooms.fuxing_cabin = true;
-          state.lydia.x = 455;
-          state.lydia.targetX = 455;
+          state.lydia.x = 480;
+          state.lydia.targetX = 480;
           state.lydia.faceDir = 1;
           state.lydia.pendingAction = null;
           state.lydia.animState = 'idle';
@@ -392,14 +458,16 @@
         }
         if (plot.boardingTrain) return;
         PH.freezeLydia(state, 1);
-        state.lydia.x = 935;
         plot.boardingTrain = true;
+        plot.boardStage = 'walkIn';
         plot.boardTimer = 0;
+        plot.boardDepartTimer = 0;
         plot.boardFadeStarted = false;
         plot.boardFadeTimer = 0;
-        if (audio && typeof audio.playSfx === 'function') {
-          audio.playSfx('carStart');
-        } else if (audio && typeof audio.playDoor === 'function') {
+        plot.lydiaBoarded = false;
+        plot.dadBoarded = false;
+        plot.momBoarded = false;
+        if (audio && typeof audio.playDoor === 'function') {
           audio.playDoor();
         }
         plotCtx.spawnPickupParticles(940, 400, ['#cf2a35', '#ffe378', '#ffffff']);

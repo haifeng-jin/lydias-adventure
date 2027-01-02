@@ -281,16 +281,28 @@
     drawOne(nearHipX, nearFoot, style.nearFill, style.nearShade, style.shoeNear, style.soleNear, false);
   }
 
-  // Draws a clean short summer sleeve cap over the upper segment of a bare-arm IK limb.
+  // Draws bare forearm starting safely INSIDE the short sleeve so bare skin NEVER peeks out above the shoulder!
+  function drawBareArmBelowSleeve(ctx, shX, shY, ik, r0, r1, r2, fill, shade, ink) {
+    const Rig2D = window.LydiaGame.Art.Rig2D;
+    const dx = ik.midX - shX;
+    const dy = ik.midY - shY;
+    const len = Math.hypot(dx, dy) || 1;
+    const insetFrac = Math.min(0.46, 11.5 / len);
+    const startX = shX + dx * insetFrac;
+    const startY = shY + dy * insetFrac;
+    Rig2D.drawJointedLimb(ctx, startX, startY, ik.midX, ik.midY, ik.endX, ik.endY, r0 * 0.94, r1, r2, fill, shade, ink, 2.0);
+  }
+
+  // Draws a clean short summer sleeve with a full rounded shoulder dome and crisp continuous top INK outline!
   function drawShortSleeve(ctx, shX, shY, ik, sleeveFill, trimColor, isFar, opts) {
     const INK = window.LydiaGame.Constants.INK;
     const o = opts || {};
     const dx = ik.midX - shX;
     const dy = ik.midY - shY;
     const len = Math.hypot(dx, dy) || 1;
-    const sleeveLen = Math.min(len * (o.lenRatio != null ? o.lenRatio : 0.72), o.maxLen != null ? o.maxLen : 22.0);
-    const halfW = o.halfW != null ? o.halfW : 9.4;
-    const endW = o.endW != null ? o.endW : 10.2;
+    const sleeveLen = Math.min(len * (o.lenRatio != null ? o.lenRatio : 0.76), o.maxLen != null ? o.maxLen : 22.5);
+    const halfW = o.halfW != null ? o.halfW : 9.8;
+    const endW = o.endW != null ? o.endW : 10.6;
     const ang = Math.atan2(dy, dx);
 
     ctx.save();
@@ -298,30 +310,93 @@
     ctx.rotate(ang);
     ctx.fillStyle = sleeveFill;
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.0;
+    ctx.lineWidth = 2.05;
     ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    // Full rounded shoulder cap extending smoothly over the shoulder root (-halfW - 1.5)
+    // so both near & far sleeves have crisp dark upper shoulder outlines and zero exposed skin!
     ctx.beginPath();
-    ctx.moveTo(0, -halfW);
-    ctx.lineTo(sleeveLen, -endW);
-    ctx.quadraticCurveTo(sleeveLen + 2.6, 0, sleeveLen, endW);
-    ctx.lineTo(0, halfW);
-    if (isFar) {
-      ctx.arc(0, 0, halfW, Math.PI / 2, -Math.PI / 2, false);
-    } else {
-      ctx.quadraticCurveTo(-5, 0, 0, -halfW);
-    }
+    ctx.moveTo(-2.2, -halfW);
+    ctx.quadraticCurveTo(sleeveLen * 0.48, -(halfW + 0.6), sleeveLen, -endW);
+    ctx.quadraticCurveTo(sleeveLen + 2.5, 0, sleeveLen, endW);
+    ctx.quadraticCurveTo(sleeveLen * 0.48, halfW + 0.6, -2.2, halfW);
+    ctx.bezierCurveTo(-(halfW + 1.8), halfW * 0.88, -(halfW + 1.8), -halfW * 0.88, -2.2, -halfW);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     if (trimColor) {
       ctx.strokeStyle = trimColor;
-      ctx.lineWidth = 1.9;
+      ctx.lineWidth = 1.85;
       ctx.beginPath();
-      ctx.moveTo(sleeveLen - 2.6, -(endW - 1.2));
-      ctx.lineTo(sleeveLen - 2.6, endW - 1.2);
+      ctx.moveTo(sleeveLen - 2.8, -(endW - 1.4));
+      ctx.lineTo(sleeveLen - 2.8, endW - 1.4);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  // Draws gentle, warm picture-book elderly character lines (crow's-feet smile crinkles, soft cheek smile folds, subtle brow/forehead warmth)
+  function drawElderSmileLines(ctx, cfg) {
+    const c = cfg || {};
+    const leftEyeX = c.leftEyeX != null ? c.leftEyeX : -1.5;
+    const rightEyeX = c.rightEyeX != null ? c.rightEyeX : 15.8;
+    const eyeY = c.eyeY != null ? c.eyeY : -246;
+    const mouthX = c.mouthX != null ? c.mouthX : 7.8;
+    const mouthY = c.mouthY != null ? c.mouthY : -232;
+    const col = c.color || 'rgba(156, 102, 76, 0.58)';
+    const softCol = c.softColor || 'rgba(156, 102, 76, 0.38)';
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Warm crow's-feet laugh crinkles at outer eye corners
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    // Near outer eye crinkles
+    ctx.moveTo(leftEyeX - 5.2, eyeY - 0.6);
+    ctx.lineTo(leftEyeX - 9.0, eyeY - 2.0);
+    ctx.moveTo(leftEyeX - 5.2, eyeY + 1.2);
+    ctx.lineTo(leftEyeX - 8.8, eyeY + 2.6);
+    // Far outer eye crinkles
+    ctx.moveTo(rightEyeX + 4.8, eyeY - 0.6);
+    ctx.lineTo(rightEyeX + 8.0, eyeY - 1.8);
+    ctx.moveTo(rightEyeX + 4.8, eyeY + 1.2);
+    ctx.lineTo(rightEyeX + 7.8, eyeY + 2.4);
+    ctx.stroke();
+
+    // Soft warm under-eye smile creases
+    ctx.strokeStyle = softCol;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(leftEyeX - 3.6, eyeY + 4.4);
+    ctx.quadraticCurveTo(leftEyeX, eyeY + 5.6, leftEyeX + 3.4, eyeY + 4.2);
+    ctx.moveTo(rightEyeX - 3.2, eyeY + 4.2);
+    ctx.quadraticCurveTo(rightEyeX, eyeY + 5.5, rightEyeX + 3.4, eyeY + 4.2);
+    ctx.stroke();
+
+    // Gentle nasolabial smile-fold lines (法令纹) framing the cheerful cheeks
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(mouthX - 7.5, mouthY - 6.6);
+    ctx.quadraticCurveTo(mouthX - 11.4, mouthY - 1.6, mouthX - 9.6, mouthY + 3.2);
+    ctx.moveTo(mouthX + 7.8, mouthY - 6.6);
+    ctx.quadraticCurveTo(mouthX + 11.2, mouthY - 1.6, mouthX + 9.4, mouthY + 3.2);
+    ctx.stroke();
+
+    // Subtle soft forehead expression line (optional, especially warm on grandpas)
+    if (c.foreheadLine) {
+      ctx.strokeStyle = softCol;
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(mouthX - 9.5, eyeY - 13.8);
+      ctx.quadraticCurveTo(mouthX, eyeY - 15.2, mouthX + 9.5, eyeY - 13.8);
+      ctx.stroke();
+    }
+
     ctx.restore();
   }
 
@@ -623,9 +698,9 @@
       const skinNear = '#f2c8aa';
       const skinFar = '#e0b394';
       const skinShade = '#d2a282';
-      const hairCharcoal = '#3a3d45';
-      const hairDeep = '#27292f';
-      const hairSheen = '#6e737e';
+      const hairSilver = '#89909c';
+      const hairDeep = '#676e7a';
+      const hairSheen = '#cfd5de';
       const teeMain = '#bcbba9';
       const teeFar = '#a7a694';
       const teeShade = '#a4a391';
@@ -650,9 +725,9 @@
       ctx.rotate(resolved.torsoTilt);
       ctx.translate(0, 104);
 
-      // Far arm (+22) — relaxed drop-shoulder sage-gray short sleeve + bare forearm
+      // Far arm (+22) — relaxed drop-shoulder sage-gray short sleeve + bare forearm (starts inside sleeve!)
       const farArmIK = Skel.solveLimbTarget(22, shY, resolved.farHand, 29, 28, -1);
-      Rig2D.drawJointedLimb(ctx, 22, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 7.8, 6.8, 5.9, skinFar, '#cf9e7e', INK, 2.0);
+      drawBareArmBelowSleeve(ctx, 22, shY, farArmIK, 7.8, 6.8, 5.9, skinFar, '#cf9e7e', INK);
       drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.0, skinFar, INK);
       drawShortSleeve(ctx, 22, shY, farArmIK, teeFar, teeTrim, true, { lenRatio: 0.78, maxLen: 24.5, halfW: 10.4, endW: 11.4 });
 
@@ -697,9 +772,9 @@
 
       ctx.restore(); // torso breathing
 
-      // Near arm (-21) — relaxed drop-shoulder sage-gray short sleeve + bare forearm
+      // Near arm (-21) — relaxed drop-shoulder sage-gray short sleeve + bare forearm (zero exposed shoulder skin!)
       const nearArmIK = Skel.solveLimbTarget(-21, shY, resolved.nearHand, 29, 28, -1);
-      Rig2D.drawJointedLimb(ctx, -21, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.8, 6.8, 5.9, skinNear, '#dba988', INK, 2.0, { openStart: true });
+      drawBareArmBelowSleeve(ctx, -21, shY, nearArmIK, 7.8, 6.8, 5.9, skinNear, '#dba988', INK);
       drawShortSleeve(ctx, -21, shY, nearArmIK, teeMain, teeTrim, false, { lenRatio: 0.78, maxLen: 24.5, halfW: 10.4, endW: 11.4 });
       drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.0, skinNear, INK);
 
@@ -714,7 +789,7 @@
       ctx.fillStyle = skinShade;
       ctx.fillRect(-7.8, -223, 15.6, 5);
 
-      // Warm kind rounder face matching photo-3
+      // Warm kind rounder elder face matching photo-3
       ctx.fillStyle = skinNear;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2.2;
@@ -732,7 +807,7 @@
       ctx.fill();
       ctx.stroke();
 
-      // Soft dark-charcoal/salt-and-pepper short hair swept lightly across forehead
+      // Warm silver-gray / salt-and-pepper elder short hair swept lightly across forehead
       fillClipStroke(ctx, function () {
         ctx.moveTo(-21.0, -251);
         ctx.bezierCurveTo(-24.5, -271, -11, -283, 6.5, -282);
@@ -740,20 +815,23 @@
         ctx.quadraticCurveTo(18, -269, 3, -271);
         ctx.quadraticCurveTo(-11, -269, -17.5, -251);
         ctx.closePath();
-      }, hairCharcoal, function () {
+      }, hairSilver, function () {
         ctx.fillStyle = hairDeep;
         ctx.fillRect(-25, -284, 56, 10);
+        // Bright silver elder hair streaks at crown & temples
         ctx.strokeStyle = hairSheen;
-        ctx.lineWidth = 2.1;
+        ctx.lineWidth = 2.4;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(-11, -275);
-        ctx.quadraticCurveTo(5, -279, 18, -272);
+        ctx.moveTo(-14, -273);
+        ctx.quadraticCurveTo(4, -279, 20, -271);
+        ctx.moveTo(-19, -261);
+        ctx.quadraticCurveTo(-14, -266, -8, -265);
         ctx.stroke();
       }, 1.95, INK);
 
-      // Soft wispy forehead hair strands (authentic detail from photo-3!)
-      ctx.strokeStyle = hairCharcoal;
+      // Soft silvery wispy forehead hair strands (authentic detail from photo-3!)
+      ctx.strokeStyle = hairDeep;
       ctx.lineWidth = 1.65;
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -761,10 +839,20 @@
       ctx.moveTo(4, -272); ctx.quadraticCurveTo(1.5, -265, 3.5, -260);
       ctx.stroke();
 
+      // Warm elder smile crinkles, cheek smile folds & gentle forehead line
+      drawElderSmileLines(ctx, {
+        leftEyeX: -1.5,
+        rightEyeX: 16.2,
+        eyeY: -247.2,
+        mouthX: 8.0,
+        mouthY: -233.2,
+        foreheadLine: true
+      });
+
       const eyesClosed = blink || (rig.pose === 'happy' && !speech.talking);
       Rig2D.drawStorybookFace(ctx, {
         brows: {
-          color: '#635c5a', lw: 1.7,
+          color: '#7a808a', lw: 1.9,
           curves: [[-7.2, -255.2, -1.6, -257.4, 3.4, -255.4], [10.6, -255.4, 15.8, -257.4, 21.0, -255.0]]
         },
         blush: { color: 'rgba(232, 148, 126, 0.25)', ovals: [[-5.2, -238.5, 4.6, 2.5], [20.6, -238.5, 4.5, 2.5]] },
@@ -821,9 +909,9 @@
   }
 
   /**
-   * 3. Chinese Grandma (奶奶 / grandma) — faithfully modeled after photo-3.jpg (left)!
-   * Youthful elegant woman with dark-black hair neatly tied back (soft wispy framing strands
-   * at forehead/temples), NO glasses, black ribbed V-neck short-sleeve top (#232328) with
+   * 3. Chinese Grandma (奶奶 / grandma) — modeled after photo-3.jpg (left) with warm elderly charm!
+   * Elegant silver-frosted salt-and-pepper hair neatly gathered into a classic low elder bun,
+   * gentle elder smile lines, black ribbed V-neck short-sleeve top (#232328) with
    * delicate thin silver pendant necklace + warm camel/khaki pants (#cbb088).
    */
   function drawGrandma(ctx, x, y, faceDir, pose, t, opts) {
@@ -855,9 +943,9 @@
       const skinNear = '#fce0cb';
       const skinFar = '#ebc8b1';
       const skinShade = '#dfb89f';
-      const hairMain = '#211e22';
-      const hairDeep = '#151317';
-      const hairSheen = '#48434b';
+      const hairMain = '#7a7e88';
+      const hairDeep = '#5b5f69';
+      const hairSheen = '#c7cdd6';
       const topMain = '#232328';
       const topFar = '#1a1a1f';
       const topShade = '#17171c';
@@ -881,11 +969,11 @@
       ctx.rotate(resolved.torsoTilt);
       ctx.translate(0, 103);
 
-      // Far arm (+20) — sleek black ribbed short sleeve + bare forearm
+      // Far arm (+20) — sleek black ribbed short sleeve + bare forearm (starts inside sleeve!)
       const farArmIK = Skel.solveLimbTarget(20, shY, resolved.farHand, 27, 26, -1);
-      Rig2D.drawJointedLimb(ctx, 20, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 7.0, 6.1, 5.4, skinFar, '#d5b098', INK, 2.0);
+      drawBareArmBelowSleeve(ctx, 20, shY, farArmIK, 7.0, 6.1, 5.4, skinFar, '#d5b098', INK);
       drawHand(ctx, farArmIK.endX, farArmIK.endY, 7.3, skinFar, INK);
-      drawShortSleeve(ctx, 20, shY, farArmIK, topFar, '#36363e', true, { lenRatio: 0.72, maxLen: 21.5 });
+      drawShortSleeve(ctx, 20, shY, farArmIK, topFar, '#36363e', true, { lenRatio: 0.74, maxLen: 22.0 });
 
       // Black ribbed V-neck short-sleeve top + delicate silver pendant necklace
       ctx.save();
@@ -942,10 +1030,10 @@
 
       ctx.restore(); // torso breathing
 
-      // Near arm (-19)
+      // Near arm (-19) — zero exposed shoulder skin & crisp top outline!
       const nearArmIK = Skel.solveLimbTarget(-19, shY, resolved.nearHand, 27, 26, -1);
-      Rig2D.drawJointedLimb(ctx, -19, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.0, 6.1, 5.4, skinNear, '#e4bda4', INK, 2.0, { openStart: true });
-      drawShortSleeve(ctx, -19, shY, nearArmIK, topMain, '#36363e', false, { lenRatio: 0.72, maxLen: 21.5 });
+      drawBareArmBelowSleeve(ctx, -19, shY, nearArmIK, 7.0, 6.1, 5.4, skinNear, '#e4bda4', INK);
+      drawShortSleeve(ctx, -19, shY, nearArmIK, topMain, '#36363e', false, { lenRatio: 0.74, maxLen: 22.0 });
       drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 7.3, skinNear, INK);
 
       // Head
@@ -959,19 +1047,29 @@
       ctx.fillStyle = skinShade;
       ctx.fillRect(-5.8, -220, 11.6, 4.5);
 
-      // Neatly tied-back low dark ponytail behind head
+      // Classic neatly gathered silver-gray low elder bun (低发髻) behind head!
       ctx.fillStyle = hairDeep;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.moveTo(-22, -252);
-      ctx.bezierCurveTo(-34, -246, -36, -224, -29, -206);
-      ctx.quadraticCurveTo(-22, -210, -18, -226);
-      ctx.closePath();
+      ctx.ellipse(-25.5, -242, 11.5, 11.0, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = hairSheen;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(-26.5, -243, 6.2, Math.PI * 0.9, Math.PI * 1.8);
+      ctx.stroke();
+      // Elegant jade-pearl hair clasp at bun base
+      ctx.fillStyle = '#c8e6dc';
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(-18.8, -245, 3.0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Graceful youthful oval face
+      // Warm kind elder oval face
       ctx.fillStyle = skinNear;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2.15;
@@ -980,7 +1078,7 @@
       ctx.fill();
       ctx.stroke();
 
-      // Near ear
+      // Near ear + small classic pearl stud earring
       ctx.fillStyle = skinNear;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.8;
@@ -988,8 +1086,15 @@
       ctx.ellipse(-18.2, -243, 4.3, 6.2, -0.05, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = '#fffaf0';
+      ctx.strokeStyle = '#9aa0aa';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.arc(-18.0, -237.8, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
 
-      // Youthful dark-black tied-back hair with volume at crown & clean open forehead (photo-3!)
+      // Graceful silver-salt-and-pepper swept-back hair with crown volume & silver streaks
       fillClipStroke(ctx, function () {
         ctx.moveTo(-20.0, -246);
         ctx.bezierCurveTo(-26, -267, -10, -280, 6.5, -278);
@@ -999,16 +1104,18 @@
         ctx.closePath();
       }, hairMain, function () {
         ctx.strokeStyle = hairSheen;
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2.5;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(-12, -270);
-        ctx.quadraticCurveTo(3, -275, 16, -269);
+        ctx.moveTo(-14, -268);
+        ctx.quadraticCurveTo(3, -275, 18, -267);
+        ctx.moveTo(-18, -256);
+        ctx.quadraticCurveTo(-10, -264, 2, -266);
         ctx.stroke();
       }, 2.0, INK);
 
-      // Soft delicate wispy framing strands at temple & forehead edge (signature detail from photo-3!)
-      ctx.strokeStyle = hairMain;
+      // Soft silvery framing strands at temple & forehead edge
+      ctx.strokeStyle = hairDeep;
       ctx.lineWidth = 1.65;
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -1018,10 +1125,19 @@
       ctx.quadraticCurveTo(26.0, -243, 23.0, -234);
       ctx.stroke();
 
+      // Warm elder crow's-feet & gentle cheek smile lines
+      drawElderSmileLines(ctx, {
+        leftEyeX: -1.4,
+        rightEyeX: 15.6,
+        eyeY: -244.6,
+        mouthX: 7.8,
+        mouthY: -232.0
+      });
+
       const eyesClosed = blink || (rig.pose === 'happy' && !speech.talking);
       Rig2D.drawStorybookFace(ctx, {
         brows: {
-          color: '#342c30', lw: 1.6,
+          color: '#727680', lw: 1.65,
           curves: [[-6.8, -252.5, -1.8, -255.2, 3.2, -253.0], [10.6, -253.0, 15.6, -255.2, 20.0, -252.2]]
         },
         blush: { color: 'rgba(238, 156, 150, 0.28)', ovals: [[-4.6, -235.5, 4.4, 2.5], [19.4, -235.5, 4.3, 2.5]] },
@@ -1082,9 +1198,9 @@
       const skinNear = '#efc3a0';
       const skinFar = '#dda986';
       const skinShade = '#ce9a78';
-      const hairBlack = '#222126';
-      const hairDeep = '#17161b';
-      const hairSheen = '#484852';
+      const hairSilver = '#7d838e';
+      const hairDeep = '#5d636e';
+      const hairSheen = '#c8ced8';
       const navyMain = '#232c45';
       const navyFar = '#1a2236';
       const navyShade = '#192035';
@@ -1117,9 +1233,9 @@
       ctx.rotate(resolved.torsoTilt);
       ctx.translate(0, 106);
 
-      // Far arm (+21) — deep navy short sleeve + warm tanned bare forearm
+      // Far arm (+21) — deep navy short sleeve + warm tanned bare forearm (starts inside sleeve!)
       const farArmIK = Skel.solveLimbTarget(21, shY, resolved.farHand, 29, 28, -1);
-      Rig2D.drawJointedLimb(ctx, 21, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 7.8, 6.8, 5.9, skinFar, '#ca9876', INK, 2.0);
+      drawBareArmBelowSleeve(ctx, 21, shY, farArmIK, 7.8, 6.8, 5.9, skinFar, '#ca9876', INK);
       drawHand(ctx, farArmIK.endX, farArmIK.endY, 8.0, skinFar, INK);
       drawShortSleeve(ctx, 21, shY, farArmIK, navyFar, '#323e5e', true);
 
@@ -1176,9 +1292,9 @@
 
       ctx.restore(); // torso breathing
 
-      // Near arm (-20)
+      // Near arm (-20) — zero exposed shoulder skin & crisp top outline!
       const nearArmIK = Skel.solveLimbTarget(-20, shY, resolved.nearHand, 29, 28, -1);
-      Rig2D.drawJointedLimb(ctx, -20, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.8, 6.8, 5.9, skinNear, '#d8a683', INK, 2.0, { openStart: true });
+      drawBareArmBelowSleeve(ctx, -20, shY, nearArmIK, 7.8, 6.8, 5.9, skinNear, '#d8a683', INK);
       drawShortSleeve(ctx, -20, shY, nearArmIK, navyMain, '#323e5e', false);
       drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 8.0, skinNear, INK);
 
@@ -1193,7 +1309,7 @@
       ctx.fillStyle = skinShade;
       ctx.fillRect(-7.5, -226, 15, 5);
 
-      // Warm cheerful oval face (NO glasses!)
+      // Warm cheerful elder oval face (NO glasses!)
       ctx.fillStyle = skinNear;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2.2;
@@ -1211,7 +1327,7 @@
       ctx.fill();
       ctx.stroke();
 
-      // Short neat dark-black hair (slightly receding high forehead & light swept tuft at front, matching photo-2!)
+      // Short neat salt-and-pepper / silver-gray elder hair (receding high forehead & silver temples)
       fillClipStroke(ctx, function () {
         ctx.moveTo(-20.4, -253);
         ctx.bezierCurveTo(-24, -275, -10, -287, 6, -286);
@@ -1221,32 +1337,34 @@
         ctx.quadraticCurveTo(-5, -278, -12, -267);
         ctx.quadraticCurveTo(-16, -262, -17.5, -252);
         ctx.closePath();
-      }, hairBlack, function () {
+      }, hairSilver, function () {
         ctx.fillStyle = hairDeep;
         ctx.fillRect(-25, -287, 54, 9);
         ctx.strokeStyle = hairSheen;
-        ctx.lineWidth = 2.0;
+        ctx.lineWidth = 2.4;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(-9, -280);
-        ctx.quadraticCurveTo(4, -283, 15, -278);
+        ctx.moveTo(-12, -279);
+        ctx.quadraticCurveTo(4, -284, 17, -277);
+        ctx.moveTo(-18, -263);
+        ctx.quadraticCurveTo(-14, -267, -10, -265);
         ctx.stroke();
       }, 2.0, INK);
 
-      // Happy smile crinkles at outer eye corners (authentic warmth from photo-2!)
-      ctx.strokeStyle = 'rgba(165, 110, 82, 0.50)';
-      ctx.lineWidth = 1.3;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-7.8, -250.2); ctx.lineTo(-10.8, -249.4);
-      ctx.moveTo(-7.6, -248.2); ctx.lineTo(-10.2, -246.8);
-      ctx.moveTo(21.2, -250.2); ctx.lineTo(23.8, -249.4);
-      ctx.stroke();
+      // Warm elder crow's-feet laugh crinkles, cheek smile folds & forehead line!
+      drawElderSmileLines(ctx, {
+        leftEyeX: -1.6,
+        rightEyeX: 15.8,
+        eyeY: -250.4,
+        mouthX: 7.8,
+        mouthY: -237.2,
+        foreheadLine: true
+      });
 
       const eyesClosed = blink || (rig.pose === 'happy' && !speech.talking);
       Rig2D.drawStorybookFace(ctx, {
         brows: {
-          color: '#282428', lw: 2.2,
+          color: '#737882', lw: 2.1,
           curves: [[-7.6, -258.5, -1.8, -261.2, 3.6, -258.6], [10.4, -258.6, 15.8, -261.2, 21.0, -258.2]]
         },
         blush: { color: 'rgba(232, 140, 118, 0.28)', ovals: [[-5.4, -241.5, 4.6, 2.5], [20.4, -241.5, 4.5, 2.5]] },
@@ -1286,9 +1404,9 @@
   }
 
   /**
-   * 5. Chinese Maternal Grandma (姥姥 / waipo) — faithfully modeled after photo-1.jpg!
-   * Dark black fluffy/wavy shoulder-length hair with soft wispy forehead bangs, warm round cheeks
-   * & sweet smile, NO glasses, relaxed soft blush-oatmeal / warm pale beige short-sleeve summer T-shirt (#e3d7d1)
+   * 5. Chinese Maternal Grandma (姥姥 / waipo) — modeled after photo-1.jpg with warm elderly charm!
+   * Soft silver-frosted wavy bob hair with gentle wispy forehead bangs, warm round cheeks
+   * & elder smile crinkles, relaxed soft blush-oatmeal short-sleeve summer T-shirt (#e3d7d1)
    * + comfortable summer pants.
    */
   function drawMaternalGrandma(ctx, x, y, faceDir, pose, t, opts) {
@@ -1320,9 +1438,9 @@
       const skinNear = '#f7d8c0';
       const skinFar = '#e5c1a6';
       const skinShade = '#d8b296';
-      const hairBlack = '#1f1b1d';
-      const hairDeep = '#141113';
-      const hairSheen = '#433c40';
+      const hairSilver = '#7a7b84';
+      const hairDeep = '#5b5d66';
+      const hairSheen = '#c8ced8';
       const teeMain = '#e3d7d1';
       const teeFar = '#cfc1ba';
       const teeShade = '#d1c2bb';
@@ -1346,7 +1464,7 @@
       ctx.rotate(resolved.torsoTilt);
       ctx.translate(0, 102);
 
-      // Fluffy dark-black shoulder-length wavy back hair curtain (behind shoulders/torso, matching photo-1!)
+      // Fluffy silver-frosted wavy shoulder-length back hair curtain (behind shoulders/torso!)
       ctx.fillStyle = hairDeep;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2.15;
@@ -1361,9 +1479,9 @@
       ctx.fill();
       ctx.stroke();
 
-      // Far arm (+21) — relaxed oversized blush-oatmeal short sleeve + bare forearm
+      // Far arm (+21) — relaxed oversized blush-oatmeal short sleeve + bare forearm (starts inside sleeve!)
       const farArmIK = Skel.solveLimbTarget(21, shY, resolved.farHand, 27, 26, -1);
-      Rig2D.drawJointedLimb(ctx, 21, shY, farArmIK.midX, farArmIK.midY, farArmIK.endX, farArmIK.endY, 7.2, 6.3, 5.5, skinFar, '#d2ad92', INK, 2.0);
+      drawBareArmBelowSleeve(ctx, 21, shY, farArmIK, 7.2, 6.3, 5.5, skinFar, '#d2ad92', INK);
       drawHand(ctx, farArmIK.endX, farArmIK.endY, 7.4, skinFar, INK);
       drawShortSleeve(ctx, 21, shY, farArmIK, teeFar, teeStitch, true, { lenRatio: 0.78, maxLen: 24.5, halfW: 10.6, endW: 11.6 });
 
@@ -1412,9 +1530,9 @@
 
       ctx.restore(); // torso breathing
 
-      // Near arm (-20)
+      // Near arm (-20) — zero exposed shoulder skin & crisp top outline!
       const nearArmIK = Skel.solveLimbTarget(-20, shY, resolved.nearHand, 27, 26, -1);
-      Rig2D.drawJointedLimb(ctx, -20, shY, nearArmIK.midX, nearArmIK.midY, nearArmIK.endX, nearArmIK.endY, 7.2, 6.3, 5.5, skinNear, '#dfb89d', INK, 2.0, { openStart: true });
+      drawBareArmBelowSleeve(ctx, -20, shY, nearArmIK, 7.2, 6.3, 5.5, skinNear, '#dfb89d', INK);
       drawShortSleeve(ctx, -20, shY, nearArmIK, teeMain, teeStitch, false, { lenRatio: 0.78, maxLen: 24.5, halfW: 10.6, endW: 11.6 });
       drawHand(ctx, nearArmIK.endX, nearArmIK.endY, 7.4, skinNear, INK);
 
@@ -1429,7 +1547,7 @@
       ctx.fillStyle = skinShade;
       ctx.fillRect(-6.4, -218, 12.8, 4.5);
 
-      // Warm round smiling Waipo face (photo-1!)
+      // Warm round smiling elder Waipo face (photo-1!)
       ctx.fillStyle = skinNear;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2.15;
@@ -1438,7 +1556,7 @@
       ctx.fill();
       ctx.stroke();
 
-      // Fluffy wavy dark-black crown + soft wispy side-parted forehead bangs & wavy side curls (photo-1!)
+      // Fluffy wavy silver-frosted salt-and-pepper crown + soft wispy side-parted forehead bangs & wavy curls!
       fillClipStroke(ctx, function () {
         ctx.moveTo(-26, -214);
         ctx.bezierCurveTo(-36, -228, -36, -254, -26, -268);
@@ -1451,22 +1569,33 @@
         ctx.quadraticCurveTo(-13, -254, -18, -242);
         ctx.quadraticCurveTo(-22, -228, -26, -214);
         ctx.closePath();
-      }, hairBlack, function () {
+      }, hairSilver, function () {
         ctx.strokeStyle = hairSheen;
-        ctx.lineWidth = 2.3;
+        ctx.lineWidth = 2.6;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(-18, -266);
-        ctx.quadraticCurveTo(-2, -275, 14, -268);
-        ctx.moveTo(-28, -246);
-        ctx.quadraticCurveTo(-24, -256, -18, -252);
+        ctx.moveTo(-20, -265);
+        ctx.quadraticCurveTo(-2, -276, 16, -267);
+        ctx.moveTo(-29, -245);
+        ctx.quadraticCurveTo(-24, -256, -16, -250);
+        ctx.moveTo(-28, -230);
+        ctx.quadraticCurveTo(-25, -236, -20, -232);
         ctx.stroke();
       }, 2.0, INK);
+
+      // Warm elder crow's-feet & gentle cheek smile lines
+      drawElderSmileLines(ctx, {
+        leftEyeX: -1.5,
+        rightEyeX: 15.8,
+        eyeY: -242.6,
+        mouthX: 7.8,
+        mouthY: -230.0
+      });
 
       const eyesClosed = blink || (rig.pose === 'happy' && !speech.talking);
       Rig2D.drawStorybookFace(ctx, {
         brows: {
-          color: '#342c30', lw: 1.7,
+          color: '#72757f', lw: 1.7,
           curves: [[-7.0, -250.2, -1.8, -252.6, 3.2, -250.4], [10.6, -250.4, 15.6, -252.6, 20.2, -249.8]]
         },
         blush: { color: 'rgba(238, 152, 142, 0.34)', ovals: [[-5.0, -233.5, 4.8, 2.8], [19.8, -233.5, 4.6, 2.8]] },

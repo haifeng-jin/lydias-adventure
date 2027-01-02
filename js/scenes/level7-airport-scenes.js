@@ -560,7 +560,7 @@
         state: state,
         charId: 'airportAgent',
         noShadow: true,
-        holdingBoardingPass: Boolean(plot.luggageTagged),
+        holdingBoardingPass: Boolean(plot.luggageTagged && !plot.checkedIn),
         speech: Skel ? Skel.getSpeakerSpeech(state, 'airportAgent') : null
       });
     }
@@ -581,7 +581,7 @@
     P.fillStrokeRounded(ctx, 725, 414, 14, 10, 2, '#9aa8b8', INK, 1.6);
     // Boarding pass printer on right side
     P.fillStrokeRounded(ctx, 846, 402, 42, 22, 5, '#dce5ef', INK, 1.8);
-    if (plot.luggageTagged) {
+    if (plot.luggageTagged && !plot.checkedIn) {
       P.fillStrokeRounded(ctx, 854, 391, 24, 13, 2, '#fff9db', INK, 1.4);
     }
 
@@ -591,7 +591,7 @@
         state: state,
         charId: 'airportAgent',
         withSkinMagic: true,
-        holdingBoardingPass: Boolean(plot.luggageTagged),
+        holdingBoardingPass: Boolean(plot.luggageTagged && !plot.checkedIn),
         speech: Skel ? Skel.getSpeakerSpeech(state, 'airportAgent') : null
       });
     }
@@ -1138,14 +1138,14 @@
       ctx.fill();
     }
 
-    // 7. Gate Agent at A20
+    // 7. Gate Agent at A20 (holds boarding pass briefly while scanning, then returns it to Lydia!)
     const agent = state.characters && state.characters.airportAgent;
     if (agent && agent.room === 'sfo_gate' && L7Chars) {
       L7Chars.drawAirportAgent(ctx, agent.x, C.WALK_Y, agent.faceDir, agent.pose || 'wave', time, {
         state: state,
         charId: 'airportAgent',
         withSkinMagic: true,
-        holdingBoardingPass: Boolean(plot.g8ScanGreen),
+        holdingBoardingPass: Boolean(plot.g8ScanGreen && !plot.gatePassReturned),
         speech: Skel ? Skel.getSpeakerSpeech(state, 'airportAgent') : null
       });
     }

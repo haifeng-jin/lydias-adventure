@@ -26,18 +26,13 @@
       },
       {
         speaker: 'mom',
-        text: '快看窗外呀 Lydia，下面就是旧金山湾和红红的金门大桥呢！点击亮晶晶的窗户看看云朵吧！',
+        text: '快看窗外呀 Lydia，下面就是旧金山湾和红红的金门大桥呢！我们飞得好高好稳呀！',
         voiceId: 'l8FlMomWindow'
       }
     ],
 
-    // ---- ACT 3: MAGICAL CLOUDS & AIRPLANE MEAL CART ----
-    cloudsDone: [
-      {
-        speaker: 'lydia',
-        text: '哇哈哈！天上的棉花糖云朵变成了小兔子、小恐龙和大彩虹，太神奇啦！',
-        voiceId: 'l8FlCloudsDone'
-      },
+    // ---- ACT 3: AIRPLANE MEAL CART ----
+    attendantMealArrive: [
       {
         speaker: 'flightAttendant',
         text: '小朋友你好呀！美味的飞机餐推车来咯，快点击餐车一起吃香喷喷的空中大餐吧！',
@@ -88,11 +83,11 @@
       }
     ],
 
-    // ---- ACT 5: BEIJING ARRIVAL BAGGAGE HALL ----
+    // ---- ACT 5: BEIJING ARRIVAL BAGGAGE HALL (Matches Level 7 Airplane + Panda stickers!) ----
     baggageArrive: [
       {
         speaker: 'dad',
-        text: '北京机场到达大厅到咯！快点击转动的行李转盘，帮我们找到贴着金色星星和粉色小兔子贴纸的大行李箱吧！',
+        text: '北京机场到达大厅到咯！快点击转动的行李转盘，帮我们找到贴着小飞机和大熊猫贴纸的蓝色大行李箱吧！',
         voiceId: 'l8FlBaggageIntro'
       }
     ],
@@ -100,7 +95,7 @@
     baggageFound: [
       {
         speaker: 'lydia',
-        text: '耶！找到贴着金色星星和粉色小兔子贴纸的大行李箱啦！',
+        text: '耶！找到贴着小飞机和大熊猫贴纸的蓝色大行李箱啦！',
         voiceId: 'l8FlBaggageWinLydia'
       },
       {
@@ -180,29 +175,14 @@
       text: '咔哒！安全带扣好啦，大飞机准备起飞咯！',
       voiceId: 'l8FlMgBeltWin'
     },
-    cloudStart: {
-      speaker: 'lydia',
-      text: '快点一点窗外飘过的三朵大云朵，看看它们会变出什么惊喜吧！',
-      voiceId: 'l8FlMgCloudStart'
-    },
-    cloudPop: {
-      speaker: 'lydia',
-      text: '哇，云朵变身啦！快再点下一朵云吧！',
-      voiceId: 'l8FlMgCloudPop'
-    },
-    cloudWin: {
-      speaker: 'lydia',
-      text: '太棒啦！小兔子、小恐龙和大彩虹全都变出来啦！',
-      voiceId: 'l8FlMgCloudWin'
-    },
     bagStart: {
       speaker: 'lydia',
-      text: '睁大眼睛看转盘哦，快点一下贴着金色星星和粉色小兔子贴纸的行李箱吧！',
+      text: '睁大眼睛看转盘哦，快点一下贴着小飞机和大熊猫贴纸的蓝色行李箱吧！',
       voiceId: 'l8FlMgBagStart'
     },
     bagWrong: {
       speaker: 'lydia',
-      text: '哎呀，这不是我们家的哦，再找找贴着金色星星和粉色小兔子贴纸的箱子吧！',
+      text: '哎呀，这不是我们家的哦，再找找贴着小飞机和大熊猫贴纸的蓝色箱子吧！',
       voiceId: 'l8FlMgBagWrong'
     },
     bagWin: {
@@ -215,8 +195,7 @@
   // Reuse guiding lines cleanly for global task reminders (zero duplicate voice clips!)
   const taskReminders = {
     l8_seatbelt: [dialogues.opening[1]],
-    l8_clouds: [dialogues.seatbeltDone[1]],
-    l8_meal: [dialogues.cloudsDone[1]],
+    l8_meal: [dialogues.attendantMealArrive[0]],
     l8_map: [dialogues.mealEnjoy[1]],
     l8_nap: [dialogues.routeMapView[1]],
     l8_baggage: [dialogues.baggageArrive[0]]

@@ -82,8 +82,8 @@
       name: '复兴号高铁车厢 · 350 km/h',
       shortName: '复兴号车厢',
       surface: 'tile',
-      walkBounds: { minX: 140, maxX: 1120 },
-      defaultSpawnX: 455,
+      walkBounds: { minX: 480, maxX: 480 },
+      defaultSpawnX: 480,
       hotspots: [
         {
           id: 'cabin_dad',
@@ -91,8 +91,8 @@
           label: '爸爸',
           actionVerb: '聊聊天',
           rect: { x: 145, y: 312, w: 96, h: 280 },
-          walkTargetX: 255,
-          faceDir: -1,
+          walkTargetX: 480,
+          faceDir: 1,
           charInRoom: ['dad', 'fuxing_cabin']
         },
         {
@@ -100,9 +100,9 @@
           type: 'npc',
           label: '妈妈',
           actionVerb: '聊聊天',
-          rect: { x: 305, y: 318, w: 96, h: 274 },
-          walkTargetX: 422,
-          faceDir: -1,
+          rect: { x: 288, y: 318, w: 96, h: 274 },
+          walkTargetX: 480,
+          faceDir: 1,
           charInRoom: ['mom', 'fuxing_cabin']
         },
         {
@@ -110,8 +110,8 @@
           type: 'action',
           label: '窗台上的金币',
           actionVerb: '立硬币挑战',
-          rect: { x: 515, y: 282, w: 165, h: 138 },
-          walkTargetX: 595,
+          rect: { x: 520, y: 282, w: 165, h: 138 },
+          walkTargetX: 480,
           faceDir: 1
         },
         {
@@ -120,7 +120,7 @@
           label: '夏日零食和冰西瓜汁',
           actionVerb: '品尝美味',
           rect: { x: 718, y: 382, w: 178, h: 132 },
-          walkTargetX: 785,
+          walkTargetX: 480,
           faceDir: 1
         },
         {
@@ -129,7 +129,7 @@
           label: '乘务员姐姐',
           actionVerb: '聊聊天',
           rect: { x: 962, y: 312, w: 96, h: 280 },
-          walkTargetX: 895,
+          walkTargetX: 480,
           faceDir: 1,
           charInRoom: ['conductor', 'fuxing_cabin']
         }

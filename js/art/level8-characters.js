@@ -91,12 +91,18 @@
         })
       : null;
 
-    const isWave = !gait && (pose === 'wave' || pose === 'happy');
-    const isServe = !gait && pose === 'serve';
+    const isPushCart = pose === 'pushCart';
+    const isWave = !gait && !isPushCart && (pose === 'wave' || pose === 'happy');
+    const isServe = !gait && !isPushCart && pose === 'serve';
 
     let farHandTarget;
     let nearHandTarget;
-    if (gait) {
+    if (isPushCart) {
+      // Both hands firmly grip the meal cart push bar while feet actively walk!
+      const bob = gait ? gait.pelvisDrop * 0.45 : Math.sin(t * 3.0) * 1.5;
+      farHandTarget = { x: 46, y: -152 + bob, bendDir: -1 };
+      nearHandTarget = { x: 34, y: -146 + bob, bendDir: -1 };
+    } else if (gait) {
       farHandTarget = gait.farHand;
       nearHandTarget = gait.nearHand;
     } else if (isSleepMagic) {
@@ -123,7 +129,7 @@
       upperOffsetY: breath.chestRise + talk.torsoBounce + (gait ? gait.pelvisDrop : 0),
       torsoTilt: isSleepMagic
         ? 0.05 + Math.sin(t * 3.0) * 0.022
-        : talk.torsoLean + (gait ? gait.torsoTilt : (isServe ? 0.05 : 0)),
+        : talk.torsoLean + (isPushCart ? 0.075 : (gait ? gait.torsoTilt : (isServe ? 0.05 : 0))),
       headAngle: isSleepMagic
         ? 0.22 + Math.sin(t * 3.0) * 0.055
         : breath.headTilt + talk.headNod + (isWave ? -0.04 : 0),

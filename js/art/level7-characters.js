@@ -332,16 +332,21 @@
       ctx.stroke();
       drawHand(ctx, farArmIK.endX, farArmIK.endY, 7.8, skinFar, INK);
 
-      // Optional crisp G8 boarding pass held in far hand!
+      // Optional crisp A20 boarding pass held in far hand (shared canonical Props.drawBoardingPass)!
       if (o.holdingBoardingPass) {
+        const Props = window.LydiaGame.Art && window.LydiaGame.Art.Props;
         ctx.save();
-        ctx.translate(farArmIK.endX + 6, farArmIK.endY - 6);
+        ctx.translate(farArmIK.endX + 10, farArmIK.endY - 8);
         ctx.rotate(-0.22);
-        P.fillStrokeRounded(ctx, -4, -14, 24, 15, 3, '#fffdf5', INK, 1.5);
-        ctx.fillStyle = '#4aa8e0';
-        ctx.fillRect(-3, -13, 22, 4.5);
-        ctx.fillStyle = '#f2b84b';
-        ctx.fillRect(0, -6, 9, 3);
+        if (Props && typeof Props.drawBoardingPass === 'function') {
+          Props.drawBoardingPass(ctx, 0, 0, 1.0);
+        } else {
+          P.fillStrokeRounded(ctx, -14, -10, 28, 18, 3, '#fffdf5', INK, 1.5);
+          ctx.fillStyle = '#4aa8e0';
+          ctx.fillRect(-13, -9, 26, 5);
+          ctx.fillStyle = '#f2b84b';
+          ctx.fillRect(-10, -1, 11, 3.5);
+        }
         ctx.restore();
       }
 

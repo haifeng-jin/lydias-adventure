@@ -1791,12 +1791,12 @@
   },
   "l8FlBaggageIntro": {
     "file": "l8-fl-baggage-intro.wav",
-    "hash": "e9418235",
+    "hash": "dd62a43e",
     "speaker": "dad"
   },
   "l8FlBaggageWinLydia": {
     "file": "l8-fl-baggage-win-lydia.wav",
-    "hash": "c35725e2",
+    "hash": "08ead5a3",
     "speaker": "lydia"
   },
   "l8FlBaggageWinMom": {
@@ -1812,11 +1812,6 @@
   "l8FlCaptainTakeoff": {
     "file": "l8-fl-captain-takeoff.wav",
     "hash": "9ec6f2b4",
-    "speaker": "lydia"
-  },
-  "l8FlCloudsDone": {
-    "file": "l8-fl-clouds-done.wav",
-    "hash": "271e9f75",
     "speaker": "lydia"
   },
   "l8FlDadChat": {
@@ -1841,7 +1836,7 @@
   },
   "l8FlMgBagStart": {
     "file": "l8-fl-mg-bag-start.wav",
-    "hash": "c9c02d39",
+    "hash": "4b775af0",
     "speaker": "lydia"
   },
   "l8FlMgBagWin": {
@@ -1851,7 +1846,7 @@
   },
   "l8FlMgBagWrong": {
     "file": "l8-fl-mg-bag-wrong.wav",
-    "hash": "2edf6f32",
+    "hash": "9a9270f7",
     "speaker": "lydia"
   },
   "l8FlMgBeltStart": {
@@ -1862,21 +1857,6 @@
   "l8FlMgBeltWin": {
     "file": "l8-fl-mg-belt-win.wav",
     "hash": "2ba5e086",
-    "speaker": "lydia"
-  },
-  "l8FlMgCloudPop": {
-    "file": "l8-fl-mg-cloud-pop.wav",
-    "hash": "d8286da7",
-    "speaker": "lydia"
-  },
-  "l8FlMgCloudStart": {
-    "file": "l8-fl-mg-cloud-start.wav",
-    "hash": "74114bbf",
-    "speaker": "lydia"
-  },
-  "l8FlMgCloudWin": {
-    "file": "l8-fl-mg-cloud-win.wav",
-    "hash": "d5762ca4",
     "speaker": "lydia"
   },
   "l8FlMomChat": {
@@ -1891,7 +1871,7 @@
   },
   "l8FlMomWindow": {
     "file": "l8-fl-mom-window.wav",
-    "hash": "c12aef01",
+    "hash": "a9c47ce8",
     "speaker": "mom"
   },
   "l8FlNapLydia": {

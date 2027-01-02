@@ -337,16 +337,114 @@
     ctx.fillStyle = '#6d7782';
     ctx.fillRect(0, 488, C.WIDTH, 42);
 
-    const trainShift = plot.boardingTrain ? Math.pow(Math.max(0, (plot.boardTimer || 0) - 0.55), 2) * 520 : 0;
+    const isDeparting = Boolean(plot.boardingTrain && plot.boardStage === 'depart');
+    const departT = isDeparting ? (plot.boardDepartTimer || 0) : 0;
+    const trainShift = isDeparting ? Math.pow(Math.max(0, departT - 0.48), 2) * 560 : 0;
     ctx.save();
     ctx.translate(trainShift, 0);
 
-    // Sleek aerodynamic silver-white Fuxing fuselage extending from left edge to tapered nose on right!
+    // Helper: draw a full metallic silver-white Fuxing passenger carriage segment (with crimson/gold stripe & windows)
+    function drawFuxingPassengerCar(carLeft, carRight, winXs, doorX) {
+      const carW = carRight - carLeft;
+      const traceCar = function () {
+        ctx.beginPath();
+        ctx.moveTo(carLeft, 514);
+        ctx.lineTo(carLeft, 254);
+        ctx.quadraticCurveTo(carLeft, 246, carLeft + 10, 246);
+        ctx.lineTo(carRight - 10, 246);
+        ctx.quadraticCurveTo(carRight, 246, carRight, 254);
+        ctx.lineTo(carRight, 514);
+        ctx.closePath();
+      };
+      P.drawClippedShape(ctx, traceCar, '#f2f5f8', INK, 2.8, function () {
+        const bodyG = ctx.createLinearGradient(0, 246, 0, 514);
+        bodyG.addColorStop(0, '#cfd8e2');
+        bodyG.addColorStop(0.24, '#ffffff');
+        bodyG.addColorStop(0.68, '#edf2f7');
+        bodyG.addColorStop(1, '#bcc7d4');
+        ctx.fillStyle = bodyG;
+        ctx.fillRect(carLeft - 2, 244, carW + 4, 274);
+
+        // Signature continuous Fuxing CR400AF crimson-red stripe + gold accent pinstripe
+        ctx.fillStyle = '#cf2a35';
+        ctx.fillRect(carLeft - 2, 396, carW + 4, 28);
+        ctx.fillStyle = '#f2c85b';
+        ctx.fillRect(carLeft - 2, 424, carW + 4, 4.2);
+
+        // Lower dark-slate underbody skirt & bogie shadow
+        ctx.fillStyle = '#3c4654';
+        ctx.fillRect(carLeft - 2, 482, carW + 4, 36);
+
+        // Sleek tinted panoramic passenger windows with summer sky reflections
+        (winXs || []).forEach(function (wx) {
+          P.fillStrokeRounded(ctx, wx, 292, 92, 72, 12, '#223854', INK, 2.0);
+          ctx.fillStyle = 'rgba(170, 224, 252, 0.28)';
+          ctx.beginPath();
+          ctx.moveTo(wx + 12, 296);
+          ctx.lineTo(wx + 36, 296);
+          ctx.lineTo(wx + 20, 360);
+          ctx.lineTo(wx + 4, 360);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // Optional closed sliding HSR passenger door on trailing carriage
+        if (doorX != null) {
+          P.fillStrokeRounded(ctx, doorX, 282, 92, 226, 9, '#dfe7ef', INK, 2.0);
+          ctx.strokeStyle = '#8b99a8';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(doorX + 46, 286);
+          ctx.lineTo(doorX + 46, 504);
+          ctx.stroke();
+          P.fillStrokeRounded(ctx, doorX + 18, 296, 56, 68, 9, '#223854', INK, 1.8);
+          ctx.fillStyle = '#cf2a35';
+          ctx.fillRect(doorX + 2, 396, 88, 28);
+          ctx.fillStyle = '#f2c85b';
+          ctx.fillRect(doorX + 2, 424, 88, 4.2);
+          ctx.fillStyle = '#ffd449';
+          ctx.fillRect(doorX + 6, 498, 80, 7);
+        }
+      });
+    }
+
+    // Helper: dark flexible accordion gangway coupler joining two Fuxing carriages
+    function drawGangwayCoupler(cx) {
+      P.fillStrokeRounded(ctx, cx, 254, 28, 256, 4, '#2d3540', INK, 2.2);
+      ctx.strokeStyle = '#4c5766';
+      ctx.lineWidth = 2.0;
+      for (let gx = cx + 6; gx <= cx + 22; gx += 6) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 258);
+        ctx.lineTo(gx, 506);
+        ctx.stroke();
+      }
+      // Sleek silver roof fairing bridging the gangway
+      P.fillStrokeRounded(ctx, cx - 2, 246, 32, 16, 4, '#cfd8e2', INK, 1.8);
+    }
+
+    // Trailing Car 3 (off-screen left so carriages keep gliding smoothly during departure!)
+    drawFuxingPassengerCar(-1280, -490, [-1210, -1086, -962, -838, -714], -602);
+    drawGangwayCoupler(-492);
+
+    // Car 2 (extends continuously off the left edge of the 1280px screen!)
+    drawFuxingPassengerCar(-466, 394, [-412, -288, -164, -40, 84], 270);
+    // Subtle "02" car number badge near Car 2 door
+    ctx.fillStyle = '#cf2a35';
+    ctx.font = '700 16px ' + C.FONT_FAMILY;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('02', 236, 330);
+
+    // Gangway coupler between Car 2 and Lead Car 1
+    drawGangwayCoupler(392);
+
+    // Lead Car 1: Sleek aerodynamic silver-white Fuxing fuselage with tapered bullet nose on right!
     const traceFuxingBody = function () {
       ctx.beginPath();
-      ctx.moveTo(395, 514);
-      ctx.lineTo(395, 280);
-      ctx.quadraticCurveTo(400, 246, 436, 246);
+      ctx.moveTo(418, 514);
+      ctx.lineTo(418, 254);
+      ctx.quadraticCurveTo(418, 246, 428, 246);
       ctx.lineTo(1062, 246);
       // Iconic streamlined Fuxing aerodynamic bullet nose!
       ctx.bezierCurveTo(1148, 248, 1228, 324, 1264, 432);
@@ -363,26 +461,26 @@
       bodyG.addColorStop(0.68, '#edf2f7');
       bodyG.addColorStop(1, '#bcc7d4');
       ctx.fillStyle = bodyG;
-      ctx.fillRect(390, 244, 890, 274);
+      ctx.fillRect(416, 244, 864, 274);
 
       // Signature Fuxing CR400AF Crimson-Red sweeping speed stripe + gold accent pinstripe!
       ctx.fillStyle = '#cf2a35';
       ctx.beginPath();
-      ctx.moveTo(390, 396);
+      ctx.moveTo(416, 396);
       ctx.lineTo(1124, 396);
       ctx.bezierCurveTo(1182, 396, 1232, 418, 1266, 456);
       ctx.lineTo(1262, 480);
       ctx.bezierCurveTo(1224, 444, 1174, 424, 1118, 424);
-      ctx.lineTo(390, 424);
+      ctx.lineTo(416, 424);
       ctx.closePath();
       ctx.fill();
 
       ctx.fillStyle = '#f2c85b';
-      ctx.fillRect(390, 424, 730, 4.2);
+      ctx.fillRect(416, 424, 704, 4.2);
 
       // Lower dark-slate underbody skirt
       ctx.fillStyle = '#3c4654';
-      ctx.fillRect(390, 482, 870, 36);
+      ctx.fillRect(416, 482, 844, 36);
 
       // Sleek dark tinted cockpit windshield on aerodynamic nose
       ctx.fillStyle = '#1f3046';
@@ -414,13 +512,13 @@
       ctx.fill();
 
       // Dark tinted panoramic passenger windows with subtle summer sky reflections
-      [442, 548, 654, 760].forEach(function (wx) {
-        P.fillStrokeRounded(ctx, wx, 292, 88, 72, 12, '#223854', INK, 2.0);
+      [464, 588, 712].forEach(function (wx) {
+        P.fillStrokeRounded(ctx, wx, 292, 92, 72, 12, '#223854', INK, 2.0);
         ctx.fillStyle = 'rgba(170, 224, 252, 0.28)';
         ctx.beginPath();
         ctx.moveTo(wx + 12, 296);
-        ctx.lineTo(wx + 34, 296);
-        ctx.lineTo(wx + 18, 360);
+        ctx.lineTo(wx + 36, 296);
+        ctx.lineTo(wx + 20, 360);
         ctx.lineTo(wx + 4, 360);
         ctx.closePath();
         ctx.fill();
@@ -434,8 +532,8 @@
     ctx.textBaseline = 'middle';
     ctx.fillText('复兴号', 1058, 332);
 
-    // Open Sliding Boarding Door (x: 874..1006, y: 282..514) with inviting warm golden cabin glow!
-    const doorClosedFrac = plot.boardingTrain ? Math.min(1, (plot.boardTimer || 0) / 0.45) : 0;
+    // Open Sliding Boarding Door (x: 874..1006, y: 282..514) — stays WIDE OPEN until all 3 board!
+    const doorClosedFrac = isDeparting ? Math.min(1, departT / 0.42) : 0;
     P.fillStrokeRounded(ctx, 874, 282, 132, 230, 12, '#263850', INK, 2.4);
     // Warm sunlit cabin interior behind open door
     const cabG = ctx.createLinearGradient(874, 282, 1006, 512);
@@ -445,7 +543,7 @@
     ctx.fillStyle = cabG;
     ctx.fillRect(880, 288, 120, 218);
 
-    // Sliding silver door panels (open at sides, slide shut when boarding!)
+    // Sliding silver door panels (open at sides, slide shut after Lydia + Mom + Dad are aboard!)
     const leafW = 14 + doorClosedFrac * 46;
     P.fillStrokeRounded(ctx, 880, 288, leafW, 218, 4, '#dfe7ef', INK, 1.8);
     P.fillStrokeRounded(ctx, 1000 - leafW, 288, leafW, 218, 4, '#dfe7ef', INK, 1.8);
@@ -533,29 +631,39 @@
     }
     ctx.restore();
 
-    // 7. Rolling summer suitcases next to Mom & Dad
-    drawSuitcase(ctx, 456, 514, 46, 68, '#f08ea6', '#d86e88');
-    drawSuitcase(ctx, 668, 506, 50, 76, '#5a94c8', '#4276a6');
+    // 7. Rolling summer suitcases rolling alongside Mom & Dad (board with them!)
+    const mom = state.characters && state.characters.mom;
+    const dad = state.characters && state.characters.dad;
+    if (!plot.momBoarded) {
+      const momSuitX = mom ? (mom.x - 62) : 456;
+      drawSuitcase(ctx, momSuitX, 514, 46, 68, '#f08ea6', '#d86e88');
+    }
+    if (!plot.dadBoarded) {
+      const dadSuitX = dad ? (dad.x + 38) : 668;
+      drawSuitcase(ctx, dadSuitX, 506, 50, 76, '#5a94c8', '#4276a6');
+    }
 
     // 8. Characters on Beijing Station Platform (Mom, Dad, Conductor)
-    const mom = state.characters && state.characters.mom;
-    if (mom && mom.room === 'beijing_station' && Chars) {
+    if (mom && mom.room === 'beijing_station' && !plot.momBoarded && Chars) {
       const momSpeech = Skel ? Skel.getSpeakerSpeech(state, 'mom') : null;
       Chars.drawCharacterWithSkinMagic(ctx, state, 'mom', mom.x, C.WALK_Y, time, function () {
         Chars.drawMom(ctx, mom.x, C.WALK_Y, mom.faceDir != null ? mom.faceDir : -1, mom.pose || 'idle', time, {
           state: state,
-          speech: momSpeech
+          speech: momSpeech,
+          walking: Boolean(mom.walking),
+          walkPhase: mom.walkPhase || 0
         });
       });
     }
 
-    const dad = state.characters && state.characters.dad;
-    if (dad && dad.room === 'beijing_station' && Chars) {
+    if (dad && dad.room === 'beijing_station' && !plot.dadBoarded && Chars) {
       const dadSpeech = Skel ? Skel.getSpeakerSpeech(state, 'dad') : null;
       Chars.drawCharacterWithSkinMagic(ctx, state, 'dad', dad.x, C.WALK_Y, time, function () {
         Chars.drawDad(ctx, dad.x, C.WALK_Y, dad.faceDir != null ? dad.faceDir : -1, dad.pose || 'idle', time, {
           state: state,
-          speech: dadSpeech
+          speech: dadSpeech,
+          walking: Boolean(dad.walking),
+          walkPhase: dad.walkPhase || 0
         });
       });
     }
@@ -821,9 +929,20 @@
     ctx.lineTo(C.WIDTH, 520);
     ctx.stroke();
 
-    // 5. Plush HSR Passenger Seats behind Dad & Mom
+    // 5. Plush HSR Passenger Seats for Dad (190), Mom (335), and Lydia (480)!
     drawHsrSeat(ctx, 190, 578, 1);
-    drawHsrSeat(ctx, 352, 578, 1);
+    drawHsrSeat(ctx, 335, 578, 1);
+    // Lydia's dedicated seat back + cushion behind her (armrest drawn in front after Lydia!)
+    ctx.save();
+    ctx.translate(480, 578);
+    P.drawShadowEllipse(ctx, 0, 12, 54, 10, 0.20);
+    P.fillStrokeRounded(ctx, -46, -158, 34, 134, 14, '#36649e', INK, 2.2);
+    P.fillStrokeRounded(ctx, -42, -150, 26, 36, 8, '#fffaf0', INK, 1.6);
+    ctx.fillStyle = '#cf343e';
+    ctx.fillRect(-17, -148, 4.5, 114);
+    P.fillStrokeRounded(ctx, -44, -46, 94, 30, 11, '#3f72b0', INK, 2.2);
+    P.fillStrokeRounded(ctx, -28, -16, 62, 24, 6, '#505c6b', INK, 2.0);
+    ctx.restore();
 
     // 6. Fold-Down Summer Snack Tray Table (x: 730..888, y: 410..502)
     ctx.save();
@@ -902,7 +1021,7 @@
     });
     ctx.restore();
 
-    // 7. Characters inside Fuxing HSR Cabin (Dad, Mom, Conductor)
+    // 7. Characters inside Fuxing HSR Cabin (Dad, Mom, Seated Lydia, Conductor)
     const dad = state.characters && state.characters.dad;
     if (dad && dad.room === 'fuxing_cabin' && Chars) {
       const dadSpeech = Skel ? Skel.getSpeakerSpeech(state, 'dad') : null;
@@ -923,6 +1042,44 @@
           speech: momSpeech
         });
       });
+    }
+
+    // Lydia seated comfortably in her own Fuxing HSR seat at x=480 (supports all 6 skins & lip-sync!)
+    if (Chars && state && state.lydia) {
+      const seatX = 480;
+      const seatY = 578;
+      // Cute seated bent legs dangling right off the front edge of the plush blue HSR cushion
+      ctx.save();
+      ctx.translate(seatX, seatY);
+      // Far leg + shoe
+      P.fillStrokeRounded(ctx, 22, -32, 13, 34, 6, '#f2d0b6', INK, 1.9);
+      P.fillStrokeRounded(ctx, 22, -4, 21, 11, 5, '#e87ca0', INK, 1.8);
+      // Near leg + shoe
+      P.fillStrokeRounded(ctx, 12, -30, 13, 34, 6, '#ffe2cb', INK, 1.9);
+      P.fillStrokeRounded(ctx, 12, -2, 22, 11, 5, '#f28bb2', INK, 1.8);
+      ctx.restore();
+
+      const proxyState = Object.assign({}, state, {
+        lydia: Object.assign({}, state.lydia, {
+          x: 0,
+          faceDir: 1,
+          animState: 'idle',
+          walkPhase: 0,
+          motion: { speedNorm: 0, lean: 0, hairLag: 0, skirtSway: 0 }
+        })
+      });
+      ctx.save();
+      // Clip cleanly at the top surface of the HSR seat cushion so her torso/dress rest right on the seat!
+      ctx.beginPath();
+      ctx.rect(seatX - 110, seatY - 260, 220, 232);
+      ctx.clip();
+      ctx.translate(seatX + 4, seatY + 14);
+      ctx.translate(0, -C.WALK_Y);
+      Chars.drawLydia(ctx, proxyState, time, {});
+      ctx.restore();
+
+      // Sleek near armrest overlapping Lydia's hip so she looks genuinely tucked inside her HSR seat!
+      P.fillStrokeRounded(ctx, seatX - 32, seatY - 68, 66, 13, 6, '#dce4ec', INK, 1.8);
     }
 
     const conductor = state.characters && state.characters.conductor;

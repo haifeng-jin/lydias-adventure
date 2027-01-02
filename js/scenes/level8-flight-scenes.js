@@ -4,15 +4,58 @@
 
   // Deterministic cabin ceiling stars for dreamy starry night phase
   const CABIN_STARS = [];
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < 36; i++) {
     const h1 = Math.abs(Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1;
     const h2 = Math.abs(Math.sin(i * 269.5 + 183.3) * 28461.9173) % 1;
     CABIN_STARS.push({
-      x: 70 + h1 * 1140,
-      y: 22 + h2 * 82,
-      r: 1.6 + (i % 3) * 1.1,
+      x: 50 + h1 * 1180,
+      y: 16 + h2 * 96,
+      r: 1.5 + (i % 3) * 1.1,
       phase: i * 1.37
     });
+  }
+
+  function clamp01(v) {
+    return v < 0 ? 0 : (v > 1 ? 1 : v);
+  }
+
+  function parseHex(col) {
+    if (typeof col === 'string' && col.indexOf('rgb') === 0) {
+      const m = col.match(/\d+/g);
+      if (m && m.length >= 3) {
+        return [parseInt(m[0], 10), parseInt(m[1], 10), parseInt(m[2], 10)];
+      }
+    }
+    const h = String(col || '#000000').replace('#', '');
+    return [
+      parseInt(h.slice(0, 2), 16) || 0,
+      parseInt(h.slice(2, 4), 16) || 0,
+      parseInt(h.slice(4, 6), 16) || 0
+    ];
+  }
+
+  function lerpHex(hexA, hexB, t) {
+    const u = clamp01(t);
+    const a = parseHex(hexA);
+    const b = parseHex(hexB);
+    const r = Math.round(a[0] + (b[0] - a[0]) * u);
+    const g = Math.round(a[1] + (b[1] - a[1]) * u);
+    const bl = Math.round(a[2] + (b[2] - a[2]) * u);
+    return 'rgb(' + r + ',' + g + ',' + bl + ')';
+  }
+
+  function blendDayNightSunrise(dayHex, nightHex, sunriseHex, nightMix, sunriseMix) {
+    const n = clamp01(nightMix || 0);
+    const s = clamp01(sunriseMix || 0);
+    const d = Math.max(0, 1 - n - s);
+    const tot = d + n + s || 1;
+    const ca = parseHex(dayHex);
+    const cn = parseHex(nightHex);
+    const cs = parseHex(sunriseHex);
+    const r = Math.round((ca[0] * d + cn[0] * n + cs[0] * s) / tot);
+    const g = Math.round((ca[1] * d + cn[1] * n + cs[1] * s) / tot);
+    const b = Math.round((ca[2] * d + cn[2] * n + cs[2] * s) / tot);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
   }
 
   function drawStarShape(ctx, cx, cy, outerR, innerR) {
@@ -28,630 +71,808 @@
     ctx.closePath();
   }
 
-  function drawMiniBunnySticker(ctx, cx, cy, scale, ink) {
+  // Shared Level 7/8 canonical stickers: Airplane + Cute Panda (100% consistent across SFO -> PEK!)
+  function drawMiniAirplaneSticker(ctx, cx, cy, scale, ink) {
     const s = scale || 1;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(s, s);
+
     ctx.fillStyle = '#fffdf8';
     ctx.strokeStyle = ink;
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.ellipse(-3.6, -9, 2.8, 6.4, -0.18, 0, Math.PI * 2);
+    ctx.arc(0, 0, 12.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    ctx.fillStyle = '#ff9274';
     ctx.beginPath();
-    ctx.ellipse(3.6, -9, 2.8, 6.4, 0.18, 0, Math.PI * 2);
+    ctx.arc(0, 0, 10.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#ff9ec4';
+
+    // Crisp mini blue-wing white airliner angled upward
+    ctx.save();
+    ctx.rotate(-0.24);
+    ctx.fillStyle = '#5bb8f5';
     ctx.beginPath();
-    ctx.ellipse(-3.6, -9, 1.4, 4.0, -0.18, 0, Math.PI * 2);
-    ctx.ellipse(3.6, -9, 1.4, 4.0, 0.18, 0, Math.PI * 2);
+    ctx.moveTo(-2, -1);
+    ctx.lineTo(-5, -7.5);
+    ctx.lineTo(0, -7);
+    ctx.lineTo(3, -1);
+    ctx.moveTo(-2, 1);
+    ctx.lineTo(-5, 7.5);
+    ctx.lineTo(0, 7);
+    ctx.lineTo(3, 1);
     ctx.fill();
-    ctx.fillStyle = '#ffc6dd';
+
+    ctx.fillStyle = '#ffd54f';
+    ctx.beginPath();
+    ctx.moveTo(-5.5, -1);
+    ctx.lineTo(-8, -4.5);
+    ctx.lineTo(-4, -3.5);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#fffdf8';
     ctx.strokeStyle = ink;
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 8.2, 7.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 7.5, 2.7, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = ink;
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function drawMiniPandaSticker(ctx, cx, cy, scale, ink) {
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+
+    ctx.fillStyle = '#fffdf8';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(-2.8, -0.8, 1.2, 0, Math.PI * 2);
-    ctx.arc(2.8, -0.8, 1.2, 0, Math.PI * 2);
+    ctx.arc(0, 0, 12.5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#c8f2d4';
+    ctx.beginPath();
+    ctx.arc(0, 0, 10.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ears
+    ctx.fillStyle = '#2c272e';
+    ctx.beginPath();
+    ctx.arc(-5.4, -5.2, 3.0, 0, Math.PI * 2);
+    ctx.arc(5.4, -5.2, 3.0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = '#fffdf8';
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.ellipse(0, 1.0, 7.4, 6.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Eye patches & sparkles
+    ctx.fillStyle = '#2c272e';
+    ctx.beginPath();
+    ctx.ellipse(-2.9, 0.4, 2.2, 2.7, -0.22, 0, Math.PI * 2);
+    ctx.ellipse(2.9, 0.4, 2.2, 2.7, 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-2.5, -0.2, 0.9, 0, Math.PI * 2);
+    ctx.arc(2.5, -0.2, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Nose & blush
+    ctx.fillStyle = '#2c272e';
+    ctx.beginPath();
+    ctx.ellipse(0, 2.4, 1.3, 0.9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 140, 170, 0.55)';
+    ctx.beginPath();
+    ctx.arc(-4.6, 3.0, 1.5, 0, Math.PI * 2);
+    ctx.arc(4.6, 3.0, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.restore();
   }
 
   /* =========================================================================
-   * ROOM 1: TRANS-PACIFIC WIDEBODY AIRPLANE CABIN (`cabin_flight`)
+   * ROOM 1: 3/4 SIDE-PERSPECTIVE WIDEBODY AIRPLANE CABIN (`cabin_flight`)
+   * - 3-seat staggered hero row (Lydia window | Mom middle | Dad aisle)
+   * - Front & back rows with soft blurred geometric passenger silhouettes
+   * - Smooth continuous sky & interior lighting crossfades (NO airplane wing!)
+   * - Flight Attendant visibly walking up the aisle pushing the meal cart!
    * ======================================================================= */
+
   function drawWindowExterior(ctx, wx, wy, rx, ry, idx, plot, t) {
     const P = window.LydiaGame.Art.Primitives;
     const INK = window.LydiaGame.Constants.INK;
-    const phase = (plot && plot.flightPhase) || 'boarding';
-    const takeoffU = (plot && plot.takeoffProgress) || 0;
+    const takeoffMix = clamp01(plot.skyTakeoffMix || 0);
+    const cruiseMix = clamp01(plot.skyCruiseMix || 0);
+    const nightMix = clamp01(plot.nightMix || 0);
+    const sunriseMix = clamp01(plot.sunriseMix || 0);
+    const takeoffU = clamp01(plot.takeoffProgress || 0);
+
     const x0 = wx - rx;
     const y0 = wy - ry;
     const w = rx * 2;
     const h = ry * 2;
 
     ctx.save();
+    // Rounded-stadium oval airplane window clip
     ctx.beginPath();
-    ctx.ellipse(wx, wy, rx, ry, 0, 0, Math.PI * 2);
+    if (P && typeof P.roundedRect === 'function') {
+      P.roundedRect(ctx, x0, y0, w, h, rx * 0.78);
+    } else {
+      ctx.ellipse(wx, wy, rx, ry, 0, 0, Math.PI * 2);
+    }
     ctx.clip();
 
-    if (phase === 'boarding') {
-      // Bright summer SFO sky & sunny tarmac with airport control tower + jet bridge
-      const sky = ctx.createLinearGradient(0, y0, 0, y0 + h);
-      sky.addColorStop(0, '#5fb5ec');
-      sky.addColorStop(0.65, '#bae4fb');
-      sky.addColorStop(1, '#fff5db');
-      ctx.fillStyle = sky;
-      ctx.fillRect(x0, y0, w, h);
+    // 1. Smoothly blended sky gradient (Boarding/Takeoff/Cruise -> Night -> Golden Sunrise!)
+    const dayTop = lerpHex('#5bb4ed', '#3996e2', Math.max(takeoffMix, cruiseMix));
+    const dayMid = lerpHex('#b8e4fc', '#87d0fa', Math.max(takeoffMix, cruiseMix));
+    const dayBot = lerpHex('#fff4da', '#dff4ff', Math.max(takeoffMix, cruiseMix));
 
-      // Summer sun & drifting clouds
-      if (idx === 0) {
-        ctx.fillStyle = '#ffe994';
-        ctx.beginPath();
-        ctx.arc(wx - 24, wy - 42, 16, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-      const cx = wx - 22 + ((t * 8 + idx * 45) % 90) - 25;
-      if (P && typeof P.drawCloud === 'function') {
-        P.drawCloud(ctx, cx, wy - 28 + (idx % 2) * 14, 0.52);
-      }
+    const skyTop = blendDayNightSunrise(dayTop, '#111938', '#5c7ec2', nightMix, sunriseMix);
+    const skyMid = blendDayNightSunrise(dayMid, '#222f61', '#ef9b76', nightMix, sunriseMix);
+    const skyBot = blendDayNightSunrise(dayBot, '#38467a', '#ffe49e', nightMix, sunriseMix);
 
-      // Sunny SFO tarmac & distant hills
+    const sky = ctx.createLinearGradient(0, y0, 0, y0 + h);
+    sky.addColorStop(0, skyTop);
+    sky.addColorStop(0.56, skyMid);
+    sky.addColorStop(1, skyBot);
+    ctx.fillStyle = sky;
+    ctx.fillRect(x0, y0, w, h);
+
+    // 2. Boarding tarmac & SFO control tower (smoothly fades out as takeoff/cruise rises)
+    const tarmacAlpha = clamp01(1 - takeoffMix * 1.4 - cruiseMix * 1.5);
+    if (tarmacAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = tarmacAlpha;
+      // Distant green bay hills
       ctx.fillStyle = '#89c28a';
       ctx.beginPath();
-      ctx.moveTo(x0, wy + 22);
-      ctx.quadraticCurveTo(wx, wy + 8, x0 + w, wy + 20);
+      ctx.moveTo(x0, wy + ry * 0.28);
+      ctx.quadraticCurveTo(wx, wy + ry * 0.08, x0 + w, wy + ry * 0.26);
       ctx.lineTo(x0 + w, y0 + h);
       ctx.lineTo(x0, y0 + h);
       ctx.closePath();
       ctx.fill();
-
+      // Sunny tarmac apron (NO wing!)
       ctx.fillStyle = '#c8cfd6';
-      ctx.fillRect(x0, wy + 28, w, h);
+      ctx.fillRect(x0, wy + ry * 0.36, w, h);
       ctx.strokeStyle = '#f2c852';
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([7, 5]);
       ctx.beginPath();
-      ctx.moveTo(x0, wy + 52);
-      ctx.lineTo(x0 + w, wy + 52);
+      ctx.moveTo(x0, wy + ry * 0.62);
+      ctx.lineTo(x0 + w, wy + ry * 0.62);
       ctx.stroke();
       ctx.setLineDash([]);
-
-      // SFO Airport control tower in middle window & jet bridge in left window
       if (idx === 1) {
         ctx.fillStyle = '#eef3f7';
         ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.6;
-        ctx.fillRect(wx - 8, wy - 20, 16, 52);
-        ctx.strokeRect(wx - 8, wy - 20, 16, 52);
+        ctx.lineWidth = 1.4;
+        ctx.fillRect(wx - 6, wy - 14, 12, 42);
+        ctx.strokeRect(wx - 6, wy - 14, 12, 42);
         ctx.fillStyle = '#4b8ec4';
-        ctx.fillRect(wx - 17, wy - 34, 34, 15);
-        ctx.strokeRect(wx - 17, wy - 34, 34, 15);
-      } else if (idx === 0) {
-        // Jet bridge connecting outside
-        ctx.fillStyle = '#dfe5eb';
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(x0, wy + 8);
-        ctx.lineTo(wx + 24, wy + 22);
-        ctx.lineTo(wx + 24, wy + 46);
-        ctx.lineTo(x0, wy + 34);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (idx === 2) {
-        // Sleek white airplane wingtip on right
-        ctx.fillStyle = '#f2f6fa';
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(x0, wy + 48);
-        ctx.lineTo(wx + 48, wy + 24);
-        ctx.lineTo(wx + 56, wy + 12);
-        ctx.lineTo(wx + 62, wy + 28);
-        ctx.lineTo(x0, wy + 62);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillRect(wx - 14, wy - 26, 28, 13);
+        ctx.strokeRect(wx - 14, wy - 26, 28, 13);
       }
-    } else if (phase === 'takeoff') {
-      // Thrilling climb above sunlit San Francisco Bay & iconic red Golden Gate Bridge!
-      const sky = ctx.createLinearGradient(0, y0, 0, y0 + h);
-      sky.addColorStop(0, '#3a94de');
-      sky.addColorStop(0.55, '#86cdf8');
-      sky.addColorStop(1, '#dcf3ff');
-      ctx.fillStyle = sky;
-      ctx.fillRect(x0, y0, w, h);
+      ctx.restore();
+    }
 
-      // Landscape scrolls smoothly downward as plane climbs into the sky!
-      const dropY = takeoffU * 105;
+    // 3. Takeoff climb over sparkling San Francisco Bay & red Golden Gate Bridge!
+    const bridgeAlpha = clamp01(takeoffMix * (1 - cruiseMix * 0.9) * (1 - nightMix));
+    if (bridgeAlpha > 0.01) {
       ctx.save();
+      ctx.globalAlpha = bridgeAlpha;
+      const dropY = takeoffU * (ry * 1.35);
       ctx.translate(0, dropY);
-      // Sparkling blue San Francisco Bay water
       ctx.fillStyle = '#3c90c9';
-      ctx.fillRect(x0, wy + 12, w, 120);
-      // Shimmering water ripples
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
-      ctx.lineWidth = 1.5;
-      for (let r = 0; r < 5; r++) {
-        ctx.beginPath();
-        ctx.moveTo(x0 + 18 + r * 24, wy + 28 + (r % 2) * 14);
-        ctx.lineTo(x0 + 36 + r * 24, wy + 28 + (r % 2) * 14);
-        ctx.stroke();
-      }
-      // Marin Headlands green hills on horizon
+      ctx.fillRect(x0, wy + 12, w, ry * 2);
       ctx.fillStyle = '#7db878';
       ctx.beginPath();
       ctx.moveTo(x0, wy + 14);
-      ctx.quadraticCurveTo(wx - 22, wy - 12, wx + 12, wy + 8);
-      ctx.quadraticCurveTo(wx + 42, wy - 6, x0 + w, wy + 14);
+      ctx.quadraticCurveTo(wx - 16, wy - 8, wx + 10, wy + 8);
+      ctx.quadraticCurveTo(wx + 32, wy - 4, x0 + w, wy + 14);
       ctx.closePath();
       ctx.fill();
-
-      // Iconic Red Golden Gate Bridge spanning the Bay!
-      ctx.strokeStyle = '#d64538';
-      ctx.fillStyle = '#d64538';
-      ctx.lineWidth = 3.0;
-      ctx.beginPath();
-      ctx.moveTo(x0, wy + 16);
-      ctx.lineTo(x0 + w, wy + 16);
-      ctx.stroke();
-      // Twin Art-Deco towers
-      [-26, 26].forEach(function (tx) {
-        ctx.fillRect(wx + tx - 3.5, wy - 24, 7, 48);
-        ctx.fillRect(wx + tx - 6, wy - 12, 12, 3);
-        ctx.fillRect(wx + tx - 6, wy, 12, 3);
-      });
-      // Suspension cables
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.moveTo(x0, wy + 14);
-      ctx.quadraticCurveTo(wx - 48, wy + 6, wx - 26, wy - 22);
-      ctx.quadraticCurveTo(wx, wy + 12, wx + 26, wy - 22);
-      ctx.quadraticCurveTo(wx + 48, wy + 6, x0 + w, wy + 14);
-      ctx.stroke();
-      ctx.restore();
-
-      // Fluffy clouds rushing past as we climb!
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-      const rushX = wx + 85 - ((t * 55 + idx * 52) % 190);
-      if (P && typeof P.drawCloud === 'function') {
-        P.drawCloud(ctx, rushX, wy - 28 + idx * 8, 0.58);
-      }
-    } else if (phase === 'cruise') {
-      // Sparkling high-altitude blue sky with drifting fluffy marshmallow clouds & magical shapes!
-      const sky = ctx.createLinearGradient(0, y0, 0, y0 + h);
-      sky.addColorStop(0, '#3e9ae3');
-      sky.addColorStop(0.58, '#8ad2fa');
-      sky.addColorStop(1, '#e4f6ff');
-      ctx.fillStyle = sky;
-      ctx.fillRect(x0, y0, w, h);
-
-      // Sunbeams
-      if (idx === 0) {
-        ctx.fillStyle = 'rgba(255, 244, 178, 0.42)';
+      // Iconic Red Golden Gate Bridge in windows 1 & 2
+      if (idx === 1 || idx === 2) {
+        ctx.strokeStyle = '#d64538';
+        ctx.fillStyle = '#d64538';
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.arc(wx - 28, wy - 44, 28, 0, Math.PI * 2);
+        ctx.moveTo(x0, wy + 15);
+        ctx.lineTo(x0 + w, wy + 15);
+        ctx.stroke();
+        [-20, 20].forEach(function (tx) {
+          ctx.fillRect(wx + tx - 3, wy - 18, 6, 38);
+          ctx.fillRect(wx + tx - 5, wy - 8, 10, 2.5);
+        });
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x0, wy + 14);
+        ctx.quadraticCurveTo(wx - 34, wy + 6, wx - 20, wy - 16);
+        ctx.quadraticCurveTo(wx, wy + 11, wx + 20, wy - 16);
+        ctx.quadraticCurveTo(wx + 34, wy + 6, x0 + w, wy + 14);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 4. Warm daytime sun & fluffy drifting storybook clouds (NO airplane wing!)
+    const dayAlpha = clamp01(1 - nightMix);
+    if (dayAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = dayAlpha * (1 - sunriseMix * 0.55);
+      if (idx === 0) {
+        ctx.fillStyle = 'rgba(255, 244, 178, 0.45)';
+        ctx.beginPath();
+        ctx.arc(wx - rx * 0.35, wy - ry * 0.44, rx * 0.46, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#fff09c';
         ctx.beginPath();
-        ctx.arc(wx - 28, wy - 44, 14, 0, Math.PI * 2);
+        ctx.arc(wx - rx * 0.35, wy - ry * 0.44, rx * 0.24, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      // Lower cloud sea
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
-      for (let c = 0; c < 4; c++) {
-        const cx = x0 + 18 + c * 38 + Math.sin(t * 0.7 + c + idx) * 6;
-        ctx.beginPath();
-        ctx.arc(cx, wy + 58, 26, 0, Math.PI * 2);
-        ctx.fill();
+      // Drifting clouds (faster during takeoff & cruise)
+      const cloudSpd = 10 + (takeoffMix * 36) + (cruiseMix * 20);
+      const driftX = wx + rx + 26 - ((t * cloudSpd + idx * 54) % (w + 90));
+      ctx.fillStyle = sunriseMix > 0.3 ? 'rgba(255, 238, 212, 0.9)' : 'rgba(255, 255, 255, 0.92)';
+      if (P && typeof P.drawCloud === 'function') {
+        P.drawCloud(ctx, driftX, wy - ry * 0.22 + (idx % 2) * 14, 0.46 * (rx / 52));
       }
-
-      // Drifting marshmallow clouds OR post-minigame magical bunny/dino/rainbow!
-      const drift = Math.sin(t * 0.8 + idx * 1.9) * 14;
-      if (plot && plot.cloudsDone) {
-        if (idx === 0) {
-          // Cute mini bunny cloud outside window 1
-          ctx.fillStyle = '#ffffff';
-          ctx.strokeStyle = '#6f9bc4';
-          ctx.lineWidth = 1.6;
+      // Soft cotton cloud sea along lower edge once airborne!
+      const cloudSeaAlpha = clamp01(cruiseMix + takeoffMix * takeoffU);
+      if (cloudSeaAlpha > 0.02) {
+        ctx.globalAlpha = dayAlpha * cloudSeaAlpha * 0.86;
+        ctx.fillStyle = sunriseMix > 0.2 ? lerpHex('#ffffff', '#ffe2bc', sunriseMix) : '#ffffff';
+        for (let c = 0; c < 4; c++) {
+          const cx = x0 + (w * (c + 0.3)) / 3.6 + Math.sin(t * 0.8 + c + idx) * 5;
           ctx.beginPath();
-          ctx.ellipse(wx - 8 + drift, wy - 24, 5, 13, -0.15, 0, Math.PI * 2);
-          ctx.ellipse(wx + 6 + drift, wy - 24, 5, 13, 0.15, 0, Math.PI * 2);
+          ctx.arc(cx, wy + ry * 0.72, rx * 0.42, 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.ellipse(wx + drift, wy - 4, 18, 15, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        } else if (idx === 1) {
-          // Glowing rainbow arcing across center window!
-          const cols = ['#ff7d7d', '#ffb35c', '#ffe46b', '#86e39b', '#73ccf8', '#a896ff'];
-          for (let b = 0; b < cols.length; b++) {
-            ctx.strokeStyle = cols[b];
-            ctx.lineWidth = 4.2;
-            ctx.beginPath();
-            ctx.arc(wx + drift * 0.5, wy + 22, 46 - b * 4.2, Math.PI, 0, false);
-            ctx.stroke();
-          }
-        } else {
-          // Friendly mini dino cloud outside window 3
-          ctx.fillStyle = '#f2fff8';
-          ctx.strokeStyle = '#6fb096';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.ellipse(wx - 6 + drift, wy - 10, 14, 12, 0, 0, Math.PI * 2);
-          ctx.ellipse(wx + 8 + drift, wy + 4, 20, 13, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        }
-      } else {
-        ctx.fillStyle = '#ffffff';
-        if (P && typeof P.drawCloud === 'function') {
-          P.drawCloud(ctx, wx - 16 + drift, wy - 8, 0.65);
         }
       }
-    } else if (phase === 'night') {
-      // Dreamy starry night sky over the Pacific with glowing crescent moon!
-      const sky = ctx.createLinearGradient(0, y0, 0, y0 + h);
-      sky.addColorStop(0, '#121938');
-      sky.addColorStop(0.6, '#232f60');
-      sky.addColorStop(1, '#39467c');
-      ctx.fillStyle = sky;
-      ctx.fillRect(x0, y0, w, h);
+      ctx.restore();
+    }
 
-      // Twinkling stars outside
-      for (let s = 0; s < 10; s++) {
-        const sx = x0 + 18 + ((s * 37 + idx * 29) % (w - 36));
-        const sy = y0 + 18 + ((s * 53 + idx * 17) % (h - 46));
+    // 5. Starry Pacific night sky & crescent moon (smoothly fades in with nightMix!)
+    if (nightMix > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = nightMix;
+      for (let s = 0; s < 8; s++) {
+        const sx = x0 + 12 + ((s * 31 + idx * 23) % Math.max(18, Math.round(w - 24)));
+        const sy = y0 + 14 + ((s * 43 + idx * 17) % Math.max(24, Math.round(h - 38)));
         const tw = 0.45 + 0.55 * Math.sin(t * 2.8 + s * 1.4 + idx);
         ctx.fillStyle = 'rgba(255, 248, 208, ' + tw.toFixed(3) + ')';
         ctx.beginPath();
-        ctx.arc(sx, sy, s % 3 === 0 ? 2.4 : 1.5, 0, Math.PI * 2);
+        ctx.arc(sx, sy, s % 3 === 0 ? 2.1 : 1.3, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      // Glowing crescent moon in center window
-      if (idx === 1 && P && typeof P.drawCrescentMoon === 'function') {
-        P.drawCrescentMoon(ctx, wx + 12, wy - 24, 20, {
+      if (idx === 2 && P && typeof P.drawCrescentMoon === 'function') {
+        P.drawCrescentMoon(ctx, wx + 8, wy - 18, 16, {
           fill: '#fff3b0',
-          glowColor: 'rgba(255, 240, 170, 0.35)',
-          glowRadius: 36
+          glowColor: 'rgba(255, 240, 170, 0.38)',
+          glowRadius: 30
         });
       }
-
-      // Soft moonlit clouds below
-      ctx.fillStyle = 'rgba(130, 152, 204, 0.35)';
+      ctx.fillStyle = 'rgba(130, 152, 204, 0.32)';
       for (let c = 0; c < 3; c++) {
         ctx.beginPath();
-        ctx.arc(x0 + 26 + c * 44, wy + 60, 26, 0, Math.PI * 2);
+        ctx.arc(x0 + (w * (c + 0.4)) / 3, wy + ry * 0.74, rx * 0.44, 0, Math.PI * 2);
         ctx.fill();
       }
-    } else {
-      // 'sunrise': Golden summer sunrise descending smoothly toward Beijing!
-      const sky = ctx.createLinearGradient(0, y0, 0, y0 + h);
-      sky.addColorStop(0, '#5a82c4');
-      sky.addColorStop(0.45, '#ef9c76');
-      sky.addColorStop(0.82, '#ffd88a');
-      sky.addColorStop(1, '#fff2c4');
-      ctx.fillStyle = sky;
-      ctx.fillRect(x0, y0, w, h);
-
-      // Rising golden sun in center window
-      if (idx === 1) {
-        ctx.fillStyle = 'rgba(255, 232, 138, 0.45)';
-        ctx.beginPath();
-        ctx.arc(wx, wy + 18, 42, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fff3b0';
-        ctx.beginPath();
-        ctx.arc(wx, wy + 18, 22, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Warm peach-gold sunrise clouds & distant Beijing horizon silhouette
-      ctx.fillStyle = 'rgba(255, 236, 205, 0.85)';
-      if (P && typeof P.drawCloud === 'function') {
-        P.drawCloud(ctx, wx - 22 + Math.sin(t + idx) * 8, wy - 16, 0.56);
-      }
-      ctx.fillStyle = '#c88062';
-      ctx.fillRect(x0, wy + 46, w, 46);
+      ctx.restore();
     }
 
-    // Subtle glass reflection diagonal sheen
+    // 6. Golden Beijing sunrise glow (smoothly fades in with sunriseMix!)
+    if (sunriseMix > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = sunriseMix;
+      if (idx === 1 || idx === 2) {
+        ctx.fillStyle = 'rgba(255, 232, 138, 0.48)';
+        ctx.beginPath();
+        ctx.arc(wx, wy + ry * 0.25, rx * 0.75, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff4b8';
+        ctx.beginPath();
+        ctx.arc(wx, wy + ry * 0.25, rx * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(216, 146, 108, 0.52)';
+      ctx.fillRect(x0, wy + ry * 0.62, w, ry * 0.6);
+      ctx.restore();
+    }
+
+    // Subtle glass sheen
     ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.beginPath();
-    ctx.moveTo(wx - 48, y0);
-    ctx.lineTo(wx - 16, y0);
-    ctx.lineTo(wx - 62, y0 + h);
-    ctx.lineTo(wx - 94, y0 + h);
+    ctx.moveTo(wx - rx * 0.7, y0);
+    ctx.lineTo(wx - rx * 0.2, y0);
+    ctx.lineTo(wx - rx * 0.9, y0 + h);
+    ctx.lineTo(wx - rx * 1.35, y0 + h);
     ctx.closePath();
     ctx.fill();
 
-    // Gently pulled-down window shade during starry night nap!
-    if (phase === 'night') {
-      ctx.fillStyle = '#e5dfd4';
-      ctx.fillRect(x0, y0, w, h * 0.24);
+    // Gently pulled-down window shade interpolating smoothly with nightMix!
+    if (nightMix > 0.02) {
+      const shadeH = h * 0.24 * nightMix;
+      ctx.fillStyle = blendDayNightSunrise('#e8e1d5', '#7e86a8', '#e8d7c5', nightMix, sunriseMix);
+      ctx.fillRect(x0, y0, w, shadeH);
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(x0, y0 + h * 0.24);
-      ctx.lineTo(x0 + w, y0 + h * 0.24);
+      ctx.moveTo(x0, y0 + shadeH);
+      ctx.lineTo(x0 + w, y0 + shadeH);
       ctx.stroke();
     }
 
     ctx.restore();
 
-    // Sculpted cream oval window bezel
+    // Sculpted recessed cream airplane window frame
+    const bezelCol = blendDayNightSunrise('#ded4c5', '#4c557a', '#e8d2bc', nightMix, sunriseMix);
+    const outerCol = blendDayNightSunrise('#ede5d8', '#3e476b', '#f2dec7', nightMix, sunriseMix);
     ctx.save();
-    ctx.strokeStyle = '#d3c8b8';
-    ctx.lineWidth = 11;
+    ctx.strokeStyle = outerCol;
+    ctx.lineWidth = 14;
     ctx.beginPath();
-    ctx.ellipse(wx, wy, rx + 3, ry + 3, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.ellipse(wx, wy, rx, ry, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(59, 46, 53, 0.35)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.ellipse(wx, wy, rx + 8, ry + 8, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawRouteMapScreen(ctx, x, y, w, h, progress, t) {
-    const INK = window.LydiaGame.Constants.INK;
-    const P = window.LydiaGame.Art.Primitives;
-    const u = Math.max(0.05, Math.min(0.98, progress || 0.1));
-
-    ctx.save();
-    // Monitor outer cream-blue bezel
-    P.fillStrokeRounded(ctx, x, y, w, h, 14, '#2d4666', INK, 2.4);
-    // Screen inner Pacific Ocean map
-    const sx = x + 7;
-    const sy = y + 7;
-    const sw = w - 14;
-    const sh = h - 14;
-    P.fillStrokeRounded(ctx, sx, sy, sw, sh, 9, '#2a78b8', '#1b4f7a', 1.6);
-
-    ctx.save();
-    P.roundedRect(ctx, sx, sy, sw, sh, 9);
-    ctx.clip();
-
-    // Subtle ocean latitude waves
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-    ctx.lineWidth = 1.2;
-    for (let wy = sy + 18; wy < sy + sh; wy += 18) {
-      ctx.beginPath();
-      ctx.moveTo(sx, wy);
-      ctx.lineTo(sx + sw, wy);
-      ctx.stroke();
-    }
-
-    // Simplified warm green California (left) & China / Beijing (right) landmasses
-    ctx.fillStyle = '#8fd182';
-    ctx.beginPath();
-    ctx.ellipse(sx + 10, sy + sh * 0.62, 22, 34, 0.2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#97d688';
-    ctx.beginPath();
-    ctx.ellipse(sx + sw - 8, sy + sh * 0.56, 26, 36, -0.15, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Curved dotted golden trans-Pacific flight arc from SFO -> PEK
-    const p0x = sx + 22;
-    const p0y = sy + sh * 0.64;
-    const pcx = sx + sw * 0.50;
-    const pcy = sy + 8;
-    const p2x = sx + sw - 22;
-    const p2y = sy + sh * 0.52;
-
-    ctx.strokeStyle = 'rgba(255, 232, 132, 0.85)';
-    ctx.lineWidth = 2.2;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    ctx.moveTo(p0x, p0y);
-    ctx.quadraticCurveTo(pcx, pcy, p2x, p2y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Origin dot (SFO) & Destination golden star (Beijing PEK)
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(p0x, p0y, 3.8, 0, Math.PI * 2);
-    ctx.fill();
-
-    drawStarShape(ctx, p2x, p2y, 6.5, 3.2);
-    ctx.fillStyle = '#ffd94a';
-    ctx.strokeStyle = '#c43e36';
-    ctx.lineWidth = 1.2;
-    ctx.fill();
-    ctx.stroke();
-
-    // Animated little white airplane gliding along the Bezier route arc!
-    const omt = 1 - u;
-    const ax = omt * omt * p0x + 2 * omt * u * pcx + u * u * p2x;
-    const ay = omt * omt * p0y + 2 * omt * u * pcy + u * u * p2y;
-    const tx = 2 * omt * (pcx - p0x) + 2 * u * (p2x - pcx);
-    const ty = 2 * omt * (pcy - p0y) + 2 * u * (p2y - pcy);
-    const ang = Math.atan2(ty, tx);
-
-    ctx.save();
-    ctx.translate(ax, ay);
-    ctx.rotate(ang);
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(9, 0);
-    ctx.lineTo(-4, -7);
-    ctx.lineTo(-1, 0);
-    ctx.lineTo(-4, 7);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // Crisp compact SFO -> PEK badge chips at bottom corners
-    ctx.fillStyle = '#fffaf0';
-    ctx.font = '700 10px ' + window.LydiaGame.Constants.FONT_FAMILY;
-    ctx.textAlign = 'left';
-    ctx.fillText('SFO', sx + 6, sy + sh - 5);
-    ctx.textAlign = 'right';
-    ctx.fillText('PEK', sx + sw - 6, sy + sh - 5);
-
-    ctx.restore(); // end clip
-    ctx.restore();
-  }
-
-  function drawCabinSeatAndTray(ctx, x, y, plot, t) {
-    const INK = window.LydiaGame.Constants.INK;
-    const P = window.LydiaGame.Art.Primitives;
-    const seatbeltDone = Boolean(plot && plot.seatbeltDone);
-    const mealServed = Boolean(plot && plot.mealServed);
-
-    ctx.save();
-    // Seat ground shadow
-    P.drawShadowEllipse(ctx, x + 78, y + 216, 76, 13, 0.22);
-
-    // Cozy sky-blue widebody airplane seat backrest
-    const backGrad = ctx.createLinearGradient(x, y, x + 150, y + 170);
-    backGrad.addColorStop(0, '#6ba8d8');
-    backGrad.addColorStop(1, '#4c84b5');
-    P.fillStrokeRounded(ctx, x + 12, y, 132, 164, 24, backGrad, INK, 2.5);
-
-    // Warm cream headrest antimacassar cloth
-    P.fillStrokeRounded(ctx, x + 32, y + 10, 92, 42, 12, '#fff9ec', INK, 1.9);
-    // Cute tiny blue airplane embroidery motif on headrest
-    ctx.fillStyle = '#5f96c4';
-    ctx.beginPath();
-    ctx.moveTo(x + 88, y + 31);
-    ctx.lineTo(x + 70, y + 24);
-    ctx.lineTo(x + 74, y + 31);
-    ctx.lineTo(x + 70, y + 38);
-    ctx.closePath();
-    ctx.fill();
-
-    // Plush seat bottom cushion
-    P.fillStrokeRounded(ctx, x + 4, y + 124, 148, 52, 16, '#5c96c7', INK, 2.4);
-    // Seat support legs
-    P.fillStrokeRounded(ctx, x + 22, y + 174, 16, 36, 4, '#566475', INK, 2.0);
-    P.fillStrokeRounded(ctx, x + 118, y + 174, 16, 36, 4, '#566475', INK, 2.0);
-
-    // Rounded cream-navy armrests
-    P.fillStrokeRounded(ctx, x - 2, y + 106, 22, 62, 10, '#dce4ec', INK, 2.1);
-    P.fillStrokeRounded(ctx, x + 136, y + 106, 22, 62, 10, '#dce4ec', INK, 2.1);
-
-    // Seatbelt straps & gleaming buckle across seat cushion!
-    ctx.fillStyle = '#263859';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.8;
-    if (seatbeltDone) {
-      P.fillStrokeRounded(ctx, x + 20, y + 116, 116, 14, 5, '#263859', INK, 1.8);
-      // Fastened gleaming silver buckle centered
-      P.fillStrokeRounded(ctx, x + 64, y + 111, 28, 24, 6, '#e6eef5', INK, 2.0);
-      ctx.fillStyle = '#48a868';
-      ctx.beginPath();
-      ctx.arc(x + 78, y + 123, 4.2, 0, Math.PI * 2);
-      ctx.fill();
+    if (P && typeof P.roundedRect === 'function') {
+      P.roundedRect(ctx, x0 - 4, y0 - 4, w + 8, h + 8, rx * 0.82);
     } else {
-      // Unfastened straps waiting to be buckled (gently highlighted!)
-      P.fillStrokeRounded(ctx, x + 18, y + 118, 42, 13, 4, '#263859', INK, 1.8);
-      P.fillStrokeRounded(ctx, x + 98, y + 118, 42, 13, 4, '#263859', INK, 1.8);
-      P.fillStrokeRounded(ctx, x + 52, y + 114, 18, 20, 4, '#e6eef5', INK, 1.8);
-      P.fillStrokeRounded(ctx, x + 88, y + 115, 16, 18, 4, '#d8e3ed', INK, 1.8);
+      ctx.ellipse(wx, wy, rx + 5, ry + 5, 0, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = bezelCol;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    if (P && typeof P.roundedRect === 'function') {
+      P.roundedRect(ctx, x0 - 1, y0 - 1, w + 2, h + 2, rx * 0.78);
+    } else {
+      ctx.ellipse(wx, wy, rx + 1, ry + 1, 0, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    if (P && typeof P.roundedRect === 'function') {
+      P.roundedRect(ctx, x0, y0, w, h, rx * 0.78);
+    } else {
+      ctx.ellipse(wx, wy, rx, ry, 0, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Soft blurred geometric silhouette passenger (no detailed face, muted storybook tones!)
+  function drawSilhouettePassenger(ctx, cx, seatY, scale, colorBody, colorShade, alpha) {
+    const s = scale || 1;
+    ctx.save();
+    ctx.translate(cx, seatY);
+    ctx.scale(s, s);
+    ctx.globalAlpha = alpha != null ? alpha : 0.62;
+
+    // Soft blurred shoulder & torso dome
+    const g = ctx.createLinearGradient(0, -145, 0, -20);
+    g.addColorStop(0, colorBody);
+    g.addColorStop(1, colorShade);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-36, -18);
+    ctx.bezierCurveTo(-40, -70, -34, -108, -14, -114);
+    ctx.quadraticCurveTo(0, -118, 16, -112);
+    ctx.bezierCurveTo(36, -104, 40, -68, 34, -18);
+    ctx.closePath();
+    ctx.fill();
+
+    // Soft rounded head silhouette (subtle halo blur edge, zero face details!)
+    ctx.fillStyle = colorBody;
+    ctx.beginPath();
+    ctx.ellipse(-2, -146, 21, 25, -0.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.beginPath();
+    ctx.ellipse(-8, -153, 9, 11, -0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // Side-angle (3/4 oblique) airline seat BACKREST (drawn behind passenger)
+  function drawSideSeatBack(ctx, x, y, scale, nightMix, sunriseMix) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const s = scale || 1;
+    const seatTop = blendDayNightSunrise('#72aedb', '#415b85', '#78add6', nightMix, sunriseMix);
+    const seatBot = blendDayNightSunrise('#4d83b3', '#2f4469', '#5280ad', nightMix, sunriseMix);
+    const headCol = blendDayNightSunrise('#fff8eb', '#bfc8de', '#fff2dc', nightMix, sunriseMix);
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+
+    // Subtle floor shadow under seat frame
+    P.drawShadowEllipse(ctx, -6, 36, 56, 12, 0.22);
+
+    // Metal under-seat legs
+    P.fillStrokeRounded(ctx, -38, -2, 12, 38, 4, '#6b7a8c', INK, 2.0);
+    P.fillStrokeRounded(ctx, 22, -2, 12, 38, 4, '#5a6878', INK, 2.0);
+
+    // Sculpted reclined backrest shell (angled gently backward toward right)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-2, -182);
+    ctx.quadraticCurveTo(36, -188, 52, -166);
+    ctx.bezierCurveTo(64, -124, 62, -62, 50, -24);
+    ctx.lineTo(12, -24);
+    ctx.bezierCurveTo(20, -68, 16, -126, -2, -182);
+    ctx.closePath();
+    const bg = ctx.createLinearGradient(0, -186, 58, -24);
+    bg.addColorStop(0, seatTop);
+    bg.addColorStop(1, seatBot);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Soft side bolster cushion facing viewer
+    ctx.beginPath();
+    ctx.moveTo(-2, -178);
+    ctx.quadraticCurveTo(16, -178, 22, -158);
+    ctx.bezierCurveTo(28, -118, 26, -64, 16, -24);
+    ctx.lineTo(-10, -28);
+    ctx.bezierCurveTo(-4, -72, -8, -132, -2, -178);
+    ctx.closePath();
+    ctx.fillStyle = seatTop;
+    ctx.fill();
+    ctx.stroke();
+
+    // Cream headrest antimacassar cloth
+    P.fillStrokeRounded(ctx, 2, -176, 42, 40, 10, headCol, INK, 1.9);
+    ctx.restore();
+
+    // Seat bottom cushion (behind/under passenger thighs)
+    P.fillStrokeRounded(ctx, -56, -34, 106, 36, 13, seatBot, INK, 2.3);
+    ctx.fillStyle = seatTop;
+    P.roundedRect(ctx, -52, -32, 96, 14, 7);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // Side-angle seat FOREGROUND (near armrest, seatbelt, fold-down tray meal, cozy blanket)
+  function drawSideSeatFront(ctx, x, y, scale, opts) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const o = opts || {};
+    const s = scale || 1;
+    const t = o.time || 0;
+    const nightMix = o.nightMix || 0;
+    const sunriseMix = o.sunriseMix || 0;
+    const armCol = blendDayNightSunrise('#e4ebf2', '#6a7899', '#eddcd0', nightMix, sunriseMix);
+    const armSide = blendDayNightSunrise('#b9c6d4', '#4d5a78', '#c8b8ab', nightMix, sunriseMix);
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+
+    // 1. Seatbelt across lap (unbuckled gleaming prompt vs fastened green-dot buckle!)
+    if (!o.blanketOn) {
+      if (o.seatbeltDone) {
+        ctx.save();
+        ctx.fillStyle = '#253859';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-36, -38);
+        ctx.quadraticCurveTo(-8, -32, 16, -42);
+        ctx.lineTo(18, -30);
+        ctx.quadraticCurveTo(-8, -20, -38, -26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Fastened gleaming buckle with green safety dot
+        P.fillStrokeRounded(ctx, -20, -40, 22, 16, 4, '#e6eef5', INK, 1.8);
+        ctx.fillStyle = '#4ad67a';
+        ctx.beginPath();
+        ctx.arc(-9, -32, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (o.showUnbuckled) {
+        // Gently pulsing unbuckled straps on Lydia's seat waiting to be clicked!
+        const pulse = Math.sin(t * 5.0) * 2.0;
+        P.fillStrokeRounded(ctx, -40, -38 + pulse, 24, 11, 4, '#253859', INK, 1.7);
+        P.fillStrokeRounded(ctx, -20, -41 + pulse, 15, 16, 4, '#eef4fa', INK, 1.8);
+        P.fillStrokeRounded(ctx, 2, -37 - pulse, 22, 11, 4, '#253859', INK, 1.7);
+      }
     }
 
-    // Flip-down meal tray table with steaming airplane noodles/rice & apple juice!
-    if (mealServed) {
-      // Cream tray table extending across seat front
-      P.fillStrokeRounded(ctx, x + 12, y + 92, 132, 22, 8, '#fffaf0', INK, 2.2);
-      // Serving tray
-      P.fillStrokeRounded(ctx, x + 22, y + 84, 112, 14, 5, '#e86f60', INK, 1.8);
+    // 2. Cozy draped side-perspective blanket (when napAnimating || napDone)
+    if (o.blanketOn) {
+      const bTop = o.blanketTop || '#ffbfd8';
+      const bBot = o.blanketBot || '#f28bb5';
+      const bCuff = o.blanketCuff || '#ffe4ef';
+      const bg = ctx.createLinearGradient(-56, -86, 28, -4);
+      bg.addColorStop(0, bTop);
+      bg.addColorStop(1, bBot);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-54, -22);
+      ctx.quadraticCurveTo(-56, -68, -26, -84);
+      ctx.quadraticCurveTo(0, -90, 24, -76);
+      ctx.bezierCurveTo(32, -52, 26, -20, 12, -6);
+      ctx.quadraticCurveTo(-24, 2, -54, -22);
+      ctx.closePath();
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.3;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Soft turned-down top blanket cuff
+      ctx.beginPath();
+      ctx.moveTo(-30, -82);
+      ctx.quadraticCurveTo(-2, -92, 24, -76);
+      ctx.lineTo(22, -62);
+      ctx.quadraticCurveTo(-2, -74, -34, -66);
+      ctx.closePath();
+      ctx.fillStyle = bCuff;
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.7;
+      ctx.stroke();
+
+      // Embroidered little stars on Lydia's pink blanket
+      if (o.blanketStars) {
+        [[-22, -46], [2, -36], [-8, -24]].forEach(function (pt) {
+          drawStarShape(ctx, pt[0], pt[1], 6.5, 3.0);
+          ctx.fillStyle = '#fff3b0';
+          ctx.fill();
+        });
+      }
+      ctx.restore();
+    }
+
+    // 3. Near sculpted armrest & side trim panel
+    P.fillStrokeRounded(ctx, -44, -56, 78, 18, 9, armCol, INK, 2.1);
+    P.fillStrokeRounded(ctx, 18, -46, 20, 44, 7, armSide, INK, 1.9);
+
+    // 4. Fold-down Tray Table + Steaming Airplane Meal (aligned in front of seated passenger!)
+    if (o.mealServed && !o.blanketOn) {
+      ctx.save();
+      ctx.translate(-74, -62);
+      // Angled cream tray table slab extending from front seatback toward passenger
+      ctx.beginPath();
+      ctx.moveTo(-26, -6);
+      ctx.lineTo(54, -14);
+      ctx.lineTo(64, 8);
+      ctx.lineTo(-14, 16);
+      ctx.closePath();
+      ctx.fillStyle = '#fffaf0';
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.1;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      // Tray thickness lip
+      ctx.fillStyle = '#d9d2c5';
+      ctx.fillRect(-14, 14, 78, 5);
+      ctx.strokeRect(-14, 14, 78, 5);
+
+      // Airline serving tray mat
+      ctx.beginPath();
+      ctx.moveTo(-14, -4);
+      ctx.lineTo(48, -10);
+      ctx.lineTo(54, 4);
+      ctx.lineTo(-6, 10);
+      ctx.closePath();
+      ctx.fillStyle = o.trayColor || '#e86f60';
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
       // Warm ceramic bowl of golden noodles/rice
       ctx.fillStyle = '#fffdf8';
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.7;
       ctx.beginPath();
-      ctx.arc(x + 56, y + 82, 19, 0, Math.PI, false);
-      ctx.closePath();
+      ctx.ellipse(10, -4, 15, 7, -0.08, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#ffe082';
       ctx.beginPath();
-      ctx.ellipse(x + 56, y + 81, 17, 6.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(10, -5, 11.5, 4.6, -0.08, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
-      // Rising cozy steam curls above bowl
+
+      // Rising warm steam wisps
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.lineWidth = 2.0;
+      ctx.lineWidth = 1.8;
       ctx.lineCap = 'round';
-      for (let s = 0; s < 3; s++) {
-        const sx = x + 48 + s * 8;
-        const sway = Math.sin(t * 3.8 + s * 1.3) * 3.5;
+      for (let st = 0; st < 2; st++) {
+        const sx = 6 + st * 9;
+        const sw = Math.sin(t * 3.8 + st * 1.5 + x) * 2.8;
         ctx.beginPath();
-        ctx.moveTo(sx, y + 72);
-        ctx.quadraticCurveTo(sx + sway, y + 63, sx - sway * 0.6, y + 54);
+        ctx.moveTo(sx, -12);
+        ctx.quadraticCurveTo(sx + sw, -20, sx - sw * 0.5, -28);
         ctx.stroke();
       }
-      // Cup of golden apple juice with cute striped straw!
-      P.fillStrokeRounded(ctx, x + 94, y + 62, 22, 25, 5, '#f7b944', INK, 1.8);
+
+      // Golden apple juice cup with striped straw
+      P.fillStrokeRounded(ctx, 30, -24, 14, 19, 3.5, '#f7be4d', INK, 1.6);
       ctx.strokeStyle = '#ff6b7a';
-      ctx.lineWidth = 3.0;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(x + 106, y + 62);
-      ctx.lineTo(x + 114, y + 48);
+      ctx.moveTo(37, -24);
+      ctx.lineTo(42, -35);
       ctx.stroke();
+      ctx.restore();
     }
 
     ctx.restore();
   }
 
-  function drawCozyPinkBlanket(ctx, x, y, t, highlight) {
+  // Front-row seatback shell (shows angled dark seatback monitor, pocket & folded/down tray hinge)
+  function drawFrontSeatback(ctx, x, y, scale, opts) {
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
-    ctx.save();
-    // Side cozy ottoman/seat edge holding the folded pink airplane blanket
-    P.drawShadowEllipse(ctx, x + 56, y + 144, 52, 10, 0.2);
-    P.fillStrokeRounded(ctx, x + 8, y + 68, 98, 72, 16, '#5c96c7', INK, 2.2);
+    const o = opts || {};
+    const s = scale || 1;
+    const nightMix = o.nightMix || 0;
+    const sunriseMix = o.sunriseMix || 0;
+    const shellCol = blendDayNightSunrise('#e6edf3', '#5a6687', '#f0dfd0', nightMix, sunriseMix);
+    const blueSide = blendDayNightSunrise('#538bbd', '#33486e', '#5886b3', nightMix, sunriseMix);
+    const headCol = blendDayNightSunrise('#fff8eb', '#bfc8de', '#fff2dc', nightMix, sunriseMix);
 
-    // Soft quilted pink starry airplane blanket draped warmly!
-    const pulse = highlight ? Math.sin(t * 4.2) * 2.5 : 0;
-    const g = ctx.createLinearGradient(x, y + pulse, x + 108, y + 112);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+
+    // Subtle shadow
+    P.drawShadowEllipse(ctx, -6, 36, 48, 11, 0.2);
+
+    // Optional blurred silhouette passenger sitting in the front seat!
+    if (o.passengerColor) {
+      drawSilhouettePassenger(ctx, -28, -2, 0.94, o.passengerColor, o.passengerShade || '#8a92a8', 0.68);
+    }
+
+    // Seatbase & legs
+    P.fillStrokeRounded(ctx, -34, -2, 12, 36, 4, '#6b7a8c', INK, 2.0);
+    P.fillStrokeRounded(ctx, 18, -2, 12, 36, 4, '#5a6878', INK, 2.0);
+    P.fillStrokeRounded(ctx, -46, -32, 86, 32, 12, blueSide, INK, 2.2);
+
+    // Side thickness of front seat backrest
+    ctx.beginPath();
+    ctx.moveTo(-22, -176);
+    ctx.quadraticCurveTo(6, -186, 32, -168);
+    ctx.bezierCurveTo(44, -124, 42, -62, 34, -22);
+    ctx.lineTo(-10, -24);
+    ctx.bezierCurveTo(-4, -68, -10, -124, -22, -176);
+    ctx.closePath();
+    ctx.fillStyle = blueSide;
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Rear cream-molded plastic seatback panel facing our family!
+    ctx.beginPath();
+    ctx.moveTo(4, -172);
+    ctx.quadraticCurveTo(22, -174, 34, -160);
+    ctx.bezierCurveTo(46, -118, 44, -60, 36, -24);
+    ctx.lineTo(10, -26);
+    ctx.bezierCurveTo(18, -68, 16, -122, 4, -172);
+    ctx.closePath();
+    ctx.fillStyle = shellCol;
+    ctx.fill();
+    ctx.stroke();
+
+    // Cream headrest cap peeking on top
+    P.fillStrokeRounded(ctx, -12, -178, 34, 24, 9, headCol, INK, 1.8);
+
+    // Angled side-view seatback entertainment screen (small perspective quad!)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(14, -148);
+    ctx.lineTo(34, -142);
+    ctx.lineTo(37, -104);
+    ctx.lineTo(17, -110);
+    ctx.closePath();
+    ctx.fillStyle = '#25354d';
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.9;
+    ctx.stroke();
+
+    // Tiny glowing blue flight-map indicator screen sheen (prompts clicking for full Popup Map UI!)
+    const screenGlow = o.highlightScreen ? (0.72 + 0.28 * Math.sin((o.time || 0) * 5.2)) : 0.45;
+    ctx.fillStyle = 'rgba(84, 186, 248, ' + screenGlow.toFixed(2) + ')';
+    ctx.beginPath();
+    ctx.moveTo(16.5, -144);
+    ctx.lineTo(31.5, -139.5);
+    ctx.lineTo(34, -108.5);
+    ctx.lineTo(19, -113);
+    ctx.closePath();
+    ctx.fill();
+    // Tiny golden dot route cue on the angled screen
+    ctx.strokeStyle = '#ffe378';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(19.5, -122);
+    ctx.quadraticCurveTo(25, -132, 31, -124);
+    ctx.stroke();
+    ctx.restore();
+
+    // Lower mesh seatback magazine pocket
+    ctx.beginPath();
+    ctx.moveTo(16, -68);
+    ctx.lineTo(36, -64);
+    ctx.lineTo(34, -34);
+    ctx.lineTo(14, -38);
+    ctx.closePath();
+    ctx.fillStyle = '#3b587a';
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // Folded cozy pink starry blanket waiting beside Lydia before night nap
+  function drawFoldedPinkBlanketProp(ctx, x, y, t, highlight) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const pulse = highlight ? Math.sin(t * 4.5) * 2.5 : 0;
+    ctx.save();
+    ctx.translate(x, y + pulse);
+
+    // Subtle glowing halo when ready to nap!
+    if (highlight) {
+      const a = 0.25 + 0.2 * Math.sin(t * 4.5);
+      ctx.fillStyle = 'rgba(255, 198, 224, ' + a.toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(0, 0, 48, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Neatly folded quilted pink starry airplane blanket
+    const g = ctx.createLinearGradient(-34, -22, 34, 24);
     g.addColorStop(0, '#ffbfd8');
     g.addColorStop(1, '#f28bb5');
-    P.fillStrokeRounded(ctx, x + 6, y + 16 + pulse, 102, 86, 20, g, INK, 2.4);
+    P.fillStrokeRounded(ctx, -36, -18, 72, 42, 13, g, INK, 2.2);
+    P.fillStrokeRounded(ctx, -34, -18, 68, 12, 6, '#ffe4ef', INK, 1.6);
+    drawStarShape(ctx, -12, 6, 6.2, 2.8);
+    ctx.fillStyle = '#fff3b0';
+    ctx.fill();
+    drawStarShape(ctx, 14, 10, 5.2, 2.4);
+    ctx.fill();
 
-    // Folded blanket cuff stripe
-    P.fillStrokeRounded(ctx, x + 10, y + 16 + pulse, 94, 22, 11, '#ffe4ef', INK, 1.8);
-
-    // Little embroidered stars on pink blanket
-    [[x + 34, y + 58 + pulse], [x + 62, y + 72 + pulse], [x + 84, y + 54 + pulse]].forEach(function (pt) {
-      drawStarShape(ctx, pt[0], pt[1], 7, 3.2);
-      ctx.fillStyle = '#fff3b0';
-      ctx.fill();
-    });
-
-    // Cute soft moon pillow perched on blanket
+    // Cute cream travel pillow resting on top
     ctx.fillStyle = '#fff9e6';
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 2.0;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.ellipse(x + 56, y + 8 + pulse, 28, 14, -0.06, 0, Math.PI * 2);
+    ctx.ellipse(2, -22, 22, 10, -0.06, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
@@ -662,81 +883,110 @@
     const INK = window.LydiaGame.Constants.INK;
     const P = window.LydiaGame.Art.Primitives;
     ctx.save();
-    P.drawShadowEllipse(ctx, x + 68, y + 174, 68, 11, 0.24);
+    P.drawShadowEllipse(ctx, x + 64, y + 174, 66, 11, 0.24);
 
     // Trolley caster wheels
-    [x + 24, x + 112].forEach(function (wx) {
+    [x + 22, x + 106].forEach(function (wx) {
       ctx.fillStyle = '#333b48';
       ctx.strokeStyle = INK;
       ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.arc(wx, y + 166, 11, 0, Math.PI * 2);
+      ctx.arc(wx, y + 166, 10.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#b9c6d2';
       ctx.beginPath();
-      ctx.arc(wx, y + 166, 4.2, 0, Math.PI * 2);
+      ctx.arc(wx, y + 166, 4.0, 0, Math.PI * 2);
       ctx.fill();
     });
 
     // Brushed metallic silver-teal cabin trolley body
-    const bodyGrad = ctx.createLinearGradient(x, y + 34, x + 136, y + 160);
+    const bodyGrad = ctx.createLinearGradient(x, y + 34, x + 128, y + 160);
     bodyGrad.addColorStop(0, '#eef4f8');
     bodyGrad.addColorStop(0.55, '#cad8e3');
     bodyGrad.addColorStop(1, '#9fb2c2');
-    P.fillStrokeRounded(ctx, x + 8, y + 38, 120, 122, 12, bodyGrad, INK, 2.4);
+    P.fillStrokeRounded(ctx, x + 8, y + 38, 112, 122, 12, bodyGrad, INK, 2.4);
 
-    // Coral airline stripe band & drawer latch details
+    // Coral airline stripe band & latch doors
     ctx.fillStyle = '#e85d52';
-    ctx.fillRect(x + 10, y + 66, 116, 12);
+    ctx.fillRect(x + 10, y + 66, 108, 12);
     ctx.fillStyle = '#293e66';
-    ctx.fillRect(x + 10, y + 78, 116, 6);
-    P.fillStrokeRounded(ctx, x + 22, y + 96, 92, 22, 5, '#dfe8ef', INK, 1.6);
-    P.fillStrokeRounded(ctx, x + 22, y + 126, 92, 22, 5, '#dfe8ef', INK, 1.6);
+    ctx.fillRect(x + 10, y + 78, 108, 6);
+    P.fillStrokeRounded(ctx, x + 20, y + 96, 88, 22, 5, '#dfe8ef', INK, 1.6);
+    P.fillStrokeRounded(ctx, x + 20, y + 126, 88, 22, 5, '#dfe8ef', INK, 1.6);
 
-    // Push handle bars on both ends
+    // Push handle bars (right handle meets Flight Attendant's gripping hands!)
     ctx.strokeStyle = INK;
-    ctx.lineWidth = 4.2;
+    ctx.lineWidth = 4.4;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(x + 8, y + 48);
     ctx.lineTo(x - 4, y + 40);
-    ctx.moveTo(x + 128, y + 48);
-    ctx.lineTo(x + 140, y + 40);
+    ctx.moveTo(x + 120, y + 48);
+    ctx.lineTo(x + 134, y + 40);
     ctx.stroke();
 
-    // Top tray items: steaming meal cloche dome, juice pitcher & colorful cups!
-    // Golden apple juice pitcher
-    P.fillStrokeRounded(ctx, x + 18, y + 10, 26, 28, 7, '#f7be4d', INK, 1.9);
-    // Silver warm meal dome
+    // Top tray items: golden juice pitcher, warm meal dome & stacked cups!
+    P.fillStrokeRounded(ctx, x + 16, y + 10, 24, 28, 7, '#f7be4d', INK, 1.9);
     ctx.fillStyle = '#fff5e4';
     ctx.strokeStyle = INK;
     ctx.lineWidth = 2.0;
     ctx.beginPath();
-    ctx.arc(x + 76, y + 36, 24, Math.PI, 0, false);
+    ctx.arc(x + 70, y + 36, 23, Math.PI, 0, false);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#e85d52';
     ctx.beginPath();
-    ctx.arc(x + 76, y + 10, 4.5, 0, Math.PI * 2);
+    ctx.arc(x + 70, y + 11, 4.4, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Little stacked cups on right
-    P.fillStrokeRounded(ctx, x + 106, y + 18, 16, 20, 4, '#fffdf8', INK, 1.7);
+    P.fillStrokeRounded(ctx, x + 98, y + 18, 16, 20, 4, '#fffdf8', INK, 1.7);
 
-    // Cozy steam wisps floating up from meal cart
+    // Cozy steam wisps
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.lineWidth = 2.0;
     for (let s = 0; s < 2; s++) {
-      const sx = x + 68 + s * 16;
-      const sway = Math.sin(t * 3.5 + s * 1.6) * 4;
+      const sx = x + 62 + s * 15;
+      const sway = Math.sin(t * 3.5 + s * 1.6) * 3.8;
       ctx.beginPath();
-      ctx.moveTo(sx, y + 6);
-      ctx.quadraticCurveTo(sx + sway, y - 5, sx - sway * 0.5, y - 14);
+      ctx.moveTo(sx, y + 7);
+      ctx.quadraticCurveTo(sx + sway, y - 4, sx - sway * 0.5, y - 13);
       ctx.stroke();
     }
 
+    ctx.restore();
+  }
+
+  // Draws Lydia seated cleanly inside her window seat (supports all 6 skins & lip-sync!)
+  function drawSeatedLydiaInCabin(ctx, state, seatX, seatY, scale, t) {
+    const C = window.LydiaGame.Constants;
+    const Chars = window.LydiaGame.Art.Characters;
+    if (!Chars || typeof Chars.drawLydia !== 'function') return;
+
+    const plot = (state && state.plot) || {};
+    const seatedAnim = plot.napAnimating ? 'idle' : ((state.lydia && state.lydia.animState) || 'idle');
+    const proxyState = Object.assign({}, state, {
+      lydia: Object.assign({}, state.lydia, {
+        x: 0,
+        y: C.WALK_Y,
+        faceDir: -1,
+        animState: seatedAnim === 'walk' ? 'idle' : seatedAnim,
+        walkPhase: 0,
+        motion: { speedNorm: 0, lean: 0, hairLag: 0, skirtSway: 0 }
+      })
+    });
+
+    ctx.save();
+    // Clip cleanly right at seat cushion bottom so her legs tuck naturally into the seat!
+    ctx.beginPath();
+    ctx.rect(seatX - 110, seatY - 260, 220, 245);
+    ctx.clip();
+
+    ctx.translate(seatX - 4, seatY + 26);
+    ctx.scale(scale, scale);
+    ctx.translate(0, -C.WALK_Y);
+    Chars.drawLydia(ctx, proxyState, t, {});
     ctx.restore();
   }
 
@@ -748,227 +998,365 @@
     const Skel = window.LydiaGame.Skeleton;
     const plot = (state && state.plot) || {};
     const time = t || 0;
-    const phase = plot.flightPhase || 'boarding';
+
+    const nightMix = clamp01(plot.nightMix || 0);
+    const sunriseMix = clamp01(plot.sunriseMix || 0);
 
     ctx.save();
 
-    // Gentle joyful takeoff bounce/tilt or soft cruise float!
+    // Gentle joyful takeoff climb tilt & subtle cabin float!
     if (plot.takeoffAnimating) {
-      const bounce = Math.sin(time * 16) * 2.4 * (1 - (plot.takeoffProgress || 0) * 0.5);
-      const climbTilt = -0.016 * Math.sin(Math.min(1, plot.takeoffProgress || 0) * Math.PI);
+      const bounce = Math.sin(time * 15) * 2.2 * (1 - (plot.takeoffProgress || 0) * 0.5);
+      const climbTilt = -0.015 * Math.sin(Math.min(1, plot.takeoffProgress || 0) * Math.PI);
       ctx.translate(C.WIDTH / 2, C.HEIGHT / 2 + bounce);
       ctx.rotate(climbTilt);
       ctx.translate(-C.WIDTH / 2, -C.HEIGHT / 2);
     }
 
-    // 1. Curved Widebody Cabin Interior Wall Backdrop
-    const wallGrad = ctx.createLinearGradient(0, 0, 0, 540);
-    if (phase === 'night') {
-      wallGrad.addColorStop(0, '#2c3459');
-      wallGrad.addColorStop(0.45, '#3b446e');
-      wallGrad.addColorStop(1, '#4c527a');
-    } else if (phase === 'sunrise') {
-      wallGrad.addColorStop(0, '#f7e5cf');
-      wallGrad.addColorStop(0.55, '#fcebd4');
-      wallGrad.addColorStop(1, '#f3d8b8');
-    } else {
-      wallGrad.addColorStop(0, '#f6efe4');
-      wallGrad.addColorStop(0.55, '#fbf6ec');
-      wallGrad.addColorStop(1, '#ebe2d3');
-    }
+    // 1. Curved Widebody Cabin Interior Wall (smoothly interpolated Day -> Night -> Sunrise!)
+    const wallTop = blendDayNightSunrise('#f6efe3', '#2a3258', '#f8e3c8', nightMix, sunriseMix);
+    const wallMid = blendDayNightSunrise('#fbf5ea', '#38416b', '#fce8ce', nightMix, sunriseMix);
+    const wallBot = blendDayNightSunrise('#eae0d0', '#454e78', '#f2d3b1', nightMix, sunriseMix);
+    const wallGrad = ctx.createLinearGradient(0, 0, 0, 560);
+    wallGrad.addColorStop(0, wallTop);
+    wallGrad.addColorStop(0.52, wallMid);
+    wallGrad.addColorStop(1, wallBot);
     ctx.fillStyle = wallGrad;
-    ctx.fillRect(0, 0, C.WIDTH, 540);
+    ctx.fillRect(0, 0, C.WIDTH, 560);
 
-    // Subtle vertical fuselage panel ribs
-    ctx.strokeStyle = phase === 'night' ? 'rgba(200, 212, 255, 0.08)' : 'rgba(130, 118, 105, 0.14)';
+    // Subtle diagonal perspective fuselage ribs
+    ctx.strokeStyle = nightMix > 0.5 ? 'rgba(200, 212, 255, 0.09)' : 'rgba(130, 118, 105, 0.14)';
     ctx.lineWidth = 2;
-    for (let px = 160; px < C.WIDTH; px += 230) {
+    [206, 368, 522, 666, 804, 956].forEach(function (rx) {
       ctx.beginPath();
-      ctx.moveTo(px, 115);
-      ctx.lineTo(px, 534);
+      ctx.moveTo(rx, 132);
+      ctx.lineTo(rx - 18, 540);
       ctx.stroke();
-    }
+    });
 
-    // 2. Curved Overhead Luggage Bins & Recessed Warm Cabin Lighting Strip
-    const binGrad = ctx.createLinearGradient(0, 0, 0, 116);
-    if (phase === 'night') {
-      binGrad.addColorStop(0, '#242b4d');
-      binGrad.addColorStop(1, '#363f69');
-    } else {
-      binGrad.addColorStop(0, '#eae1d3');
-      binGrad.addColorStop(1, '#f7f1e6');
-    }
+    // 2. Curved Perspective Overhead Luggage Bins & Mood Lighting Strip
+    const binTop = blendDayNightSunrise('#ebe2d3', '#21294a', '#f2dcbf', nightMix, sunriseMix);
+    const binBot = blendDayNightSunrise('#f8f2e7', '#333d66', '#faead3', nightMix, sunriseMix);
+    const binGrad = ctx.createLinearGradient(0, 0, 0, 152);
+    binGrad.addColorStop(0, binTop);
+    binGrad.addColorStop(1, binBot);
     ctx.fillStyle = binGrad;
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(C.WIDTH, 0);
-    ctx.lineTo(C.WIDTH, 112);
-    ctx.quadraticCurveTo(C.WIDTH / 2, 134, 0, 112);
+    ctx.lineTo(C.WIDTH, 154);
+    ctx.quadraticCurveTo(640, 130, 0, 122);
     ctx.closePath();
     ctx.fill();
     ctx.strokeStyle = C.INK;
     ctx.lineWidth = 2.4;
     ctx.stroke();
 
-    // Overhead bin compartment dividers & rounded chrome latches
-    for (let bx = 180; bx < C.WIDTH; bx += 220) {
-      ctx.strokeStyle = phase === 'night' ? 'rgba(20, 24, 44, 0.65)' : 'rgba(90, 78, 70, 0.35)';
+    // Overhead bin dividers, reading light pods & latches
+    const latchCol = blendDayNightSunrise('#d2dae2', '#58648f', '#d9d4cc', nightMix, sunriseMix);
+    [210, 445, 680, 910, 1110].forEach(function (bx, i) {
+      const lipY = 124 + i * 6;
+      ctx.strokeStyle = nightMix > 0.5 ? 'rgba(18, 22, 42, 0.6)' : 'rgba(90, 78, 70, 0.34)';
       ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.moveTo(bx, 10);
-      ctx.lineTo(bx, 116);
+      ctx.moveTo(bx + 12, 8);
+      ctx.lineTo(bx, lipY);
       ctx.stroke();
-      P.fillStrokeRounded(ctx, bx - 122, 84, 38, 12, 5, phase === 'night' ? '#58648f' : '#d2dae2', C.INK, 1.5);
-    }
+      P.fillStrokeRounded(ctx, bx - 120, lipY - 34, 34, 11, 5, latchCol, C.INK, 1.4);
+      // Warm soft overhead reading light dots (brighter at night!)
+      if (nightMix > 0.15) {
+        ctx.fillStyle = 'rgba(255, 240, 185, ' + (0.65 * nightMix).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(bx - 64, lipY + 6, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
 
-    // Warm recessed cabin mood light strip along lower bin lip
-    const stripCol = phase === 'night' ? 'rgba(148, 185, 255, 0.55)' : 'rgba(255, 242, 198, 0.85)';
+    // Recessed mood light strip along lower bin lip
+    const stripCol = blendDayNightSunrise('#fff0c2', '#8cb5ff', '#ffd58a', nightMix, sunriseMix);
     ctx.strokeStyle = stripCol;
     ctx.lineWidth = 5.5;
     ctx.beginPath();
-    ctx.moveTo(20, 115);
-    ctx.quadraticCurveTo(C.WIDTH / 2, 136, C.WIDTH - 20, 115);
+    ctx.moveTo(12, 126);
+    ctx.quadraticCurveTo(640, 134, C.WIDTH - 12, 158);
     ctx.stroke();
 
-    // Twinkling dreamy ceiling starlight during Night Nap!
-    if (phase === 'night') {
+    // Smoothly fading ceiling starlight during Night Nap!
+    if (nightMix > 0.02) {
+      ctx.save();
       for (let i = 0; i < CABIN_STARS.length; i++) {
         const st = CABIN_STARS[i];
-        const tw = 0.4 + 0.6 * Math.sin(time * 2.6 + st.phase);
+        const tw = (0.38 + 0.62 * Math.sin(time * 2.6 + st.phase)) * nightMix;
         ctx.fillStyle = 'rgba(255, 246, 198, ' + tw.toFixed(3) + ')';
         if (i % 4 === 0 && P && typeof P.drawFourPointStar === 'function') {
-          P.drawFourPointStar(ctx, st.x, st.y, st.r * 2.1, ctx.fillStyle);
+          P.drawFourPointStar(ctx, st.x, st.y, st.r * 2.0, ctx.fillStyle);
         } else {
           ctx.beginPath();
           ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
           ctx.fill();
         }
       }
+      ctx.restore();
     }
 
-    // 3. Three Large Oval Airplane Windows (dynamically animated per flight phase!)
-    const windowXs = [285, 515, 745];
-    for (let i = 0; i < windowXs.length; i++) {
-      drawWindowExterior(ctx, windowXs[i], 226, 72, 82, i, plot, time);
+    // 3. Five Receding Oval Airplane Windows along the left/far wall (NO airplane wing!)
+    const windows = [
+      { x: 118, y: 250, rx: 52, ry: 72 },
+      { x: 282, y: 250, rx: 50, ry: 69 },
+      { x: 438, y: 251, rx: 47, ry: 65 },
+      { x: 584, y: 252, rx: 43, ry: 60 },
+      { x: 718, y: 253, rx: 38, ry: 54 }
+    ];
+    for (let i = 0; i < windows.length; i++) {
+      const win = windows[i];
+      drawWindowExterior(ctx, win.x, win.y, win.rx, win.ry, i, plot, time);
     }
 
-    // Right-side Cabin Galley Curtain & Illuminated Seatbelt Sign
-    P.fillStrokeRounded(ctx, 972, 152, 128, 36, 10, '#293e66', C.INK, 2.0);
-    // Glowing mini seatbelt indicator icon (green when fastened, amber when boarding!)
+    // Right-back cabin galley curtain & illuminated Seatbelt Sign
+    const curtainCol = blendDayNightSunrise('#324d78', '#1f2b4a', '#3a5078', nightMix, sunriseMix);
+    P.fillStrokeRounded(ctx, 1172, 166, 114, 380, 8, curtainCol, C.INK, 2.2);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 2.4;
+    for (let fx = 1192; fx < 1272; fx += 20) {
+      ctx.beginPath();
+      ctx.moveTo(fx, 174);
+      ctx.lineTo(fx - 4, 538);
+      ctx.stroke();
+    }
+
+    // Overhead illuminated Seatbelt indicator plaque above rear bulkhead
+    P.fillStrokeRounded(ctx, 986, 172, 134, 36, 10, '#263a60', C.INK, 2.0);
     ctx.fillStyle = plot.seatbeltDone ? '#7ae596' : '#ffd85c';
     ctx.beginPath();
-    ctx.arc(1036, 170, 9.5, 0, Math.PI * 2);
+    ctx.arc(1053, 190, 9.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = C.INK;
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Warm cabin dado trim rail
-    ctx.fillStyle = phase === 'night' ? '#3d4d73' : '#6b95ba';
-    ctx.fillRect(0, 326, C.WIDTH, 16);
+    // Warm dado trim rail along cabin wall
+    ctx.fillStyle = blendDayNightSunrise('#6b95ba', '#3b4b73', '#809bb8', nightMix, sunriseMix);
+    ctx.fillRect(0, 344, 1172, 14);
     ctx.strokeStyle = C.INK;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(0, 326);
-    ctx.lineTo(C.WIDTH, 326);
-    ctx.moveTo(0, 342);
-    ctx.lineTo(C.WIDTH, 342);
+    ctx.moveTo(0, 344); ctx.lineTo(1172, 344);
+    ctx.moveTo(0, 358); ctx.lineTo(1172, 358);
     ctx.stroke();
 
-    // 4. Cozy Slate-Blue Patterned Aisle Carpet Floor
-    const floorGrad = ctx.createLinearGradient(0, 526, 0, C.HEIGHT);
-    if (phase === 'night') {
-      floorGrad.addColorStop(0, '#24304c');
-      floorGrad.addColorStop(1, '#1a233a');
-    } else {
-      floorGrad.addColorStop(0, '#5a789c');
-      floorGrad.addColorStop(0.5, '#4b688c');
-      floorGrad.addColorStop(1, '#3b5575');
-    }
+    // 4. Perspective Slate-Blue Cabin Carpet Floor & Aisle Guide Lights
+    const floorTop = blendDayNightSunrise('#5c799e', '#232f4c', '#687e9e', nightMix, sunriseMix);
+    const floorBot = blendDayNightSunrise('#3c5678', '#172038', '#4a5f7d', nightMix, sunriseMix);
+    const floorGrad = ctx.createLinearGradient(0, 520, 0, C.HEIGHT);
+    floorGrad.addColorStop(0, floorTop);
+    floorGrad.addColorStop(1, floorBot);
     ctx.fillStyle = floorGrad;
-    ctx.fillRect(0, 526, C.WIDTH, C.HEIGHT - 526);
+    ctx.fillRect(0, 520, C.WIDTH, C.HEIGHT - 520);
     ctx.strokeStyle = C.INK;
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.0;
     ctx.beginPath();
-    ctx.moveTo(0, 526);
-    ctx.lineTo(C.WIDTH, 526);
+    ctx.moveTo(0, 520); ctx.lineTo(C.WIDTH, 520);
     ctx.stroke();
 
-    // Glowing floor aisle guide lights along carpet edge
-    for (let gx = 90; gx < C.WIDTH; gx += 130) {
-      ctx.fillStyle = phase === 'night' ? '#ffe88a' : 'rgba(255, 244, 194, 0.55)';
-      P.roundedRect(ctx, gx, 536, 26, 5, 2.5);
+    // Perspective aisle carpet stripe leading toward the right rear galley
+    ctx.fillStyle = nightMix > 0.5 ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.08)';
+    ctx.beginPath();
+    ctx.moveTo(760, 720);
+    ctx.lineTo(950, 520);
+    ctx.lineTo(1175, 520);
+    ctx.lineTo(1180, 720);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing floor aisle guide lights
+    for (let g = 0; g < 6; g++) {
+      const gu = g / 5;
+      const gx = 790 + gu * 172;
+      const gy = 698 - gu * 168;
+      ctx.fillStyle = nightMix > 0.2 ? 'rgba(255, 232, 138, ' + (0.55 + 0.4 * nightMix).toFixed(2) + ')' : 'rgba(255, 244, 194, 0.55)';
+      P.roundedRect(ctx, gx, gy, 22 - gu * 6, 4.5, 2);
       ctx.fill();
     }
 
-    // 5. Cabin Furniture & Interactive Props (aligned to rooms.js hotspots!)
-    // Background row of seats behind Mom & Dad
-    P.fillStrokeRounded(ctx, 566, 366, 224, 168, 22, '#4e84b2', C.INK, 2.2);
-    P.fillStrokeRounded(ctx, 586, 376, 82, 34, 10, '#fff9ec', C.INK, 1.6);
-    P.fillStrokeRounded(ctx, 688, 376, 82, 34, 10, '#fff9ec', C.INK, 1.6);
+    // 5. FAR BACK ROWS (behind our family, with soft blurred geometric passenger silhouettes!)
+    const backRows = [
+      // Furthest back row (smallest)
+      { x: 836, y: 468, s: 0.62, pc: '#d2bfcc', ps: '#a896a4' },
+      { x: 922, y: 492, s: 0.66, pc: '#bfd0d9', ps: '#94a8b5' },
+      // Second back row (just behind family)
+      { x: 742, y: 494, s: 0.72, pc: '#d9cbbd', ps: '#b3a192' },
+      { x: 842, y: 522, s: 0.76, pc: '#c6c0d8', ps: '#9a93b2' },
+      { x: 944, y: 552, s: 0.80, pc: '#d6c1be', ps: '#ae9693' }
+    ];
+    for (let i = 0; i < backRows.length; i++) {
+      const br = backRows[i];
+      drawSideSeatBack(ctx, br.x, br.y, br.s, nightMix, sunriseMix);
+      drawSilhouettePassenger(ctx, br.x - 10 * br.s, br.y - 6 * br.s, br.s * 0.94, br.pc, br.ps, 0.56);
+    }
 
-    // Interactive Seatback Route Map Screen (`x: 422, y: 352, w: 144, h: 104`)
-    drawRouteMapScreen(ctx, 426, 356, 136, 94, plot.routeProgress, time);
+    // 6. FRONT ROW SEATBACKS (3 staggered seats directly in front of Lydia, Mom, and Dad!)
+    //    Includes blurred geometric front passengers + angled seatback screens!
+    const highlightScreen = Boolean(plot.mealDone && !plot.routeMapDone && !plot.napAnimating);
+    drawFrontSeatback(ctx, 232, 530, 0.80, {
+      nightMix: nightMix,
+      sunriseMix: sunriseMix,
+      time: time,
+      highlightScreen: highlightScreen,
+      passengerColor: '#cbd4df',
+      passengerShade: '#9aa7b8'
+    });
+    drawFrontSeatback(ctx, 326, 570, 0.87, {
+      nightMix: nightMix,
+      sunriseMix: sunriseMix,
+      time: time,
+      highlightScreen: highlightScreen,
+      passengerColor: '#decac2',
+      passengerShade: '#b59d94'
+    });
+    drawFrontSeatback(ctx, 428, 614, 0.94, {
+      nightMix: nightMix,
+      sunriseMix: sunriseMix,
+      time: time,
+      highlightScreen: highlightScreen,
+      passengerColor: '#c4d4cc',
+      passengerShade: '#95ab9f'
+    });
 
-    // Cozy Pink Airplane Blanket on left side seat (`x: 108, y: 392`)
-    drawCozyPinkBlanket(ctx, 114, 396, time, Boolean(plot.routeMapDone && !plot.napDone));
-
-    // Lydia's Cozy Blue-Cream Window Seat (`x: 244, y: 348`)
-    drawCabinSeatAndTray(ctx, 250, 352, plot, time);
-
-    // 6. Cabin NPCs (Mom, Dad, Flight Attendant + Rolling Meal Cart)
+    // 7. HERO FAMILY 3-SEAT ROW (Painter's Order: Window Lydia -> Middle Mom -> Aisle Dad!)
     const chars = state && state.characters ? state.characters : {};
+    const blanketOn = Boolean(plot.napAnimating || plot.napDone);
+
+    // --- SEAT 1 (WINDOW): LYDIA ---
+    const lydiaSeatX = 508;
+    const lydiaSeatY = 536;
+    const lydiaSeatScale = 0.80;
+    drawSideSeatBack(ctx, lydiaSeatX, lydiaSeatY, lydiaSeatScale, nightMix, sunriseMix);
+    drawSeatedLydiaInCabin(ctx, state, lydiaSeatX, lydiaSeatY, lydiaSeatScale, time);
+    drawSideSeatFront(ctx, lydiaSeatX, lydiaSeatY, lydiaSeatScale, {
+      time: time,
+      nightMix: nightMix,
+      sunriseMix: sunriseMix,
+      seatbeltDone: Boolean(plot.seatbeltDone),
+      showUnbuckled: !plot.seatbeltDone,
+      mealServed: Boolean(plot.mealServed),
+      trayColor: '#f28b82',
+      blanketOn: blanketOn,
+      blanketTop: '#ffbfd8',
+      blanketBot: '#f28bb5',
+      blanketCuff: '#ffe4ef',
+      blanketStars: true
+    });
+
+    // Folded pink starry blanket waiting beside Lydia when routeMapDone && !napDone!
+    if (plot.routeMapDone && !plot.napDone && !plot.napAnimating) {
+      drawFoldedPinkBlanketProp(ctx, 444, 488, time, true);
+    }
+
+    // --- SEAT 2 (MIDDLE): MOM ---
+    const momSeatX = 626;
+    const momSeatY = 576;
+    const momSeatScale = 0.86;
+    drawSideSeatBack(ctx, momSeatX, momSeatY, momSeatScale, nightMix, sunriseMix);
     const mom = chars.mom;
     if (mom && mom.room === 'cabin_flight' && Chars && typeof Chars.drawMom === 'function') {
-      const mx = mom.x != null ? mom.x : 628;
-      const mFace = mom.faceDir != null ? mom.faceDir : -1;
-      const mPose = mom.pose || 'idle';
       const mSpeech = Skel ? Skel.getSpeakerSpeech(state, 'mom') : null;
-      Chars.drawCharacterWithSkinMagic(ctx, state, 'mom', mx, C.WALK_Y, time, function () {
-        Chars.drawMom(ctx, mx, C.WALK_Y, mFace, mPose, time, { speech: mSpeech, state: state, charId: 'mom' });
+      const mPose = plot.napAnimating ? 'sit' : (mom.pose || 'sit');
+      Chars.drawCharacterWithSkinMagic(ctx, state, 'mom', momSeatX - 8, momSeatY + 24, time, function () {
+        ctx.save();
+        ctx.translate(momSeatX - 8, momSeatY + 28);
+        ctx.scale(momSeatScale, momSeatScale);
+        Chars.drawMom(ctx, 0, 0, -1, mPose, time, { speech: mSpeech, state: state, charId: 'mom', noShadow: true });
+        ctx.restore();
       });
     }
+    drawSideSeatFront(ctx, momSeatX, momSeatY, momSeatScale, {
+      time: time,
+      nightMix: nightMix,
+      sunriseMix: sunriseMix,
+      seatbeltDone: Boolean(plot.seatbeltDone),
+      mealServed: Boolean(plot.mealServed),
+      trayColor: '#e86f60',
+      blanketOn: blanketOn,
+      blanketTop: '#d7c5f0',
+      blanketBot: '#a78fd0',
+      blanketCuff: '#efe7fa'
+    });
 
+    // --- SEAT 3 (AISLE): DAD ---
+    const dadSeatX = 752;
+    const dadSeatY = 618;
+    const dadSeatScale = 0.92;
+    drawSideSeatBack(ctx, dadSeatX, dadSeatY, dadSeatScale, nightMix, sunriseMix);
     const dad = chars.dad;
     if (dad && dad.room === 'cabin_flight' && Chars && typeof Chars.drawDad === 'function') {
-      const dx = dad.x != null ? dad.x : 735;
-      const dFace = dad.faceDir != null ? dad.faceDir : -1;
-      const dPose = dad.pose || 'idle';
       const dSpeech = Skel ? Skel.getSpeakerSpeech(state, 'dad') : null;
-      Chars.drawCharacterWithSkinMagic(ctx, state, 'dad', dx, C.WALK_Y, time, function () {
-        Chars.drawDad(ctx, dx, C.WALK_Y, dFace, dPose, time, { speech: dSpeech, state: state, charId: 'dad' });
+      const dPose = plot.napAnimating ? 'sit' : (dad.pose || 'sit');
+      Chars.drawCharacterWithSkinMagic(ctx, state, 'dad', dadSeatX - 10, dadSeatY + 24, time, function () {
+        ctx.save();
+        ctx.translate(dadSeatX - 10, dadSeatY + 30);
+        ctx.scale(dadSeatScale, dadSeatScale);
+        Chars.drawDad(ctx, 0, 0, -1, dPose, time, { speech: dSpeech, state: state, charId: 'dad', noShadow: true });
+        ctx.restore();
       });
     }
+    drawSideSeatFront(ctx, dadSeatX, dadSeatY, dadSeatScale, {
+      time: time,
+      nightMix: nightMix,
+      sunriseMix: sunriseMix,
+      seatbeltDone: Boolean(plot.seatbeltDone),
+      mealServed: Boolean(plot.mealServed),
+      trayColor: '#5c96c7',
+      blanketOn: blanketOn,
+      blanketTop: '#9fcaf0',
+      blanketBot: '#6a9fd0',
+      blanketCuff: '#dbeeff'
+    });
 
-    // Rolling Cabin Meal Cart (appears smoothly after clouds minigame!)
-    if (plot.mealCartReady && !plot.napDone) {
-      const cartX = 804 + (plot.cartSlideOffset || 0);
-      drawCabinMealCart(ctx, cartX, 412, time);
+    // 8. FLIGHT ATTENDANT ACTIVELY PUSHING THE MEAL CART UP THE AISLE!
+    const att = chars.flightAttendant;
+    const attX = att && att.x != null ? att.x : 1125;
+    const showCart = Boolean(plot.mealCartReady && !plot.napDone && !plot.napAnimating);
+    if (showCart) {
+      // Cart sits directly in front of the Flight Attendant's hands as she walks forward!
+      const cartX = Math.round(attX - 154);
+      drawCabinMealCart(ctx, cartX, 456, time);
     }
 
-    const att = chars.flightAttendant;
     if (att && att.room === 'cabin_flight' && L8Chars && typeof L8Chars.drawFlightAttendant === 'function') {
-      const ax = (att.x != null ? att.x : 1002) + (plot.mealCartReady ? (plot.cartSlideOffset || 0) * 0.3 : 0);
       const aFace = att.faceDir != null ? att.faceDir : -1;
       const aPose = att.pose || 'wave';
       const aSpeech = Skel ? Skel.getSpeakerSpeech(state, 'flightAttendant') : null;
-      L8Chars.drawFlightAttendant(ctx, ax, C.WALK_Y, aFace, aPose, time, {
+      L8Chars.drawFlightAttendant(ctx, attX, 636, aFace, aPose, time, {
         withSkinMagic: true,
+        walking: Boolean(att.walking),
+        walkPhase: att.walkPhase || 0,
         speech: aSpeech,
         state: state,
         charId: 'flightAttendant'
       });
     }
 
-    // Soft sunrise golden light rays streaming across cabin during descent!
-    if (phase === 'sunrise') {
-      ctx.save();
-      const sunWash = ctx.createLinearGradient(200, 120, 920, 620);
-      sunWash.addColorStop(0, 'rgba(255, 224, 138, 0.24)');
-      sunWash.addColorStop(1, 'rgba(255, 198, 128, 0.04)');
+    // 9. FOREGROUND SOFT BLURRED SILHOUETTE SEATS (left & right corners for rich cabin depth!)
+    ctx.save();
+    // Bottom-left foreground passenger silhouette
+    drawSideSeatBack(ctx, 56, 658, 1.05, nightMix, sunriseMix);
+    drawSilhouettePassenger(ctx, 42, 652, 1.05, '#c6b4ba', '#98858d', 0.72);
+    // Bottom-right aisle edge blurred foreground passenger shoulder
+    drawSideSeatBack(ctx, 1236, 686, 1.05, nightMix, sunriseMix);
+    drawSilhouettePassenger(ctx, 1218, 678, 1.05, '#c9bfb5', '#9d9288', 0.68);
+    ctx.restore();
+
+    // 10. Smooth Ambient Lighting Wash (Gentle starry night dimness & warm golden sunrise rays!)
+    if (nightMix > 0.01) {
+      ctx.fillStyle = 'rgba(18, 26, 62, ' + (0.22 * nightMix).toFixed(3) + ')';
+      ctx.fillRect(0, 0, C.WIDTH, C.HEIGHT);
+    }
+    if (sunriseMix > 0.01) {
+      const sunWash = ctx.createLinearGradient(120, 120, 960, 640);
+      sunWash.addColorStop(0, 'rgba(255, 224, 138, ' + (0.26 * sunriseMix).toFixed(3) + ')');
+      sunWash.addColorStop(1, 'rgba(255, 194, 120, ' + (0.04 * sunriseMix).toFixed(3) + ')');
       ctx.fillStyle = sunWash;
       ctx.fillRect(0, 0, C.WIDTH, C.HEIGHT);
-      ctx.restore();
     }
 
     ctx.restore();
@@ -976,6 +1364,7 @@
 
   /* =========================================================================
    * ROOM 2: BEIJING ARRIVAL BAGGAGE HALL (`beijing_baggage`)
+   * - Target suitcase matches Level 7: Mint-Blue Hardshell + Airplane & Panda!
    * ======================================================================= */
   function drawHallSuitcase(ctx, bag, x, y, t, scale) {
     const INK = window.LydiaGame.Constants.INK;
@@ -991,7 +1380,7 @@
     ctx.ellipse(0, 10, 28, 7.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Glowing aura around family star+bunny suitcase!
+    // Glowing aura around family mint-blue Airplane+Panda suitcase!
     if (bag.isTarget) {
       const pulse = 0.6 + 0.4 * Math.sin(t * 4.8);
       const halo = ctx.createRadialGradient(0, -14, 8, 0, -14, 46);
@@ -1019,15 +1408,17 @@
     ctx.fillRect(-25, -3, 50, 9);
 
     if (bag.isTarget) {
-      ctx.fillStyle = '#fff4e0';
-      ctx.fillRect(-26, -17, 52, 8);
-      drawStarShape(ctx, -11, -13, 10.5, 4.8);
-      ctx.fillStyle = '#ffd94a';
-      ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.5;
-      ctx.fill();
-      ctx.stroke();
-      drawMiniBunnySticker(ctx, 12, -11, 0.92, INK);
+      // Exact Level 7 mint-blue hardshell ridges + Airplane & Panda stickers!
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+      ctx.lineWidth = 2.0;
+      [-23, -13].forEach(function (ry) {
+        ctx.beginPath();
+        ctx.moveTo(-22, ry);
+        ctx.lineTo(22, ry);
+        ctx.stroke();
+      });
+      drawMiniAirplaneSticker(ctx, -12, -14, 0.88, INK);
+      drawMiniPandaSticker(ctx, 13, -11, 0.88, INK);
     } else {
       ctx.fillStyle = bag.trim || '#ffffff';
       ctx.fillRect(-26, -18, 52, 6);
@@ -1054,14 +1445,13 @@
     // Distant warm Beijing summer silhouette & parked gleaming airliner outside glass wall
     ctx.fillStyle = '#d9cbb8';
     ctx.fillRect(0, 326, C.WIDTH, 68);
-    // Charming traditional-modern curved roof silhouette on far horizon
     ctx.fillStyle = '#c88d68';
     ctx.beginPath();
     ctx.moveTo(760, 328);
     ctx.quadraticCurveTo(860, 294, 960, 328);
     ctx.closePath();
     ctx.fill();
-    // Parked white airliner nose & red-gold tail outside glass wall
+
     ctx.save();
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = C.INK;
@@ -1081,7 +1471,7 @@
     ctx.stroke();
     ctx.restore();
 
-    // Terminal Glass Curtain Wall Mullions & Sunlit Architectural Beams
+    // Terminal Glass Curtain Wall Mullions
     ctx.fillStyle = 'rgba(255, 250, 238, 0.22)';
     ctx.fillRect(0, 0, C.WIDTH, 395);
     ctx.strokeStyle = '#c7beae';
@@ -1108,7 +1498,6 @@
     ctx.stroke();
 
     // 2. Welcoming Beijing Red-Gold Architectural Arch & Festive Lanterns!
-    // Warm crimson pillars flanking the arrival hall
     [42, C.WIDTH - 92].forEach(function (px) {
       P.fillStrokeRounded(ctx, px, 64, 50, 458, 8, '#cf453c', C.INK, 2.4);
       ctx.fillStyle = '#f2c352';
@@ -1116,7 +1505,6 @@
       ctx.fillRect(px + 6, 488, 38, 14);
     });
 
-    // Overhead Red-Gold Welcome Arch Banner
     P.fillStrokeRounded(ctx, 210, 44, 860, 74, 24, '#d94b40', C.INK, 2.8);
     P.fillStrokeRounded(ctx, 224, 54, 832, 54, 16, '#c73a32', '#f5cb5c', 2.6);
     ctx.fillStyle = '#fff5cc';
@@ -1125,7 +1513,6 @@
     ctx.textBaseline = 'middle';
     ctx.fillText('欢迎来到北京 · BEIJING', C.WIDTH / 2, 82);
 
-    // Festive glowing red-gold lanterns swaying gently from arch corners
     [258, 1022].forEach(function (lx, i) {
       const sway = Math.sin(time * 2.2 + i * 1.4) * 4;
       ctx.strokeStyle = '#f4c752';
@@ -1143,7 +1530,6 @@
       ctx.stroke();
       P.fillStrokeRounded(ctx, lx + sway - 10, 140, 20, 7, 3, '#f4c752', C.INK, 1.4);
       P.fillStrokeRounded(ctx, lx + sway - 10, 180, 20, 7, 3, '#f4c752', C.INK, 1.4);
-      // Golden tassel
       ctx.strokeStyle = '#f4c752';
       ctx.lineWidth = 3.2;
       ctx.beginPath();
@@ -1166,7 +1552,6 @@
     ctx.lineTo(C.WIDTH, 518);
     ctx.stroke();
 
-    // Subtle diagonal floor tiles
     ctx.strokeStyle = 'rgba(130, 108, 82, 0.14)';
     ctx.lineWidth = 1.6;
     for (let tx = 80; tx < C.WIDTH; tx += 150) {
@@ -1176,19 +1561,17 @@
       ctx.stroke();
     }
 
-    // 4. Large Animated Oval Baggage Claim Carousel (`x: 452..1120, y: 382..586`)
+    // 4. Large Animated Oval Baggage Claim Carousel
     const CX = 792;
     const CY = 508;
     const RX = 278;
     const RY = 66;
 
-    // Carousel floor shadow & base skirt
     ctx.fillStyle = 'rgba(59, 46, 53, 0.18)';
     ctx.beginPath();
     ctx.ellipse(CX, CY + 24, RX + 44, RY + 24, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Brushed steel lower carousel skirt
     ctx.fillStyle = '#aebbc7';
     ctx.strokeStyle = C.INK;
     ctx.lineWidth = 2.4;
@@ -1197,7 +1580,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Dark-slate rubber conveyor belt track
     ctx.fillStyle = '#3f4754';
     ctx.strokeStyle = C.INK;
     ctx.lineWidth = 2.6;
@@ -1206,7 +1588,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Animated moving rubber belt slats
     const beltAngle = time * 0.34;
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.lineWidth = 2.2;
@@ -1218,7 +1599,6 @@
       ctx.stroke();
     }
 
-    // Center brushed-steel island & Baggage Claim Signpost
     ctx.fillStyle = '#dfe7ee';
     ctx.strokeStyle = C.INK;
     ctx.lineWidth = 2.4;
@@ -1227,7 +1607,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Signpost rising from carousel center
     P.fillStrokeRounded(ctx, CX - 6, CY - 122, 12, 114, 4, '#8d9ca8', C.INK, 2.0);
     P.fillStrokeRounded(ctx, CX - 78, CY - 156, 156, 44, 12, '#d94b40', C.INK, 2.4);
     ctx.fillStyle = '#fff7d6';
@@ -1236,14 +1615,14 @@
     ctx.textBaseline = 'middle';
     ctx.fillText('🧳 8号行李转盘', CX, CY - 134);
 
-    // Gliding colorful suitcases on carousel (painter's sorted back -> front!)
+    // Gliding colorful suitcases — TARGET is exact Level 7 Mint-Blue + Airplane & Panda!
     const hallBags = [
-      { id: 'target', isTarget: true, body: '#f7a08b', shade: '#e07d68', off: 0.55 },
-      { id: 'mint', isTarget: false, body: '#7fd1b9', shade: '#5db39a', trim: '#eefcf7', off: 1.60 },
-      { id: 'sky', isTarget: false, body: '#7ab8e8', shade: '#5694c7', trim: '#e8f5ff', off: 2.65 },
+      { id: 'target', isTarget: true, body: '#59b9e6', shade: '#3e98ca', off: 0.55 },
+      { id: 'coral', isTarget: false, body: '#f28b82', shade: '#d46b62', trim: '#fff4e0', off: 1.60 },
+      { id: 'mint', isTarget: false, body: '#7fd1b9', shade: '#5db39a', trim: '#eefcf7', off: 2.65 },
       { id: 'yellow', isTarget: false, body: '#f5d262', shade: '#dbb13c', trim: '#fff8db', off: 3.70 },
       { id: 'lavender', isTarget: false, body: '#b79ae0', shade: '#9273bf', trim: '#f5eeff', off: 4.75 },
-      { id: 'teal', isTarget: false, body: '#58b4c4', shade: '#3c91a1', trim: '#e5f9fc', off: 5.80 }
+      { id: 'orange', isTarget: false, body: '#f5a65b', shade: '#d6843c', trim: '#fff3e0', off: 5.80 }
     ];
     const activeBags = hallBags.filter(function (b) {
       return !(plot.baggageDone && b.isTarget);
@@ -1259,7 +1638,7 @@
       drawHallSuitcase(ctx, b, bx, by, time, 0.96);
     }
 
-    // Once found, family's big star+bunny suitcase stands proudly beside Dad & Mom!
+    // Once found, family's mint-blue Airplane+Panda suitcase stands proudly beside Dad & Mom!
     if (plot.baggageDone) {
       drawHallSuitcase(ctx, hallBags[0], 455, C.WALK_Y - 10, time, 1.18);
     }
@@ -1290,7 +1669,7 @@
   }
 
   /* =========================================================================
-   * FOREGROUND OVERLAYS (Nap Blanket + Floating Zz + Gentle Visual Cues)
+   * FOREGROUND OVERLAYS (Floating Dream Zz + Gentle Sparkle Task Guides)
    * ======================================================================= */
   function renderForeground(ctx, state, t) {
     const P = window.LydiaGame.Art.Primitives;
@@ -1300,32 +1679,17 @@
     const room = state && state.currentRoom;
 
     if (room === 'cabin_flight') {
-      // Cozy pink blanket tucked over Lydia + floating Z z dream bubbles during Night Nap!
+      // Gentle floating Z z dream bubbles rising above Lydia in her window seat!
       if (plot.napAnimating) {
-        const lx = (state.lydia && state.lydia.x) || 295;
-        const ly = window.LydiaGame.Constants.WALK_Y;
         ctx.save();
-        // Draped pink blanket covering Lydia snugly
-        const bg = ctx.createLinearGradient(lx - 44, ly - 108, lx + 44, ly - 10);
-        bg.addColorStop(0, '#ffbfd8');
-        bg.addColorStop(1, '#f28bb5');
-        P.fillStrokeRounded(ctx, lx - 44, ly - 108, 88, 96, 22, bg, INK, 2.4);
-        P.fillStrokeRounded(ctx, lx - 42, ly - 108, 84, 18, 9, '#ffe4ef', INK, 1.8);
-        drawStarShape(ctx, lx - 14, ly - 64, 8, 3.6);
-        ctx.fillStyle = '#fff3b0';
-        ctx.fill();
-        drawStarShape(ctx, lx + 18, ly - 48, 6.5, 3.0);
-        ctx.fill();
-
-        // Floating Z z sleep letters drifting gently upward
         ctx.fillStyle = '#fff5b8';
         ctx.strokeStyle = INK;
         ctx.lineWidth = 2.4;
-        ctx.font = '800 26px ' + window.LydiaGame.Constants.FONT_FAMILY;
+        ctx.font = '800 24px ' + window.LydiaGame.Constants.FONT_FAMILY;
         for (let z = 0; z < 3; z++) {
-          const cycle = (time * 0.75 + z * 0.33) % 1;
-          const zx = lx + 24 + cycle * 42 + Math.sin(time * 3 + z) * 6;
-          const zy = ly - 150 - cycle * 76;
+          const cycle = (time * 0.72 + z * 0.33) % 1;
+          const zx = 492 + cycle * 36 + Math.sin(time * 3 + z) * 5;
+          const zy = 368 - cycle * 74;
           ctx.globalAlpha = Math.sin(cycle * Math.PI);
           ctx.strokeText(z === 0 ? 'Z' : 'z', zx, zy);
           ctx.fillText(z === 0 ? 'Z' : 'z', zx, zy);
@@ -1334,17 +1698,17 @@
       }
 
       // Gentle ambient golden sparkles guiding kids to the next fun cabin activity!
-      if (P && typeof P.drawSparkles === 'function' && !plot.takeoffAnimating && !plot.napAnimating) {
+      if (P && typeof P.drawSparkles === 'function' && !plot.takeoffAnimating && !plot.napAnimating && !plot.cartWalkingIn) {
         if (!plot.seatbeltDone) {
-          P.drawSparkles(ctx, 326, 468, 44, time);
-        } else if (!plot.cloudsDone) {
-          P.drawSparkles(ctx, 515, 226, 56, time);
+          P.drawSparkles(ctx, 496, 488, 44, time);
         } else if (plot.mealCartReady && !plot.mealDone) {
-          P.drawSparkles(ctx, 870, 488, 46, time);
-        } else if (!plot.routeMapDone) {
-          P.drawSparkles(ctx, 494, 404, 40, time);
-        } else if (!plot.napDone) {
-          P.drawSparkles(ctx, 170, 466, 44, time);
+          const att = state.characters && state.characters.flightAttendant;
+          const cartX = Math.round(((att && att.x != null ? att.x : 1042) - 154) + 64);
+          P.drawSparkles(ctx, cartX, 512, 46, time);
+        } else if (plot.mealDone && !plot.routeMapDone) {
+          P.drawSparkles(ctx, 354, 460, 44, time);
+        } else if (plot.routeMapDone && !plot.napDone) {
+          P.drawSparkles(ctx, 444, 488, 44, time);
         }
       }
     } else if (room === 'beijing_baggage') {
@@ -1365,6 +1729,8 @@
 
   window.LydiaGame.Scenes.Level8Flight = {
     render: render,
-    renderForeground: renderForeground
+    renderForeground: renderForeground,
+    drawMiniAirplaneSticker: drawMiniAirplaneSticker,
+    drawMiniPandaSticker: drawMiniPandaSticker
   };
 })();

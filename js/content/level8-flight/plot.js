@@ -155,8 +155,8 @@
     plot.routeProgress = Math.max(plot.routeProgress || 0.25, 0.36);
     if (state.characters) {
       if (state.characters.flightAttendant) state.characters.flightAttendant.pose = 'happy';
-      if (state.characters.mom) state.characters.mom.pose = 'happy';
-      if (state.characters.dad) state.characters.dad.pose = 'happy';
+      if (state.characters.mom) state.characters.mom.pose = 'sit';
+      if (state.characters.dad) state.characters.dad.pose = 'sit';
     }
     PH.markNormalTalkIfFirst(state, 'flightAttendant');
     if (audio) {
@@ -166,8 +166,8 @@
         audio.playPickup();
       }
     }
-    plotCtx.spawnPickupParticles(326, 430, ['#ffe382', '#ff9ec4', '#ffb86c', '#ffffff']);
-    plotCtx.spawnPickupParticles(870, 460, ['#ffe382', '#9be2f5', '#ffffff']);
+    plotCtx.spawnPickupParticles(446, 474, ['#ffe382', '#ff9ec4', '#ffb86c', '#ffffff']);
+    plotCtx.spawnPickupParticles(564, 512, ['#ffe382', '#9be2f5', '#ffffff']);
     plotCtx.syncHud();
     plotCtx.startDialogue(D.mealEnjoy);
   }
@@ -178,11 +178,11 @@
     meta: {
       numLabel: '第八关',
       title: '✈️ 飞向北京',
-      desc: '暑期坐大飞机从旧金山飞向北京！系好安全带看金门大桥、变出神奇云朵、吃美味飞机餐、看跨太平洋航线，平安抵达北京机场找行李！',
+      desc: '暑期坐大飞机从旧金山飞向北京！和爸爸妈妈并排坐好系上安全带、吃美味飞机餐、看跨太平洋航线地图、盖毛毯星空小睡，平安抵达北京机场找行李！',
       cardClass: 'level-card-l8'
     },
     initialRoom: 'cabin_flight',
-    initialSpawnX: 350,
+    initialSpawnX: 508,
     get rooms() {
       return window.LydiaGame.Content.Level8FlightRooms.rooms;
     },
@@ -192,18 +192,19 @@
     createPlotState: function () {
       return {
         flightPhase: 'boarding', // 'boarding' | 'takeoff' | 'cruise' | 'night' | 'sunrise'
+        skyTakeoffMix: 0,
+        skyCruiseMix: 0,
+        nightMix: 0,
+        sunriseMix: 0,
         seatbeltDone: false,
         takeoffAnimating: false,
         takeoffTimer: 0,
         takeoffProgress: 0,
-        cloudsDone: false,
         mealCartReady: false,
-        cartSlideOffset: 240,
+        cartWalkingIn: false,
         mealServed: false,
         mealDone: false,
         routeMapDone: false,
-        routeAnimating: false,
-        routeTimer: 0,
         routeProgress: 0.08,
         napAnimating: false,
         napTimer: 0,
@@ -220,9 +221,9 @@
     },
     createInitialCharacters: function () {
       return {
-        mom: { room: 'cabin_flight', x: 628, faceDir: -1, pose: 'idle' },
-        dad: { room: 'cabin_flight', x: 735, faceDir: -1, pose: 'idle' },
-        flightAttendant: { room: 'cabin_flight', x: 1002, faceDir: -1, pose: 'wave' }
+        mom: { room: 'cabin_flight', x: 618, faceDir: -1, pose: 'sit', walking: false, walkPhase: 0 },
+        dad: { room: 'cabin_flight', x: 742, faceDir: -1, pose: 'sit', walking: false, walkPhase: 0 },
+        flightAttendant: { room: 'cabin_flight', x: 1265, faceDir: -1, pose: 'pushCart', walking: false, walkPhase: 0 }
       };
     },
     getNpcLocations: function (state) {
@@ -237,13 +238,10 @@
       const p = (state && state.plot) || {};
       const R = getL8D().taskReminders;
       if (state && state.currentRoom === 'beijing_baggage') {
-        return { id: 'l8_baggage', label: '找星星兔子行李箱', reminder: R.l8_baggage };
+        return { id: 'l8_baggage', label: '找飞机熊猫蓝色行李箱', reminder: R.l8_baggage };
       }
       if (!p.seatbeltDone) {
         return { id: 'l8_seatbelt', label: '系好飞机安全带', reminder: R.l8_seatbelt };
-      }
-      if (!p.cloudsDone) {
-        return { id: 'l8_clouds', label: '看窗外神奇云朵', reminder: R.l8_clouds };
       }
       if (!p.mealDone) {
         return { id: 'l8_meal', label: '吃美味飞机餐', reminder: R.l8_meal };
@@ -297,20 +295,11 @@
       window.LydiaGame.Scenes.Level8Flight.render(ctx, state, t);
     },
     renderHero: function (ctx, state, t) {
-      const Chars = window.LydiaGame.Art.Characters;
-      const plot = (state && state.plot) || {};
-      if (state.currentRoom === 'cabin_flight' && plot.napAnimating) {
-        // Draw Lydia cozy & peacefully resting at her seat while pink blanket overlays in foreground
-        const napState = Object.assign({}, state, {
-          lydia: Object.assign({}, state.lydia, {
-            animState: 'idle',
-            faceDir: 1
-          })
-        });
-        Chars.drawLydia(ctx, napState, t, {});
+      // Inside cabin_flight, Lydia is drawn seated directly inside her 3-seat row depth stack!
+      if (state && state.currentRoom === 'cabin_flight') {
         return;
       }
-      Chars.drawLydia(ctx, state, t, {});
+      window.LydiaGame.Art.Characters.drawLydia(ctx, state, t, {});
     },
     renderForeground: function (ctx, state, t) {
       if (window.LydiaGame.Scenes.Level8Flight && typeof window.LydiaGame.Scenes.Level8Flight.renderForeground === 'function') {
@@ -320,7 +309,7 @@
     isInputBlocked: function (state) {
       const p = state && state.plot;
       return Boolean(
-        (p && (p.takeoffAnimating || p.napAnimating || p.beijingFadeActive)) ||
+        (p && (p.takeoffAnimating || p.cartWalkingIn || p.napAnimating || p.beijingFadeActive)) ||
         window.LydiaGame.Content.PlotHelpers.hasActiveSkinEgg(state)
       );
     },
@@ -328,6 +317,11 @@
       const MG = getMG();
       if (MG && typeof MG.close === 'function') {
         MG.close(false);
+      }
+      if (plotCtx.state && plotCtx.state.lydia) {
+        plotCtx.state.lydia.x = 508;
+        plotCtx.state.lydia.targetX = 508;
+        plotCtx.state.lydia.faceDir = -1;
       }
       const D = getL8D().dialogues;
       plotCtx.startDialogue(D.opening);
@@ -347,43 +341,81 @@
       const Dialogue = window.LydiaGame.Dialogue;
       const dActive = Dialogue ? Dialogue.isActive(state) : false;
 
+      // Smooth continuous sky & cabin ambient lighting interpolation (zero jarring snaps!)
+      const ph = plot.flightPhase || 'boarding';
+      const tgtTakeoff = ph === 'takeoff' ? 1 : 0;
+      const tgtCruise = (ph === 'cruise' || ph === 'night' || ph === 'sunrise') ? 1 : 0;
+      const tgtNight = ph === 'night' ? 1 : 0;
+      const tgtSunrise = ph === 'sunrise' ? 1 : 0;
+      const fadeRate = Math.min(1, dt * 0.85);
+      plot.skyTakeoffMix = (plot.skyTakeoffMix || 0) + (tgtTakeoff - (plot.skyTakeoffMix || 0)) * fadeRate;
+      plot.skyCruiseMix = (plot.skyCruiseMix || 0) + (tgtCruise - (plot.skyCruiseMix || 0)) * fadeRate;
+      plot.nightMix = (plot.nightMix || 0) + (tgtNight - (plot.nightMix || 0)) * fadeRate;
+      plot.sunriseMix = (plot.sunriseMix || 0) + (tgtSunrise - (plot.sunriseMix || 0)) * fadeRate;
+
+      // Keep Lydia anchored comfortably in her window seat while inside cabin_flight
+      if (state.currentRoom === 'cabin_flight' && state.lydia) {
+        state.lydia.x = 508;
+        state.lydia.targetX = 508;
+        state.lydia.faceDir = -1;
+      }
+
       if (PH.stepSkinMagicEgg(plotCtx, dt)) {
         return true;
       }
 
-      // Smooth meal cart rolling into cabin aisle!
-      if (plot.mealCartReady && plot.cartSlideOffset > 0) {
-        plot.cartSlideOffset = Math.max(0, plot.cartSlideOffset - 220 * dt);
-      }
-
-      // Animated little airplane crossing Pacific on seatback route map!
-      if (plot.routeAnimating) {
-        plot.routeTimer += dt;
-        const u = Math.min(1, plot.routeTimer / 2.2);
-        plot.routeProgress = 0.36 + u * 0.48;
-        if (u >= 1) {
-          plot.routeAnimating = false;
-        }
-      }
-
-      // Dramatic joyful Takeoff sequence (climbs above SF Bay & Golden Gate Bridge into fluffy clouds!)
+      // Dramatic joyful Takeoff sequence (climbs above SF Bay & Golden Gate Bridge into blue sky!)
       if (plot.takeoffAnimating) {
         plot.takeoffTimer += dt;
         const dur = 3.2;
         plot.takeoffProgress = Math.min(1, plot.takeoffTimer / dur);
         plot.routeProgress = 0.08 + plot.takeoffProgress * 0.22;
         state.lydia.animState = 'happy';
-        if (plot.takeoffTimer >= dur) {
+        // Wait for takeoff climb AND takeoff dialogue to finish before Flight Attendant rolls in meal cart!
+        if (plot.takeoffTimer >= dur && (!dActive || plot.takeoffTimer >= 14.0)) {
           plot.takeoffAnimating = false;
           plot.flightPhase = 'cruise';
+          plot.mealCartReady = true;
+          plot.cartWalkingIn = true;
           state.lydia.animState = 'idle';
-          plotCtx.spawnPickupParticles(515, 226, ['#ffe382', '#8fd3fa', '#ffffff']);
+          const att = state.characters && state.characters.flightAttendant;
+          if (att) {
+            att.x = 1265;
+            att.faceDir = -1;
+            att.walking = true;
+            att.pose = 'pushCart';
+          }
+          plotCtx.spawnPickupParticles(438, 250, ['#ffe382', '#8fd3fa', '#ffffff']);
           plotCtx.syncHud();
         }
         return true;
       }
 
-      // Dreamy Starry Night Nap -> Golden Summer Sunrise over Beijing!
+      // Flight Attendant visibly walking forward along the aisle pushing the metallic meal cart!
+      if (plot.cartWalkingIn) {
+        const att = state.characters && state.characters.flightAttendant;
+        if (att) {
+          att.faceDir = -1;
+          att.walking = true;
+          att.pose = 'pushCart';
+          att.walkPhase = (att.walkPhase || 0) + dt * 7.8;
+          att.x = Math.max(1042, att.x - 148 * dt);
+          if (att.x <= 1042.5) {
+            att.x = 1042;
+            att.walking = false;
+            att.pose = 'serve';
+            plot.cartWalkingIn = false;
+            plotCtx.spawnPickupParticles(952, 512, ['#ffe382', '#ff9ec4', '#ffffff']);
+            plotCtx.syncHud();
+            plotCtx.startDialogue(getL8D().dialogues.attendantMealArrive);
+          }
+        } else {
+          plot.cartWalkingIn = false;
+        }
+        return true;
+      }
+
+      // Dreamy Starry Night Nap -> Smooth Golden Summer Sunrise over Beijing!
       if (plot.napAnimating) {
         plot.napTimer += dt;
         if (plot.napTimer >= 3.2 && !dActive) {
@@ -404,7 +436,7 @@
         return true;
       }
 
-      // Self-healing guard: if sunrise dialogue finished/dismissed, smoothly enter Beijing hall!
+      // Self-healing guard: wait for sunrise dialogue AND sunrise lighting crossfade before entering Beijing hall!
       if (plot.pendingBeijingArrival && !dActive && !plot.beijingFadeActive && !plot.baggageArrived) {
         plot.beijingFadeActive = true;
         plot.beijingFadeTimer = 0;
@@ -441,8 +473,8 @@
             plot.takeoffTimer = 0;
             plot.takeoffProgress = 0;
             if (state.characters) {
-              if (state.characters.mom) state.characters.mom.pose = 'happy';
-              if (state.characters.dad) state.characters.dad.pose = 'happy';
+              if (state.characters.mom) state.characters.mom.pose = 'sit';
+              if (state.characters.dad) state.characters.dad.pose = 'sit';
             }
             if (audio) {
               if (typeof audio.playCarStart === 'function') {
@@ -451,7 +483,7 @@
                 audio.playPickup();
               }
             }
-            plotCtx.spawnPickupParticles(326, 468, ['#ffe382', '#73ccf8', '#ff9ec4', '#ffffff']);
+            plotCtx.spawnPickupParticles(508, 490, ['#ffe382', '#73ccf8', '#ff9ec4', '#ffffff']);
             plotCtx.syncHud();
             plotCtx.startDialogue(D.seatbeltDone);
           };
@@ -467,38 +499,8 @@
         return;
       }
 
-      if (hs.id === 'cabin_window') {
-        if (!plot.seatbeltDone) {
-          plotCtx.remindMainTask();
-          return;
-        }
-        if (!plot.cloudsDone) {
-          const onCloudsWon = function () {
-            plot.cloudsDone = true;
-            plot.mealCartReady = true;
-            plot.cartSlideOffset = 240;
-            plot.flightPhase = 'cruise';
-            if (state.characters && state.characters.flightAttendant) {
-              state.characters.flightAttendant.pose = 'serve';
-            }
-            plotCtx.spawnPickupParticles(515, 226, ['#ffe382', '#ff9ec4', '#7ce6ff', '#ffffff']);
-            plotCtx.syncHud();
-            plotCtx.startDialogue(D.cloudsDone);
-          };
-          if (MG && typeof MG.openCloudsMinigame === 'function') {
-            PH.freezeLydia(state, -1);
-            MG.openCloudsMinigame({ audio: audio, onComplete: onCloudsWon });
-          } else {
-            onCloudsWon();
-          }
-          return;
-        }
-        plotCtx.remindMainTask();
-        return;
-      }
-
       if (hs.id === 'meal_cart') {
-        if (!plot.mealCartReady) {
+        if (!plot.mealCartReady || plot.cartWalkingIn) {
           plotCtx.remindMainTask();
           return;
         }
@@ -511,7 +513,7 @@
       }
 
       if (hs.id === 'flight_attendant') {
-        if (plot.mealCartReady && !plot.mealDone) {
+        if (plot.mealCartReady && !plot.cartWalkingIn && !plot.mealDone) {
           serveCabinMeal(plotCtx);
           return;
         }
@@ -525,19 +527,22 @@
           plotCtx.remindMainTask();
           return;
         }
-        if (!plot.routeMapDone) {
+        const onRouteDone = function () {
+          const firstTime = !plot.routeMapDone;
           plot.routeMapDone = true;
-          plot.routeAnimating = true;
-          plot.routeTimer = 0;
-          if (audio && typeof audio.playPickup === 'function') {
-            audio.playPickup();
-          }
-          plotCtx.spawnPickupParticles(494, 404, ['#ffe382', '#73ccf8', '#ffffff']);
+          plot.routeProgress = 0.84;
+          plotCtx.spawnPickupParticles(350, 460, ['#ffe382', '#73ccf8', '#ffffff']);
           plotCtx.syncHud();
-          plotCtx.startDialogue(D.routeMapView);
-          return;
+          if (firstTime) {
+            plotCtx.startDialogue([D.routeMapView[1]]);
+          }
+        };
+        if (MG && typeof MG.openRouteMapMinigame === 'function') {
+          PH.freezeLydia(state, -1);
+          MG.openRouteMapMinigame({ audio: audio, onComplete: onRouteDone });
+        } else {
+          onRouteDone();
         }
-        plotCtx.remindMainTask();
         return;
       }
 
@@ -547,8 +552,7 @@
           return;
         }
         if (!plot.napDone && !plot.napAnimating) {
-          PH.freezeLydia(state, 1);
-          state.lydia.x = 295;
+          PH.freezeLydia(state, -1);
           plot.flightPhase = 'night';
           plot.napAnimating = true;
           plot.napTimer = 0;
@@ -559,7 +563,7 @@
               audio.playHint();
             }
           }
-          plotCtx.spawnPickupParticles(295, 450, ['#ffbfd8', '#fff5b8', '#d9b3ff', '#ffffff']);
+          plotCtx.spawnPickupParticles(508, 470, ['#ffbfd8', '#fff5b8', '#d9b3ff', '#ffffff']);
           plotCtx.syncHud();
           plotCtx.startDialogue(D.nightNap);
           return;

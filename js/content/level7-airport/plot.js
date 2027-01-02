@@ -177,9 +177,12 @@
         tugBoostTimer: 0,
         tugPhaseOffset: 0,
         g8ScanGreen: false,
+        gatePassReturned: false,
         boardingAnim: false,
         boardingStage: null, // 'dialogue' | 'walkJetbridge'
         boardingTimer: 0,
+        gateFadeStarted: false,
+        gateFadeTimer: 0,
         skinEgg: null,
         rapunzelEgg: null
       };
@@ -276,7 +279,12 @@
     },
     renderHero: function (ctx, state, t) {
       const Chars = window.LydiaGame.Art.Characters;
-      Chars.drawLydia(ctx, state, t, {});
+      const plot = (state && state.plot) || {};
+      const holdingBoardingPass = Boolean(
+        (state.currentRoom === 'sfo_checkin' && plot.checkedIn) ||
+        (state.currentRoom === 'sfo_gate' && plot.gatePassReturned)
+      );
+      Chars.drawLydia(ctx, state, t, holdingBoardingPass ? { boardingPass: true } : {});
     },
     renderForeground: function (ctx, state, t) {
       const L7Scene = window.LydiaGame.Scenes.Level7Airport;
@@ -310,8 +318,15 @@
       return true;
     },
     onEnterRoom: function (plotCtx, roomId, stage) {
-      if (stage !== 'ready') return;
       const state = plotCtx.state;
+      // Put away the boarding pass as soon as Lydia enters the next room (security / gate)!
+      if (roomId !== 'sfo_checkin' && state && state.items) {
+        state.items.boardingPass = false;
+        if (state.items.heldItem === 'boardingPass') {
+          state.items.heldItem = null;
+        }
+      }
+      if (stage !== 'ready') return;
       const plot = state.plot;
       const D = getL7D().dialogues;
       const PH = window.LydiaGame.Content.PlotHelpers;
@@ -320,7 +335,11 @@
       if (roomId === 'sfo_checkin') {
         plotCtx.moveCharacter('mom', 'sfo_checkin', { x: 205, faceDir: 1, pose: 'idle' });
         plotCtx.moveCharacter('dad', 'sfo_checkin', { x: 335, faceDir: 1, pose: 'idle' });
-        plotCtx.moveCharacter('airportAgent', 'sfo_checkin', { x: 805, faceDir: -1, pose: plot.checkedIn ? 'happy' : 'idle' });
+        plotCtx.moveCharacter('airportAgent', 'sfo_checkin', {
+          x: 805,
+          faceDir: -1,
+          pose: (plot.luggageTagged && !plot.checkedIn) ? 'wave' : 'idle'
+        });
       } else if (roomId === 'sfo_security') {
         plotCtx.moveCharacter('mom', 'sfo_security', { x: plot.archPassed ? 1055 : 230, faceDir: plot.archPassed ? -1 : 1, pose: 'idle' });
         plotCtx.moveCharacter('dad', 'sfo_security', { x: plot.archPassed ? 980 : 325, faceDir: plot.archPassed ? -1 : 1, pose: 'idle' });
@@ -467,7 +486,7 @@
         }
       }
 
-      // Gate A20 Boarding Pass Scan & Transparent Jet Bridge Finale!
+      // Gate A20 Boarding Pass Scan, Return to Lydia & Whole Family Jet Bridge Finale!
       if (plot.boardingAnim) {
         const mom = state.characters && state.characters.mom;
         const dad = state.characters && state.characters.dad;
@@ -475,13 +494,43 @@
 
         if (plot.boardingStage === 'dialogue') {
           plot.boardingTimer += dt;
-          if (agent) agent.pose = 'wave';
-          if (mom) { mom.pose = 'wave'; mom.faceDir = 1; }
-          if (dad) { dad.pose = 'wave'; dad.faceDir = 1; }
+          // After brief 0.85s scan inspection, agent hands the boarding pass BACK to Lydia!
+          if (!plot.gatePassReturned && plot.boardingTimer >= 0.85) {
+            plot.gatePassReturned = true;
+            if (state.items) {
+              state.items.boardingPass = true;
+              state.items.heldItem = 'boardingPass';
+            }
+            if (agent) agent.pose = 'idle';
+            if (audio && typeof audio.playPickup === 'function') audio.playPickup();
+            plotCtx.spawnPickupParticles(state.lydia.x + 18, 498, ['#ffe382', '#6fe0f2', '#ffffff']);
+          }
+          if (agent && !plot.gatePassReturned) agent.pose = 'wave';
+
+          // Mom & Dad walk happily up to join Lydia right behind Gate A20 while checking the pass!
+          if (mom) {
+            const momJoined = plotCtx.stepWalkTowards(mom, 710, { speed: 245, surface: 'tile', phaseRate: 10 }, dt);
+            mom.walking = !momJoined;
+            mom.faceDir = 1;
+            if (momJoined) mom.pose = 'happy';
+          }
+          if (dad) {
+            const dadJoined = plotCtx.stepWalkTowards(dad, 775, { speed: 240, surface: 'tile', phaseRate: 10 }, dt);
+            dad.walking = !dadJoined;
+            dad.faceDir = 1;
+            if (dadJoined) dad.pose = 'happy';
+          }
           state.lydia.animState = 'happy';
-          if (plot.boardingTimer > 0.5 && (!Dialogue || !Dialogue.isActive(state))) {
+          if (plot.boardingTimer > 0.9 && (!Dialogue || !Dialogue.isActive(state))) {
+            plot.gatePassReturned = true;
+            if (state.items) {
+              state.items.boardingPass = true;
+              state.items.heldItem = 'boardingPass';
+            }
             plot.boardingStage = 'walkJetbridge';
             plot.boardingTimer = 0;
+            plot.gateFadeStarted = false;
+            plot.gateFadeTimer = 0;
             if (audio && typeof audio.playSfx === 'function') {
               audio.playSfx('scooterGlide');
             }
@@ -491,29 +540,52 @@
 
         if (plot.boardingStage === 'walkJetbridge') {
           plot.boardingTimer += dt;
+          if (!plot.gatePassReturned) {
+            plot.gatePassReturned = true;
+            if (state.items) {
+              state.items.boardingPass = true;
+              state.items.heldItem = 'boardingPass';
+            }
+          }
           if (agent) {
             agent.pose = 'wave';
             agent.faceDir = 1;
           }
+          // All three family members (Lydia, Dad, Mom) walk together all the way INTO the jetbridge door!
+          let momDone = true;
+          let dadDone = true;
           if (mom) {
-            mom.walking = true;
-            plotCtx.stepWalkTowards(mom, 1280, { speed: 245, surface: 'tile', phaseRate: 10 }, dt);
+            momDone = plotCtx.stepWalkTowards(mom, 1255, { speed: 268, surface: 'tile', phaseRate: 10.5 }, dt);
+            mom.walking = !momDone;
+            mom.faceDir = 1;
           }
           if (dad) {
-            dad.walking = true;
-            plotCtx.stepWalkTowards(dad, 1285, { speed: 235, surface: 'tile', phaseRate: 10 }, dt);
+            dadDone = plotCtx.stepWalkTowards(dad, 1265, { speed: 256, surface: 'tile', phaseRate: 10.2 }, dt);
+            dad.walking = !dadDone;
+            dad.faceDir = 1;
           }
-          plotCtx.stepWalkTowards(state.lydia, 1265, { speed: 225, surface: 'tile', phaseRate: 11.5 }, dt);
-          state.lydia.animState = 'walk';
+          const lydiaDone = plotCtx.stepWalkTowards(state.lydia, 1275, { speed: 242, surface: 'tile', phaseRate: 11.2 }, dt);
+          state.lydia.animState = lydiaDone ? 'idle' : 'walk';
           state.lydia.targetX = state.lydia.x;
 
-          if (plot.boardingTimer > 1.05) {
-            plotCtx.setFadeAlpha(Math.min(1, (plot.boardingTimer - 1.05) / 0.65));
+          const allInsideDoor = (
+            state.lydia.x >= 1205 &&
+            (!dad || dad.x >= 1195) &&
+            (!mom || mom.x >= 1185)
+          );
+          if (!plot.gateFadeStarted && (allInsideDoor || plot.boardingTimer >= 4.2)) {
+            plot.gateFadeStarted = true;
+            plot.gateFadeTimer = 0;
           }
-          if (plot.boardingTimer >= 1.75) {
-            plot.boardingAnim = false;
-            plotCtx.setFadeAlpha(0);
-            plotCtx.finishLevel();
+          if (plot.gateFadeStarted) {
+            plot.gateFadeTimer = (plot.gateFadeTimer || 0) + dt;
+            plotCtx.setFadeAlpha(Math.min(1, plot.gateFadeTimer / 0.6));
+            if (plot.gateFadeTimer >= 0.62) {
+              plot.boardingAnim = false;
+              plot.gateFadeStarted = false;
+              plotCtx.setFadeAlpha(0);
+              plotCtx.finishLevel();
+            }
           }
           return true;
         }
@@ -545,7 +617,11 @@
         if (!plot.checkedIn) {
           plot.checkedIn = true;
           if (state.characters && state.characters.airportAgent) {
-            state.characters.airportAgent.pose = 'happy';
+            state.characters.airportAgent.pose = 'idle';
+          }
+          if (state.items) {
+            state.items.boardingPass = true;
+            state.items.heldItem = 'boardingPass';
           }
           if (audio && typeof audio.playPickup === 'function') audio.playPickup();
           plotCtx.spawnPickupParticles(805, 405, ['#ffe382', '#6fe0f2', '#ff9ec4', '#ffffff']);
@@ -564,7 +640,11 @@
         // Quest handoff ALWAYS takes priority after tagging luggage — never blocked by skin magic!
         if (plot.luggageTagged && !plot.checkedIn) {
           plot.checkedIn = true;
-          if (agent) agent.pose = 'happy';
+          if (agent) agent.pose = 'idle';
+          if (state.items) {
+            state.items.boardingPass = true;
+            state.items.heldItem = 'boardingPass';
+          }
           if (audio && typeof audio.playPickup === 'function') audio.playPickup();
           plotCtx.spawnPickupParticles(805, 405, ['#ffe382', '#6fe0f2', '#ff9ec4', '#ffffff']);
           plotCtx.spawnPickupParticles(1168, 376, ['#44d47c', '#ffe382', '#ffffff']);
@@ -663,9 +743,12 @@
         if (plot.boardingAnim) return;
         PH.freezeLydia(state, 1);
         plot.g8ScanGreen = true;
+        plot.gatePassReturned = false;
         plot.boardingAnim = true;
         plot.boardingStage = 'dialogue';
         plot.boardingTimer = 0;
+        plot.gateFadeStarted = false;
+        plot.gateFadeTimer = 0;
         if (audio) {
           if (typeof audio.playSfx === 'function') audio.playSfx('gemPlace');
           else if (typeof audio.playPickup === 'function') audio.playPickup();
@@ -674,8 +757,15 @@
         plotCtx.syncHud();
         plotCtx.startDialogue(D.boardSuccess, function () {
           if (plot.boardingAnim && plot.boardingStage === 'dialogue') {
+            plot.gatePassReturned = true;
+            if (state.items) {
+              state.items.boardingPass = true;
+              state.items.heldItem = 'boardingPass';
+            }
             plot.boardingStage = 'walkJetbridge';
             plot.boardingTimer = 0;
+            plot.gateFadeStarted = false;
+            plot.gateFadeTimer = 0;
             if (audio && typeof audio.playSfx === 'function') {
               audio.playSfx('scooterGlide');
             }

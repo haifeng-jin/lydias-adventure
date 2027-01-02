@@ -3256,12 +3256,45 @@
     ctx.restore();
   }
 
+  function drawBoardingPass(ctx, cx, cy, scale) {
+    const INK = window.LydiaGame.Constants.INK;
+    const P = window.LydiaGame.Art.Primitives;
+    const s = scale != null ? scale : 1;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+    // Crisp cream airline boarding pass with sky-blue header, gold seat bar & stub tear line
+    P.fillStrokeRounded(ctx, -14, -10, 28, 18, 3.2, '#fffdf5', INK, 1.6);
+    ctx.fillStyle = '#4aa8e0';
+    ctx.fillRect(-13, -9, 26, 5.2);
+    // Warm gold gate/seat block
+    ctx.fillStyle = '#f2b84b';
+    ctx.fillRect(-10, -1, 11, 3.6);
+    // Perforated stub dotted line on right side
+    ctx.strokeStyle = 'rgba(72, 92, 118, 0.55)';
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath();
+    ctx.moveTo(6, -8.5);
+    ctx.lineTo(6, 7);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Tiny dark barcode ticks on bottom left
+    ctx.fillStyle = '#415166';
+    ctx.fillRect(-10, 4.2, 2.0, 2.4);
+    ctx.fillRect(-6.8, 4.2, 1.4, 2.4);
+    ctx.fillRect(-4.2, 4.2, 2.4, 2.4);
+    ctx.fillRect(-0.6, 4.2, 1.6, 2.4);
+    ctx.restore();
+  }
+
   /**
    * Canonical Single Source of Truth linking world-pickable items and in-hand items.
    * Both scene props and character hand renderers resolve through this registry so
    * an item picked up from a scene ALWAYS matches what appears in Lydia's / NPC's hand.
    */
   const ITEM_PRIORITY = [
+    'boardingPass',
     'tableware',
     'milk',
     'honey',
@@ -3279,6 +3312,10 @@
   ];
 
   const ITEMS = {
+    boardingPass: {
+      draw: drawBoardingPass,
+      hand: { ox: 10, oy: -4, scale: 1.0, swayAmp: -0.06, restRot: -0.20 }
+    },
     tableware: {
       draw: drawStackedTableware,
       hand: { ox: 10, oy: 4, scale: 0.62, swayAmp: -0.05, restRot: 0 }
@@ -3379,6 +3416,7 @@
     resolveHeldItemId: resolveHeldItemId,
     drawItem: drawItem,
     drawHeldItem: drawHeldItem,
+    drawBoardingPass: drawBoardingPass,
     drawBackpack: drawBackpack,
     drawBackpackSide: drawBackpackSide,
     drawLunchBox: drawLunchBox,
