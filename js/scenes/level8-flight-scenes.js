@@ -317,8 +317,10 @@
     const dayAlpha = clamp01(1 - nightMix);
     if (dayAlpha > 0.01) {
       ctx.save();
-      ctx.globalAlpha = dayAlpha * (1 - sunriseMix * 0.55);
-      if (idx === 0) {
+      const daySunAlpha = clamp01(dayAlpha * (1 - sunriseMix * 1.45));
+      if (idx === 0 && daySunAlpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = daySunAlpha;
         ctx.fillStyle = 'rgba(255, 244, 178, 0.45)';
         ctx.beginPath();
         ctx.arc(wx - rx * 0.35, wy - ry * 0.44, rx * 0.46, 0, Math.PI * 2);
@@ -327,7 +329,9 @@
         ctx.beginPath();
         ctx.arc(wx - rx * 0.35, wy - ry * 0.44, rx * 0.24, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
       }
+      ctx.globalAlpha = dayAlpha * (1 - sunriseMix * 0.4);
       // Drifting clouds (faster during takeoff & cruise)
       const cloudSpd = 10 + (takeoffMix * 36) + (cruiseMix * 20);
       const driftX = wx + rx + 26 - ((t * cloudSpd + idx * 54) % (w + 90));
@@ -379,11 +383,11 @@
       ctx.restore();
     }
 
-    // 6. Golden Beijing sunrise glow (smoothly fades in with sunriseMix!)
+    // 6. Golden Beijing sunrise glow (SINGLE sun in Window 2, smoothly fades in with sunriseMix!)
     if (sunriseMix > 0.01) {
       ctx.save();
       ctx.globalAlpha = sunriseMix;
-      if (idx === 1 || idx === 2) {
+      if (idx === 2) {
         ctx.fillStyle = 'rgba(255, 232, 138, 0.48)';
         ctx.beginPath();
         ctx.arc(wx, wy + ry * 0.25, rx * 0.75, 0, Math.PI * 2);
@@ -656,16 +660,29 @@
     P.fillStrokeRounded(ctx, -44, -56, 78, 18, 9, armCol, INK, 2.1);
     P.fillStrokeRounded(ctx, 18, -46, 20, 44, 7, armSide, INK, 1.9);
 
-    // 4. Fold-down Tray Table + Steaming Airplane Meal (aligned in front of seated passenger!)
+    // 4. Fold-down Tray Table + Steaming Airplane Meal (unified level 3/4 perspective plane!)
     if (o.mealServed && !o.blanketOn) {
       ctx.save();
-      ctx.translate(-74, -62);
-      // Angled cream tray table slab extending from front seatback toward passenger
+      ctx.translate(-70, -60);
+
+      // Subtle under-table support bracket connecting tray cleanly to seat armrest/frame
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 4.2;
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-26, -6);
-      ctx.lineTo(54, -14);
-      ctx.lineTo(64, 8);
-      ctx.lineTo(-14, 16);
+      ctx.moveTo(22, 16);
+      ctx.lineTo(36, 24);
+      ctx.stroke();
+      ctx.strokeStyle = '#9aa8b8';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+
+      // Solid level 3/4 perspective tray table top (parallel horizontal front & back edges, consistent left/right slant!)
+      ctx.beginPath();
+      ctx.moveTo(-26, -10);
+      ctx.lineTo(48, -10);
+      ctx.lineTo(62, 12);
+      ctx.lineTo(-12, 12);
       ctx.closePath();
       ctx.fillStyle = '#fffaf0';
       ctx.fill();
@@ -673,35 +690,64 @@
       ctx.lineWidth = 2.1;
       ctx.lineJoin = 'round';
       ctx.stroke();
-      // Tray thickness lip
-      ctx.fillStyle = '#d9d2c5';
-      ctx.fillRect(-14, 14, 78, 5);
-      ctx.strokeRect(-14, 14, 78, 5);
 
-      // Airline serving tray mat
+      // Matching perspective underside thickness lip (front horizontal lip + angled left side bevel!)
       ctx.beginPath();
-      ctx.moveTo(-14, -4);
-      ctx.lineTo(48, -10);
-      ctx.lineTo(54, 4);
-      ctx.lineTo(-6, 10);
+      ctx.moveTo(-12, 12);
+      ctx.lineTo(62, 12);
+      ctx.lineTo(62, 18);
+      ctx.lineTo(-12, 18);
+      ctx.closePath();
+      ctx.fillStyle = '#d9d2c5';
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.9;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-26, -10);
+      ctx.lineTo(-12, 12);
+      ctx.lineTo(-12, 18);
+      ctx.lineTo(-26, -4);
+      ctx.closePath();
+      ctx.fillStyle = '#c5beb1';
+      ctx.fill();
+      ctx.stroke();
+
+      // Colored airline meal tray seated FLUSH & PARALLEL inside the exact same perspective plane!
+      ctx.beginPath();
+      ctx.moveTo(-17, -6);
+      ctx.lineTo(41, -6);
+      ctx.lineTo(52, 9);
+      ctx.lineTo(-6, 9);
       ctx.closePath();
       ctx.fillStyle = o.trayColor || '#e86f60';
       ctx.fill();
       ctx.strokeStyle = INK;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.65;
       ctx.stroke();
 
-      // Warm ceramic bowl of golden noodles/rice
+      // Crisp inner white paper tray liner matching the same perspective parallelogram
+      ctx.beginPath();
+      ctx.moveTo(-12, -3.5);
+      ctx.lineTo(36, -3.5);
+      ctx.lineTo(45, 6.5);
+      ctx.lineTo(-3, 6.5);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 253, 248, 0.45)';
+      ctx.fill();
+
+      // Warm ceramic bowl of golden noodles/rice resting flat on tray
       ctx.fillStyle = '#fffdf8';
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.7;
       ctx.beginPath();
-      ctx.ellipse(10, -4, 15, 7, -0.08, 0, Math.PI * 2);
+      ctx.ellipse(10, 1, 15, 6.5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#ffe082';
       ctx.beginPath();
-      ctx.ellipse(10, -5, 11.5, 4.6, -0.08, 0, Math.PI * 2);
+      ctx.ellipse(10, 0, 11.5, 4.2, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Rising warm steam wisps
@@ -712,18 +758,18 @@
         const sx = 6 + st * 9;
         const sw = Math.sin(t * 3.8 + st * 1.5 + x) * 2.8;
         ctx.beginPath();
-        ctx.moveTo(sx, -12);
-        ctx.quadraticCurveTo(sx + sw, -20, sx - sw * 0.5, -28);
+        ctx.moveTo(sx, -7);
+        ctx.quadraticCurveTo(sx + sw, -15, sx - sw * 0.5, -23);
         ctx.stroke();
       }
 
-      // Golden apple juice cup with striped straw
-      P.fillStrokeRounded(ctx, 30, -24, 14, 19, 3.5, '#f7be4d', INK, 1.6);
+      // Golden apple juice cup sitting squarely on right side of tray with striped straw
+      P.fillStrokeRounded(ctx, 29, -18, 13, 19, 3.5, '#f7be4d', INK, 1.6);
       ctx.strokeStyle = '#ff6b7a';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.3;
       ctx.beginPath();
-      ctx.moveTo(37, -24);
-      ctx.lineTo(42, -35);
+      ctx.moveTo(35.5, -18);
+      ctx.lineTo(40.5, -29);
       ctx.stroke();
       ctx.restore();
     }
@@ -1132,13 +1178,13 @@
       ctx.restore();
     }
 
-    // 3. Five Receding Oval Airplane Windows along the left/far wall (NO airplane wing!)
+    // 3. Five Receding Oval Airplane Windows at natural eye-level beside seated passengers (NO airplane wing!)
     const windows = [
-      { x: 118, y: 250, rx: 52, ry: 72 },
-      { x: 282, y: 250, rx: 50, ry: 69 },
-      { x: 438, y: 251, rx: 47, ry: 65 },
-      { x: 584, y: 252, rx: 43, ry: 60 },
-      { x: 718, y: 253, rx: 38, ry: 54 }
+      { x: 118, y: 294, rx: 52, ry: 68 },
+      { x: 282, y: 295, rx: 50, ry: 65 },
+      { x: 438, y: 296, rx: 47, ry: 62 },
+      { x: 584, y: 297, rx: 43, ry: 57 },
+      { x: 718, y: 298, rx: 38, ry: 52 }
     ];
     for (let i = 0; i < windows.length; i++) {
       const win = windows[i];
@@ -1167,14 +1213,14 @@
     ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Warm dado trim rail along cabin wall
+    // Warm dado trim rail along cabin wall right below the lowered windows
     ctx.fillStyle = blendDayNightSunrise('#6b95ba', '#3b4b73', '#809bb8', nightMix, sunriseMix);
-    ctx.fillRect(0, 344, 1172, 14);
+    ctx.fillRect(0, 384, 1172, 14);
     ctx.strokeStyle = C.INK;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(0, 344); ctx.lineTo(1172, 344);
-    ctx.moveTo(0, 358); ctx.lineTo(1172, 358);
+    ctx.moveTo(0, 384); ctx.lineTo(1172, 384);
+    ctx.moveTo(0, 398); ctx.lineTo(1172, 398);
     ctx.stroke();
 
     // 4. Perspective Slate-Blue Cabin Carpet Floor & Aisle Guide Lights
@@ -1227,9 +1273,14 @@
       drawSilhouettePassenger(ctx, br.x - 10 * br.s, br.y - 6 * br.s, br.s * 0.94, br.pc, br.ps, 0.56);
     }
 
-    // 6. FRONT ROW SEATBACKS (3 staggered seats directly in front of Lydia, Mom, and Dad!)
-    //    No visible angled screens from 3/4 side view; only Lydia's front seat highlights for Route Map!
+    // 6 & 7. DEPTH-SORTED FRONT ROW + HERO FAMILY 3-SEAT ROW (True back-to-front Y painter's order!)
+    //    Front Window (530) -> Lydia (536) -> Front Middle (570) -> Mom (576) -> Front Aisle (614) -> Dad (618)
+    //    This ensures closer foreground chairs cleanly occlude Lydia's meal tray and legs!
     const highlightSeat = Boolean(plot.mealDone && !plot.routeMapDone && !plot.napAnimating);
+    const chars = state && state.characters ? state.characters : {};
+    const blanketOn = Boolean(plot.napAnimating || plot.napDone);
+
+    // --- DEPTH LAYER 1 (WINDOW): FRONT WINDOW SEAT (y=530) -> LYDIA (y=536) ---
     drawFrontSeatback(ctx, 232, 530, 0.80, {
       nightMix: nightMix,
       sunriseMix: sunriseMix,
@@ -1238,28 +1289,7 @@
       passengerColor: '#cbd4df',
       passengerShade: '#9aa7b8'
     });
-    drawFrontSeatback(ctx, 326, 570, 0.87, {
-      nightMix: nightMix,
-      sunriseMix: sunriseMix,
-      time: time,
-      highlightSeat: false,
-      passengerColor: '#decac2',
-      passengerShade: '#b59d94'
-    });
-    drawFrontSeatback(ctx, 428, 614, 0.94, {
-      nightMix: nightMix,
-      sunriseMix: sunriseMix,
-      time: time,
-      highlightSeat: false,
-      passengerColor: '#c4d4cc',
-      passengerShade: '#95ab9f'
-    });
 
-    // 7. HERO FAMILY 3-SEAT ROW (Painter's Order: Window Lydia -> Middle Mom -> Aisle Dad!)
-    const chars = state && state.characters ? state.characters : {};
-    const blanketOn = Boolean(plot.napAnimating || plot.napDone);
-
-    // --- SEAT 1 (WINDOW): LYDIA ---
     const lydiaSeatX = 508;
     const lydiaSeatY = 536;
     const lydiaSeatScale = 0.80;
@@ -1280,12 +1310,16 @@
       blanketStars: true
     });
 
-    // Folded pink starry blanket waiting beside Lydia when routeMapDone && !napDone!
-    if (plot.routeMapDone && !plot.napDone && !plot.napAnimating) {
-      drawFoldedPinkBlanketProp(ctx, 444, 488, time, true);
-    }
+    // --- DEPTH LAYER 2 (MIDDLE): FRONT MIDDLE SEAT (y=570) -> MOM (y=576) ---
+    drawFrontSeatback(ctx, 326, 570, 0.87, {
+      nightMix: nightMix,
+      sunriseMix: sunriseMix,
+      time: time,
+      highlightSeat: false,
+      passengerColor: '#decac2',
+      passengerShade: '#b59d94'
+    });
 
-    // --- SEAT 2 (MIDDLE): MOM ---
     const momSeatX = 626;
     const momSeatY = 576;
     const momSeatScale = 0.86;
@@ -1315,7 +1349,21 @@
       blanketCuff: '#efe7fa'
     });
 
-    // --- SEAT 3 (AISLE): DAD ---
+    // --- DEPTH LAYER 3 (AISLE): FRONT AISLE SEAT (y=614, occludes Lydia's tray/legs!) -> DAD (y=618) ---
+    drawFrontSeatback(ctx, 428, 614, 0.94, {
+      nightMix: nightMix,
+      sunriseMix: sunriseMix,
+      time: time,
+      highlightSeat: false,
+      passengerColor: '#c4d4cc',
+      passengerShade: '#95ab9f'
+    });
+
+    // Folded pink starry blanket waiting cleanly beside Lydia's seat when routeMapDone && !napDone!
+    if (plot.routeMapDone && !plot.napDone && !plot.napAnimating) {
+      drawFoldedPinkBlanketProp(ctx, 492, 492, time, true);
+    }
+
     const dadSeatX = 752;
     const dadSeatY = 618;
     const dadSeatScale = 0.92;
@@ -1741,7 +1789,7 @@
         } else if (plot.mealDone && !plot.routeMapDone) {
           P.drawSparkles(ctx, 248, 434, 44, time);
         } else if (plot.routeMapDone && !plot.napDone) {
-          P.drawSparkles(ctx, 444, 488, 44, time);
+          P.drawSparkles(ctx, 492, 492, 44, time);
         }
       }
     } else if (room === 'beijing_baggage') {

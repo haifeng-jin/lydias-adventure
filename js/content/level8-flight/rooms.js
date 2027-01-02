@@ -21,7 +21,7 @@
           type: 'action',
           label: '粉色飞机小毛毯',
           actionVerb: '盖毛毯小睡',
-          rect: { x: 386, y: 432, w: 112, h: 112 },
+          rect: { x: 436, y: 436, w: 112, h: 112 },
           walkTargetX: 508,
           faceDir: -1,
           visible: function (state) {
