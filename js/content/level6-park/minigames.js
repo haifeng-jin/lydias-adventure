@@ -639,8 +639,10 @@
     const Chars = window.LydiaGame.Art && window.LydiaGame.Art.Characters;
     const C = window.LydiaGame.Constants;
 
-    const TARGET_MIN = 0.66;
-    const TARGET_MAX = 0.86;
+    const TARGET_MIN = 0.64;
+    const TARGET_MAX = 0.88;
+    const CHARGE_SPEED = 0.36; // Half-speed kid-friendly meter (~2.8s full rise, ~0.67s in star zone!)
+    const MAX_CONSECUTIVE_FAILS = 5;
 
     const jState = {
       type: 'jump',
@@ -652,6 +654,7 @@
       jumpDur: 0.92,
       jumpPeakHeight: 0,
       jumpResult: null, // 'low' | 'high' | 'perfect'
+      consecutiveFails: 0,
       retryTimer: 0,
       successTimer: 0,
       particles: [],
@@ -781,8 +784,8 @@
 
         if (jState.phase === 'charging') {
           jState.chargeTime += dt;
-          // Smooth kid-friendly triangle/sine bounce 0 -> 1 -> 0 (~1.45s full up-stroke)
-          const cycle = (jState.chargeTime * 0.72) % 2;
+          // Gentle kid-friendly triangle bounce 0 -> 1 -> 0 (~2.78s full rise)
+          const cycle = (jState.chargeTime * CHARGE_SPEED) % 2;
           const tri = cycle <= 1 ? cycle : 2 - cycle;
           jState.power = Math.max(0, Math.min(1, tri));
         } else if (jState.phase === 'jumping') {
@@ -799,17 +802,31 @@
           }
           if (u >= 1) {
             if (jState.jumpResult === 'perfect') {
+              jState.consecutiveFails = 0;
               jState.phase = 'success';
               jState.successTimer = 0;
             } else {
-              jState.phase = 'retryWait';
-              jState.retryTimer = 0;
-              // Speak clear voice guidance for too-low vs too-high attempts!
-              playPromptVoice(
-                jState.audio,
-                jState.jumpResult === 'low' ? 'l6MgJumpLow' : 'l6MgJumpHigh',
-                jState
-              );
+              jState.consecutiveFails += 1;
+              if (jState.consecutiveFails >= MAX_CONSECUTIVE_FAILS) {
+                // Kid-friendly pity assist: auto-complete smoothly after 5 consecutive misses!
+                jState.jumpResult = 'perfect';
+                jState.phase = 'success';
+                jState.successTimer = 0;
+                spawnConfetti(jState.particles, 224, 112, 28, ['#ffe382', '#ff9ec4', '#6fe0f2', '#ffffff']);
+                if (jState.audio && typeof jState.audio.playPickup === 'function') {
+                  jState.audio.playPickup();
+                }
+                playPromptVoice(jState.audio, 'l6MgJumpWin', jState);
+              } else {
+                jState.phase = 'retryWait';
+                jState.retryTimer = 0;
+                // Speak clear voice guidance for too-low vs too-high attempts!
+                playPromptVoice(
+                  jState.audio,
+                  jState.jumpResult === 'low' ? 'l6MgJumpLow' : 'l6MgJumpHigh',
+                  jState
+                );
+              }
             }
           }
         } else if (jState.phase === 'retryWait') {
