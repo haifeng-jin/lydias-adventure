@@ -698,9 +698,9 @@
       const skinNear = '#f2c8aa';
       const skinFar = '#e0b394';
       const skinShade = '#d2a282';
-      const hairSilver = '#89909c';
-      const hairDeep = '#676e7a';
-      const hairSheen = '#cfd5de';
+      const hairSilver = '#2e3036';
+      const hairDeep = '#1d1f24';
+      const hairSheen = '#8d939e';
       const teeMain = '#bcbba9';
       const teeFar = '#a7a694';
       const teeShade = '#a4a391';
@@ -852,7 +852,7 @@
       const eyesClosed = blink || (rig.pose === 'happy' && !speech.talking);
       Rig2D.drawStorybookFace(ctx, {
         brows: {
-          color: '#7a808a', lw: 1.9,
+          color: '#42454c', lw: 1.9,
           curves: [[-7.2, -255.2, -1.6, -257.4, 3.4, -255.4], [10.6, -255.4, 15.8, -257.4, 21.0, -255.0]]
         },
         blush: { color: 'rgba(232, 148, 126, 0.25)', ovals: [[-5.2, -238.5, 4.6, 2.5], [20.6, -238.5, 4.5, 2.5]] },
@@ -943,9 +943,9 @@
       const skinNear = '#fce0cb';
       const skinFar = '#ebc8b1';
       const skinShade = '#dfb89f';
-      const hairMain = '#7a7e88';
-      const hairDeep = '#5b5f69';
-      const hairSheen = '#c7cdd6';
+      const hairMain = '#232227';
+      const hairDeep = '#17161a';
+      const hairSheen = '#7d818c';
       const topMain = '#232328';
       const topFar = '#1a1a1f';
       const topShade = '#17171c';
@@ -1137,7 +1137,7 @@
       const eyesClosed = blink || (rig.pose === 'happy' && !speech.talking);
       Rig2D.drawStorybookFace(ctx, {
         brows: {
-          color: '#727680', lw: 1.65,
+          color: '#3a383e', lw: 1.65,
           curves: [[-6.8, -252.5, -1.8, -255.2, 3.2, -253.0], [10.6, -253.0, 15.6, -255.2, 20.0, -252.2]]
         },
         blush: { color: 'rgba(238, 156, 150, 0.28)', ovals: [[-4.6, -235.5, 4.4, 2.5], [19.4, -235.5, 4.3, 2.5]] },
@@ -1198,9 +1198,9 @@
       const skinNear = '#efc3a0';
       const skinFar = '#dda986';
       const skinShade = '#ce9a78';
-      const hairSilver = '#7d838e';
-      const hairDeep = '#5d636e';
-      const hairSheen = '#c8ced8';
+      const hairSilver = '#28292e';
+      const hairDeep = '#1a1b1f';
+      const hairSheen = '#858b96';
       const navyMain = '#232c45';
       const navyFar = '#1a2236';
       const navyShade = '#192035';
@@ -1364,7 +1364,7 @@
       const eyesClosed = blink || (rig.pose === 'happy' && !speech.talking);
       Rig2D.drawStorybookFace(ctx, {
         brows: {
-          color: '#737882', lw: 2.1,
+          color: '#3d3f46', lw: 2.1,
           curves: [[-7.6, -258.5, -1.8, -261.2, 3.6, -258.6], [10.4, -258.6, 15.8, -261.2, 21.0, -258.2]]
         },
         blush: { color: 'rgba(232, 140, 118, 0.28)', ovals: [[-5.4, -241.5, 4.6, 2.5], [20.4, -241.5, 4.5, 2.5]] },
@@ -1438,9 +1438,9 @@
       const skinNear = '#f7d8c0';
       const skinFar = '#e5c1a6';
       const skinShade = '#d8b296';
-      const hairSilver = '#7a7b84';
-      const hairDeep = '#5b5d66';
-      const hairSheen = '#c8ced8';
+      const hairSilver = '#232126';
+      const hairDeep = '#171519';
+      const hairSheen = '#7c7f8a';
       const teeMain = '#e3d7d1';
       const teeFar = '#cfc1ba';
       const teeShade = '#d1c2bb';
@@ -1595,7 +1595,7 @@
       const eyesClosed = blink || (rig.pose === 'happy' && !speech.talking);
       Rig2D.drawStorybookFace(ctx, {
         brows: {
-          color: '#72757f', lw: 1.7,
+          color: '#3a383e', lw: 1.7,
           curves: [[-7.0, -250.2, -1.8, -252.6, 3.2, -250.4], [10.6, -250.4, 15.6, -252.6, 20.2, -249.8]]
         },
         blush: { color: 'rgba(238, 152, 142, 0.34)', ovals: [[-5.0, -233.5, 4.8, 2.8], [19.8, -233.5, 4.6, 2.8]] },
