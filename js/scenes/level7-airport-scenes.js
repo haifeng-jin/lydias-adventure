@@ -643,21 +643,26 @@
       ctx.stroke();
     }
 
-    // 10. Mom & Dad in check-in hall (with full skin-magic support!)
+    // 10. Mom & Dad in check-in hall (with walking animation & full skin-magic support!)
+    const pw = plot.portalWalk;
     const mom = state.characters && state.characters.mom;
-    if (mom && mom.room === 'sfo_checkin') {
+    if (mom && mom.room === 'sfo_checkin' && !(pw && pw.momEntered)) {
       Chars.drawCharacterWithSkinMagic(ctx, state, 'mom', mom.x, C.WALK_Y, time, function () {
         Chars.drawMom(ctx, mom.x, C.WALK_Y, mom.faceDir, mom.pose || 'idle', time, {
           state: state,
+          walking: Boolean(mom.walking),
+          walkPhase: mom.walkPhase || 0,
           speech: Skel ? Skel.getSpeakerSpeech(state, 'mom') : null
         });
       });
     }
     const dad = state.characters && state.characters.dad;
-    if (dad && dad.room === 'sfo_checkin') {
+    if (dad && dad.room === 'sfo_checkin' && !(pw && pw.dadEntered)) {
       Chars.drawCharacterWithSkinMagic(ctx, state, 'dad', dad.x, C.WALK_Y, time, function () {
         Chars.drawDad(ctx, dad.x, C.WALK_Y, dad.faceDir, dad.pose || 'idle', time, {
           state: state,
+          walking: Boolean(dad.walking),
+          walkPhase: dad.walkPhase || 0,
           speech: Skel ? Skel.getSpeakerSpeech(state, 'dad') : null
         });
       });
@@ -829,9 +834,10 @@
       });
     }
 
-    // 8. Mom & Dad (walk through arch during arch animation!)
+    // 8. Mom & Dad (walk through arch during arch animation & walk into portal doorway together!)
+    const pw = plot.portalWalk;
     const mom = state.characters && state.characters.mom;
-    if (mom && mom.room === 'sfo_security') {
+    if (mom && mom.room === 'sfo_security' && !(pw && pw.momEntered)) {
       Chars.drawCharacterWithSkinMagic(ctx, state, 'mom', mom.x, C.WALK_Y, time, function () {
         Chars.drawMom(ctx, mom.x, C.WALK_Y, mom.faceDir, mom.pose || 'idle', time, {
           state: state,
@@ -842,7 +848,7 @@
       });
     }
     const dad = state.characters && state.characters.dad;
-    if (dad && dad.room === 'sfo_security') {
+    if (dad && dad.room === 'sfo_security' && !(pw && pw.dadEntered)) {
       Chars.drawCharacterWithSkinMagic(ctx, state, 'dad', dad.x, C.WALK_Y, time, function () {
         Chars.drawDad(ctx, dad.x, C.WALK_Y, dad.faceDir, dad.pose || 'idle', time, {
           state: state,
@@ -1150,9 +1156,10 @@
       });
     }
 
-    // 8. Mom & Dad (wave & walk down jet bridge during finale!)
+    // 8. Mom & Dad (wave & walk down jet bridge during finale, or walk into left portal together!)
+    const pw = plot.portalWalk;
     const mom = state.characters && state.characters.mom;
-    if (mom && mom.room === 'sfo_gate') {
+    if (mom && mom.room === 'sfo_gate' && !(pw && pw.momEntered)) {
       Chars.drawCharacterWithSkinMagic(ctx, state, 'mom', mom.x, C.WALK_Y, time, function () {
         Chars.drawMom(ctx, mom.x, C.WALK_Y, mom.faceDir, mom.pose || 'idle', time, {
           state: state,
@@ -1163,7 +1170,7 @@
       });
     }
     const dad = state.characters && state.characters.dad;
-    if (dad && dad.room === 'sfo_gate') {
+    if (dad && dad.room === 'sfo_gate' && !(pw && pw.dadEntered)) {
       Chars.drawCharacterWithSkinMagic(ctx, state, 'dad', dad.x, C.WALK_Y, time, function () {
         Chars.drawDad(ctx, dad.x, C.WALK_Y, dad.faceDir, dad.pose || 'idle', time, {
           state: state,

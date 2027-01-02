@@ -183,6 +183,7 @@
         boardingTimer: 0,
         gateFadeStarted: false,
         gateFadeTimer: 0,
+        portalWalk: null,
         skinEgg: null,
         rapunzelEgg: null
       };
@@ -280,6 +281,9 @@
     renderHero: function (ctx, state, t) {
       const Chars = window.LydiaGame.Art.Characters;
       const plot = (state && state.plot) || {};
+      if (plot.portalWalk && plot.portalWalk.lydiaEntered) {
+        return;
+      }
       const holdingBoardingPass = Boolean(
         (state.currentRoom === 'sfo_checkin' && plot.checkedIn) ||
         (state.currentRoom === 'sfo_gate' && plot.gatePassReturned)
@@ -295,7 +299,7 @@
     isInputBlocked: function (state) {
       const p = state && state.plot;
       return Boolean(
-        (p && (p.archAnimating || p.boardingAnim)) ||
+        (p && (p.archAnimating || p.boardingAnim || p.portalWalk)) ||
         window.LydiaGame.Content.PlotHelpers.hasActiveSkinEgg(state)
       );
     },
@@ -308,17 +312,41 @@
       plotCtx.startDialogue(D.opening);
     },
     onBeforePortal: function (plotCtx, hs) {
-      const plot = plotCtx.state.plot;
+      const state = plotCtx.state;
+      const plot = state.plot;
       if (hs.id === 'portal_to_security' && !plot.checkedIn) {
         return 'remind';
       }
       if (hs.id === 'portal_to_gate' && !plot.archPassed) {
         return 'remind';
       }
-      return true;
+      if (plot.portalWalk) {
+        return false;
+      }
+      // Walk ALL THREE (Lydia, Dad, and Mom) together into the doorway before transitioning rooms!
+      const goingRight = hs.faceDir == null || hs.faceDir >= 0;
+      const doorX = goingRight ? 1178 : 58;
+      plot.portalWalk = {
+        doorX: doorX,
+        faceDir: goingRight ? 1 : -1,
+        targetRoom: hs.targetRoom,
+        targetSpawnX: hs.targetSpawnX,
+        targetFaceDir: hs.targetFaceDir,
+        lydiaEntered: false,
+        dadEntered: false,
+        momEntered: false,
+        timer: 0
+      };
+      if (state.lydia) {
+        state.lydia.pendingAction = null;
+        state.lydia.faceDir = goingRight ? 1 : -1;
+      }
+      return false;
     },
     onEnterRoom: function (plotCtx, roomId, stage) {
       const state = plotCtx.state;
+      const plot = state.plot;
+      plot.portalWalk = null;
       // Put away the boarding pass as soon as Lydia enters the next room (security / gate)!
       if (roomId !== 'sfo_checkin' && state && state.items) {
         state.items.boardingPass = false;
@@ -326,25 +354,32 @@
           state.items.heldItem = null;
         }
       }
-      if (stage !== 'ready') return;
-      const plot = state.plot;
-      const D = getL7D().dialogues;
-      const PH = window.LydiaGame.Content.PlotHelpers;
 
-      // Single-location character sync so no NPC ever exists in two rooms simultaneously!
+      // Single-location character sync on both 'midpoint' (while black) and 'ready' so Mom & Dad never pop in late!
       if (roomId === 'sfo_checkin') {
-        plotCtx.moveCharacter('mom', 'sfo_checkin', { x: 205, faceDir: 1, pose: 'idle' });
-        plotCtx.moveCharacter('dad', 'sfo_checkin', { x: 335, faceDir: 1, pose: 'idle' });
+        plotCtx.moveCharacter('mom', 'sfo_checkin', { x: 205, faceDir: 1, pose: 'idle', walking: false });
+        plotCtx.moveCharacter('dad', 'sfo_checkin', { x: 335, faceDir: 1, pose: 'idle', walking: false });
         plotCtx.moveCharacter('airportAgent', 'sfo_checkin', {
           x: 805,
           faceDir: -1,
-          pose: (plot.luggageTagged && !plot.checkedIn) ? 'wave' : 'idle'
+          pose: (plot.luggageTagged && !plot.checkedIn) ? 'wave' : 'idle',
+          walking: false
         });
       } else if (roomId === 'sfo_security') {
-        plotCtx.moveCharacter('mom', 'sfo_security', { x: plot.archPassed ? 1055 : 230, faceDir: plot.archPassed ? -1 : 1, pose: 'idle' });
-        plotCtx.moveCharacter('dad', 'sfo_security', { x: plot.archPassed ? 980 : 325, faceDir: plot.archPassed ? -1 : 1, pose: 'idle' });
-        plotCtx.moveCharacter('securityOfficer', 'sfo_security', { x: 765, faceDir: -1, pose: plot.securityScanned ? 'happy' : 'idle' });
+        plotCtx.moveCharacter('mom', 'sfo_security', { x: plot.archPassed ? 1055 : 230, faceDir: plot.archPassed ? -1 : 1, pose: 'idle', walking: false });
+        plotCtx.moveCharacter('dad', 'sfo_security', { x: plot.archPassed ? 980 : 325, faceDir: plot.archPassed ? -1 : 1, pose: 'idle', walking: false });
+        plotCtx.moveCharacter('securityOfficer', 'sfo_security', { x: 765, faceDir: -1, pose: plot.securityScanned ? 'happy' : 'idle', walking: false });
         syncSecurityFamilyHotspots(state);
+      } else if (roomId === 'sfo_gate') {
+        plotCtx.moveCharacter('mom', 'sfo_gate', { x: 398, faceDir: 1, pose: 'idle', walking: false });
+        plotCtx.moveCharacter('dad', 'sfo_gate', { x: 498, faceDir: 1, pose: 'idle', walking: false });
+        plotCtx.moveCharacter('airportAgent', 'sfo_gate', { x: 1005, faceDir: -1, pose: 'wave', walking: false });
+      }
+
+      if (stage !== 'ready') return;
+      const D = getL7D().dialogues;
+      const PH = window.LydiaGame.Content.PlotHelpers;
+      if (roomId === 'sfo_security') {
         if (!plot.securityVisited) {
           plot.securityVisited = true;
           PH.markNormalTalkIfFirst(state, 'securityOfficer');
@@ -352,9 +387,6 @@
           plotCtx.startDialogue(D.securityEnter);
         }
       } else if (roomId === 'sfo_gate') {
-        plotCtx.moveCharacter('mom', 'sfo_gate', { x: 398, faceDir: 1, pose: 'idle' });
-        plotCtx.moveCharacter('dad', 'sfo_gate', { x: 498, faceDir: 1, pose: 'idle' });
-        plotCtx.moveCharacter('airportAgent', 'sfo_gate', { x: 1005, faceDir: -1, pose: 'wave' });
         if (!plot.gateVisited) {
           plot.gateVisited = true;
           plotCtx.syncHud();
@@ -391,6 +423,66 @@
         if (plot.climbingPlaneProgress >= 1.15) {
           plot.climbingPlaneProgress = 0;
         }
+      }
+
+      // Unified Family Portal Walk-In: Lydia, Dad, and Mom ALL walk into the doorway together before changing scenes!
+      if (plot.portalWalk) {
+        const pw = plot.portalWalk;
+        const mom = state.characters && state.characters.mom;
+        const dad = state.characters && state.characters.dad;
+        pw.timer += dt;
+
+        if (!pw.lydiaEntered && state.lydia) {
+          const doneL = plotCtx.stepWalkTowards(state.lydia, pw.doorX, { speed: 265, surface: 'tile', phaseRate: 11.2 }, dt);
+          state.lydia.animState = doneL ? 'idle' : 'walk';
+          state.lydia.targetX = state.lydia.x;
+          if (doneL || Math.abs(state.lydia.x - pw.doorX) <= 10) {
+            pw.lydiaEntered = true;
+            state.lydia.animState = 'idle';
+            plotCtx.spawnPickupParticles(pw.doorX, 455, ['#ff9ec4', '#ffe382', '#ffffff']);
+          }
+        } else if (!state.lydia) {
+          pw.lydiaEntered = true;
+        }
+
+        if (dad && dad.room === state.currentRoom && !pw.dadEntered) {
+          dad.walking = true;
+          dad.pose = 'idle';
+          const doneD = plotCtx.stepWalkTowards(dad, pw.doorX, { speed: 345, surface: 'tile', phaseRate: 11.2 }, dt);
+          if (doneD || Math.abs(dad.x - pw.doorX) <= 12) {
+            dad.walking = false;
+            pw.dadEntered = true;
+            plotCtx.spawnPickupParticles(pw.doorX, 445, ['#73ccf8', '#ffe382', '#ffffff']);
+          }
+        } else {
+          pw.dadEntered = true;
+        }
+
+        if (mom && mom.room === state.currentRoom && !pw.momEntered) {
+          mom.walking = true;
+          mom.pose = 'idle';
+          const doneM = plotCtx.stepWalkTowards(mom, pw.doorX, { speed: 365, surface: 'tile', phaseRate: 11.4 }, dt);
+          if (doneM || Math.abs(mom.x - pw.doorX) <= 12) {
+            mom.walking = false;
+            pw.momEntered = true;
+            plotCtx.spawnPickupParticles(pw.doorX, 445, ['#d7b8ff', '#ffe382', '#ffffff']);
+          }
+        } else {
+          pw.momEntered = true;
+        }
+
+        if ((pw.lydiaEntered && pw.dadEntered && pw.momEntered) || pw.timer >= 4.8) {
+          const destRoom = pw.targetRoom;
+          const destSpawnX = pw.targetSpawnX;
+          const destFaceDir = pw.targetFaceDir;
+          if (mom) mom.walking = false;
+          if (dad) dad.walking = false;
+          plot.portalWalk = null;
+          if (typeof plotCtx.triggerRoomTransition === 'function') {
+            plotCtx.triggerRoomTransition(destRoom, destSpawnX, destFaceDir);
+          }
+        }
+        return true;
       }
 
       // Metal Detector Arch 2-Step Comedy Animation (Dad yellow coin beep -> Green "叮咚！" family walk-through!)

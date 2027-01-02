@@ -739,6 +739,7 @@
         spawnPickupParticles: spawnPickupParticles,
         spawnCarPuff: spawnCarPuff,
         setFadeAlpha: setFadeAlpha,
+        triggerRoomTransition: triggerRoomTransition,
         stepWalkTowards: stepWalkTowards,
         finishLevel: finishLevel
       };
